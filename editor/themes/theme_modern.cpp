@@ -250,11 +250,11 @@ void ThemeModern::populate_shared_styles(const Ref<EditorTheme> &p_theme, Editor
 
 		// Controls may rely on the scale for their internal drawing logic.
 		p_theme->set_default_base_scale(EDSCALE);
-		p_theme->set_constant("scale", EditorStringName(Editor), static_cast<int>(EDSCALE));
+		p_theme->set_constant("scale", EditorStringName(Editor), static_cast<int>(EDSCALE_RND(1)));
 
 		p_theme->set_constant("thumb_size", EditorStringName(Editor), p_config.thumb_size);
 		p_theme->set_constant("class_icon_size", EditorStringName(Editor), p_config.class_icon_size);
-		p_theme->set_constant("gizmo_handle_scale", EditorStringName(Editor), static_cast<int>(p_config.gizmo_handle_scale));
+		p_theme->set_constant("gizmo_handle_scale", EditorStringName(Editor), static_cast<int>(Math::round(p_config.gizmo_handle_scale)));
 
 		p_theme->set_constant("base_margin", EditorStringName(Editor), p_config.base_margin);
 		p_theme->set_constant("increased_margin", EditorStringName(Editor), p_config.increased_margin);
@@ -1719,8 +1719,8 @@ void ThemeModern::populate_editor_styles(const Ref<EditorTheme> &p_theme, Editor
 		p_theme->set_type_variation("MainToolBarMargin", "MarginContainer");
 		p_theme->set_constant("margin_left", "MainToolBarMargin", static_cast<int>(EDSCALE_RND(4)));
 		p_theme->set_constant("margin_right", "MainToolBarMargin", static_cast<int>(EDSCALE_RND(4)));
-		p_theme->set_constant("margin_top", "MainToolBarMargin", static_cast<int>(EDSCALE));
-		p_theme->set_constant("margin_bottom", "MainToolBarMargin", static_cast<int>(EDSCALE));
+		p_theme->set_constant("margin_top", "MainToolBarMargin", static_cast<int>(EDSCALE_RND(1)));
+		p_theme->set_constant("margin_bottom", "MainToolBarMargin", static_cast<int>(EDSCALE_RND(1)));
 
 		// 2D and 3D contextual toolbar.
 		// Use a custom stylebox to make contextual menu items stand out from the rest.
