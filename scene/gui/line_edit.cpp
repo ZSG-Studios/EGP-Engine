@@ -216,7 +216,7 @@ void LineEdit::_move_caret_left(bool p_select, bool p_move_by_word) {
 			// Move to the start when there are no more words.
 			cc = 0;
 		} else {
-			for (int i = words.size() - 2; i >= 0; i = i - 2) {
+			for (int i = static_cast<int>(words.size() - 2); i >= 0; i = i - 2) {
 				if (words[i] < cc) {
 					cc = words[i];
 					break;
@@ -229,7 +229,7 @@ void LineEdit::_move_caret_left(bool p_select, bool p_move_by_word) {
 		if (caret_mid_grapheme_enabled) {
 			set_caret_column(get_caret_column() - 1);
 		} else {
-			set_caret_column(TS->shaped_text_prev_character_pos(text_rid, get_caret_column()));
+			set_caret_column(static_cast<int>(TS->shaped_text_prev_character_pos(text_rid, get_caret_column())));
 		}
 	}
 
@@ -270,7 +270,7 @@ void LineEdit::_move_caret_right(bool p_select, bool p_move_by_word) {
 		if (caret_mid_grapheme_enabled) {
 			set_caret_column(get_caret_column() + 1);
 		} else {
-			set_caret_column(TS->shaped_text_next_character_pos(text_rid, get_caret_column()));
+			set_caret_column(static_cast<int>(TS->shaped_text_next_character_pos(text_rid, get_caret_column())));
 		}
 	}
 
@@ -326,7 +326,7 @@ void LineEdit::_backspace(bool p_word, bool p_all_to_left) {
 			// Delete to the start when there are no more words.
 			cc = 0;
 		} else {
-			for (int i = words.size() - 2; i >= 0; i = i - 2) {
+			for (int i = static_cast<int>(words.size() - 2); i >= 0; i = i - 2) {
 				if (words[i] < cc) {
 					cc = words[i];
 					break;
@@ -387,7 +387,7 @@ void LineEdit::_delete(bool p_word, bool p_all_to_right) {
 			delete_char();
 		} else {
 			int cc = caret_column;
-			set_caret_column(TS->shaped_text_next_character_pos(text_rid, caret_column));
+			set_caret_column(static_cast<int>(TS->shaped_text_next_character_pos(text_rid, caret_column)));
 			delete_text(cc, caret_column);
 		}
 	}
@@ -473,7 +473,7 @@ void LineEdit::gui_input(const Ref<InputEvent> &p_event) {
 			apply_ime();
 
 			if (editable && !selection.enabled) {
-				set_caret_at_pixel_pos(b->get_position().x);
+				set_caret_at_pixel_pos(static_cast<int>(b->get_position().x));
 			}
 
 			if (context_menu_enabled) {
@@ -498,7 +498,7 @@ void LineEdit::gui_input(const Ref<InputEvent> &p_event) {
 			String paste_buffer = DisplayServer::get_singleton()->clipboard_get_primary().strip_escapes();
 
 			deselect();
-			set_caret_at_pixel_pos(b->get_position().x);
+			set_caret_at_pixel_pos(static_cast<int>(b->get_position().x));
 
 			if (!editing) {
 				edit(true);
@@ -542,7 +542,7 @@ void LineEdit::gui_input(const Ref<InputEvent> &p_event) {
 				shift_selection_check_pre(true);
 			}
 
-			set_caret_at_pixel_pos(b->get_position().x);
+			set_caret_at_pixel_pos(static_cast<int>(b->get_position().x));
 			play_theme_sound(theme_cache.caret_moved_sound);
 
 			if (b->is_shift_pressed()) {
@@ -659,7 +659,7 @@ void LineEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 		if (m->get_button_mask().has_flag(MouseButtonMask::LEFT)) {
 			if (selection.creating) {
-				set_caret_at_pixel_pos(m->get_position().x);
+				set_caret_at_pixel_pos(static_cast<int>(m->get_position().x));
 				selection_fill_at_caret();
 
 				if (selection.double_click) {
@@ -687,7 +687,7 @@ void LineEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 		if (drag_action && can_drop_data(m->get_position(), get_viewport()->gui_get_drag_data())) {
 			drag_caret_force_displayed = true;
-			set_caret_at_pixel_pos(m->get_position().x);
+			set_caret_at_pixel_pos(static_cast<int>(m->get_position().x));
 		}
 
 		return;
@@ -1167,7 +1167,7 @@ void LineEdit::drop_data(const Point2 &p_point, const Variant &p_data) {
 		apply_ime();
 
 		if (p_point != Vector2(Math::INF, Math::INF)) {
-			set_caret_at_pixel_pos(p_point.x);
+			set_caret_at_pixel_pos(static_cast<int>(p_point.x));
 		}
 		int caret_column_tmp = caret_column;
 		bool is_inside_sel = selection.enabled && caret_column >= selection.begin && caret_column <= selection.end;
@@ -1312,32 +1312,32 @@ void LineEdit::_notification(int p_what) {
 			int x_ofs = 0;
 			float text_width = TS->shaped_text_get_size(text_rid).x;
 			float text_height = TS->shaped_text_get_size(text_rid).y;
-			int y_area = size.height - style->get_minimum_size().height;
-			int y_ofs = style->get_offset().y + (y_area - text_height) / 2;
+			int y_area = static_cast<int>(size.height - style->get_minimum_size().height);
+			int y_ofs = static_cast<int>(style->get_offset().y + (y_area - text_height) / 2);
 
 			switch (alignment) {
 				case HORIZONTAL_ALIGNMENT_FILL:
 				case HORIZONTAL_ALIGNMENT_LEFT: {
 					if (rtl) {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT), int(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width))));
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width)))));
 					} else {
-						x_ofs = style->get_margin(SIDE_LEFT);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 					}
 				} break;
 				case HORIZONTAL_ALIGNMENT_CENTER: {
 					if (!Math::is_zero_approx(scroll_offset)) {
-						x_ofs = style->get_margin(SIDE_LEFT);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 					} else {
-						int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+						int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 						int centered = int((size.width - total_margin - text_width)) / 2;
-						x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, centered);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, centered));
 					}
 				} break;
 				case HORIZONTAL_ALIGNMENT_RIGHT: {
 					if (rtl) {
-						x_ofs = style->get_margin(SIDE_LEFT);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 					} else {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT), int(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width))));
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width)))));
 					}
 				} break;
 			}
@@ -1347,18 +1347,18 @@ void LineEdit::_notification(int p_what) {
 				Point2 right_icon_size = _get_right_icon_size(r_icon);
 				if (alignment == HORIZONTAL_ALIGNMENT_CENTER) {
 					if (Math::is_zero_approx(scroll_offset)) {
-						int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+						int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 						int center = int(size.width - total_margin - text_width - right_icon_size.width) / 2;
-						x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, center);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, center));
 					}
 					if (rtl) {
-						x_ofs += right_icon_size.width;
+						x_ofs = static_cast<int>(x_ofs + right_icon_size.width);
 					}
 				} else {
 					if (rtl) {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs);
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs));
 					} else {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT));
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT)));
 					}
 				}
 			}
@@ -1370,7 +1370,7 @@ void LineEdit::_notification(int p_what) {
 			}
 
 			Transform2D text_xform;
-			text_xform.set_origin(Vector2i(text_off_x, y_ofs));
+			text_xform.set_origin(Vector2i(static_cast<int32_t>(text_off_x), y_ofs));
 			AccessibilityServer::get_singleton()->update_set_transform(accessibility_text_root_element, text_xform);
 			if (selection.enabled) {
 				AccessibilityServer::get_singleton()->update_set_text_selection(ae, accessibility_text_root_element, selection.begin, accessibility_text_root_element, selection.end);
@@ -1425,8 +1425,8 @@ void LineEdit::_notification(int p_what) {
 			bool rtl = is_layout_rtl();
 
 			Size2 size = get_size();
-			width = size.width;
-			height = size.height;
+			width = static_cast<int>(size.width);
+			height = static_cast<int>(size.height);
 
 			RID ci = get_canvas_item();
 
@@ -1453,33 +1453,33 @@ void LineEdit::_notification(int p_what) {
 				case HORIZONTAL_ALIGNMENT_FILL:
 				case HORIZONTAL_ALIGNMENT_LEFT: {
 					if (rtl) {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT), int(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width))));
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width)))));
 					} else {
-						x_ofs = style->get_margin(SIDE_LEFT);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 					}
 				} break;
 				case HORIZONTAL_ALIGNMENT_CENTER: {
 					if (!Math::is_zero_approx(scroll_offset)) {
-						x_ofs = style->get_margin(SIDE_LEFT);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 					} else {
-						int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+						int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 						int centered = int((size.width - total_margin - text_width)) / 2;
-						x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, centered);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, centered));
 					}
 				} break;
 				case HORIZONTAL_ALIGNMENT_RIGHT: {
 					if (rtl) {
-						x_ofs = style->get_margin(SIDE_LEFT);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 					} else {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT), int(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width))));
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(size.width - Math::ceil(style->get_margin(SIDE_RIGHT) + (text_width)))));
 					}
 				} break;
 			}
 
-			int ofs_max = width - style->get_margin(SIDE_RIGHT);
+			int ofs_max = static_cast<int>(width - style->get_margin(SIDE_RIGHT));
 
-			int y_area = height - style->get_minimum_size().height;
-			int y_ofs = style->get_offset().y + (y_area - text_height) / 2;
+			int y_area = static_cast<int>(height - style->get_minimum_size().height);
+			int y_ofs = static_cast<int>(style->get_offset().y + (y_area - text_height) / 2);
 
 			Color selection_color = theme_cache.selection_color;
 			Color font_color;
@@ -1500,7 +1500,7 @@ void LineEdit::_notification(int p_what) {
 			if (right_icon.is_valid() || display_clear_icon) {
 				Ref<Texture2D> r_icon = display_clear_icon ? theme_cache.clear_icon : right_icon;
 				Point2 right_icon_size = _get_right_icon_size(r_icon);
-				Color color_icon(1, 1, 1, !is_editable() ? .5 * .9 : .9);
+				Color color_icon(1, 1, 1, !is_editable() ? .5f * .9f : .9f);
 				if (display_clear_icon) {
 					if (clear_button_status.press_attempt && clear_button_status.pressing_inside) {
 						color_icon = theme_cache.clear_button_color_pressed;
@@ -1518,28 +1518,28 @@ void LineEdit::_notification(int p_what) {
 
 				if (alignment == HORIZONTAL_ALIGNMENT_CENTER) {
 					if (Math::is_zero_approx(scroll_offset)) {
-						int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+						int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 						int center = int(size.width - total_margin - text_width - right_icon_size.width) / 2;
-						x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, center);
+						x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, center));
 					}
 					if (rtl) {
-						x_ofs += right_icon_size.width;
+						x_ofs = static_cast<int>(x_ofs + right_icon_size.width);
 					}
 				} else {
 					if (rtl) {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs);
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs));
 					} else {
-						x_ofs = MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT));
+						x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT)));
 					}
 				}
 
 				if (!rtl) {
-					ofs_max -= right_icon_size.width;
+					ofs_max = static_cast<int>(ofs_max - right_icon_size.width);
 				}
 			}
 
 			// Draw selections rects.
-			Vector2 ofs = Point2(x_ofs + scroll_offset, y_ofs);
+			Vector2 ofs = Point2(x_ofs + scroll_offset, static_cast<real_t>(y_ofs));
 			if (selection.enabled) {
 				Vector<Vector2> sel = TS->shaped_text_get_selection(text_rid, selection.begin, selection.end);
 				for (int i = 0; i < sel.size(); i++) {
@@ -1549,7 +1549,7 @@ void LineEdit::_notification(int p_what) {
 					}
 					if (rect.position.x < x_ofs) {
 						rect.size.x -= (x_ofs - rect.position.x);
-						rect.position.x = x_ofs;
+						rect.position.x = static_cast<real_t>(x_ofs);
 					}
 					if (rect.position.x + rect.size.x > ofs_max) {
 						rect.size.x = ofs_max - rect.position.x;
@@ -1559,10 +1559,10 @@ void LineEdit::_notification(int p_what) {
 			}
 
 			const Glyph *glyphs = TS->shaped_text_get_glyphs(text_rid);
-			int gl_size = TS->shaped_text_get_glyph_count(text_rid);
+			int gl_size = static_cast<int>(TS->shaped_text_get_glyph_count(text_rid));
 
 			// Draw text.
-			ofs.y += TS->shaped_text_get_ascent(text_rid);
+			ofs.y = static_cast<real_t>(ofs.y + TS->shaped_text_get_ascent(text_rid));
 			Color font_outline_color = theme_cache.font_outline_color;
 			int outline_size = theme_cache.font_outline_size;
 			if (outline_size > 0 && font_outline_color.a > 0) {
@@ -1570,7 +1570,7 @@ void LineEdit::_notification(int p_what) {
 				for (int i = 0; i < gl_size; i++) {
 					for (int j = 0; j < glyphs[i].repeat; j++) {
 						const float glyph_end = oofs.x + glyphs[i].advance;
-						if (Math::ceil(oofs.x) >= x_ofs && ((glyph_end <= ofs_max) || Math::is_equal_approx(glyph_end, ofs_max))) {
+						if (Math::ceil(oofs.x) >= x_ofs && ((glyph_end <= ofs_max) || Math::is_equal_approx(glyph_end, static_cast<float>(ofs_max)))) {
 							if (glyphs[i].font_rid != RID()) {
 								TS->font_draw_glyph_outline(glyphs[i].font_rid, ci, glyphs[i].font_size, outline_size, oofs + Vector2(glyphs[i].x_off, glyphs[i].y_off), glyphs[i].index, font_outline_color);
 							}
@@ -1586,7 +1586,7 @@ void LineEdit::_notification(int p_what) {
 				bool selected = selection.enabled && glyphs[i].start >= selection.begin && glyphs[i].end <= selection.end;
 				for (int j = 0; j < glyphs[i].repeat; j++) {
 					const float glyph_end = ofs.x + glyphs[i].advance;
-					if (Math::ceil(ofs.x) >= x_ofs && ((glyph_end <= ofs_max) || Math::is_equal_approx(glyph_end, ofs_max))) {
+					if (Math::ceil(ofs.x) >= x_ofs && ((glyph_end <= ofs_max) || Math::is_equal_approx(glyph_end, static_cast<float>(ofs_max)))) {
 						if (glyphs[i].font_rid != RID()) {
 							TS->font_draw_glyph(glyphs[i].font_rid, ci, glyphs[i].font_size, ofs + Vector2(glyphs[i].x_off, glyphs[i].y_off), glyphs[i].index, selected ? font_selected_color : font_color);
 						} else if (((glyphs[i].flags & TextServer::GRAPHEME_IS_VIRTUAL) != TextServer::GRAPHEME_IS_VIRTUAL) && ((glyphs[i].flags & TextServer::GRAPHEME_IS_EMBEDDED_OBJECT) != TextServer::GRAPHEME_IS_EMBEDDED_OBJECT)) {
@@ -1604,23 +1604,23 @@ void LineEdit::_notification(int p_what) {
 			ofs.x = x_ofs + scroll_offset;
 			if ((caret_can_draw && draw_caret) || drag_caret_force_displayed) {
 				// Prevent carets from disappearing at theme scales below 1.0 (if the caret width is 1).
-				const int caret_width = theme_cache.caret_width * MAX(1, theme_cache.base_scale);
+				const int caret_width = static_cast<int>(theme_cache.caret_width * MAX(1, theme_cache.base_scale));
 
 				if (ime_text.is_empty() || ime_selection.y == 0) {
 					// Normal caret.
-					CaretInfo caret = TS->shaped_text_get_carets(text_rid, ime_text.is_empty() ? caret_column : caret_column + ime_selection.x);
+					CaretInfo caret = TS->shaped_text_get_carets(text_rid, static_cast<int64_t>(ime_text.is_empty() ? caret_column : caret_column + ime_selection.x));
 					if (using_placeholder || (caret.l_caret == Rect2() && caret.t_caret == Rect2())) {
 						// No carets, add one at the start.
-						int h = theme_cache.font->get_height(theme_cache.font_size);
-						int y = style->get_offset().y + (y_area - h) / 2;
+						int h = static_cast<int>(theme_cache.font->get_height(theme_cache.font_size));
+						int y = static_cast<int>(style->get_offset().y + (y_area - h) / 2);
 						caret.l_dir = (rtl) ? TextServer::DIRECTION_RTL : TextServer::DIRECTION_LTR;
 						switch (alignment) {
 							case HORIZONTAL_ALIGNMENT_FILL:
 							case HORIZONTAL_ALIGNMENT_LEFT: {
 								if (rtl) {
-									caret.l_caret = Rect2(Vector2(ofs_max, y), Size2(caret_width, h));
+									caret.l_caret = Rect2(Vector2(static_cast<real_t>(ofs_max), static_cast<real_t>(y)), Size2(static_cast<real_t>(caret_width), static_cast<real_t>(h)));
 								} else {
-									caret.l_caret = Rect2(Vector2(style->get_offset().x, y), Size2(caret_width, h));
+									caret.l_caret = Rect2(Vector2(style->get_offset().x, static_cast<real_t>(y)), Size2(static_cast<real_t>(caret_width), static_cast<real_t>(h)));
 								}
 							} break;
 							case HORIZONTAL_ALIGNMENT_CENTER: {
@@ -1628,16 +1628,16 @@ void LineEdit::_notification(int p_what) {
 								if (right_icon.is_valid()) {
 									icon_width = right_icon->get_width();
 								}
-								int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+								int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 								int center = int(size.width - total_margin - icon_width) / 2;
 
-								caret.l_caret = Rect2(Vector2(style->get_margin(SIDE_LEFT) + MAX(0, center), y), Size2(caret_width, h));
+								caret.l_caret = Rect2(Vector2(style->get_margin(SIDE_LEFT) + MAX(0, center), static_cast<real_t>(y)), Size2(static_cast<real_t>(caret_width), static_cast<real_t>(h)));
 							} break;
 							case HORIZONTAL_ALIGNMENT_RIGHT: {
 								if (rtl) {
-									caret.l_caret = Rect2(Vector2(x_ofs, y), Size2(caret_width, h));
+									caret.l_caret = Rect2(Vector2(static_cast<real_t>(x_ofs), static_cast<real_t>(y)), Size2(static_cast<real_t>(caret_width), static_cast<real_t>(h)));
 								} else {
-									caret.l_caret = Rect2(Vector2(ofs_max, y), Size2(caret_width, h));
+									caret.l_caret = Rect2(Vector2(static_cast<real_t>(ofs_max), static_cast<real_t>(y)), Size2(static_cast<real_t>(caret_width), static_cast<real_t>(h)));
 								}
 							} break;
 						}
@@ -1646,28 +1646,28 @@ void LineEdit::_notification(int p_what) {
 					} else {
 						if (caret.l_caret != Rect2() && caret.l_dir == TextServer::DIRECTION_AUTO) {
 							// Draw extra marker on top of mid caret.
-							Rect2 trect = Rect2(caret.l_caret.position.x - 2.5 * caret_width, caret.l_caret.position.y, 6 * caret_width, caret_width);
+							Rect2 trect = Rect2(static_cast<real_t>(caret.l_caret.position.x - 2.5 * caret_width), caret.l_caret.position.y, static_cast<real_t>(6 * caret_width), static_cast<real_t>(caret_width));
 							trect.position += ofs;
 							RenderingServer::get_singleton()->canvas_item_add_rect(ci, trect, caret_color);
 						} else if (caret.l_caret != Rect2() && caret.t_caret != Rect2() && caret.l_dir != caret.t_dir) {
 							// Draw extra direction marker on top of split caret.
-							float d = (caret.l_dir == TextServer::DIRECTION_LTR) ? 0.5 : -3;
-							Rect2 trect = Rect2(caret.l_caret.position.x + d * caret_width, caret.l_caret.position.y + caret.l_caret.size.y - caret_width, 3 * caret_width, caret_width);
+							float d = (caret.l_dir == TextServer::DIRECTION_LTR) ? 0.5f : -3.0f;
+							Rect2 trect = Rect2(caret.l_caret.position.x + d * caret_width, caret.l_caret.position.y + caret.l_caret.size.y - caret_width, static_cast<real_t>(3 * caret_width), static_cast<real_t>(caret_width));
 							trect.position += ofs;
 							RenderingServer::get_singleton()->canvas_item_add_rect(ci, trect, caret_color);
 
-							d = (caret.t_dir == TextServer::DIRECTION_LTR) ? 0.5 : -3;
-							trect = Rect2(caret.t_caret.position.x + d * caret_width, caret.t_caret.position.y, 3 * caret_width, caret_width);
+							d = (caret.t_dir == TextServer::DIRECTION_LTR) ? 0.5f : -3.0f;
+							trect = Rect2(caret.t_caret.position.x + d * caret_width, caret.t_caret.position.y, static_cast<real_t>(3 * caret_width), static_cast<real_t>(caret_width));
 							trect.position += ofs;
 							RenderingServer::get_singleton()->canvas_item_add_rect(ci, trect, caret_color);
 						}
 
 						caret.l_caret.position += ofs;
-						caret.l_caret.size.x = caret_width;
+						caret.l_caret.size.x = static_cast<real_t>(caret_width);
 						RenderingServer::get_singleton()->canvas_item_add_rect(ci, caret.l_caret, caret_color);
 
 						caret.t_caret.position += ofs;
-						caret.t_caret.size.x = caret_width;
+						caret.t_caret.size.x = static_cast<real_t>(caret_width);
 
 						RenderingServer::get_singleton()->canvas_item_add_rect(ci, caret.t_caret, caret_color);
 					}
@@ -1683,18 +1683,18 @@ void LineEdit::_notification(int p_what) {
 							}
 							if (rect.position.x < x_ofs) {
 								rect.size.x -= (x_ofs - rect.position.x);
-								rect.position.x = x_ofs;
+								rect.position.x = static_cast<real_t>(x_ofs);
 							} else if (rect.position.x + rect.size.x > ofs_max) {
 								rect.size.x = ofs_max - rect.position.x;
 							}
-							rect.size.y = caret_width;
+							rect.size.y = static_cast<real_t>(caret_width);
 							RenderingServer::get_singleton()->canvas_item_add_rect(ci, rect, caret_color);
 						}
 					}
 					{
 						// IME caret.
 						if (ime_selection.y > 0) {
-							Vector<Vector2> sel = TS->shaped_text_get_selection(text_rid, caret_column + ime_selection.x, caret_column + ime_selection.x + ime_selection.y);
+							Vector<Vector2> sel = TS->shaped_text_get_selection(text_rid, static_cast<int64_t>(caret_column + ime_selection.x), static_cast<int64_t>(caret_column + ime_selection.x + ime_selection.y));
 							for (int i = 0; i < sel.size(); i++) {
 								Rect2 rect = Rect2(sel[i].x + ofs.x, ofs.y, sel[i].y - sel[i].x, text_height);
 								if (rect.position.x + rect.size.x <= x_ofs || rect.position.x > ofs_max) {
@@ -1702,11 +1702,11 @@ void LineEdit::_notification(int p_what) {
 								}
 								if (rect.position.x < x_ofs) {
 									rect.size.x -= (x_ofs - rect.position.x);
-									rect.position.x = x_ofs;
+									rect.position.x = static_cast<real_t>(x_ofs);
 								} else if (rect.position.x + rect.size.x > ofs_max) {
 									rect.size.x = ofs_max - rect.position.x;
 								}
-								rect.size.y = caret_width * 3;
+								rect.size.y = static_cast<real_t>(caret_width * 3);
 								RenderingServer::get_singleton()->canvas_item_add_rect(ci, rect, caret_color);
 							}
 						}
@@ -1917,25 +1917,25 @@ void LineEdit::set_caret_at_pixel_pos(int p_x) {
 		case HORIZONTAL_ALIGNMENT_FILL:
 		case HORIZONTAL_ALIGNMENT_LEFT: {
 			if (rtl) {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), int(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width)));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width))));
 			} else {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			}
 		} break;
 		case HORIZONTAL_ALIGNMENT_CENTER: {
 			if (!Math::is_zero_approx(scroll_offset)) {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			} else {
-				int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+				int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 				int centered = int((get_size().width - total_margin - text_width)) / 2;
-				x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, centered);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, centered));
 			}
 		} break;
 		case HORIZONTAL_ALIGNMENT_RIGHT: {
 			if (rtl) {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			} else {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), int(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width)));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width))));
 			}
 		} break;
 	}
@@ -1947,28 +1947,28 @@ void LineEdit::set_caret_at_pixel_pos(int p_x) {
 		Point2 right_icon_size = _get_right_icon_size(r_icon);
 		if (alignment == HORIZONTAL_ALIGNMENT_CENTER) {
 			if (Math::is_zero_approx(scroll_offset)) {
-				int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+				int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 				int center = int(get_size().width - total_margin - text_width - right_icon_size.width) / 2;
-				x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, center);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, center));
 			}
 			if (rtl) {
-				x_ofs += right_icon_size.width;
+				x_ofs = static_cast<int>(x_ofs + right_icon_size.width);
 			}
 		} else {
 			if (rtl) {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs);
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs));
 			} else {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT)));
 			}
 		}
 	}
 
-	int ofs = std::ceil(TS->shaped_text_hit_test_position(text_rid, p_x - x_ofs - scroll_offset));
+	int ofs = static_cast<int>(std::ceil(TS->shaped_text_hit_test_position(text_rid, p_x - x_ofs - scroll_offset)));
 	if (ofs == -1) {
 		return;
 	}
 	if (!caret_mid_grapheme_enabled) {
-		ofs = TS->shaped_text_closest_character_pos(text_rid, ofs);
+		ofs = static_cast<int>(TS->shaped_text_closest_character_pos(text_rid, ofs));
 	}
 	set_caret_column(ofs);
 }
@@ -1983,25 +1983,25 @@ Vector2 LineEdit::get_caret_pixel_pos() {
 		case HORIZONTAL_ALIGNMENT_FILL:
 		case HORIZONTAL_ALIGNMENT_LEFT: {
 			if (rtl) {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), int(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width)));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width))));
 			} else {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			}
 		} break;
 		case HORIZONTAL_ALIGNMENT_CENTER: {
 			if (!Math::is_zero_approx(scroll_offset)) {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			} else {
-				int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+				int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 				int centered = int((get_size().width - total_margin - text_width)) / 2;
-				x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, centered);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, centered));
 			}
 		} break;
 		case HORIZONTAL_ALIGNMENT_RIGHT: {
 			if (rtl) {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			} else {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), int(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width)));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width))));
 			}
 		} break;
 	}
@@ -2013,18 +2013,18 @@ Vector2 LineEdit::get_caret_pixel_pos() {
 		Point2 right_icon_size = _get_right_icon_size(r_icon);
 		if (alignment == HORIZONTAL_ALIGNMENT_CENTER) {
 			if (Math::is_zero_approx(scroll_offset)) {
-				int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+				int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 				int center = int(get_size().width - total_margin - text_width - right_icon_size.width) / 2;
-				x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, center);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, center));
 			}
 			if (rtl) {
-				x_ofs += right_icon_size.width;
+				x_ofs = static_cast<int>(x_ofs + right_icon_size.width);
 			}
 		} else {
 			if (rtl) {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs);
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs));
 			} else {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT)));
 			}
 		}
 	}
@@ -2033,7 +2033,7 @@ Vector2 LineEdit::get_caret_pixel_pos() {
 	CaretInfo caret;
 	// Get position of the start of caret.
 	if (!ime_text.is_empty() && ime_selection.x != 0) {
-		caret = TS->shaped_text_get_carets(text_rid, caret_column + ime_selection.x);
+		caret = TS->shaped_text_get_carets(text_rid, static_cast<int64_t>(caret_column + ime_selection.x));
 	} else {
 		caret = TS->shaped_text_get_carets(text_rid, caret_column);
 	}
@@ -2047,7 +2047,7 @@ Vector2 LineEdit::get_caret_pixel_pos() {
 	// Get position of the end of caret.
 	if (!ime_text.is_empty()) {
 		if (ime_selection.y != 0) {
-			caret = TS->shaped_text_get_carets(text_rid, caret_column + ime_selection.x + ime_selection.y);
+			caret = TS->shaped_text_get_carets(text_rid, static_cast<int64_t>(caret_column + ime_selection.x + ime_selection.y));
 		} else {
 			caret = TS->shaped_text_get_carets(text_rid, caret_column + ime_text.size());
 		}
@@ -2364,30 +2364,30 @@ void LineEdit::set_caret_column(int p_column) {
 		case HORIZONTAL_ALIGNMENT_FILL:
 		case HORIZONTAL_ALIGNMENT_LEFT: {
 			if (rtl) {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), int(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width)));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width))));
 			} else {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			}
 		} break;
 		case HORIZONTAL_ALIGNMENT_CENTER: {
 			if (!Math::is_zero_approx(scroll_offset)) {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			} else {
-				int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+				int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 				int centered = int((get_size().width - total_margin - text_width)) / 2;
-				x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, centered);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, centered));
 			}
 		} break;
 		case HORIZONTAL_ALIGNMENT_RIGHT: {
 			if (rtl) {
-				x_ofs = style->get_margin(SIDE_LEFT);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT));
 			} else {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT), int(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width)));
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT) - (text_width))));
 			}
 		} break;
 	}
 
-	int ofs_max = get_size().width - style->get_margin(SIDE_RIGHT);
+	int ofs_max = static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT));
 	bool using_placeholder = text.is_empty() && ime_text.is_empty();
 	bool display_clear_icon = !using_placeholder && is_editable() && clear_button_enabled;
 	if (right_icon.is_valid() || display_clear_icon) {
@@ -2395,26 +2395,26 @@ void LineEdit::set_caret_column(int p_column) {
 		Point2 right_icon_size = _get_right_icon_size(r_icon);
 		if (alignment == HORIZONTAL_ALIGNMENT_CENTER) {
 			if (Math::is_zero_approx(scroll_offset)) {
-				int total_margin = style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT);
+				int total_margin = static_cast<int>(style->get_margin(SIDE_LEFT) + style->get_margin(SIDE_RIGHT));
 				int center = int(get_size().width - total_margin - text_width - right_icon_size.width) / 2;
-				x_ofs = style->get_margin(SIDE_LEFT) + MAX(0, center);
+				x_ofs = static_cast<int>(style->get_margin(SIDE_LEFT) + MAX(0, center));
 			}
 			if (rtl) {
-				x_ofs += right_icon_size.width;
+				x_ofs = static_cast<int>(x_ofs + right_icon_size.width);
 			}
 		} else {
 			if (rtl) {
-				x_ofs = MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs);
+				x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs));
 			} else {
 				if (rtl) {
-					x_ofs = MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs);
+					x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT) + right_icon_size.width, x_ofs));
 				} else {
-					x_ofs = MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT));
+					x_ofs = static_cast<int>(MAX(style->get_margin(SIDE_LEFT), x_ofs - right_icon_size.width - style->get_margin(SIDE_RIGHT)));
 				}
 			}
 		}
 		if (!rtl) {
-			ofs_max -= right_icon_size.width;
+			ofs_max = static_cast<int>(ofs_max - right_icon_size.width);
 		}
 	}
 
@@ -2447,7 +2447,7 @@ int LineEdit::get_next_composite_character_column(int p_column) const {
 	if (p_column == text.length()) {
 		return p_column;
 	} else {
-		return TS->shaped_text_next_character_pos(text_rid, p_column);
+		return static_cast<int>(TS->shaped_text_next_character_pos(text_rid, p_column));
 	}
 }
 
@@ -2456,7 +2456,7 @@ int LineEdit::get_previous_composite_character_column(int p_column) const {
 	if (p_column == 0) {
 		return 0;
 	} else {
-		return TS->shaped_text_prev_character_pos(text_rid, p_column);
+		return static_cast<int>(TS->shaped_text_prev_character_pos(text_rid, p_column));
 	}
 }
 
@@ -2532,14 +2532,14 @@ Size2 LineEdit::get_minimum_size() const {
 		if (icon_expand_mode != LineEdit::EXPAND_MODE_FIT_TO_LINE_EDIT) {
 			min_size.height = MAX(min_size.height, right_icon_size.height);
 		}
-		icon_max_width = right_icon_size.width;
+		icon_max_width = static_cast<int>(right_icon_size.width);
 	}
 	if (clear_button_enabled) {
 		Point2 right_icon_size = _get_right_icon_size(theme_cache.clear_icon);
 		if (icon_expand_mode != LineEdit::EXPAND_MODE_FIT_TO_LINE_EDIT) {
 			min_size.height = MAX(min_size.height, right_icon_size.height);
 		}
-		icon_max_width = MAX(icon_max_width, right_icon_size.width);
+		icon_max_width = static_cast<int>(MAX(icon_max_width, right_icon_size.width));
 	}
 	min_size.width += icon_max_width;
 
@@ -3204,13 +3204,13 @@ void LineEdit::_shape() {
 void LineEdit::_fit_to_width() {
 	if (alignment == HORIZONTAL_ALIGNMENT_FILL) {
 		Ref<StyleBox> style = theme_cache.normal;
-		int t_width = get_size().width - style->get_margin(SIDE_RIGHT) - style->get_margin(SIDE_LEFT);
+		int t_width = static_cast<int>(get_size().width - style->get_margin(SIDE_RIGHT) - style->get_margin(SIDE_LEFT));
 		bool using_placeholder = text.is_empty() && ime_text.is_empty();
 		bool display_clear_icon = !using_placeholder && is_editable() && clear_button_enabled;
 		if (right_icon.is_valid() || display_clear_icon) {
 			Ref<Texture2D> r_icon = display_clear_icon ? theme_cache.clear_icon : right_icon;
 			Point2 right_icon_size = _get_right_icon_size(r_icon);
-			t_width -= right_icon_size.width;
+			t_width = static_cast<int>(t_width - right_icon_size.width);
 		}
 		TS->shaped_text_fit_to_width(text_rid, MAX(t_width, full_width));
 	}

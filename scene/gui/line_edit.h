@@ -197,7 +197,7 @@ private:
 	bool caret_blink_enabled = false;
 	bool caret_force_displayed = false;
 	bool draw_caret = true;
-	float caret_blink_interval = 0.65;
+	float caret_blink_interval = 0.65f;
 	double caret_blink_timer = 0.0;
 	bool caret_can_draw = false;
 
