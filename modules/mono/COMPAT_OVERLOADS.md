@@ -29,7 +29,9 @@ EGP 0.1.0 is unreleased, so these return and parameter types were widened withou
 
 ### Integer vector constructors reject out-of-range components
 
-`Vector2i(x, y)`, `Vector3i(x, y, z)`, `Vector4i(x, y, z, w)` and `Rect2i(x, y, width, height)` take script integers (`int64_t`) but store 32-bit components. Godot wraps an argument outside the `int32` range, so `Vector2i(4294967297, 0)` is `(1, 0)`. In EGP such an argument is an error and gives `0` for that component, through the script, validated and pointer (GDExtension, C#) construction paths alike, matching EGP's `Vector2`/`Vector3`/`Vector4` to integer vector conversions. Arguments in range give the same result as before.
+When a `Vector2i(x, y)`, `Vector3i(x, y, z)`, `Vector4i(x, y, z, w)` or `Rect2i(x, y, width, height)` is built through Variant construction, its arguments are Variant integers (`int64_t`), but the components are 32-bit. Godot wraps an argument outside the `int32` range, so `Vector2i(4294967297, 0)` is `(1, 0)`. In EGP such an argument is an error and gives `0` for that component. This covers every Variant construction path: `Variant::construct` (used by `Expression` and by GDExtension's `variant_construct`), validated construction, and the pointer constructors GDExtension gets from `variant_get_ptr_constructor`. It matches EGP's `Vector2`/`Vector3`/`Vector4` to integer vector conversions. Arguments in range give the same result as before.
+
+C# is not affected: its `Vector2I`, `Vector3I`, `Vector4I` and `Rect2I` are plain C# structs whose constructors take `int`, so out-of-range values never reach these engine constructors.
 
 ### Hidden properties that forward to deprecated members are obsolete
 
