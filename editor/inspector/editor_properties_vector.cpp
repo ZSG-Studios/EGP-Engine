@@ -46,7 +46,7 @@ void EditorPropertyVectorN::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyVectorN::_value_changed(double val, const String &p_name) {
+void EditorPropertyVectorN::_value_changed(double, const String &p_name) {
 	if (linked->is_pressed()) {
 		int changed_component = -1;
 		for (int i = 0; i < component_count; i++) {

@@ -41,7 +41,7 @@
 #include "scene/gui/label.h"
 #include "scene/gui/texture_rect.h"
 
-void EditorResourceTooltipPlugin::_thumbnail_ready(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, ObjectID p_trect_id) {
+void EditorResourceTooltipPlugin::_thumbnail_ready(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, ObjectID p_trect_id) {
 	TextureRect *tr = ObjectDB::get_instance<TextureRect>(p_trect_id);
 	if (tr) {
 		tr->set_texture(p_preview);

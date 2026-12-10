@@ -290,7 +290,7 @@ public:
 	virtual void set_keying(bool p_keying);
 	bool is_keying() const;
 
-	virtual bool is_colored(ColorationMode p_mode) { return false; }
+	virtual bool is_colored([[maybe_unused]] ColorationMode p_mode) { return false; }
 
 	int get_sub_inspector_color_level() { return sub_inspector_color_level; }
 

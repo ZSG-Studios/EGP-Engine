@@ -910,7 +910,7 @@ void EditorProperty::update_property() {
 void EditorProperty::update_properties_recursive() {
 }
 
-void EditorProperty::_set_read_only(bool p_read_only) {
+void EditorProperty::_set_read_only(bool) {
 }
 
 void EditorProperty::set_read_only(bool p_read_only) {
@@ -1327,7 +1327,7 @@ void EditorProperty::gui_input(const Ref<InputEvent> &p_event) {
 	}
 }
 
-void EditorProperty::_accessibility_action_click(const Variant &p_data) {
+void EditorProperty::_accessibility_action_click(const Variant &) {
 	select();
 	if (checkable) {
 		if (!checked && Object::cast_to<Control>(object) && property_path.begins_with("theme_override_")) {
@@ -1347,7 +1347,7 @@ void EditorProperty::_accessibility_action_click(const Variant &p_data) {
 	}
 }
 
-void EditorProperty::_accessibility_action_menu(const Variant &p_data) {
+void EditorProperty::_accessibility_action_menu(const Variant &) {
 	_update_popup();
 	menu->set_position(get_screen_position());
 	menu->reset_size();
@@ -1452,7 +1452,7 @@ bool EditorProperty::is_deferred_drag_mode_enabled() const {
 	return deferred_drag_mode;
 }
 
-Variant EditorProperty::get_drag_data(const Point2 &p_point) {
+Variant EditorProperty::get_drag_data(const Point2 &) {
 	if (property == StringName()) {
 		return Variant();
 	}
@@ -2026,7 +2026,7 @@ void EditorInspectorCategory::_notification(int p_what) {
 	}
 }
 
-void EditorInspectorCategory::_accessibility_action_menu(const Variant &p_data) {
+void EditorInspectorCategory::_accessibility_action_menu(const Variant &) {
 	_popup_context_menu(get_screen_position());
 }
 
@@ -2767,11 +2767,11 @@ VBoxContainer *EditorInspectorSection::get_vbox() {
 	return vbox;
 }
 
-void EditorInspectorSection::_accessibility_action_collapse(const Variant &p_data) {
+void EditorInspectorSection::_accessibility_action_collapse(const Variant &) {
 	fold();
 }
 
-void EditorInspectorSection::_accessibility_action_expand(const Variant &p_data) {
+void EditorInspectorSection::_accessibility_action_expand(const Variant &) {
 	unfold();
 }
 
@@ -3520,7 +3520,7 @@ void EditorInspectorArray::_new_size_spin_box_value_changed(float p_value) {
 	resize_dialog->get_ok_button()->set_disabled(int(p_value) == count);
 }
 
-void EditorInspectorArray::_new_size_spin_box_text_submitted(const String &p_text) {
+void EditorInspectorArray::_new_size_spin_box_text_submitted(const String &) {
 	_resize_dialog_confirmed();
 }
 
@@ -3667,7 +3667,7 @@ void EditorInspectorArray::_remove_item(int p_index) {
 	_move_element(p_index, -1);
 }
 
-Variant EditorInspectorArray::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant EditorInspectorArray::get_drag_data_fw(const Point2 &, Control *p_from) {
 	if (!movable) {
 		return Variant();
 	}
@@ -3680,7 +3680,7 @@ Variant EditorInspectorArray::get_drag_data_fw(const Point2 &p_point, Control *p
 	return dict;
 }
 
-void EditorInspectorArray::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void EditorInspectorArray::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) {
 	Dictionary dict = p_data;
 
 	int to_drop = dict["index"];
@@ -3691,7 +3691,7 @@ void EditorInspectorArray::drop_data_fw(const Point2 &p_point, const Variant &p_
 	_move_element(to_drop, begin_array_index + drop_position);
 }
 
-bool EditorInspectorArray::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool EditorInspectorArray::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *) const {
 	if (!movable || read_only) {
 		return false;
 	}
@@ -3714,7 +3714,7 @@ bool EditorInspectorArray::can_drop_data_fw(const Point2 &p_point, const Variant
 	return drop_array_index != moved_array_index && drop_array_index - 1 != moved_array_index;
 }
 
-void ArrayPanelContainer::_accessibility_action_menu(const Variant &p_data) {
+void ArrayPanelContainer::_accessibility_action_menu(const Variant &) {
 	EditorInspectorArray *el = Object::cast_to<EditorInspectorArray>(get_meta("element"));
 	if (el) {
 		int index = get_meta("index");
@@ -3801,7 +3801,7 @@ void EditorInspectorArray::_bind_methods() {
 	ADD_SIGNAL(MethodInfo("page_change_request"));
 }
 
-void EditorInspectorArray::setup_with_move_element_function(Object *p_object, const String &p_category, const String &p_label, const StringName &p_array_element_prefix, int p_page, const Color &p_bg_color, bool p_foldable, bool p_movable, bool p_is_const, bool p_numbered, int p_page_length, const String &p_add_item_text) {
+void EditorInspectorArray::setup_with_move_element_function(Object *p_object, const String &, const String &p_label, const StringName &p_array_element_prefix, int p_page, const Color &p_bg_color, bool p_foldable, bool p_movable, bool p_is_const, bool p_numbered, int p_page_length, const String &) {
 	count_property = "";
 	mode = MODE_USE_MOVE_ARRAY_ELEMENT_FUNCTION;
 	array_element_prefix = p_array_element_prefix;
@@ -3816,7 +3816,7 @@ void EditorInspectorArray::setup_with_move_element_function(Object *p_object, co
 	_setup();
 }
 
-void EditorInspectorArray::setup_with_count_property(Object *p_object, const String &p_category, const String &p_label, const StringName &p_count_property, const StringName &p_array_element_prefix, int p_page, const Color &p_bg_color, bool p_foldable, bool p_movable, bool p_is_const, bool p_numbered, int p_page_length, const String &p_add_item_text, const String &p_swap_method) {
+void EditorInspectorArray::setup_with_count_property(Object *p_object, const String &, const String &p_label, const StringName &p_count_property, const StringName &p_array_element_prefix, int p_page, const Color &p_bg_color, bool p_foldable, bool p_movable, bool p_is_const, bool p_numbered, int p_page_length, const String &p_add_item_text, const String &p_swap_method) {
 	count_property = p_count_property;
 	mode = MODE_USE_COUNT_PROPERTY;
 	array_element_prefix = p_array_element_prefix;
@@ -6079,7 +6079,7 @@ void EditorInspector::_property_selected(const String &p_path, int p_focusable) 
 	emit_signal(SNAME("property_selected"), p_path);
 }
 
-void EditorInspector::_object_id_selected(const String &p_path, ObjectID p_id) {
+void EditorInspector::_object_id_selected(const String &, ObjectID p_id) {
 	emit_signal(SNAME("object_id_selected"), p_id);
 }
 

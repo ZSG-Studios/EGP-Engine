@@ -183,7 +183,7 @@ void EditorResourcePicker::_update_resource() {
 	quick_load_button->set_visible(editable && edited_resource.is_null());
 }
 
-void EditorResourcePicker::_update_resource_preview(const String &p_path, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &p_small_preview, ObjectID p_obj) {
+void EditorResourcePicker::_update_resource_preview(const String &, const Ref<Texture2D> &p_preview, const Ref<Texture2D> &, ObjectID p_obj) {
 	if (edited_resource.is_null() || edited_resource->get_instance_id() != p_obj) {
 		return;
 	}
@@ -983,7 +983,7 @@ Ref<Resource> EditorResourcePicker::_get_dropped_resource(const Variant &p_data)
 	return Ref<Resource>();
 }
 
-Variant EditorResourcePicker::get_drag_data_fw(const Point2 &p_point, Control *p_from) {
+Variant EditorResourcePicker::get_drag_data_fw(const Point2 &, Control *p_from) {
 	if (edited_resource.is_valid()) {
 		Dictionary drag_data = EditorNode::get_singleton()->drag_resource(edited_resource, p_from);
 		drag_data["source_picker"] = get_instance_id();
@@ -993,11 +993,11 @@ Variant EditorResourcePicker::get_drag_data_fw(const Point2 &p_point, Control *p
 	return Variant();
 }
 
-bool EditorResourcePicker::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool EditorResourcePicker::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	return editable && _is_drop_valid(p_data);
 }
 
-void EditorResourcePicker::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void EditorResourcePicker::drop_data_fw(const Point2 &, const Variant &p_data, Control *) {
 	Ref<Resource> dropped_resource = _get_dropped_resource(p_data);
 	if (dropped_resource.is_valid()) {
 		_ensure_allowed_types();

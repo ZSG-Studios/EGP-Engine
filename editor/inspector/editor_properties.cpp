@@ -659,7 +659,7 @@ void EditorPropertyLocale::update_property() {
 	locale->set_tooltip_text(locale_code);
 }
 
-void EditorPropertyLocale::setup(const String &p_hint_text) {
+void EditorPropertyLocale::setup(const String &) {
 }
 
 void EditorPropertyLocale::_notification(int p_what) {
@@ -805,14 +805,14 @@ void EditorPropertyPath::_update_uid_icon() {
 	toggle_uid->set_button_icon(get_editor_theme_icon(display_uid ? SNAME("UID") : SNAME("NodePath")));
 }
 
-void EditorPropertyPath::_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void EditorPropertyPath::_drop_data_fw(const Point2 &, const Variant &p_data, Control *) {
 	const Dictionary drag_data = p_data;
 	const Vector<String> filesPaths = drag_data["files"];
 
 	_path_selected(filesPaths[0]);
 }
 
-bool EditorPropertyPath::_can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool EditorPropertyPath::_can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	const Dictionary drag_data = p_data;
 	const String type = drag_data.get("type", "");
 	if (folder) {
@@ -1093,7 +1093,7 @@ EditorPropertyFlags::EditorPropertyFlags() {
 
 ///////////////////// LAYERS /////////////////////////
 
-void EditorPropertyLayersGrid::_rename_pressed(int p_menu) {
+void EditorPropertyLayersGrid::_rename_pressed(int) {
 	// Show rename popup for active layer.
 	ERR_FAIL_INDEX(renamed_layer_index, names.size());
 	String name = names[renamed_layer_index];
@@ -2034,7 +2034,7 @@ void EditorPropertyRect2::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyRect2::_value_changed(double val, const String &p_name) {
+void EditorPropertyRect2::_value_changed(double, const String &p_name) {
 	Rect2 r2;
 	r2.position.x = spin[0]->get_value();
 	r2.position.y = spin[1]->get_value();
@@ -2130,7 +2130,7 @@ void EditorPropertyRect2i::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyRect2i::_value_changed(double val, const String &p_name) {
+void EditorPropertyRect2i::_value_changed(double, const String &p_name) {
 	Rect2i r2;
 	r2.position.x = spin[0]->get_value();
 	r2.position.y = spin[1]->get_value();
@@ -2224,7 +2224,7 @@ void EditorPropertyPlane::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyPlane::_value_changed(double val, const String &p_name) {
+void EditorPropertyPlane::_value_changed(double, const String &p_name) {
 	Plane p;
 	p.normal.x = spin[0]->get_value();
 	p.normal.y = spin[1]->get_value();
@@ -2328,7 +2328,7 @@ void EditorPropertyQuaternion::_edit_custom_value() {
 	update_property();
 }
 
-void EditorPropertyQuaternion::_custom_value_changed(double val) {
+void EditorPropertyQuaternion::_custom_value_changed(double) {
 	edit_euler.x = euler[0]->get_value();
 	edit_euler.y = euler[1]->get_value();
 	edit_euler.z = euler[2]->get_value();
@@ -2346,7 +2346,7 @@ void EditorPropertyQuaternion::_custom_value_changed(double val) {
 	_value_changed(-1, "");
 }
 
-void EditorPropertyQuaternion::_value_changed(double val, const String &p_name) {
+void EditorPropertyQuaternion::_value_changed(double, const String &p_name) {
 	Quaternion p;
 	p.x = spin[0]->get_value();
 	p.y = spin[1]->get_value();
@@ -2521,7 +2521,7 @@ void EditorPropertyAABB::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyAABB::_value_changed(double val, const String &p_name) {
+void EditorPropertyAABB::_value_changed(double, const String &p_name) {
 	AABB p;
 	p.position.x = spin[0]->get_value();
 	p.position.y = spin[1]->get_value();
@@ -2595,7 +2595,7 @@ void EditorPropertyTransform2D::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyTransform2D::_value_changed(double val, const String &p_name) {
+void EditorPropertyTransform2D::_value_changed(double, const String &p_name) {
 	Transform2D p;
 	p[0][0] = spin[0]->get_value();
 	p[1][0] = spin[1]->get_value();
@@ -2678,7 +2678,7 @@ void EditorPropertyBasis::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyBasis::_value_changed(double val, const String &p_name) {
+void EditorPropertyBasis::_value_changed(double, const String &p_name) {
 	Basis p;
 	p[0][0] = spin[0]->get_value();
 	p[0][1] = spin[1]->get_value();
@@ -2760,7 +2760,7 @@ void EditorPropertyTransform3D::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyTransform3D::_value_changed(double val, const String &p_name) {
+void EditorPropertyTransform3D::_value_changed(double, const String &p_name) {
 	Transform3D p;
 	p.basis[0][0] = spin[0]->get_value();
 	p.basis[0][1] = spin[1]->get_value();
@@ -2851,7 +2851,7 @@ void EditorPropertyProjection::_set_read_only(bool p_read_only) {
 	}
 }
 
-void EditorPropertyProjection::_value_changed(double val, const String &p_name) {
+void EditorPropertyProjection::_value_changed(double, const String &p_name) {
 	Projection p;
 	p.columns[0][0] = spin[0]->get_value();
 	p.columns[0][1] = spin[1]->get_value();
@@ -3202,11 +3202,11 @@ void EditorPropertyNodePath::_button_input(const Ref<InputEvent> &p_event) {
 	}
 }
 
-bool EditorPropertyNodePath::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool EditorPropertyNodePath::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	return !is_read_only() && is_drop_valid(p_data);
 }
 
-void EditorPropertyNodePath::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void EditorPropertyNodePath::drop_data_fw(const Point2 &, const Variant &p_data, Control *) {
 	ERR_FAIL_COND(!is_drop_valid(p_data));
 	Dictionary data_dict = p_data;
 	Array nodes = data_dict["nodes"];
@@ -3886,7 +3886,7 @@ EditorPropertyResource::EditorPropertyResource() {
 
 ////////////// DEFAULT PLUGIN //////////////////////
 
-bool EditorInspectorDefaultPlugin::can_handle(Object *p_object) {
+bool EditorInspectorDefaultPlugin::can_handle(Object *) {
 	return true; // Can handle everything.
 }
 

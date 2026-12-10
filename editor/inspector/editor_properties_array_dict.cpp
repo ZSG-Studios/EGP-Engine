@@ -271,7 +271,7 @@ void EditorPropertyArray::_update_slots_size() {
 	}
 }
 
-void EditorPropertyArray::_property_changed(const String &p_property, Variant p_value, const String &p_name, bool p_changing) {
+void EditorPropertyArray::_property_changed(const String &p_property, Variant p_value, const String &, bool p_changing) {
 	if (!p_property.begins_with("indices")) {
 		return;
 	}
@@ -322,7 +322,7 @@ void EditorPropertyArray::_object_id_selected(const StringName &p_property, Obje
 	emit_signal(SNAME("object_id_selected"), p_property, p_id);
 }
 
-void EditorPropertyArray::_resource_selected(const String &p_path, Ref<Resource> p_resource) {
+void EditorPropertyArray::_resource_selected(const String &, Ref<Resource> p_resource) {
 	emit_signal(SNAME("resource_selected"), get_edited_property(), p_resource);
 }
 
@@ -745,11 +745,11 @@ bool EditorPropertyArray::_is_drop_valid(const Dictionary &p_drag_data) const {
 	return false;
 }
 
-bool EditorPropertyArray::can_drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) const {
+bool EditorPropertyArray::can_drop_data_fw(const Point2 &, const Variant &p_data, Control *) const {
 	return _is_drop_valid(p_data);
 }
 
-void EditorPropertyArray::drop_data_fw(const Point2 &p_point, const Variant &p_data, Control *p_from) {
+void EditorPropertyArray::drop_data_fw(const Point2 &, const Variant &p_data, Control *) {
 	Dictionary drag_data = p_data;
 	const String drop_type = drag_data.get("type", "");
 	Variant array = object->get_array();
@@ -1063,7 +1063,7 @@ void EditorPropertyDictionary::initialize_dictionary(Variant &p_dictionary) {
 	}
 }
 
-void EditorPropertyDictionary::_property_changed(const String &p_property, Variant p_value, const String &p_name, bool p_changing) {
+void EditorPropertyDictionary::_property_changed(const String &p_property, Variant p_value, const String &, bool p_changing) {
 	if (p_value.get_type() == Variant::OBJECT && p_value.is_null()) {
 		p_value = Variant(); // `EditorResourcePicker` resets to `Ref<Resource>()`. See GH-82716.
 	}
@@ -1205,7 +1205,7 @@ void EditorPropertyDictionary::_change_type_menu(int p_index) {
 	}
 }
 
-void EditorPropertyDictionary::setup(PropertyHint p_hint, const String &p_hint_string) {
+void EditorPropertyDictionary::setup(PropertyHint, const String &p_hint_string) {
 	PackedStringArray types = p_hint_string.split(";", true, 1);
 	if (types.size() > 0 && !types[0].is_empty()) {
 		String key = types[0];
@@ -1561,7 +1561,7 @@ void EditorPropertyDictionary::_object_id_selected(const StringName &p_property,
 	emit_signal(SNAME("object_id_selected"), p_property, p_id);
 }
 
-void EditorPropertyDictionary::_resource_selected(const String &p_path, Ref<Resource> p_resource) {
+void EditorPropertyDictionary::_resource_selected(const String &, Ref<Resource> p_resource) {
 	emit_signal(SNAME("resource_selected"), get_edited_property(), p_resource);
 }
 
@@ -1639,7 +1639,7 @@ EditorPropertyDictionary::EditorPropertyDictionary() {
 
 ///////////////////// LOCALIZABLE STRING ///////////////////////////
 
-void EditorPropertyLocalizableString::_property_changed(const String &p_property, const Variant &p_value, const String &p_name, bool p_changing) {
+void EditorPropertyLocalizableString::_property_changed(const String &p_property, const Variant &p_value, const String &, bool) {
 	if (p_property.begins_with("indices")) {
 		int index = p_property.get_slicec('/', 1).to_int();
 
@@ -1666,7 +1666,7 @@ void EditorPropertyLocalizableString::_add_locale(const String &p_locale) {
 	update_property();
 }
 
-void EditorPropertyLocalizableString::_remove_item(Object *p_button, int p_index) {
+void EditorPropertyLocalizableString::_remove_item(Object *, int p_index) {
 	Dictionary dict = object->get_dict().duplicate();
 
 	Variant key = dict.get_key_at_index(p_index);

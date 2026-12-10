@@ -41,7 +41,7 @@
 #include "scene/gui/margin_container.h"
 #include "scene/gui/tree.h"
 
-void PropertySelector::_text_changed(const String &p_newtext) {
+void PropertySelector::_text_changed(const String &) {
 	_update_search();
 }
 
