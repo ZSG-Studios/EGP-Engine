@@ -30,7 +30,7 @@
 /* Internal Class Implementation                                        */
 /************************************************************************/
 
-void WebpLoader::run(unsigned tid)
+void WebpLoader::run(unsigned)
 {
     WebPDecoderConfig config;
     if (!WebPInitDecoderConfig(&config)) return;
@@ -66,7 +66,7 @@ WebpLoader::~WebpLoader()
     WebPFree(surface.buf8);
 }
 
-Result WebpLoader::open(const char* path, const LoaderOps& ops)
+Result WebpLoader::open(const char* path, const LoaderOps&)
 {
 #ifdef THORVG_FILE_IO_SUPPORT
     if (!(data = (unsigned char*)Loader::open(path, size))) return Result::InvalidArguments;

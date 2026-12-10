@@ -69,7 +69,7 @@ static uint8_t _feathering(int iru, int irv, int ar, int ab, int sw, int sh)
     return 255;
 }
 
-static bool _rasterMaskedPolygonImageSegment(TexmapCtx& ctx, int yStart, int yEnd, bool needAA)
+static bool _rasterMaskedPolygonImageSegment([[maybe_unused]] TexmapCtx& ctx, [[maybe_unused]] int yStart, [[maybe_unused]] int yEnd, [[maybe_unused]] bool needAA)
 {
     TVGERR("SW_ENGINE", "TODO: _rasterMaskedPolygonImageSegment()");
     return false;

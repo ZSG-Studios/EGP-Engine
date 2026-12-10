@@ -41,7 +41,7 @@
     }
 
 
-static bool _clipRect(RenderMethod* renderer, const Point* pts, const Matrix& m, RenderRegion& before)
+static bool _clipRect(RenderMethod*, const Point* pts, const Matrix& m, RenderRegion& before)
 {
     Point c[4];  //corners
     for (int i = 0; i < 4; ++i) {

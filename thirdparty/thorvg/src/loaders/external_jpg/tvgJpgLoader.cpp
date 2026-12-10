@@ -53,7 +53,7 @@ JpgLoader::~JpgLoader()
     tjFree(surface.buf8);
 }
 
-Result JpgLoader::open(const char* path, const LoaderOps& ops)
+Result JpgLoader::open(const char* path, const LoaderOps&)
 {
 #ifdef THORVG_FILE_IO_SUPPORT
     if (!(data = (unsigned char*)Loader::open(path, size))) return Result::InvalidArguments;

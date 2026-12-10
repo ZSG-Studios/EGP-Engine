@@ -189,7 +189,7 @@ struct SwImageTask : SwTask
         imageFree(image);
     }
 
-    bool clip(SwRle* target) override
+    bool clip(SwRle*) override
     {
         TVGERR("SW_ENGINE", "Image is used as ClipPath?");
         return true;

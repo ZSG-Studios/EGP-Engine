@@ -1044,7 +1044,7 @@ static void _handleStrokeLineJoinAttr(TVG_UNUSED SvgParserContext* ctx, SvgNode*
     node->style->stroke.join = _toLineJoin(value);
 }
 
-static void _handleStrokeMiterlimitAttr(SvgParserContext* ctx, SvgNode* node, const char* value)
+static void _handleStrokeMiterlimitAttr(SvgParserContext*, SvgNode* node, const char* value)
 {
     char* end = nullptr;
     const float miterlimit = toFloat(value, &end);
@@ -1575,7 +1575,7 @@ static SvgNode* _createNode(SvgNode* parent, SvgNodeType type)
     return node;
 }
 
-static SvgNode* _createDefsNode(TVG_UNUSED SvgParserContext* ctx, TVG_UNUSED SvgNode* parent, const char* buf, unsigned bufLength, TVG_UNUSED parseAttributes func)
+static SvgNode* _createDefsNode(TVG_UNUSED SvgParserContext* ctx, TVG_UNUSED SvgNode* parent, const char*, unsigned, TVG_UNUSED parseAttributes func)
 {
     if (ctx->def && ctx->doc->node.doc.defs) return ctx->def;
     ctx->def = ctx->doc->node.doc.defs = _createNode(nullptr, SvgNodeType::Defs);
@@ -3409,7 +3409,7 @@ static void _spliceTspanClose(SvgParserContext* ctx)
     ctx->parser->node = cur->parent;
 }
 
-static void _svgLoaderParserXmlClose(SvgParserContext* ctx, const char* content, unsigned int length)
+static void _svgLoaderParserXmlClose(SvgParserContext* ctx, const char* content, unsigned int)
 {
     char tagName[20] = "";
     auto sz = _svgLoaderParserXmlTagName(content, tagName, sizeof(tagName));
@@ -4021,7 +4021,7 @@ void SvgLoader::clear(bool all)
 }
 
 
-void SvgLoader::run(unsigned tid)
+void SvgLoader::run(unsigned)
 {
     if (!ctx.parser) return;
 

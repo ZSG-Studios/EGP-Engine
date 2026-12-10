@@ -228,7 +228,7 @@ struct RenderRegion : Region
         static constexpr const int PARTITIONING = 16;   //must be N*N
         bool support = true;
 
-        void init(uint32_t w, uint32_t h) {}
+        void init([[maybe_unused]] uint32_t w, [[maybe_unused]] uint32_t h) {}
         void commit() {}
         bool add(TVG_UNUSED const RenderRegion& bbox) { return true; }
         bool add(TVG_UNUSED const RenderRegion& prv, TVG_UNUSED const RenderRegion& cur) { return true; }

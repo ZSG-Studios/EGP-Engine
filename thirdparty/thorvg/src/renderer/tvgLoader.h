@@ -110,9 +110,9 @@ struct Loader
         return true;
     }
 
-    virtual Result open(const char* path, const LoaderOps& ops) { return Result::NonSupport; }
-    virtual Result open(const char* data, uint32_t size, const LoaderOps& ops) { return Result::NonSupport; }
-    virtual bool resize(Paint* paint, float w, float h) { return false; }
+    virtual Result open([[maybe_unused]] const char* path, [[maybe_unused]] const LoaderOps& ops) { return Result::NonSupport; }
+    virtual Result open([[maybe_unused]] const char* data, [[maybe_unused]] uint32_t size, [[maybe_unused]] const LoaderOps& ops) { return Result::NonSupport; }
+    virtual bool resize([[maybe_unused]] Paint* paint, [[maybe_unused]] float w, [[maybe_unused]] float h) { return false; }
     virtual bool sync() { return false; };  // finish immediately if any async update jobs, return true if something has been updated.
 
     virtual bool read()
@@ -163,8 +163,8 @@ struct ImageLoader : Loader
 
     ImageLoader(FileType type, bool playable = false) : Loader(type), playable(playable) {}
 
-    virtual const AccessorEntity* access(uint32_t id) { return nullptr; }
-    virtual void access(AccessorCallback& cb) {}
+    virtual const AccessorEntity* access([[maybe_unused]] uint32_t id) { return nullptr; }
+    virtual void access([[maybe_unused]] AccessorCallback& cb) {}
     virtual Paint* paint() { return nullptr; }
     virtual RenderSurface* bitmap() { return nullptr; }
 };

@@ -742,7 +742,7 @@ void strokeFree(SwStroke* stroke)
 }
 
 
-void strokeReset(SwStroke* stroke, const RenderShape* rshape, const Matrix& transform, SwMpool* mpool, unsigned tid)
+void strokeReset(SwStroke* stroke, const RenderShape* rshape, const Matrix&, SwMpool* mpool, unsigned tid)
 {
     stroke->width = rshape->strokeWidth() * 0.5f;
     stroke->cap = rshape->strokeCap();

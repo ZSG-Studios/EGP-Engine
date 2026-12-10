@@ -451,7 +451,7 @@ static Paint* _applyComposition(SvgParserContext& ctx, Paint* paint, const SvgNo
     return scene;
 }
 
-static Paint* _applyFilter(SvgParserContext& ctx, Paint* paint, const SvgNode* node, const Box& vBox, const string& svgPath)
+static Paint* _applyFilter(SvgParserContext& ctx, Paint* paint, const SvgNode* node, const Box&, const string&)
 {
     auto filterNode = node->style->filter.node;
     if (!filterNode || filterNode->child.count == 0) return paint;
@@ -657,7 +657,7 @@ static Paint* _shapeBuildHelper(SvgParserContext& ctx, SvgNode* node, const Box&
     return _applyProperty(ctx, node, shape, vBox, svgPath, false);
 }
 
-static bool _appendClipShape(SvgParserContext& ctx, SvgNode* node, Shape* shape, const Box& vBox, const string& svgPath, const Matrix* transform)
+static bool _appendClipShape(SvgParserContext&, SvgNode* node, Shape* shape, const Box&, const string&, const Matrix* transform)
 {
     uint32_t currentPtsCnt;
     shape->path(nullptr, nullptr, nullptr, &currentPtsCnt);

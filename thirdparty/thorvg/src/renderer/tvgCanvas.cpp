@@ -178,7 +178,7 @@ GlCanvas::~GlCanvas()
 }
 
 
-Result GlCanvas::target(void* display, void* surface, void* context, int32_t id, uint32_t w, uint32_t h, ColorSpace cs) noexcept
+Result GlCanvas::target([[maybe_unused]] void* display, [[maybe_unused]] void* surface, [[maybe_unused]] void* context, [[maybe_unused]] int32_t id, [[maybe_unused]] uint32_t w, [[maybe_unused]] uint32_t h, [[maybe_unused]] ColorSpace cs) noexcept
 {
 #ifdef THORVG_GL_ENGINE_SUPPORT
     if (pImpl->status == Status::Updating || pImpl->status == Status::Drawing) return Result::InsufficientCondition;
@@ -199,7 +199,7 @@ Result GlCanvas::target(void* display, void* surface, void* context, int32_t id,
 }
 
 
-GlCanvas* GlCanvas::gen(EngineOption op) noexcept
+GlCanvas* GlCanvas::gen([[maybe_unused]] EngineOption op) noexcept
 {
 #ifdef THORVG_GL_ENGINE_SUPPORT
     if (engineInit > 0) {
@@ -238,7 +238,7 @@ Result WgCanvas::target(void* device, void* instance, void* target, uint32_t w, 
     return WgCanvas::target({instance, nullptr, device}, target, w, h, cs, type);
 }
 
-Result WgCanvas::target(const Context& context, void* target, uint32_t w, uint32_t h, ColorSpace cs, int type) noexcept
+Result WgCanvas::target([[maybe_unused]] const Context& context, [[maybe_unused]] void* target, [[maybe_unused]] uint32_t w, [[maybe_unused]] uint32_t h, [[maybe_unused]] ColorSpace cs, [[maybe_unused]] int type) noexcept
 {
 #ifdef THORVG_WG_ENGINE_SUPPORT
     if (pImpl->status == Status::Updating || pImpl->status == Status::Drawing) return Result::InsufficientCondition;
@@ -258,7 +258,7 @@ Result WgCanvas::target(const Context& context, void* target, uint32_t w, uint32
     return Result::NonSupport;
 }
 
-WgCanvas* WgCanvas::gen(EngineOption op) noexcept
+WgCanvas* WgCanvas::gen([[maybe_unused]] EngineOption op) noexcept
 {
 #ifdef THORVG_WG_ENGINE_SUPPORT
     if (engineInit > 0) {

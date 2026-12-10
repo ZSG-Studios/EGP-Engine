@@ -363,7 +363,7 @@ static void _dropShadowFilter(uint32_t* dst, uint32_t* src, int stride, int w, i
     }
 }
 
-static void _shift(uint32_t** dst, uint32_t** src, int dstride, int sstride, int wmax, int hmax, const RenderRegion& bbox, SwPoint offset, SwSize& size)
+static void _shift(uint32_t** dst, uint32_t** src, int dstride, int sstride, int, int, const RenderRegion& bbox, SwPoint offset, SwSize& size)
 {
     size.w = bbox.xMax - bbox.xMin;
     size.h = bbox.yMax - bbox.yMin;

@@ -201,7 +201,7 @@ static inline Matrix operator*(const Matrix* lhs, const Matrix& rhs)
 }
 
 
-static inline void log(const Matrix& m)
+static inline void log([[maybe_unused]] const Matrix& m)
 {
     TVGLOG("COMMON", "Matrix: [%f %f %f] [%f %f %f] [%f %f %f]", m.e11, m.e12, m.e13, m.e21, m.e22, m.e23, m.e31, m.e32, m.e33);
 }

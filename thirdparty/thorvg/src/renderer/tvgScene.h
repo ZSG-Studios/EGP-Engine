@@ -78,7 +78,7 @@ struct SceneImpl : Scene
         return 1;
     }
 
-    bool skip(RenderUpdateFlag flag)
+    bool skip([[maybe_unused]] RenderUpdateFlag flag)
     {
         return false;
     }

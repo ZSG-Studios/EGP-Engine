@@ -105,12 +105,12 @@ static inline uint8_t _opMaskDifference(uint8_t s, uint8_t d, uint8_t a)
     return MULTIPLY(s, 255 - d) + MULTIPLY(d, a);
 }
 
-static inline uint8_t _opMaskLighten(uint8_t s, uint8_t d, uint8_t a)
+static inline uint8_t _opMaskLighten(uint8_t s, uint8_t d, uint8_t)
 {
     return (s > d) ? s : d;
 }
 
-static inline uint8_t _opMaskDarken(uint8_t s, uint8_t d, uint8_t a)
+static inline uint8_t _opMaskDarken(uint8_t s, uint8_t d, uint8_t)
 {
     return (s < d) ? s : d;
 }
@@ -536,7 +536,7 @@ static bool _rasterRle(SwSurface* surface, SwRle* rle, const RenderRegion& bbox,
     auto sx = (x) * itransform->e11 + itransform->e13 - 0.49f; \
     if (sx <= -0.5f || (uint32_t)(sx + 0.5f) >= image.w) continue; \
 
-static bool _rasterScaledMaskedImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion& bbox, uint8_t opacity)
+static bool _rasterScaledMaskedImage(SwSurface*, const SwImage&, const Matrix*, const RenderRegion&, uint8_t)
 {
     TVGERR("SW_ENGINE", "Not Supported Scaled Masked Image!");
     return false;
@@ -652,13 +652,13 @@ static bool _rasterScaledImage(SwSurface* surface, const SwImage& image, const M
     return true;
 }
 
-static bool _rasterScaledMaskedRleImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion& bbox, uint8_t opacity)
+static bool _rasterScaledMaskedRleImage([[maybe_unused]] SwSurface* surface, const SwImage&, const Matrix*, const RenderRegion&, uint8_t)
 {
     TVGERR("SW_ENGINE", "Not Supported Scaled Masked(%d) Rle Image", (int)surface->compositor->method);
     return false;
 }
 
-static bool _rasterScaledMattedRleImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion& bbox, uint8_t opacity)
+static bool _rasterScaledMattedRleImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion&, uint8_t opacity)
 {
     if (surface->channelSize == sizeof(uint8_t)) {
         TVGERR("SW_ENGINE", "Not supported grayscale scaled matted rle image!");
@@ -686,7 +686,7 @@ static bool _rasterScaledMattedRleImage(SwSurface* surface, const SwImage& image
     return true;
 }
 
-static bool _rasterScaledBlendingRleImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion& bbox, uint8_t opacity)
+static bool _rasterScaledBlendingRleImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion&, uint8_t opacity)
 {
     if (surface->channelSize == sizeof(uint8_t)) {
         TVGERR("SW_ENGINE", "Not supported grayscale scaled blending rle image!");
@@ -718,7 +718,7 @@ static bool _rasterScaledBlendingRleImage(SwSurface* surface, const SwImage& ima
     return true;
 }
 
-static bool _rasterScaledRleImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion& bbox, uint8_t opacity)
+static bool _rasterScaledRleImage(SwSurface* surface, const SwImage& image, const Matrix* itransform, const RenderRegion&, uint8_t opacity)
 {
     auto scaleMethod = _scaleMethod(image);
     auto sampleSize = _sampleSize(image.scale);
@@ -837,7 +837,7 @@ static bool _rasterDirectRleImage(SwSurface* surface, const SwImage& image, cons
 }
 
 
-static bool _rasterDirectMaskedRleImage(SwSurface* surface, const SwImage& image, const RenderRegion& bbox, uint8_t opacity)
+static bool _rasterDirectMaskedRleImage([[maybe_unused]] SwSurface* surface, const SwImage&, const RenderRegion&, uint8_t)
 {
     TVGERR("SW_ENGINE", "Not Supported Direct Masked(%d) Rle Image", (int)surface->compositor->method);
     return false;
@@ -847,7 +847,7 @@ static bool _rasterDirectMaskedRleImage(SwSurface* surface, const SwImage& image
 /* Direct Image                                                         */
 /************************************************************************/
 
-static bool _rasterDirectMaskedImage(SwSurface* surface, const SwImage& image, const RenderRegion& bbox, int32_t w, int32_t h, uint8_t opacity)
+static bool _rasterDirectMaskedImage(SwSurface*, const SwImage&, const RenderRegion&, int32_t, int32_t, uint8_t)
 {
     TVGERR("SW_ENGINE", "Not Supported: Direct Masked Image");
     return false;
