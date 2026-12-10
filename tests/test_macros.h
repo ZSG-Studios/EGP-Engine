@@ -86,7 +86,8 @@
 #define EGP_REQUIRE_OR_RETURN_RECORD(m_ok, m_condition_text, m_message) \
 	do { \
 		INFO("Condition: " m_condition_text); \
-		REQUIRE_MESSAGE(m_ok, m_message); \
+		/* Parenthesised: doctest streams the message as `builder * message`, so "text" + string would bind wrongly. */ \
+		REQUIRE_MESSAGE(m_ok, (m_message)); \
 	} while (false)
 
 #define REQUIRE_OR_RETURN(m_condition, m_message) \
