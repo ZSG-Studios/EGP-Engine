@@ -48,8 +48,6 @@
 
 #include "core/templates/safe_refcount.h"
 
-#include <new> // IWYU pragma: keep // For hardware interference size.
-
 #ifdef MINGW_ENABLED
 #define MINGW_STDTHREAD_REDUNDANCY_WARNING
 #include <thirdparty/mingw-std-threads/mingw.thread.h>

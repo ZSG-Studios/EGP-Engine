@@ -220,11 +220,6 @@ Vector2::operator String() const {
 	return "(" + String::num_real(x, true) + ", " + String::num_real(y, true) + ")";
 }
 
-static int32_t _component_to_int32(real_t p_value) {
-	// Truncates toward zero like the implicit conversion did; NaN and values outside int32_t are an error.
-	return Math::truncate_to_int32(p_value);
-}
-
 Vector2::operator Vector2i() const {
-	return Vector2i(_component_to_int32(x), _component_to_int32(y));
+	return Vector2i(Math::truncate_to_int32(x), Math::truncate_to_int32(y));
 }

@@ -550,7 +550,6 @@ CowData<T>::CowData(Span<T> p_span) {
 	*_get_size() = p_span.size();
 }
 
-
 // Zero-constructing CowData initializes _ptr to nullptr (and thus empty).
 template <typename T>
 struct is_zero_constructible<CowData<T>> : std::true_type {};

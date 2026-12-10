@@ -230,11 +230,6 @@ Vector4::operator String() const {
 
 static_assert(sizeof(Vector4) == 4 * sizeof(real_t));
 
-static int32_t _component_to_int32(real_t p_value) {
-	// Truncates toward zero like the implicit conversion did; NaN and values outside int32_t are an error.
-	return Math::truncate_to_int32(p_value);
-}
-
 Vector4::operator Vector4i() const {
-	return Vector4i(_component_to_int32(x), _component_to_int32(y), _component_to_int32(z), _component_to_int32(w));
+	return Vector4i(Math::truncate_to_int32(x), Math::truncate_to_int32(y), Math::truncate_to_int32(z), Math::truncate_to_int32(w));
 }
