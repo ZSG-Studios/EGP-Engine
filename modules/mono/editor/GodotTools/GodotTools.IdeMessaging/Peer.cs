@@ -14,23 +14,28 @@ namespace GodotTools.IdeMessaging
 {
     public sealed class Peer : IDisposable
     {
+        // The protocol version is this assembly's version. typeof(Peer).Assembly is never null; an
+        // assembly without a version cannot speak the protocol, so that fails at type initialization.
+        private static readonly Version AssemblyVersion = typeof(Peer).Assembly.GetName().Version
+            ?? throw new InvalidOperationException("The GodotTools.IdeMessaging assembly has no version; it defines the IDE protocol version.");
+
         /// <summary>
         /// Major version.
         /// There is no forward nor backward compatibility between different major versions.
         /// Connection is refused if client and server have different major versions.
         /// </summary>
-        public static readonly int ProtocolVersionMajor = Assembly.GetAssembly(typeof(Peer)).GetName().Version.Major;
+        public static readonly int ProtocolVersionMajor = AssemblyVersion.Major;
 
         /// <summary>
         /// Minor version, which clients must be backward compatible with.
         /// Connection is refused if the client's minor version is lower than the server's.
         /// </summary>
-        public static readonly int ProtocolVersionMinor = Assembly.GetAssembly(typeof(Peer)).GetName().Version.Minor;
+        public static readonly int ProtocolVersionMinor = AssemblyVersion.Minor;
 
         /// <summary>
         /// Revision, which doesn't affect compatibility.
         /// </summary>
-        public static readonly int ProtocolVersionRevision = Assembly.GetAssembly(typeof(Peer)).GetName().Version.Revision;
+        public static readonly int ProtocolVersionRevision = AssemblyVersion.Revision;
 
         public const string ClientHandshakeName = "GodotIdeClient";
         public const string ServerHandshakeName = "GodotIdeServer";
