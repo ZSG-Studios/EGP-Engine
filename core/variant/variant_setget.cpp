@@ -564,6 +564,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 			if (p_value->get_type() != GetTypeInfo<m_elem_type>::VARIANT_TYPE) { \
 				*r_oob = false; \
 				*r_valid = false; \
+				return; \
 			} \
 			if (p_index < 0 || p_index >= m_max) { \
 				*r_oob = true; \
@@ -620,6 +621,7 @@ Variant Variant::get_named(const StringName &p_member, bool &r_valid) const {
 			if (p_value->get_type() != GetTypeInfo<m_elem_type>::VARIANT_TYPE) { \
 				*r_oob = false; \
 				*r_valid = false; \
+				return; \
 			} \
 			if (p_index < 0 || p_index >= m_max) { \
 				*r_oob = true; \
