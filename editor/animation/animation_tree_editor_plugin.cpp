@@ -63,7 +63,9 @@ void AnimationTreeEditor::_meta_clicked(Variant p_meta) {
 	if (raw_info_str.contains("::")) {
 		const String input_index_str = raw_info_str.get_slice("::", 1);
 		ERR_FAIL_COND(!input_index_str.is_valid_int());
-		input_index = input_index_str.to_int();
+		const int64_t input_index_value = input_index_str.to_int();
+		ERR_FAIL_COND(input_index_value < INT32_MIN || input_index_value > INT32_MAX);
+		input_index = static_cast<int>(input_index_value);
 	}
 
 	AnimationTree *anim_tree = AnimationTreeEditor::get_singleton()->get_animation_tree();

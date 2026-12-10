@@ -228,7 +228,7 @@ bool AnimationTrackKeyEdit::_set(const StringName &p_name, const Variant &p_valu
 				change_notify_deserved = true;
 			} else if (name.begins_with("args/")) {
 				Vector<Variant> args = d_old["args"];
-				int idx = name.get_slicec('/', 1).to_int();
+				int64_t idx = name.get_slicec('/', 1).to_int();
 				ERR_FAIL_INDEX_V(idx, args.size(), false);
 
 				String what = name.get_slicec('/', 2);
@@ -485,7 +485,7 @@ bool AnimationTrackKeyEdit::_get(const StringName &p_name, Variant &r_ret) const
 			}
 
 			if (name.begins_with("args/")) {
-				int idx = name.get_slicec('/', 1).to_int();
+				int64_t idx = name.get_slicec('/', 1).to_int();
 				ERR_FAIL_INDEX_V(idx, args.size(), false);
 
 				String what = name.get_slicec('/', 2);
@@ -838,7 +838,7 @@ bool AnimationMultiTrackKeyEdit::_set(const StringName &p_name, const Variant &p
 						change_notify_deserved = true;
 					} else if (name.begins_with("args/")) {
 						Vector<Variant> args = d_old["args"];
-						int idx = name.get_slicec('/', 1).to_int();
+						int64_t idx = name.get_slicec('/', 1).to_int();
 						ERR_FAIL_INDEX_V(idx, args.size(), false);
 
 						String what = name.get_slicec('/', 2);
@@ -1058,7 +1058,7 @@ bool AnimationMultiTrackKeyEdit::_get(const StringName &p_name, Variant &r_ret) 
 					}
 
 					if (name.begins_with("args/")) {
-						int idx = name.get_slicec('/', 1).to_int();
+						int64_t idx = name.get_slicec('/', 1).to_int();
 						ERR_FAIL_INDEX_V(idx, args.size(), false);
 
 						String what = name.get_slicec('/', 2);
@@ -1290,7 +1290,7 @@ void AnimationTimelineEdit::_zoom_changed(double) {
 	double zoom_pivot = 0; // Point on timeline to stay fixed.
 	double zoom_pivot_delta = 0; // Delta seconds from left-most point on timeline to zoom pivot.
 
-	int timeline_width_pixels = get_size().width - get_buttons_width() - get_name_limit();
+	int timeline_width_pixels = static_cast<int>(get_size().width - get_buttons_width() - get_name_limit());
 	double timeline_width_seconds = timeline_width_pixels / last_zoom_scale; // Length (in seconds) of visible part of timeline before zoom.
 	double updated_timeline_width_seconds = timeline_width_pixels / get_zoom_scale(); // Length after zoom.
 	double updated_timeline_half_width = updated_timeline_width_seconds / 2.0;
@@ -1349,12 +1349,12 @@ float AnimationTimelineEdit::get_zoom_scale() const {
 }
 
 float AnimationTimelineEdit::_get_zoom_scale(double p_zoom_value) const {
-	float zv = zoom->get_max() - p_zoom_value;
+	float zv = static_cast<float>(zoom->get_max() - p_zoom_value);
 	if (zv < 1) {
-		zv = 1.0 - zv;
+		zv = static_cast<float>(1.0 - zv);
 		return Math::pow(1.0f + zv, 8.0f) * 100;
 	} else {
-		return 1.0 / Math::pow(zv, 8.0f) * 100;
+		return static_cast<float>(1.0 / Math::pow(zv, 8.0f) * 100);
 	}
 }
 
@@ -1445,10 +1445,10 @@ int AnimationTimelineEdit::get_buttons_width() const {
 int AnimationTimelineEdit::get_name_limit() const {
 	Ref<Texture2D> hsize_icon = get_editor_theme_icon(SNAME("Hsize"));
 
-	int filter_track_width = filter_track->is_visible() ? filter_track->get_custom_minimum_size().width : 0;
-	int limit = MAX(name_limit, add_track->get_minimum_size().width + hsize_icon->get_width() + filter_track_width + 16 * EDSCALE);
+	int filter_track_width = filter_track->is_visible() ? static_cast<int>(filter_track->get_custom_minimum_size().width) : 0;
+	int limit = static_cast<int>(MAX(name_limit, add_track->get_minimum_size().width + hsize_icon->get_width() + filter_track_width + 16 * EDSCALE));
 
-	limit = MIN(limit, get_size().width - get_buttons_width() - 1);
+	limit = static_cast<int>(MIN(limit, get_size().width - get_buttons_width() - 1));
 
 	return limit;
 }
@@ -1489,7 +1489,7 @@ void AnimationTimelineEdit::_notification(int p_what) {
 
 		case NOTIFICATION_RESIZED: {
 			len_hb->set_position(Vector2(get_size().width - get_buttons_width(), 0));
-			len_hb->set_size(Size2(get_buttons_width(), get_size().height));
+			len_hb->set_size(Size2(static_cast<real_t>(get_buttons_width()), get_size().height));
 			int hsize_icon_width = get_editor_theme_icon(SNAME("Hsize"))->get_width();
 			add_track_hb->set_size(Size2(name_limit - ((hsize_icon_width + 16) * EDSCALE), 0));
 		} break;
@@ -1518,31 +1518,31 @@ void AnimationTimelineEdit::_notification(int p_what) {
 			const int text_primary_margin = get_theme_constant(SNAME("text_primary_margin"), SNAME("AnimationTimelineEdit"));
 			const int text_secondary_margin = get_theme_constant(SNAME("text_secondary_margin"), SNAME("AnimationTimelineEdit"));
 
-			int zoomw = get_size().width - get_buttons_width() - get_name_limit();
+			int zoomw = static_cast<int>(get_size().width - get_buttons_width() - get_name_limit());
 			float scale = get_zoom_scale();
-			int h = get_size().height;
+			int h = static_cast<int>(get_size().height);
 
-			float l = animation->get_length();
+			float l = static_cast<float>(animation->get_length());
 			if (l <= 0) {
-				l = SECOND_DECIMAL; // Avoid crashor.
+				l = static_cast<float>(SECOND_DECIMAL); // Avoid crashor.
 			}
 
 			Ref<Texture2D> hsize_icon = get_editor_theme_icon(SNAME("Hsize"));
-			hsize_rect = Rect2(get_name_limit() - hsize_icon->get_width() - 8 * EDSCALE, (get_size().height - hsize_icon->get_height()) / 2, hsize_icon->get_width(), hsize_icon->get_height());
+			hsize_rect = Rect2(get_name_limit() - hsize_icon->get_width() - 8 * EDSCALE, (get_size().height - hsize_icon->get_height()) / 2, static_cast<real_t>(hsize_icon->get_width()), static_cast<real_t>(hsize_icon->get_height()));
 			draw_texture(hsize_icon, hsize_rect.position);
 
 			{
 				float time_min = 0;
-				float time_max = animation->get_length();
+				float time_max = static_cast<float>(animation->get_length());
 				for (int i = 0; i < animation->get_track_count(); i++) {
 					if (animation->track_get_key_count(i) > 0) {
-						float beg = animation->track_get_key_time(i, 0);
+						float beg = static_cast<float>(animation->track_get_key_time(i, 0));
 
 						if (beg < time_min) {
 							time_min = beg;
 						}
 
-						float end = animation->track_get_key_time(i, animation->track_get_key_count(i) - 1);
+						float end = static_cast<float>(animation->track_get_key_time(i, animation->track_get_key_count(i) - 1));
 
 						if (end > time_max) {
 							time_max = end;
@@ -1552,8 +1552,8 @@ void AnimationTimelineEdit::_notification(int p_what) {
 
 				PackedStringArray markers = animation->get_marker_names();
 				if (markers.size() > 0) {
-					float min_marker = animation->get_marker_time(markers[0]);
-					float max_marker = animation->get_marker_time(markers[markers.size() - 1]);
+					float min_marker = static_cast<float>(animation->get_marker_time(markers[0]));
+					float max_marker = static_cast<float>(animation->get_marker_time(markers[markers.size() - 1]));
 					if (min_marker < time_min) {
 						time_min = min_marker;
 					}
@@ -1562,7 +1562,7 @@ void AnimationTimelineEdit::_notification(int p_what) {
 					}
 				}
 
-				float extra = (zoomw / scale) * 0.5;
+				float extra = static_cast<float>((zoomw / scale) * 0.5);
 
 				time_max += extra;
 				set_min(time_min);
@@ -1583,10 +1583,10 @@ void AnimationTimelineEdit::_notification(int p_what) {
 				hscroll_on_zoom_buffer = -1.0;
 			}
 
-			int end_px = (l - get_value()) * scale;
-			int begin_px = -get_value() * scale;
+			int end_px = static_cast<int>((l - get_value()) * scale);
+			int begin_px = static_cast<int>(-get_value() * scale);
 
-			draw_style_box(stylebox_time_unavailable, Rect2(Point2(get_name_limit(), 0), Point2(zoomw - 1, h)));
+			draw_style_box(stylebox_time_unavailable, Rect2(Point2(static_cast<real_t>(get_name_limit()), 0), Point2(static_cast<real_t>(zoomw - 1), static_cast<real_t>(h))));
 
 			if (begin_px < zoomw && end_px > 0) {
 				if (begin_px < 0) {
@@ -1596,7 +1596,7 @@ void AnimationTimelineEdit::_notification(int p_what) {
 					end_px = zoomw;
 				}
 
-				draw_style_box(stylebox_time_available, Rect2(Point2(get_name_limit() + begin_px, 0), Point2(end_px - begin_px, h)));
+				draw_style_box(stylebox_time_available, Rect2(Point2(static_cast<real_t>(get_name_limit() + begin_px), 0), Point2(static_cast<real_t>(end_px - begin_px), static_cast<real_t>(h))));
 			}
 
 #define SC_ADJ 100
@@ -1612,14 +1612,14 @@ void AnimationTimelineEdit::_notification(int p_what) {
 				max_digit_width = MAX(digit_width, max_digit_width);
 			}
 			const int max_sc = int(Math::ceil(zoomw / scale));
-			const int max_sc_width = String::num(max_sc).length() * Math::ceil(max_digit_width);
+			const int max_sc_width = static_cast<int>(String::num(max_sc).length() * Math::ceil(max_digit_width));
 
 			const int min_margin = MAX(text_secondary_margin, text_primary_margin);
 
 			while (!step_found) {
 				int min = max_sc_width;
 				if (decimals > 0) {
-					min += Math::ceil(period_width + max_digit_width * decimals);
+					min = static_cast<int>(min + Math::ceil(period_width + max_digit_width * decimals));
 				}
 
 				min += (min_margin * 2);
@@ -1648,8 +1648,8 @@ void AnimationTimelineEdit::_notification(int p_what) {
 					int prev_frame_ofs = -10000000;
 
 					for (int i = 0; i < zoomw; i++) {
-						float pos = get_value() + double(i) / scale;
-						float prev = get_value() + (double(i) - 1.0) / scale;
+						float pos = static_cast<float>(get_value() + static_cast<double>(i) / scale);
+						float prev = static_cast<float>(get_value() + (static_cast<double>(i) - 1.0) / scale);
 
 						int frame = int(Math::floor(pos / step_size));
 						int prev_frame = int(Math::floor(prev / step_size));
@@ -1661,21 +1661,21 @@ void AnimationTimelineEdit::_notification(int p_what) {
 							int line_width = sub ? v_line_secondary_width : v_line_primary_width;
 							Color line_color = sub ? v_line_secondary_color : v_line_primary_color;
 
-							draw_line(Point2(get_name_limit() + i, 0 + line_margin), Point2(get_name_limit() + i, h - line_margin), line_color, line_width);
+							draw_line(Point2(static_cast<real_t>(get_name_limit() + i), static_cast<real_t>(0 + line_margin)), Point2(static_cast<real_t>(get_name_limit() + i), static_cast<real_t>(h - line_margin)), line_color, static_cast<real_t>(line_width));
 
 							int text_margin = sub ? text_secondary_margin : text_primary_margin;
 
-							draw_string(font, Point2(get_name_limit() + i + text_margin, (h - font->get_height(font_size)) / 2 + font->get_ascent(font_size)).floor(), itos(frame), HORIZONTAL_ALIGNMENT_LEFT, zoomw - i, font_size, sub ? font_secondary_color : font_primary_color);
+							draw_string(font, Point2(static_cast<real_t>(get_name_limit() + i + text_margin), (h - font->get_height(font_size)) / 2 + font->get_ascent(font_size)).floor(), itos(frame), HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(zoomw - i), font_size, sub ? font_secondary_color : font_primary_color);
 
-							prev_frame_ofs = i + font->get_string_size(itos(frame), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + text_margin;
+							prev_frame_ofs = static_cast<int>(i + font->get_string_size(itos(frame), HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x + text_margin);
 						}
 					}
 				}
 
 			} else {
 				for (int i = 0; i < zoomw; i++) {
-					float pos = get_value() + double(i) / scale;
-					float prev = get_value() + (double(i) - 1.0) / scale;
+					float pos = static_cast<float>(get_value() + static_cast<double>(i) / scale);
+					float prev = static_cast<float>(get_value() + (static_cast<double>(i) - 1.0) / scale);
 
 					int sc = int(Math::floor(pos * SC_ADJ));
 					int prev_sc = int(Math::floor(prev * SC_ADJ));
@@ -1688,19 +1688,19 @@ void AnimationTimelineEdit::_notification(int p_what) {
 						int line_width = sub ? v_line_secondary_width : v_line_primary_width;
 						Color line_color = sub ? v_line_secondary_color : v_line_primary_color;
 
-						draw_line(Point2(get_name_limit() + i, 0 + line_margin), Point2(get_name_limit() + i, h - line_margin), line_color, line_width);
+						draw_line(Point2(static_cast<real_t>(get_name_limit() + i), static_cast<real_t>(0 + line_margin)), Point2(static_cast<real_t>(get_name_limit() + i), static_cast<real_t>(h - line_margin)), line_color, static_cast<real_t>(line_width));
 
 						int text_margin = sub ? text_secondary_margin : text_primary_margin;
 
-						draw_string(font, Point2(get_name_limit() + i + text_margin, (h - font->get_height(font_size)) / 2 + font->get_ascent(font_size)).floor(), String::num((scd - (scd % step)) / double(SC_ADJ), decimals), HORIZONTAL_ALIGNMENT_LEFT, zoomw - i, font_size, sub ? font_secondary_color : font_primary_color);
+						draw_string(font, Point2(static_cast<real_t>(get_name_limit() + i + text_margin), (h - font->get_height(font_size)) / 2 + font->get_ascent(font_size)).floor(), String::num((scd - (scd % step)) / static_cast<double>(SC_ADJ), decimals), HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(zoomw - i), font_size, sub ? font_secondary_color : font_primary_color);
 					}
 				}
 			}
 
 			draw_line(Vector2(0, get_size().height), get_size(), h_line_color, Math::round(EDSCALE));
 
-			int px = get_name_limit() + end_px - timeline_resize_rect.size.width * 0.5;
-			timeline_resize_rect.position.x = px;
+			int px = static_cast<int>(get_name_limit() + end_px - timeline_resize_rect.size.width * 0.5);
+			timeline_resize_rect.position.x = static_cast<real_t>(px);
 			if (px >= get_name_limit() && px < zoomw + get_buttons_width()) {
 				draw_texture(get_editor_theme_icon(SNAME("TimelineHandle")), Point2(timeline_resize_rect.position.x, 0));
 			}
@@ -1761,14 +1761,14 @@ void AnimationTimelineEdit::auto_fit() {
 		return;
 	}
 
-	float anim_end = animation->get_length();
+	float anim_end = static_cast<float>(animation->get_length());
 	float anim_start = 0;
 
 	// Search for keyframe outside animation boundaries to include keyframes before animation start and after animation length.
 	int track_count = animation->get_track_count();
 	for (int track = 0; track < track_count; ++track) {
 		for (int i = 0; i < animation->track_get_key_count(track); i++) {
-			float key_time = animation->track_get_key_time(track, i);
+			float key_time = static_cast<float>(animation->track_get_key_time(track, i));
 			if (key_time > anim_end) {
 				anim_end = key_time;
 			}
@@ -1779,15 +1779,15 @@ void AnimationTimelineEdit::auto_fit() {
 	}
 
 	float anim_length = anim_end - anim_start;
-	int timeline_width_pixels = get_size().width - get_buttons_width() - get_name_limit();
+	int timeline_width_pixels = static_cast<int>(get_size().width - get_buttons_width() - get_name_limit());
 
 	// I want a little buffer at the end... (5% looks nice and we should keep some space for the bezier handles)
-	timeline_width_pixels *= 0.95;
+	timeline_width_pixels = static_cast<int>(timeline_width_pixels * 0.95);
 
 	// The technique is to reuse the _get_zoom_scale function directly to be sure that the auto_fit is always calculated
 	// the same way as the zoom slider. It's a little bit more calculation then doing the inverse of get_zoom_scale but
 	// it's really easier to understand and should always be accurate.
-	float new_zoom = zoom->get_max();
+	float new_zoom = static_cast<float>(zoom->get_max());
 	while (true) {
 		double test_zoom_scale = _get_zoom_scale(new_zoom);
 
@@ -1796,10 +1796,10 @@ void AnimationTimelineEdit::auto_fit() {
 			break;
 		}
 
-		new_zoom -= zoom->get_step();
+		new_zoom = static_cast<float>(new_zoom - zoom->get_step());
 
 		if (new_zoom <= zoom->get_min()) {
-			new_zoom = zoom->get_min();
+			new_zoom = static_cast<float>(zoom->get_min());
 			break;
 		}
 	}
@@ -1887,16 +1887,16 @@ void AnimationTimelineEdit::_play_position_draw() {
 	}
 
 	float scale = get_zoom_scale();
-	int px = (-get_value() + play_position_pos) * scale + get_name_limit();
+	int px = static_cast<int>((-get_value() + play_position_pos) * scale + get_name_limit());
 
 	if (px >= get_name_limit() && px < (play_position->get_size().width - get_buttons_width())) {
-		int h = editor->box_selection_container->get_global_position().y - get_global_position().y;
+		int h = static_cast<int>(editor->box_selection_container->get_global_position().y - get_global_position().y);
 		Color color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
 
-		play_position->draw_line(Point2(px, 0), Point2(px, h), color, Math::round(2 * EDSCALE));
+		play_position->draw_line(Point2(static_cast<real_t>(px), 0), Point2(static_cast<real_t>(px), static_cast<real_t>(h)), color, Math::round(2 * EDSCALE));
 		play_position->draw_texture(
 				get_editor_theme_icon(SNAME("TimelineIndicator")),
-				Point2(px - get_editor_theme_icon(SNAME("TimelineIndicator"))->get_width() * 0.5, 0),
+				Point2(static_cast<real_t>(px - get_editor_theme_icon(SNAME("TimelineIndicator"))->get_width() * 0.5), 0),
 				color);
 	}
 }
@@ -1930,19 +1930,19 @@ void AnimationTimelineEdit::gui_input(const Ref<InputEvent> &p_event) {
 			if (timeline_resize_rect.has_point(mb->get_position())) {
 				resizing_timeline = true;
 				timeline_resize_from = timeline_resize_rect.position.x + timeline_resize_rect.size.width / 2 - mb->get_position().x;
-				timeline_resize_at = animation->get_length();
+				timeline_resize_at = static_cast<float>(animation->get_length());
 			} else if (hsize_rect.has_point(mb->get_position())) {
 				dragging_hsize = true;
 				dragging_hsize_from = mb->get_position().x;
-				dragging_hsize_at = name_limit;
+				dragging_hsize_at = static_cast<float>(name_limit);
 			}
 		}
 
 		if (!resizing_timeline && !panner->is_panning() && mb->is_pressed() && mb->get_button_index() == MouseButton::LEFT &&
 				mb->get_position().x > get_name_limit() && mb->get_position().x < (get_size().width - get_buttons_width())) {
-			int x = mb->get_position().x - get_name_limit();
+			int x = static_cast<int>(mb->get_position().x - get_name_limit());
 
-			float ofs = x / get_zoom_scale() + get_value();
+			float ofs = static_cast<float>(x / get_zoom_scale() + get_value());
 			emit_signal(SNAME("timeline_changed"), ofs, mb->is_alt_pressed());
 			dragging_timeline = true;
 		}
@@ -1966,8 +1966,8 @@ void AnimationTimelineEdit::gui_input(const Ref<InputEvent> &p_event) {
 
 	if (mm.is_valid()) {
 		if (dragging_hsize) {
-			int ofs = mm->get_position().x - dragging_hsize_from;
-			name_limit = dragging_hsize_at + ofs;
+			int ofs = static_cast<int>(mm->get_position().x - dragging_hsize_from);
+			name_limit = static_cast<int>(dragging_hsize_at + ofs);
 			// Make sure name_limit is clamped to the range that UI allows.
 			name_limit = get_name_limit();
 			int hsize_icon_width = get_editor_theme_icon(SNAME("Hsize"))->get_width();
@@ -1976,12 +1976,12 @@ void AnimationTimelineEdit::gui_input(const Ref<InputEvent> &p_event) {
 			emit_signal(SNAME("name_limit_changed"));
 			play_position->queue_redraw();
 		} else if (resizing_timeline) {
-			int x = mm->get_position().x + timeline_resize_from - get_name_limit();
-			float ofs = x / get_zoom_scale() + get_value();
+			int x = static_cast<int>(mm->get_position().x + timeline_resize_from - get_name_limit());
+			float ofs = static_cast<float>(x / get_zoom_scale() + get_value());
 			animation->set_length(editor->snap_time(ofs));
 		} else if (dragging_timeline) {
-			int x = mm->get_position().x - get_name_limit();
-			float ofs = x / get_zoom_scale() + get_value();
+			int x = static_cast<int>(mm->get_position().x - get_name_limit());
+			float ofs = static_cast<float>(x / get_zoom_scale() + get_value());
 			emit_signal(SNAME("timeline_changed"), ofs, mm->is_alt_pressed());
 		}
 	}
@@ -2052,7 +2052,7 @@ void AnimationTimelineEdit::_bind_methods() {
 }
 
 AnimationTimelineEdit::AnimationTimelineEdit() {
-	name_limit = 150 * EDSCALE;
+	name_limit = static_cast<int>(150 * EDSCALE);
 
 	play_position = memnew(Control);
 	play_position->set_mouse_filter(MOUSE_FILTER_PASS);
@@ -2190,16 +2190,16 @@ void AnimationTrackEdit::_notification(int p_what) {
 				draw_style_box(stylebox_focus, Rect2(Point2(1 * EDSCALE, 0), get_size() - Size2(1 * EDSCALE, 0)));
 			}
 
-			int limit_end = get_size().width - timeline->get_buttons_width();
+			int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 
 			// Unavailable timeline.
 
 			{
-				int px = (animation->get_length() - timeline->get_value()) * timeline->get_zoom_scale() + timeline->get_name_limit();
+				int px = static_cast<int>((animation->get_length() - timeline->get_value()) * timeline->get_zoom_scale() + timeline->get_name_limit());
 				px = MAX(px, timeline->get_name_limit());
-				Rect2 rect = Rect2(px, 0, limit_end - px, get_size().height);
+				Rect2 rect = Rect2(static_cast<real_t>(px), 0, static_cast<real_t>(limit_end - px), get_size().height);
 				if (rect.size.width > 0) {
-					draw_rect(rect, Color(0, 0, 0, 0.2));
+					draw_rect(rect, Color(0, 0, 0, 0.2f));
 				}
 			}
 
@@ -2221,12 +2221,12 @@ void AnimationTrackEdit::_notification(int p_what) {
 
 				int ofs = in_group ? outer_margin : 0;
 
-				check_rect = Rect2(Point2(ofs, (get_size().height - check->get_height()) / 2).round(), check->get_size());
+				check_rect = Rect2(Point2(static_cast<real_t>(ofs), (get_size().height - check->get_height()) / 2).round(), check->get_size());
 				draw_texture(check, check_rect.position);
 				ofs += check->get_width() + h_separation;
 
 				Ref<Texture2D> key_type_icon = _get_key_type_icon();
-				draw_texture(key_type_icon, Point2(ofs, (get_size().height - key_type_icon->get_height()) / 2).round());
+				draw_texture(key_type_icon, Point2(static_cast<real_t>(ofs), (get_size().height - key_type_icon->get_height()) / 2).round());
 				ofs += key_type_icon->get_width() + h_separation;
 
 				NodePath anim_path = animation->track_get_path(track);
@@ -2258,18 +2258,18 @@ void AnimationTrackEdit::_notification(int p_what) {
 						font_size_to_use = source_font_size;
 					}
 
-					text_color.a *= 0.7;
+					text_color.a = static_cast<float>(text_color.a * 0.7);
 				} else if (node) {
 					Ref<Texture2D> icon = EditorNode::get_singleton()->get_object_icon(node);
-					const Vector2 icon_size = Vector2(1, 1) * get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor));
+					const Vector2 icon_size = Vector2(1, 1) * static_cast<real_t>(get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor)));
 
-					icon_rect = Rect2(Point2(ofs, (get_size().height - check->get_height()) / 2).round(), icon_size);
+					icon_rect = Rect2(Point2(static_cast<real_t>(ofs), (get_size().height - check->get_height()) / 2).round(), icon_size);
 					draw_texture_rect(icon, icon_rect);
 					icon_cache = icon;
 
 					text = String() + node->get_name() + ":" + anim_path.get_concatenated_subnames();
 					ofs += h_separation;
-					ofs += icon_size.x;
+					ofs = static_cast<int>(ofs + icon_size.x);
 
 				} else {
 					icon_cache = key_type_icon;
@@ -2279,13 +2279,13 @@ void AnimationTrackEdit::_notification(int p_what) {
 
 				path_cache = text;
 
-				path_rect = Rect2(ofs, 0, limit - ofs - h_separation, get_size().height);
+				path_rect = Rect2(static_cast<real_t>(ofs), 0, static_cast<real_t>(limit - ofs - h_separation), get_size().height);
 
-				Vector2 string_pos = Point2(ofs, (get_size().height - font_to_use->get_height(font_size_to_use)) / 2 + font_to_use->get_ascent(font_size_to_use));
+				Vector2 string_pos = Point2(static_cast<real_t>(ofs), (get_size().height - font_to_use->get_height(font_size_to_use)) / 2 + font_to_use->get_ascent(font_size_to_use));
 				string_pos = string_pos.floor();
-				draw_string(font_to_use, string_pos, text, HORIZONTAL_ALIGNMENT_LEFT, limit - ofs - h_separation, font_size_to_use, text_color);
+				draw_string(font_to_use, string_pos, text, HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(limit - ofs - h_separation), font_size_to_use, text_color);
 
-				draw_line(Point2(limit, 0), Point2(limit, get_size().height), h_line_color, Math::round(EDSCALE));
+				draw_line(Point2(static_cast<real_t>(limit), 0), Point2(static_cast<real_t>(limit), get_size().height), h_line_color, Math::round(EDSCALE));
 			}
 
 			// Marker sections.
@@ -2308,8 +2308,8 @@ void AnimationTrackEdit::_notification(int p_what) {
 					}
 
 					if (start_time < animation->get_length() && end_time >= 0) {
-						float start_ofs = MAX(0, start_time) - timeline->get_value();
-						float end_ofs = MIN(animation->get_length(), end_time) - timeline->get_value();
+						float start_ofs = static_cast<float>(MAX(0.0, start_time) - timeline->get_value());
+						float end_ofs = static_cast<float>(MIN(animation->get_length(), end_time) - timeline->get_value());
 						start_ofs = start_ofs * scale + limit;
 						end_ofs = end_ofs * scale + limit;
 						start_ofs = MAX(start_ofs, limit);
@@ -2318,7 +2318,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 						rect.set_position(Vector2(start_ofs, 0));
 						rect.set_size(Vector2(end_ofs - start_ofs, get_size().height));
 
-						draw_rect(rect, Color(1, 0.1, 0.1, 0.2));
+						draw_rect(rect, Color(1, 0.1f, 0.1f, 0.2f));
 					}
 				}
 			}
@@ -2334,11 +2334,11 @@ void AnimationTrackEdit::_notification(int p_what) {
 						time += editor->get_marker_moving_selection_offset();
 					}
 					if (time >= 0) {
-						float offset = time - timeline->get_value();
+						float offset = static_cast<float>(time - timeline->get_value());
 						offset = offset * scale + limit;
 						if (offset >= timeline->get_name_limit() && offset < limit_end) {
 							Color marker_color = animation->get_marker_color(marker);
-							marker_color.a = 0.2;
+							marker_color.a = 0.2f;
 							draw_line(Point2(offset, 0), Point2(offset, get_size().height), marker_color, Math::round(EDSCALE));
 						}
 					}
@@ -2357,7 +2357,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 				Vector<Pair<float, int>> sorted_keys;
 
 				for (int i = 0; i < animation->track_get_key_count(track); i++) {
-					float time_offset = animation->track_get_key_time(track, i) - timeline->get_value();
+					float time_offset = static_cast<float>(animation->track_get_key_time(track, i) - timeline->get_value());
 					if (editor->is_key_selected(track, i) && editor->is_moving_selection()) {
 						time_offset += editor->get_moving_selection_offset();
 					}
@@ -2379,7 +2379,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 						int next_original_index = sorted_keys[i + 1].second;
 
 						draw_key_link(original_index, next_original_index, scale, int(offset), int(offset_n), limit, limit_end);
-						draw_key(original_index, scale, int(offset), selected, limit, MIN(offset_n, limit_end));
+						draw_key(original_index, scale, static_cast<int>(offset), selected, limit, static_cast<int>(MIN(offset_n, limit_end)));
 					} else {
 						draw_key(original_index, scale, int(offset), selected, limit, limit_end);
 					}
@@ -2418,7 +2418,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 
 				const Ref<Texture2D> down_icon = get_theme_icon(SNAME("select_arrow"), SNAME("Tree"));
 
-				draw_line(Point2(ofs, 0), Point2(ofs, get_size().height), h_line_color, Math::round(EDSCALE));
+				draw_line(Point2(static_cast<real_t>(ofs), 0), Point2(static_cast<real_t>(ofs), get_size().height), h_line_color, Math::round(EDSCALE));
 
 				ofs += h_separation;
 				{
@@ -2434,7 +2434,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 
 					Ref<Texture2D> update_icon = cont_icon[update_mode];
 
-					update_mode_rect.position.x = ofs;
+					update_mode_rect.position.x = static_cast<real_t>(ofs);
 					update_mode_rect.position.y = Math::round((get_size().height - update_icon->get_height()) / 2);
 					update_mode_rect.size = update_icon->get_size();
 
@@ -2455,7 +2455,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 
 					if (!read_only) {
 						if (animation->track_get_type(track) == Animation::TYPE_VALUE || animation->track_get_type(track) == Animation::TYPE_AUDIO) {
-							draw_texture(down_icon, Vector2(ofs, (get_size().height - down_icon->get_height()) / 2).round());
+							draw_texture(down_icon, Vector2(static_cast<real_t>(ofs), (get_size().height - down_icon->get_height()) / 2).round());
 							update_mode_rect.size.x += down_icon->get_width();
 						} else if (animation->track_get_type(track) == Animation::TYPE_BEZIER) {
 							update_mode_rect.size.x += down_icon->get_width();
@@ -2468,7 +2468,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 					}
 
 					ofs += down_icon->get_width();
-					draw_line(Point2(ofs + h_separation * 0.5, 0), Point2(ofs + h_separation * 0.5, get_size().height), h_line_color, Math::round(EDSCALE));
+					draw_line(Point2(static_cast<real_t>(ofs + h_separation * 0.5), 0), Point2(static_cast<real_t>(ofs + h_separation * 0.5), get_size().height), h_line_color, Math::round(EDSCALE));
 					ofs += h_separation;
 				}
 
@@ -2479,7 +2479,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 
 					Ref<Texture2D> icon = interp_icon[ANIM_TO_INTERP_EDITOR[interp_mode]];
 
-					interp_mode_rect.position.x = ofs;
+					interp_mode_rect.position.x = static_cast<real_t>(ofs);
 					interp_mode_rect.position.y = Math::round((get_size().height - icon->get_height()) / 2);
 					interp_mode_rect.size = icon->get_size();
 
@@ -2494,14 +2494,14 @@ void AnimationTrackEdit::_notification(int p_what) {
 					interp_mode_rect.size.x += h_separation / 2;
 
 					if (!read_only && !animation->track_is_compressed(track) && (animation->track_get_type(track) == Animation::TYPE_VALUE || animation->track_get_type(track) == Animation::TYPE_BLEND_SHAPE || animation->track_get_type(track) == Animation::TYPE_POSITION_3D || animation->track_get_type(track) == Animation::TYPE_SCALE_3D || animation->track_get_type(track) == Animation::TYPE_ROTATION_3D)) {
-						draw_texture(down_icon, Vector2(ofs, (get_size().height - down_icon->get_height()) / 2).round());
+						draw_texture(down_icon, Vector2(static_cast<real_t>(ofs), (get_size().height - down_icon->get_height()) / 2).round());
 						interp_mode_rect.size.x += down_icon->get_width();
 					} else {
 						interp_mode_rect = Rect2();
 					}
 
 					ofs += down_icon->get_width();
-					draw_line(Point2(ofs + h_separation * 0.5, 0), Point2(ofs + h_separation * 0.5, get_size().height), h_line_color, Math::round(EDSCALE));
+					draw_line(Point2(static_cast<real_t>(ofs + h_separation * 0.5), 0), Point2(static_cast<real_t>(ofs + h_separation * 0.5), get_size().height), h_line_color, Math::round(EDSCALE));
 					ofs += h_separation;
 				}
 
@@ -2512,7 +2512,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 
 					Ref<Texture2D> icon = wrap_icon[loop_wrap ? 1 : 0];
 
-					loop_wrap_rect.position.x = ofs;
+					loop_wrap_rect.position.x = static_cast<real_t>(ofs);
 					loop_wrap_rect.position.y = Math::round((get_size().height - icon->get_height()) / 2);
 					loop_wrap_rect.size = icon->get_size();
 
@@ -2527,14 +2527,14 @@ void AnimationTrackEdit::_notification(int p_what) {
 					loop_wrap_rect.size.x += h_separation / 2;
 
 					if (!read_only && !animation->track_is_compressed(track) && (animation->track_get_type(track) == Animation::TYPE_VALUE || animation->track_get_type(track) == Animation::TYPE_BLEND_SHAPE || animation->track_get_type(track) == Animation::TYPE_POSITION_3D || animation->track_get_type(track) == Animation::TYPE_SCALE_3D || animation->track_get_type(track) == Animation::TYPE_ROTATION_3D)) {
-						draw_texture(down_icon, Vector2(ofs, (get_size().height - down_icon->get_height()) / 2).round());
+						draw_texture(down_icon, Vector2(static_cast<real_t>(ofs), (get_size().height - down_icon->get_height()) / 2).round());
 						loop_wrap_rect.size.x += down_icon->get_width();
 					} else {
 						loop_wrap_rect = Rect2();
 					}
 
 					ofs += down_icon->get_width();
-					draw_line(Point2(ofs + h_separation * 0.5, 0), Point2(ofs + h_separation * 0.5, get_size().height), h_line_color, Math::round(EDSCALE));
+					draw_line(Point2(static_cast<real_t>(ofs + h_separation * 0.5), 0), Point2(static_cast<real_t>(ofs + h_separation * 0.5), get_size().height), h_line_color, Math::round(EDSCALE));
 					ofs += h_separation;
 				}
 
@@ -2556,7 +2556,7 @@ void AnimationTrackEdit::_notification(int p_what) {
 			}
 
 			if (in_group) {
-				draw_line(Vector2(timeline->get_name_limit(), get_size().height), get_size(), h_line_color, Math::round(EDSCALE));
+				draw_line(Vector2(static_cast<real_t>(timeline->get_name_limit()), get_size().height), get_size(), h_line_color, Math::round(EDSCALE));
 			} else {
 				draw_line(Vector2(0, get_size().height), get_size(), h_line_color, Math::round(EDSCALE));
 			}
@@ -2599,10 +2599,10 @@ Rect2 AnimationTrackEdit::get_key_rect(int, float) {
 	if (animation.is_null()) {
 		return Rect2();
 	}
-	Rect2 rect = Rect2(-type_icon->get_width() / 2, 0, type_icon->get_width(), get_size().height);
+	Rect2 rect = Rect2(static_cast<real_t>(-type_icon->get_width() / 2), 0, static_cast<real_t>(type_icon->get_width()), get_size().height);
 
 	// Make it a big easier to click.
-	rect.position.x -= rect.size.x * 0.5;
+	rect.position.x = static_cast<real_t>(rect.position.x - rect.size.x * 0.5);
 	rect.size.x *= 2;
 	return rect;
 }
@@ -2631,7 +2631,7 @@ void AnimationTrackEdit::draw_key_link(int p_index_from, int p_index_to, float, 
 	int from_x = MAX(p_x, p_clip_left);
 	int to_x = MIN(p_next_x, p_clip_right);
 
-	draw_line(Point2(from_x + 1, get_size().height / 2), Point2(to_x, get_size().height / 2), color, Math::round(2 * EDSCALE));
+	draw_line(Point2(static_cast<real_t>(from_x + 1), get_size().height / 2), Point2(static_cast<real_t>(to_x), get_size().height / 2), color, Math::round(2 * EDSCALE));
 }
 
 void AnimationTrackEdit::draw_key(int p_index, float, int p_x, bool p_selected, int p_clip_left, int p_clip_right) {
@@ -2659,7 +2659,7 @@ void AnimationTrackEdit::draw_key(int p_index, float, int p_x, bool p_selected, 
 		}
 	}
 
-	Vector2 ofs(p_x - icon_to_draw->get_width() / 2, (get_size().height - icon_to_draw->get_height()) / 2);
+	Vector2 ofs(static_cast<real_t>(p_x - icon_to_draw->get_width() / 2), (get_size().height - icon_to_draw->get_height()) / 2);
 
 	if (animation->track_get_type(track) == Animation::TYPE_METHOD) {
 		bool use_monospace_font = EDITOR_GET("interface/theme/use_monospace_font_for_editor_symbols");
@@ -2696,7 +2696,7 @@ void AnimationTrackEdit::draw_key(int p_index, float, int p_x, bool p_selected, 
 		int limit = editor->is_function_name_pressed() ? 0 : MAX(0, p_clip_right - p_x - icon_to_draw->get_width() * 2);
 
 		if (limit > 0) {
-			draw_string(font, Vector2(p_x + icon_to_draw->get_width(), int(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, limit, font_size, color);
+			draw_string(font, Vector2(static_cast<real_t>(p_x + icon_to_draw->get_width()), static_cast<int>(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), text, HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(limit), font_size, color);
 		}
 	}
 
@@ -2712,7 +2712,7 @@ void AnimationTrackEdit::draw_key(int p_index, float, int p_x, bool p_selected, 
 // Helper.
 void AnimationTrackEdit::draw_rect_clipped(const Rect2 &p_rect, const Color &p_color, bool p_filled) {
 	int clip_left = timeline->get_name_limit();
-	int clip_right = get_size().width - timeline->get_buttons_width();
+	int clip_right = static_cast<int>(get_size().width - timeline->get_buttons_width());
 
 	if (p_rect.position.x > clip_right) {
 		return;
@@ -2720,7 +2720,7 @@ void AnimationTrackEdit::draw_rect_clipped(const Rect2 &p_rect, const Color &p_c
 	if (p_rect.position.x + p_rect.size.x < clip_left) {
 		return;
 	}
-	Rect2 clip = Rect2(clip_left, 0, clip_right - clip_left, get_size().height);
+	Rect2 clip = Rect2(static_cast<real_t>(clip_left), 0, static_cast<real_t>(clip_right - clip_left), get_size().height);
 	draw_rect(clip.intersection(p_rect), p_color, p_filled);
 }
 
@@ -2732,7 +2732,7 @@ void AnimationTrackEdit::draw_fg(int, int) {
 
 void AnimationTrackEdit::draw_texture_region_clipped(const Ref<Texture2D> &p_texture, const Rect2 &p_rect, const Rect2 &p_region) {
 	int clip_left = timeline->get_name_limit();
-	int clip_right = get_size().width - timeline->get_buttons_width();
+	int clip_right = static_cast<int>(get_size().width - timeline->get_buttons_width());
 
 	// Clip left and right.
 	if (clip_left > p_rect.position.x + p_rect.size.x) {
@@ -2746,8 +2746,8 @@ void AnimationTrackEdit::draw_texture_region_clipped(const Ref<Texture2D> &p_tex
 	Rect2 region = p_region;
 
 	if (clip_left > rect.position.x) {
-		int rect_pixels = (clip_left - rect.position.x);
-		int region_pixels = rect_pixels * region.size.x / rect.size.x;
+		int rect_pixels = static_cast<int>(clip_left - rect.position.x);
+		int region_pixels = static_cast<int>(rect_pixels * region.size.x / rect.size.x);
 
 		rect.position.x += rect_pixels;
 		rect.size.x -= rect_pixels;
@@ -2757,8 +2757,8 @@ void AnimationTrackEdit::draw_texture_region_clipped(const Ref<Texture2D> &p_tex
 	}
 
 	if (clip_right < rect.position.x + rect.size.x) {
-		int rect_pixels = rect.position.x + rect.size.x - clip_right;
-		int region_pixels = rect_pixels * region.size.x / rect.size.x;
+		int rect_pixels = static_cast<int>(rect.position.x + rect.size.x - clip_right);
+		int region_pixels = static_cast<int>(rect_pixels * region.size.x / rect.size.x);
 
 		rect.size.x -= rect_pixels;
 		region.size.x -= region_pixels;
@@ -2799,10 +2799,10 @@ Size2 AnimationTrackEdit::get_minimum_size() const {
 	const int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 	const int separation = get_theme_constant(SNAME("v_separation"), SNAME("ItemList"));
 
-	int max_h = MAX(texture->get_height(), font->get_height(font_size));
+	int max_h = MAX(texture->get_height(), static_cast<int>(font->get_height(font_size)));
 	max_h = MAX(max_h, get_key_height());
 
-	return Vector2(1, max_h + separation);
+	return Vector2(1, static_cast<real_t>(max_h + separation));
 }
 
 void AnimationTrackEdit::set_timeline(AnimationTimelineEdit *p_timeline) {
@@ -2822,13 +2822,13 @@ void AnimationTrackEdit::_play_position_draw() {
 	}
 
 	float scale = timeline->get_zoom_scale();
-	int h = get_size().height;
+	int h = static_cast<int>(get_size().height);
 
-	int px = (-timeline->get_value() + play_position_pos) * scale + timeline->get_name_limit();
+	int px = static_cast<int>((-timeline->get_value() + play_position_pos) * scale + timeline->get_name_limit());
 
 	if (px >= timeline->get_name_limit() && px < (get_size().width - timeline->get_buttons_width())) {
 		Color color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-		play_position->draw_line(Point2(px, 0), Point2(px, h), color, Math::round(2 * EDSCALE));
+		play_position->draw_line(Point2(static_cast<real_t>(px), 0), Point2(static_cast<real_t>(px), static_cast<real_t>(h)), color, Math::round(2 * EDSCALE));
 	}
 }
 
@@ -2914,7 +2914,7 @@ String AnimationTrackEdit::get_tooltip(const Point2 &p_pos) const {
 	}
 
 	// Don't overlap track keys if they start at 0.
-	if (path_rect.has_point(p_pos + Size2(type_icon->get_width(), 0))) {
+	if (path_rect.has_point(p_pos + Size2(static_cast<real_t>(type_icon->get_width()), 0))) {
 		return String(animation->track_get_path(track));
 	}
 
@@ -2939,18 +2939,18 @@ String AnimationTrackEdit::get_tooltip(const Point2 &p_pos) const {
 	}
 
 	int limit = timeline->get_name_limit();
-	int limit_end = get_size().width - timeline->get_buttons_width();
+	int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 	// Left Border including space occupied by keyframes on t=0.
 	int limit_start_hitbox = limit - type_icon->get_width();
 
 	if (p_pos.x >= limit_start_hitbox && p_pos.x <= limit_end) {
 		int key_idx = -1;
-		float key_distance = 1e20;
+		float key_distance = 1e20f;
 
 		// Select should happen in the opposite order of drawing for more accurate overlap select.
 		for (int i = animation->track_get_key_count(track) - 1; i >= 0; i--) {
 			Rect2 rect = const_cast<AnimationTrackEdit *>(this)->get_key_rect(i, timeline->get_zoom_scale());
-			float offset = animation->track_get_key_time(track, i) - timeline->get_value();
+			float offset = static_cast<float>(animation->track_get_key_time(track, i) - timeline->get_value());
 			offset = offset * timeline->get_zoom_scale() + limit;
 			rect.position.x += offset;
 
@@ -3121,8 +3121,8 @@ void AnimationTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 		Point2 pos = mb->get_position();
 		bool no_mod_key_pressed = !mb->is_alt_pressed() && !mb->is_shift_pressed() && !mb->is_command_or_control_pressed();
 		if (mb->is_double_click() && !moving_selection && no_mod_key_pressed) {
-			int x = pos.x - timeline->get_name_limit();
-			float ofs = x / timeline->get_zoom_scale() + timeline->get_value();
+			int x = static_cast<int>(pos.x - timeline->get_name_limit());
+			float ofs = static_cast<float>(x / timeline->get_zoom_scale() + timeline->get_value());
 			emit_signal(SNAME("timeline_changed"), ofs, false);
 		}
 
@@ -3147,7 +3147,7 @@ void AnimationTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 			}
 
 			// Don't overlap track keys if they start at 0.
-			if (path_rect.has_point(pos + Size2(type_icon->get_width(), 0))) {
+			if (path_rect.has_point(pos + Size2(static_cast<real_t>(type_icon->get_width()), 0))) {
 				clicking_on_name = true;
 				accept_event();
 			}
@@ -3275,7 +3275,7 @@ void AnimationTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 				_try_select_at_ui_pos(pos, mb->is_command_or_control_pressed() || mb->is_shift_pressed(), false);
 				moving_selection_attempt = false;
 
-				insert_at_pos = offset + timeline->get_value();
+				insert_at_pos = static_cast<float>(offset + timeline->get_value());
 				Vector2 popup_pos = get_screen_position() + get_local_mouse_position();
 				// Use call_deferred to wait for the selected keys being updated.
 				callable_mp(this, &AnimationTrackEdit::_popup_key_context_menu).call_deferred(hovering_key_idx, popup_pos);
@@ -3340,7 +3340,7 @@ void AnimationTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 		if (!animation->track_is_compressed(track)) {
 			const float scale = timeline->get_zoom_scale();
 			const int limit = timeline->get_name_limit();
-			const int limit_end = get_size().width - timeline->get_buttons_width();
+			const int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 			// Left Border including space occupied by keyframes on t=0.
 			const int limit_start_hitbox = limit - type_icon->get_width();
 			const Point2 pos = mm->get_position();
@@ -3349,14 +3349,14 @@ void AnimationTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 				// Use the same logic as key selection to ensure that hovering accurately represents
 				// which key will be selected when clicking.
 				int key_idx = -1;
-				float key_distance = 1e20;
+				float key_distance = 1e20f;
 
 				hovering_key_idx = -1;
 
 				// Hovering should happen in the opposite order of drawing for more accurate overlap hovering.
 				for (int i = animation->track_get_key_count(track) - 1; i >= 0; i--) {
 					Rect2 rect = get_key_rect(i, scale);
-					float offset = animation->track_get_key_time(track, i) - timeline->get_value();
+					float offset = static_cast<float>(animation->track_get_key_time(track, i) - timeline->get_value());
 					offset = offset * scale + limit;
 					rect.position.x += offset;
 
@@ -3390,8 +3390,8 @@ void AnimationTrackEdit::gui_input(const Ref<InputEvent> &p_event) {
 			emit_signal(SNAME("move_selection_begin"));
 		}
 
-		float moving_begin_time = ((moving_selection_mouse_begin_x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value();
-		float new_time = ((mm->get_position().x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value();
+		float moving_begin_time = static_cast<float>(((moving_selection_mouse_begin_x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value());
+		float new_time = static_cast<float>(((mm->get_position().x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value());
 		float delta = new_time - moving_begin_time;
 		float snapped_time = editor->snap_time(moving_selection_pivot + delta);
 
@@ -3409,18 +3409,18 @@ bool AnimationTrackEdit::_try_select_at_ui_pos(const Point2 &p_pos, bool p_aggre
 	if (!animation->track_is_compressed(track)) { // Selecting compressed keyframes for editing is not possible.
 		float scale = timeline->get_zoom_scale();
 		int limit = timeline->get_name_limit();
-		int limit_end = get_size().width - timeline->get_buttons_width();
+		int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 		// Left Border including space occupied by keyframes on t=0.
 		int limit_start_hitbox = limit - type_icon->get_width();
 
 		if (p_pos.x >= limit_start_hitbox && p_pos.x <= limit_end) {
 			int key_idx = -1;
-			float key_distance = 1e20;
+			float key_distance = 1e20f;
 
 			// Select should happen in the opposite order of drawing for more accurate overlap select.
 			for (int i = animation->track_get_key_count(track) - 1; i >= 0; i--) {
 				Rect2 rect = get_key_rect(i, scale);
-				float offset = animation->track_get_key_time(track, i) - timeline->get_value();
+				float offset = static_cast<float>(animation->track_get_key_time(track, i) - timeline->get_value());
 				offset = offset * scale + limit;
 				rect.position.x += offset;
 
@@ -3452,7 +3452,7 @@ bool AnimationTrackEdit::_try_select_at_ui_pos(const Point2 &p_pos, bool p_aggre
 						moving_selection_attempt = true;
 						moving_selection_effective = false;
 						select_single_attempt = -1;
-						moving_selection_pivot = animation->track_get_key_time(track, key_idx);
+						moving_selection_pivot = static_cast<float>(animation->track_get_key_time(track, key_idx));
 						moving_selection_mouse_begin_x = p_pos.x;
 					}
 				} else {
@@ -3465,7 +3465,7 @@ bool AnimationTrackEdit::_try_select_at_ui_pos(const Point2 &p_pos, bool p_aggre
 
 					moving_selection_attempt = true;
 					moving_selection_effective = false;
-					moving_selection_pivot = animation->track_get_key_time(track, key_idx);
+					moving_selection_pivot = static_cast<float>(animation->track_get_key_time(track, key_idx));
 					moving_selection_mouse_begin_x = p_pos.x;
 				}
 
@@ -3758,13 +3758,13 @@ void AnimationTrackEdit::append_to_selection(const Rect2 &p_box, bool p_deselect
 	}
 	// Left Border including space occupied by keyframes on t=0.
 	int limit_start_hitbox = timeline->get_name_limit() - type_icon->get_width();
-	Rect2 select_rect(limit_start_hitbox, 0, get_size().width - timeline->get_name_limit() - timeline->get_buttons_width(), get_size().height);
+	Rect2 select_rect(static_cast<real_t>(limit_start_hitbox), 0, get_size().width - timeline->get_name_limit() - timeline->get_buttons_width(), get_size().height);
 	select_rect = select_rect.intersection(p_box);
 
 	// Select should happen in the opposite order of drawing for more accurate overlap select.
 	for (int i = animation->track_get_key_count(track) - 1; i >= 0; i--) {
 		Rect2 rect = const_cast<AnimationTrackEdit *>(this)->get_key_rect(i, timeline->get_zoom_scale());
-		float offset = animation->track_get_key_time(track, i) - timeline->get_value();
+		float offset = static_cast<float>(animation->track_get_key_time(track, i) - timeline->get_value());
 		offset = offset * timeline->get_zoom_scale() + timeline->get_name_limit();
 		rect.position.x += offset;
 
@@ -3837,7 +3837,7 @@ AnimationTrackEdit *AnimationTrackEditPlugin::create_animation_track_edit(Object
 void AnimationTrackEditGroup::_notification(int p_what) {
 	switch (p_what) {
 		case NOTIFICATION_THEME_CHANGED: {
-			icon_size = Vector2(1, 1) * get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor));
+			icon_size = Vector2(1, 1) * static_cast<real_t>(get_theme_constant(SNAME("class_icon_size"), EditorStringName(Editor)));
 		} break;
 
 		case NOTIFICATION_DRAW: {
@@ -3871,16 +3871,16 @@ void AnimationTrackEditGroup::_notification(int p_what) {
 			}
 
 			int limit = timeline->get_name_limit();
-			int limit_end = get_size().width - timeline->get_buttons_width();
+			int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 
 			// Unavailable timeline.
 
 			{
-				int px = (editor->get_current_animation()->get_length() - timeline->get_value()) * timeline->get_zoom_scale() + timeline->get_name_limit();
+				int px = static_cast<int>((editor->get_current_animation()->get_length() - timeline->get_value()) * timeline->get_zoom_scale() + timeline->get_name_limit());
 				px = MAX(px, timeline->get_name_limit());
-				Rect2 rect = Rect2(px, 0, limit_end - px, get_size().height);
+				Rect2 rect = Rect2(static_cast<real_t>(px), 0, static_cast<real_t>(limit_end - px), get_size().height);
 				if (rect.size.width > 0) {
-					draw_rect(rect, Color(0, 0, 0, 0.2));
+					draw_rect(rect, Color(0, 0, 0, 0.2f));
 				}
 			}
 
@@ -3904,8 +3904,8 @@ void AnimationTrackEditGroup::_notification(int p_what) {
 					}
 
 					if (start_time < editor->get_current_animation()->get_length() && end_time >= 0) {
-						float start_ofs = MAX(0, start_time) - timeline->get_value();
-						float end_ofs = MIN(editor->get_current_animation()->get_length(), end_time) - timeline->get_value();
+						float start_ofs = static_cast<float>(MAX(0.0, start_time) - timeline->get_value());
+						float end_ofs = static_cast<float>(MIN(editor->get_current_animation()->get_length(), end_time) - timeline->get_value());
 						start_ofs = start_ofs * scale + limit;
 						end_ofs = end_ofs * scale + limit;
 						start_ofs = MAX(start_ofs, limit);
@@ -3914,7 +3914,7 @@ void AnimationTrackEditGroup::_notification(int p_what) {
 						rect.set_position(Vector2(start_ofs, 0));
 						rect.set_size(Vector2(end_ofs - start_ofs, get_size().height));
 
-						draw_rect(rect, Color(1, 0.1, 0.1, 0.2));
+						draw_rect(rect, Color(1, 0.1f, 0.1f, 0.2f));
 					}
 				}
 			}
@@ -3930,11 +3930,11 @@ void AnimationTrackEditGroup::_notification(int p_what) {
 						time += editor->get_marker_moving_selection_offset();
 					}
 					if (time >= 0) {
-						float offset = time - timeline->get_value();
+						float offset = static_cast<float>(time - timeline->get_value());
 						offset = offset * scale + limit;
 						if (offset >= timeline->get_name_limit() && offset < limit_end) {
 							Color marker_color = editor->get_current_animation()->get_marker_color(marker);
-							marker_color.a = 0.2;
+							marker_color.a = 0.2f;
 							draw_line(Point2(offset, 0), Point2(offset, get_size().height), marker_color, Math::round(EDSCALE));
 						}
 					}
@@ -3942,25 +3942,25 @@ void AnimationTrackEditGroup::_notification(int p_what) {
 			}
 
 			draw_line(Point2(), Point2(get_size().width, 0), h_line_color, Math::round(EDSCALE));
-			draw_line(Point2(timeline->get_name_limit(), 0), Point2(timeline->get_name_limit(), get_size().height), v_line_color, Math::round(EDSCALE));
+			draw_line(Point2(static_cast<real_t>(timeline->get_name_limit()), 0), Point2(static_cast<real_t>(timeline->get_name_limit()), get_size().height), v_line_color, Math::round(EDSCALE));
 			draw_line(Point2(get_size().width - timeline->get_buttons_width(), 0), Point2(get_size().width - timeline->get_buttons_width(), get_size().height), v_line_color, Math::round(EDSCALE));
 
-			int ofs = stylebox_header->get_margin(SIDE_LEFT);
+			int ofs = static_cast<int>(stylebox_header->get_margin(SIDE_LEFT));
 			bool is_group_folded = editor->get_current_animation()->editor_is_group_folded(node_name);
 			Ref<Texture2D> fold_icon = get_theme_icon(is_group_folded ? SNAME("arrow_collapsed") : SNAME("arrow"), SNAME("Tree"));
 			Size2 fold_icon_size = fold_icon->get_size();
-			draw_texture_rect(fold_icon, Rect2(Point2(ofs, (get_size().height - fold_icon_size.y) / 2 + v_margin_offset).round(), fold_icon_size));
+			draw_texture_rect(fold_icon, Rect2(Point2(static_cast<real_t>(ofs), (get_size().height - fold_icon_size.y) / 2 + v_margin_offset).round(), fold_icon_size));
 
-			ofs += h_separation + fold_icon_size.x;
-			draw_texture_rect(icon, Rect2(Point2(ofs, (get_size().height - icon_size.y) / 2 + v_margin_offset).round(), icon_size));
+			ofs = static_cast<int>(ofs + (h_separation + fold_icon_size.x));
+			draw_texture_rect(icon, Rect2(Point2(static_cast<real_t>(ofs), (get_size().height - icon_size.y) / 2 + v_margin_offset).round(), icon_size));
 
-			ofs += h_separation + icon_size.x;
-			draw_string(font, Point2(ofs, (get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size) + v_margin_offset).round(), node_name, HORIZONTAL_ALIGNMENT_LEFT, timeline->get_name_limit() - ofs, font_size, color);
+			ofs = static_cast<int>(ofs + (h_separation + icon_size.x));
+			draw_string(font, Point2(static_cast<real_t>(ofs), (get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size) + v_margin_offset).round(), node_name, HORIZONTAL_ALIGNMENT_LEFT, static_cast<float>(timeline->get_name_limit() - ofs), font_size, color);
 
-			int px = (-timeline->get_value() + timeline->get_play_position()) * timeline->get_zoom_scale() + timeline->get_name_limit();
+			int px = static_cast<int>((-timeline->get_value() + timeline->get_play_position()) * timeline->get_zoom_scale() + timeline->get_name_limit());
 			if (px >= timeline->get_name_limit() && px < limit_end) {
 				const Color accent = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-				draw_line(Point2(px, 0), Point2(px, get_size().height), accent, Math::round(2 * EDSCALE));
+				draw_line(Point2(static_cast<real_t>(px), 0), Point2(static_cast<real_t>(px), get_size().height), accent, Math::round(2 * EDSCALE));
 			}
 
 			if (is_group_folded) {
@@ -3968,15 +3968,15 @@ void AnimationTrackEditGroup::_notification(int p_what) {
 					const Ref<Texture2D> &key_type_icon = track_edit->get_key_type_icon();
 					int track = track_edit->get_track();
 					for (int i = 0; i < editor->get_current_animation()->track_get_key_count(track); ++i) {
-						float key_time_offset = editor->get_current_animation()->track_get_key_time(track, i) - timeline->get_value();
+						float key_time_offset = static_cast<float>(editor->get_current_animation()->track_get_key_time(track, i) - timeline->get_value());
 						int key_screen_pos = int(key_time_offset * timeline->get_zoom_scale() + limit);
 						int key_limit_left = timeline->get_name_limit();
-						int key_limit_right = get_size().width - timeline->get_buttons_width();
+						int key_limit_right = static_cast<int>(get_size().width - timeline->get_buttons_width());
 						if (key_screen_pos >= key_limit_left && key_screen_pos <= key_limit_right) {
 							draw_texture(
 									key_type_icon,
-									Vector2(key_screen_pos - key_type_icon->get_width() / 2, (get_size().height - key_type_icon->get_height()) / 2),
-									Color(1, 1, 1, 0.3));
+									Vector2(static_cast<real_t>(key_screen_pos - key_type_icon->get_width() / 2), (get_size().height - key_type_icon->get_height()) / 2),
+									Color(1, 1, 1, 0.3f));
 						}
 					}
 				}
@@ -4000,11 +4000,11 @@ void AnimationTrackEditGroup::gui_input(const Ref<InputEvent> &p_event) {
 	if (mb.is_valid() && mb->is_pressed() && mb->get_button_index() == MouseButton::LEFT) {
 		Point2 pos = mb->get_position();
 
-		int left_ofs = get_theme_stylebox(SNAME("header"), SNAME("AnimationTrackEditGroup"))->get_margin(SIDE_LEFT);
+		int left_ofs = static_cast<int>(get_theme_stylebox(SNAME("header"), SNAME("AnimationTrackEditGroup"))->get_margin(SIDE_LEFT));
 		bool is_group_folded = editor->get_current_animation()->editor_is_group_folded(node_name);
 		Ref<Texture2D> fold_icon = get_theme_icon(is_group_folded ? SNAME("arrow_collapsed") : SNAME("arrow"), SNAME("Tree"));
-		int fold_icon_width = fold_icon->get_size().width;
-		Rect2 fold_area_rect = Rect2(0, 0, left_ofs + fold_icon_width, get_size().height);
+		int fold_icon_width = static_cast<int>(fold_icon->get_size().width);
+		Rect2 fold_area_rect = Rect2(0, 0, static_cast<real_t>(left_ofs + fold_icon_width), get_size().height);
 
 		if (fold_area_rect.has_point(pos)) {
 			bool current_group_folded = !editor->get_current_animation()->editor_is_group_folded(node_name);
@@ -4016,7 +4016,7 @@ void AnimationTrackEditGroup::gui_input(const Ref<InputEvent> &p_event) {
 
 			queue_redraw();
 		} else {
-			Rect2 node_name_rect = Rect2(0, 0, timeline->get_name_limit(), get_size().height);
+			Rect2 node_name_rect = Rect2(0, 0, static_cast<real_t>(timeline->get_name_limit()), get_size().height);
 			if (node_name_rect.has_point(pos)) {
 				EditorSelection *editor_selection = EditorNode::get_singleton()->get_editor_selection();
 				editor_selection->clear();
@@ -4030,7 +4030,7 @@ void AnimationTrackEditGroup::gui_input(const Ref<InputEvent> &p_event) {
 	Ref<InputEventMouseMotion> mm = p_event;
 	if (mm.is_valid()) {
 		Point2 pos = mm->get_position();
-		Rect2 node_name_rect = Rect2(0, 0, timeline->get_name_limit(), get_size().height);
+		Rect2 node_name_rect = Rect2(0, 0, static_cast<real_t>(timeline->get_name_limit()), get_size().height);
 
 		bool was_hovered = hovered;
 		hovered = node_name_rect.has_point(pos);
@@ -4055,7 +4055,7 @@ Size2 AnimationTrackEditGroup::get_minimum_size() const {
 	const int separation = get_theme_constant(SNAME("v_separation"), SNAME("ItemList"));
 
 	const Ref<StyleBox> &header_style = get_theme_stylebox(SNAME("header"), SNAME("AnimationTrackEditGroup"));
-	const int content_margin = header_style->get_content_margin(SIDE_TOP) + header_style->get_content_margin(SIDE_BOTTOM);
+	const int content_margin = static_cast<int>(header_style->get_content_margin(SIDE_TOP) + header_style->get_content_margin(SIDE_BOTTOM));
 
 	return Vector2(0, MAX(font->get_height(font_size), icon_size.y) + separation + content_margin);
 }
@@ -4360,7 +4360,7 @@ void AnimationTrackEditor::_animation_track_remove_request(int p_track, Ref<Anim
 		// TODO interpolation.
 		for (int i = 0; i < p_from_animation->track_get_key_count(idx); i++) {
 			Variant v = p_from_animation->track_get_key_value(idx, i);
-			float time = p_from_animation->track_get_key_time(idx, i);
+			float time = static_cast<float>(p_from_animation->track_get_key_time(idx, i));
 			float trans = p_from_animation->track_get_key_transition(idx, i);
 
 			undo_redo->add_undo_method(p_from_animation.ptr(), "track_insert_key", idx, time, v);
@@ -6197,7 +6197,7 @@ void AnimationTrackEditor::_key_selected(int p_key, bool p_single, int p_track) 
 	}
 
 	KeyInfo ki;
-	ki.pos = animation->track_get_key_time(p_track, p_key);
+	ki.pos = static_cast<float>(animation->track_get_key_time(p_track, p_key));
 	selection[sk] = ki;
 
 	_redraw_tracks();
@@ -6303,7 +6303,7 @@ void AnimationTrackEditor::_update_key_edit_callback() {
 			_clear_key_edit();
 			return; // Probably in the process of rearranging the keys.
 		}
-		float ofs = animation->track_get_key_time(key_edit->track, key_id);
+		float ofs = static_cast<float>(animation->track_get_key_time(key_edit->track, key_id));
 		key_edit->key_ofs = ofs;
 		key_edit->root_path = root;
 
@@ -6337,7 +6337,7 @@ void AnimationTrackEditor::_update_key_edit_callback() {
 				_clear_key_edit();
 				return; // Probably in the process of rearranging the keys.
 			}
-			key_ofs_map[track].push_back(animation->track_get_key_time(track, E.key.key));
+			key_ofs_map[track].push_back(static_cast<float>(animation->track_get_key_time(track, E.key.key)));
 		}
 		multi_key_edit->key_ofs_map = key_ofs_map;
 		multi_key_edit->base_map = base_map;
@@ -6624,7 +6624,7 @@ void AnimationTrackEditor::_pan_callback(Vector2 p_scroll_vec, Ref<InputEvent> p
 		}
 	} else {
 		timeline->set_value(timeline->get_value() - p_scroll_vec.x / timeline->get_zoom_scale());
-		scroll->set_v_scroll(scroll->get_v_scroll() - p_scroll_vec.y);
+		scroll->set_v_scroll(static_cast<int>(scroll->get_v_scroll() - p_scroll_vec.y));
 	}
 }
 
@@ -6670,7 +6670,7 @@ void AnimationTrackEditor::_anim_duplicate_keys(float p_ofs, bool p_ofs_valid, i
 		for (RBMap<SelectedKey, KeyInfo>::Element *E = selection.back(); E; E = E->prev()) {
 			const SelectedKey &sk = E->key();
 
-			float t = animation->track_get_key_time(sk.track, sk.key);
+			float t = static_cast<float>(animation->track_get_key_time(sk.track, sk.key));
 			if (t < top_time) {
 				top_time = t;
 			}
@@ -6715,7 +6715,7 @@ void AnimationTrackEditor::_anim_duplicate_keys(float p_ofs, bool p_ofs_valid, i
 		for (RBMap<SelectedKey, KeyInfo>::Element *E = selection.back(); E; E = E->prev()) {
 			const SelectedKey &sk = E->key();
 
-			float t = animation->track_get_key_time(sk.track, sk.key);
+			float t = static_cast<float>(animation->track_get_key_time(sk.track, sk.key));
 			float insert_pos = p_ofs_valid ? p_ofs : timeline->get_play_position();
 
 			if (p_ofs_valid) {
@@ -6783,7 +6783,7 @@ void AnimationTrackEditor::_anim_copy_keys(bool p_cut) {
 		for (RBMap<SelectedKey, KeyInfo>::Element *E = selection.back(); E; E = E->prev()) {
 			const SelectedKey &sk = E->key();
 
-			float t = animation->track_get_key_time(sk.track, sk.key);
+			float t = static_cast<float>(animation->track_get_key_time(sk.track, sk.key));
 			if (t < top_time) {
 				top_time = t;
 			}
@@ -7018,7 +7018,7 @@ void AnimationTrackEditor::goto_prev_step(bool p_from_mouse_event) {
 	}
 
 	float pos = timeline->get_play_position();
-	pos = Math::snapped(pos - anim_step, anim_step);
+	pos = static_cast<float>(Math::snapped(pos - anim_step, anim_step));
 	if (pos < 0.0) {
 		pos = 0.0;
 	}
@@ -7044,9 +7044,9 @@ void AnimationTrackEditor::goto_next_step(bool p_from_mouse_event, bool p_timeli
 
 	float pos = timeline->get_play_position();
 
-	pos = Math::snapped(pos + anim_step, anim_step);
+	pos = static_cast<float>(Math::snapped(pos + anim_step, anim_step));
 	if (pos > animation->get_length()) {
-		pos = animation->get_length();
+		pos = static_cast<float>(animation->get_length());
 	}
 	set_anim_pos(pos);
 
@@ -7158,7 +7158,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						tc.enabled = animation->track_is_enabled(idx);
 						for (int i = 0; i < animation->track_get_key_count(idx); i++) {
 							TrackClipboard::Key k;
-							k.time = animation->track_get_key_time(idx, i);
+							k.time = static_cast<float>(animation->track_get_key_time(idx, i));
 							k.value = animation->track_get_key_value(idx, i);
 							k.transition = animation->track_get_key_transition(idx, i);
 							tc.keys.push_back(k);
@@ -7228,13 +7228,13 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 				return;
 			}
 
-			float from_t = 1e20;
-			float to_t = -1e20;
-			float len = -1e20;
+			float from_t = 1e20f;
+			float to_t = -1e20f;
+			float len = -1e20f;
 			float pivot = 0;
 
 			for (const KeyValue<SelectedKey, KeyInfo> &E : selection) {
-				float t = animation->track_get_key_time(E.key.track, E.key.key);
+				float t = static_cast<float>(animation->track_get_key_time(E.key.track, E.key.key));
 				if (t < from_t) {
 					from_t = t;
 				}
@@ -7250,7 +7250,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 				pivot = from_t;
 			}
 
-			float s = scale->get_value();
+			float s = static_cast<float>(scale->get_value());
 			ERR_FAIL_COND_MSG(s == 0, "Can't scale to 0.");
 
 			EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
@@ -7356,7 +7356,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 				real_t prev_offset = animation->audio_track_get_key_start_offset(E.key.track, E.key.key);
 				double prev_time = animation->track_get_key_time(E.key.track, E.key.key);
 				float cur_time = timeline->get_play_position();
-				float diff = prev_offset + cur_time - prev_time;
+				float diff = static_cast<float>(prev_offset + cur_time - prev_time);
 				float destination = cur_time - MIN(0, diff);
 				if (diff >= len || animation->track_find_key(E.key.track, destination, Animation::FIND_MODE_EXACT) >= 0) {
 					continue;
@@ -7385,7 +7385,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 				real_t prev_offset = animation->audio_track_get_key_end_offset(E.key.track, E.key.key);
 				double prev_time = animation->track_get_key_time(E.key.track, E.key.key);
 				float cur_time = timeline->get_play_position();
-				float diff = prev_time + len - cur_time;
+				float diff = static_cast<float>(prev_time + len - cur_time);
 				if (diff >= len) {
 					continue;
 				}
@@ -7406,7 +7406,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 
 			Tween::TransitionType transition_type = static_cast<Tween::TransitionType>(transition_selection->get_selected_id());
 			Tween::EaseType ease_type = static_cast<Tween::EaseType>(ease_selection->get_selected_id());
-			float fps = ease_fps->get_value();
+			float fps = static_cast<float>(ease_fps->get_value());
 			double dur_step = 1.0 / fps;
 
 			// Organize track and key.
@@ -7443,7 +7443,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 			while (E) {
 				int track = E->key;
 				Vector<int> keys = E->value;
-				int len = keys.size() - 1;
+				int64_t len = keys.size() - 1;
 
 				// Special case for angle interpolation.
 				bool is_using_angle = animation->track_get_interpolation_type(track) == Animation::INTERPOLATION_LINEAR_ANGLE || animation->track_get_interpolation_type(track) == Animation::INTERPOLATION_CUBIC_ANGLE || animation->track_get_interpolation_type(track) == Animation::INTERPOLATION_MAKIMA_ANGLE;
@@ -7460,7 +7460,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						if (is_using_angle) {
 							real_t a = from_v;
 							real_t b = to_v;
-							real_t to_diff = std::fmod(b - a, Math::TAU);
+							real_t to_diff = static_cast<real_t>(std::fmod(b - a, Math::TAU));
 							to_v = a + std::fmod(2.0 * to_diff, Math::TAU) - to_diff;
 						}
 						Variant delta_v = Animation::subtract_variant(to_v, from_v);
@@ -7468,7 +7468,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						double fixed_duration = duration - UNIT_EPSILON; // Prevent to overwrap keys...
 						for (double delta_t = dur_step; delta_t < fixed_duration; delta_t += dur_step) {
 							Pair<real_t, Variant> keydata;
-							keydata.first = from_t + delta_t;
+							keydata.first = static_cast<real_t>(from_t + delta_t);
 							keydata.second = Tween::interpolate_variant(from_v, delta_v, delta_t, duration, transition_type, ease_type);
 							insert_queue_new.append(keydata);
 						}
@@ -7498,7 +7498,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 				bezier_edit->duplicate_selected_keys(-1.0, false);
 				break;
 			}
-			_anim_duplicate_keys(-1.0, false, -1.0);
+			_anim_duplicate_keys(-1.0, false, -1);
 		} break;
 		case EDIT_CUT_KEYS: {
 			if (bezier_mc->is_visible()) {
@@ -7515,15 +7515,15 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 			_anim_copy_keys(false);
 		} break;
 		case EDIT_PASTE_KEYS: {
-			_anim_paste_keys(-1.0, false, -1.0);
+			_anim_paste_keys(-1.0, false, -1);
 		} break;
 		case EDIT_MOVE_FIRST_SELECTED_KEY_TO_CURSOR: {
 			if (moving_selection || selection.is_empty()) {
 				break;
 			}
-			real_t from_t = 1e20;
+			real_t from_t = real_t(1e20);
 			for (const KeyValue<SelectedKey, KeyInfo> &E : selection) {
-				real_t t = animation->track_get_key_time(E.key.track, E.key.key);
+				real_t t = static_cast<real_t>(animation->track_get_key_time(E.key.track, E.key.key));
 				if (t < from_t) {
 					from_t = t;
 				}
@@ -7536,9 +7536,9 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 			if (moving_selection || selection.is_empty()) {
 				break;
 			}
-			real_t to_t = -1e20;
+			real_t to_t = real_t(-1e20);
 			for (const KeyValue<SelectedKey, KeyInfo> &E : selection) {
-				real_t t = animation->track_get_key_time(E.key.track, E.key.key);
+				real_t t = static_cast<real_t>(animation->track_get_key_time(E.key.track, E.key.key));
 				if (t > to_t) {
 					to_t = t;
 				}
@@ -7679,7 +7679,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 			bool b_v = bake_value->is_pressed();
 
 			double anim_len = animation->get_length() + CMP_EPSILON; // For end key.
-			float fps = bake_fps->get_value();
+			float fps = static_cast<float>(bake_fps->get_value());
 			double dur_step = 1.0 / fps;
 
 			for (int i = 0; i < track_len; i++) {
@@ -7704,7 +7704,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						case Animation::TYPE_POSITION_3D: {
 							for (double delta_t = 0.0; delta_t <= anim_len; delta_t += dur_step) {
 								Pair<real_t, Variant> keydata;
-								keydata.first = delta_t;
+								keydata.first = static_cast<real_t>(delta_t);
 								Vector3 v;
 								animation->try_position_track_interpolate(i, delta_t, &v);
 								keydata.second = v;
@@ -7714,7 +7714,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						case Animation::TYPE_ROTATION_3D: {
 							for (double delta_t = 0.0; delta_t <= anim_len; delta_t += dur_step) {
 								Pair<real_t, Variant> keydata;
-								keydata.first = delta_t;
+								keydata.first = static_cast<real_t>(delta_t);
 								Quaternion v;
 								animation->try_rotation_track_interpolate(i, delta_t, &v);
 								keydata.second = v;
@@ -7724,7 +7724,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						case Animation::TYPE_SCALE_3D: {
 							for (double delta_t = 0.0; delta_t <= anim_len; delta_t += dur_step) {
 								Pair<real_t, Variant> keydata;
-								keydata.first = delta_t;
+								keydata.first = static_cast<real_t>(delta_t);
 								Vector3 v;
 								animation->try_scale_track_interpolate(i, delta_t, &v);
 								keydata.second = v;
@@ -7734,7 +7734,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						case Animation::TYPE_BLEND_SHAPE: {
 							for (double delta_t = 0.0; delta_t <= anim_len; delta_t += dur_step) {
 								Pair<real_t, Variant> keydata;
-								keydata.first = delta_t;
+								keydata.first = static_cast<real_t>(delta_t);
 								float v;
 								animation->try_blend_shape_track_interpolate(i, delta_t, &v);
 								keydata.second = v;
@@ -7744,7 +7744,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 						case Animation::TYPE_VALUE: {
 							for (double delta_t = 0.0; delta_t < anim_len; delta_t += dur_step) {
 								Pair<real_t, Variant> keydata;
-								keydata.first = delta_t;
+								keydata.first = static_cast<real_t>(delta_t);
 								keydata.second = animation->value_track_interpolate(i, delta_t);
 								insert_queue_new.append(keydata);
 							}
@@ -7761,7 +7761,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 
 					// Insert keys.
 					undo_redo->add_do_method(animation.ptr(), "track_set_interpolation_type", i, is_using_angle ? Animation::INTERPOLATION_LINEAR_ANGLE : Animation::INTERPOLATION_LINEAR);
-					for (int j = insert_queue_new.size() - 1; j >= 0; j--) {
+					for (int64_t j = insert_queue_new.size() - 1; j >= 0; j--) {
 						undo_redo->add_do_method(animation.ptr(), "track_insert_key", i, insert_queue_new[j].first, insert_queue_new[j].second);
 						undo_redo->add_undo_method(animation.ptr(), "track_remove_key_at_time", i, insert_queue_new[j].first);
 					}
@@ -7788,7 +7788,7 @@ void AnimationTrackEditor::_edit_menu_pressed(int p_option) {
 
 		} break;
 		case EDIT_OPTIMIZE_ANIMATION_CONFIRM: {
-			animation->optimize(optimize_velocity_error->get_value(), optimize_angular_error->get_value(), optimize_precision_error->get_value());
+			animation->optimize(static_cast<real_t>(optimize_velocity_error->get_value()), static_cast<real_t>(optimize_angular_error->get_value()), static_cast<int>(optimize_precision_error->get_value()));
 			_redraw_tracks();
 			_update_key_edit();
 			EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
@@ -7860,7 +7860,7 @@ void AnimationTrackEditor::_cleanup_animation(Ref<Animation> p_animation) {
 								j--;
 								continue;
 							}
-							p_animation->audio_track_set_key_start_offset(i, j, diff);
+							p_animation->audio_track_set_key_start_offset(i, j, static_cast<real_t>(diff));
 							p_animation->track_set_key_time(i, j, 0);
 						} else {
 							p_animation->track_remove_key(i, j);
@@ -7896,7 +7896,7 @@ void AnimationTrackEditor::_cleanup_animation(Ref<Animation> p_animation) {
 							j--;
 							continue;
 						}
-						p_animation->audio_track_set_key_end_offset(i, j, diff);
+						p_animation->audio_track_set_key_end_offset(i, j, static_cast<real_t>(diff));
 					} else if (t > p_animation->get_length()) {
 						p_animation->track_remove_key(i, j);
 						j--;
@@ -8008,7 +8008,7 @@ void AnimationTrackEditor::_update_snap_unit() {
 		if (fps_compat->is_pressed()) {
 			snap_unit = CLAMP(step->get_value(), 0.0, 1.0);
 			if (!Math::is_zero_approx(snap_unit)) {
-				real_t fps = Math::round(1.0 / snap_unit);
+				real_t fps = static_cast<real_t>(Math::round(1.0 / snap_unit));
 				nearest_fps = int(fps);
 				snap_unit = 1.0 / fps;
 			}
@@ -8029,9 +8029,9 @@ float AnimationTrackEditor::snap_time(float p_value, bool p_relative) {
 
 		if (p_relative) {
 			double rel = Math::fmod(timeline->get_value(), current_snap);
-			p_value = Math::snapped(p_value + rel, current_snap) - rel;
+			p_value = static_cast<float>(Math::snapped(p_value + rel, current_snap) - rel);
 		} else {
-			p_value = Math::snapped(p_value, current_snap);
+			p_value = static_cast<float>(Math::snapped(p_value, current_snap));
 		}
 	}
 
@@ -8039,7 +8039,7 @@ float AnimationTrackEditor::snap_time(float p_value, bool p_relative) {
 }
 
 float AnimationTrackEditor::get_snap_unit() {
-	return snap_unit;
+	return static_cast<float>(snap_unit);
 }
 
 void AnimationTrackEditor::_update_timeline_margins() {
@@ -8048,7 +8048,7 @@ void AnimationTrackEditor::_update_timeline_margins() {
 
 	// Prevent the timeline cursor from misaligning with the tracks on the right-to-left layout.
 	if (scroll->get_v_scroll_bar()->is_visible() && is_layout_rtl()) {
-		margin_left += scroll->get_v_scroll_bar()->get_minimum_size().width;
+		margin_left = static_cast<int>(margin_left + scroll->get_v_scroll_bar()->get_minimum_size().width);
 	}
 
 	timeline_mc->add_theme_constant_override(SNAME("margin_left"), margin_left);
@@ -8227,7 +8227,7 @@ AnimationTrackEditor::AnimationTrackEditor() {
 	info_message->set_horizontal_alignment(HORIZONTAL_ALIGNMENT_CENTER);
 	info_message->set_autowrap_mode(TextServer::AUTOWRAP_WORD_SMART);
 	info_message->set_custom_minimum_size(Size2(100 * EDSCALE, 0));
-	info_message->set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_KEEP_SIZE, 8 * EDSCALE);
+	info_message->set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_KEEP_SIZE, static_cast<int>(8 * EDSCALE));
 
 	add_animation_player = memnew(Button);
 	info_message_vbox->add_child(add_animation_player);
@@ -8814,18 +8814,18 @@ void AnimationTrackKeyEditEditor::_time_edit_entered() {
 	if (key == -1) {
 		return;
 	}
-	key_data_cache.time = animation->track_get_key_time(track, key);
+	key_data_cache.time = static_cast<real_t>(animation->track_get_key_time(track, key));
 	key_data_cache.transition = animation->track_get_key_transition(track, key);
 	key_data_cache.value = animation->track_get_key_value(track, key);
 }
 
 void AnimationTrackKeyEditEditor::_time_edit_exited() {
-	real_t new_time = spinner->get_value();
+	real_t new_time = static_cast<real_t>(spinner->get_value());
 
 	if (use_fps) {
 		real_t fps = animation->get_step();
 		if (fps > 0) {
-			fps = 1.0 / fps;
+			fps = static_cast<real_t>(1.0 / fps);
 		}
 		new_time /= fps;
 	}
@@ -8889,7 +8889,7 @@ AnimationTrackKeyEditEditor::AnimationTrackKeyEditEditor(Ref<Animation> p_animat
 		spinner->set_step(FPS_DECIMAL);
 		real_t fps = animation->get_step();
 		if (fps > 0) {
-			fps = 1.0 / fps;
+			fps = static_cast<real_t>(1.0 / fps);
 		}
 		spinner->set_value(key_ofs * fps);
 		spinner->set_max(animation->get_length() * fps);
@@ -8937,27 +8937,27 @@ void AnimationMarkerEdit::_play_position_draw() {
 	}
 
 	float scale = timeline->get_zoom_scale();
-	int px = (play_position_pos - timeline->get_value()) * scale + timeline->get_name_limit();
+	int px = static_cast<int>((play_position_pos - timeline->get_value()) * scale + timeline->get_name_limit());
 
 	if (px >= timeline->get_name_limit() && px < (get_size().width - timeline->get_buttons_width())) {
 		Color color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-		play_position->draw_line(Point2(px, 0), Point2(px, get_size().height), color, Math::round(2 * EDSCALE));
+		play_position->draw_line(Point2(static_cast<real_t>(px), 0), Point2(static_cast<real_t>(px), get_size().height), color, Math::round(2 * EDSCALE));
 	}
 }
 
 bool AnimationMarkerEdit::_try_select_at_ui_pos(const Point2 &p_pos, bool p_aggregate, bool p_deselectable) {
 	int limit = timeline->get_name_limit();
-	int limit_end = get_size().width - timeline->get_buttons_width();
+	int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 	// Left Border including space occupied by keyframes on t=0.
 	int limit_start_hitbox = limit - type_icon->get_width();
 
 	if (p_pos.x >= limit_start_hitbox && p_pos.x <= limit_end) {
 		int key_idx = -1;
-		float key_distance = 1e20;
+		float key_distance = 1e20f;
 		PackedStringArray names = animation->get_marker_names();
 		for (int i = 0; i < names.size(); i++) {
 			Rect2 rect = const_cast<AnimationMarkerEdit *>(this)->get_key_rect(timeline->get_zoom_scale());
-			float offset = animation->get_marker_time(names[i]) - timeline->get_value();
+			float offset = static_cast<float>(animation->get_marker_time(names[i]) - timeline->get_value());
 			offset = offset * timeline->get_zoom_scale() + limit;
 			rect.position.x += offset;
 			if (rect.has_point(p_pos)) {
@@ -8988,7 +8988,7 @@ bool AnimationMarkerEdit::_try_select_at_ui_pos(const Point2 &p_pos, bool p_aggr
 					moving_selection_attempt = true;
 					moving_selection_effective = false;
 					select_single_attempt = StringName();
-					moving_selection_pivot = animation->get_marker_time(name);
+					moving_selection_pivot = static_cast<float>(animation->get_marker_time(name));
 					moving_selection_mouse_begin_x = p_pos.x;
 				}
 
@@ -9003,7 +9003,7 @@ bool AnimationMarkerEdit::_try_select_at_ui_pos(const Point2 &p_pos, bool p_aggr
 
 				moving_selection_attempt = true;
 				moving_selection_effective = false;
-				moving_selection_pivot = animation->get_marker_time(name);
+				moving_selection_pivot = static_cast<float>(animation->get_marker_time(name));
 				moving_selection_mouse_begin_x = p_pos.x;
 			}
 
@@ -9021,15 +9021,15 @@ bool AnimationMarkerEdit::_try_select_at_ui_pos(const Point2 &p_pos, bool p_aggr
 
 bool AnimationMarkerEdit::_is_ui_pos_in_current_section(const Point2 &p_pos) {
 	int limit = timeline->get_name_limit();
-	int limit_end = get_size().width - timeline->get_buttons_width();
+	int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 
 	if (p_pos.x >= limit && p_pos.x <= limit_end) {
 		PackedStringArray section = get_selected_section();
 		if (!section.is_empty()) {
 			StringName start_marker = section[0];
 			StringName end_marker = section[1];
-			float start_offset = (animation->get_marker_time(start_marker) - timeline->get_value()) * timeline->get_zoom_scale() + limit;
-			float end_offset = (animation->get_marker_time(end_marker) - timeline->get_value()) * timeline->get_zoom_scale() + limit;
+			float start_offset = static_cast<float>((animation->get_marker_time(start_marker) - timeline->get_value()) * timeline->get_zoom_scale() + limit);
+			float end_offset = static_cast<float>((animation->get_marker_time(end_marker) - timeline->get_value()) * timeline->get_zoom_scale() + limit);
 			return p_pos.x >= start_offset && p_pos.x <= end_offset;
 		}
 	}
@@ -9126,7 +9126,7 @@ void AnimationMarkerEdit::_notification(int p_what) {
 			}
 
 			int limit = timeline->get_name_limit();
-			int limit_end = get_size().width - timeline->get_buttons_width();
+			int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 			float scale = timeline->get_zoom_scale();
 
 			Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
@@ -9150,8 +9150,8 @@ void AnimationMarkerEdit::_notification(int p_what) {
 					}
 
 					if (start_time < animation->get_length() && end_time >= 0) {
-						float start_ofs = MAX(0, start_time) - timeline->get_value();
-						float end_ofs = MIN(animation->get_length(), end_time) - timeline->get_value();
+						float start_ofs = static_cast<float>(MAX(0.0, start_time) - timeline->get_value());
+						float end_ofs = static_cast<float>(MIN(animation->get_length(), end_time) - timeline->get_value());
 						start_ofs = start_ofs * scale + limit;
 						end_ofs = end_ofs * scale + limit;
 						start_ofs = MAX(start_ofs, limit);
@@ -9160,21 +9160,21 @@ void AnimationMarkerEdit::_notification(int p_what) {
 						rect.set_position(Vector2(start_ofs, 0));
 						rect.set_size(Vector2(end_ofs - start_ofs, get_size().height));
 
-						draw_rect(rect, Color(1, 0.1, 0.1, 0.2));
+						draw_rect(rect, Color(1, 0.1f, 0.1f, 0.2f));
 					}
 				}
 			}
 
 			// KEYFRAMES //
 
-			draw_bg(limit, get_size().width - timeline->get_buttons_width());
+			draw_bg(limit, static_cast<int>(get_size().width - timeline->get_buttons_width()));
 
 			{
 				PackedStringArray names = animation->get_marker_names();
 				for (int i = 0; i < names.size(); i++) {
 					StringName name = names[i];
 					bool is_selected = selection.has(name);
-					float offset = animation->get_marker_time(name) - timeline->get_value();
+					float offset = static_cast<float>(animation->get_marker_time(name) - timeline->get_value());
 					if (is_selected && moving_selection) {
 						offset += moving_selection_offset;
 					}
@@ -9183,7 +9183,7 @@ void AnimationMarkerEdit::_notification(int p_what) {
 
 					draw_key(name, scale, int(offset), is_selected, limit, limit_end);
 
-					const int font_size = 12 * EDSCALE;
+					const int font_size = static_cast<int>(12 * EDSCALE);
 					Size2 string_size = font->get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size);
 					if (int(offset) <= limit_end && int(offset) >= limit && should_show_all_marker_names) {
 						float bottom = get_size().height + string_size.y - font->get_descent(font_size);
@@ -9275,7 +9275,7 @@ void AnimationMarkerEdit::gui_input(const Ref<InputEvent> &p_event) {
 				menu->set_position(get_screen_position() + get_local_mouse_position());
 				menu->popup();
 
-				insert_at_pos = offset + timeline->get_value();
+				insert_at_pos = static_cast<float>(offset + timeline->get_value());
 				accept_event();
 
 				timeline->_stop_dragging();
@@ -9300,7 +9300,7 @@ void AnimationMarkerEdit::gui_input(const Ref<InputEvent> &p_event) {
 				} else {
 					// Second click and onwards should snap to marker time.
 					double ofs = animation->get_marker_time(select_single_attempt);
-					timeline->set_play_position(ofs);
+					timeline->set_play_position(static_cast<float>(ofs));
 					timeline->emit_signal(SNAME("timeline_changed"), ofs, mb->is_alt_pressed());
 					accept_event();
 				}
@@ -9330,7 +9330,7 @@ void AnimationMarkerEdit::gui_input(const Ref<InputEvent> &p_event) {
 		// Hovering compressed keyframes for editing is not possible.
 		const float scale = timeline->get_zoom_scale();
 		const int limit = timeline->get_name_limit();
-		const int limit_end = get_size().width - timeline->get_buttons_width();
+		const int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 		// Left Border including space occupied by keyframes on t=0.
 		const int limit_start_hitbox = limit - type_icon->get_width();
 		const Point2 pos = mm->get_position();
@@ -9338,18 +9338,18 @@ void AnimationMarkerEdit::gui_input(const Ref<InputEvent> &p_event) {
 		if (pos.x >= limit_start_hitbox && pos.x <= limit_end) {
 			// Use the same logic as key selection to ensure that hovering accurately represents
 			// which key will be selected when clicking.
-			int key_idx = -1;
-			float key_distance = 1e20;
+			int64_t key_idx = -1;
+			float key_distance = 1e20f;
 
 			hovering_marker = StringName();
 
 			PackedStringArray names = animation->get_marker_names();
 
 			// Hovering should happen in the opposite order of drawing for more accurate overlap hovering.
-			for (int i = names.size() - 1; i >= 0; i--) {
+			for (int64_t i = names.size() - 1; i >= 0; i--) {
 				StringName name = names[i];
 				Rect2 rect = get_key_rect(scale);
-				float offset = animation->get_marker_time(name) - timeline->get_value();
+				float offset = static_cast<float>(animation->get_marker_time(name) - timeline->get_value());
 				offset = offset * scale + limit;
 				rect.position.x += offset;
 
@@ -9382,8 +9382,8 @@ void AnimationMarkerEdit::gui_input(const Ref<InputEvent> &p_event) {
 			_move_selection_begin();
 		}
 
-		float moving_begin_time = ((moving_selection_mouse_begin_x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value();
-		float new_time = ((mm->get_position().x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value();
+		float moving_begin_time = static_cast<float>(((moving_selection_mouse_begin_x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value());
+		float new_time = static_cast<float>(((mm->get_position().x - timeline->get_name_limit()) / timeline->get_zoom_scale()) + timeline->get_value());
 		float delta = new_time - moving_begin_time;
 		float snapped_time = editor->snap_time(moving_selection_pivot + delta);
 
@@ -9403,21 +9403,21 @@ String AnimationMarkerEdit::get_tooltip(const Point2 &p_pos) const {
 	}
 
 	int limit = timeline->get_name_limit();
-	int limit_end = get_size().width - timeline->get_buttons_width();
+	int limit_end = static_cast<int>(get_size().width - timeline->get_buttons_width());
 	// Left Border including space occupied by keyframes on t=0.
 	int limit_start_hitbox = limit - type_icon->get_width();
 
 	if (p_pos.x >= limit_start_hitbox && p_pos.x <= limit_end) {
-		int key_idx = -1;
-		float key_distance = 1e20;
+		int64_t key_idx = -1;
+		float key_distance = 1e20f;
 
 		PackedStringArray names = animation->get_marker_names();
 
 		// Select should happen in the opposite order of drawing for more accurate overlap select.
-		for (int i = names.size() - 1; i >= 0; i--) {
+		for (int64_t i = names.size() - 1; i >= 0; i--) {
 			StringName name = names[i];
 			Rect2 rect = const_cast<AnimationMarkerEdit *>(this)->get_key_rect(timeline->get_zoom_scale());
-			float offset = animation->get_marker_time(name) - timeline->get_value();
+			float offset = static_cast<float>(animation->get_marker_time(name) - timeline->get_value());
 			offset = offset * timeline->get_zoom_scale() + limit;
 			rect.position.x += offset;
 
@@ -9459,10 +9459,10 @@ Rect2 AnimationMarkerEdit::get_key_rect(float) const {
 		return Rect2();
 	}
 
-	Rect2 rect = Rect2(-type_icon->get_width() / 2, get_size().height - type_icon->get_size().height, type_icon->get_width(), type_icon->get_size().height);
+	Rect2 rect = Rect2(static_cast<real_t>(-type_icon->get_width() / 2), get_size().height - type_icon->get_size().height, static_cast<real_t>(type_icon->get_width()), type_icon->get_size().height);
 
 	// Make it a big easier to click.
-	rect.position.x -= rect.size.x * 0.5;
+	rect.position.x = static_cast<real_t>(rect.position.x - rect.size.x * 0.5);
 	rect.size.x *= 2;
 	return rect;
 }
@@ -9510,7 +9510,7 @@ void AnimationMarkerEdit::draw_key(const StringName &p_name, float, int p_x, boo
 
 	Ref<Texture2D> icon_to_draw = p_selected ? selected_icon : type_icon;
 
-	Vector2 ofs(p_x - icon_to_draw->get_width() / 2, int(get_size().height - icon_to_draw->get_height()));
+	Vector2 ofs(static_cast<real_t>(p_x - icon_to_draw->get_width() / 2), static_cast<real_t>(static_cast<int>(get_size().height - icon_to_draw->get_height())));
 
 	// Don't apply custom marker color when the key is selected.
 	Color marker_color = p_selected ? Color(1, 1, 1) : animation->get_marker_color(p_name);
@@ -9552,10 +9552,10 @@ Size2 AnimationMarkerEdit::get_minimum_size() const {
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 	int separation = get_theme_constant(SNAME("v_separation"), SNAME("ItemList"));
 
-	int max_h = MAX(texture->get_height(), font->get_height(font_size));
+	int max_h = MAX(texture->get_height(), static_cast<int>(font->get_height(font_size)));
 	max_h = MAX(max_h, get_key_height());
 
-	return Vector2(1, max_h + separation);
+	return Vector2(1, static_cast<real_t>(max_h + separation));
 }
 
 void AnimationMarkerEdit::set_timeline(AnimationTimelineEdit *p_timeline) {
@@ -9601,7 +9601,7 @@ void AnimationMarkerEdit::_move_selection_commit() {
 	for (HashSet<StringName>::Iterator E = selection.last(); E; --E) {
 		StringName name = *E;
 		double time = animation->get_marker_time(name);
-		float newpos = time + moving_selection_offset;
+		float newpos = static_cast<float>(time + moving_selection_offset);
 		undo_redo->add_do_method(animation.ptr(), "remove_marker", name);
 		undo_redo->add_do_method(animation.ptr(), "add_marker", name, newpos);
 		undo_redo->add_do_method(animation.ptr(), "set_marker_color", name, animation->get_marker_color(name));
@@ -9895,7 +9895,7 @@ AnimationMarkerEdit::AnimationMarkerEdit() {
 }
 
 float AnimationMarkerKeyEdit::get_time() const {
-	return animation->get_marker_time(marker_name);
+	return static_cast<float>(animation->get_marker_time(marker_name));
 }
 
 void AnimationMarkerKeyEdit::_bind_methods() {
@@ -10002,17 +10002,17 @@ void AnimationMultiMarkerKeyEdit::_get_property_list(List<PropertyInfo> *p_list)
 // AnimationMarkerKeyEditEditorPlugin
 
 void AnimationMarkerKeyEditEditor::_time_edit_exited() {
-	real_t new_time = spinner->get_value();
+	real_t new_time = static_cast<real_t>(spinner->get_value());
 
 	if (use_fps) {
 		real_t fps = animation->get_step();
 		if (fps > 0) {
-			fps = 1.0 / fps;
+			fps = static_cast<real_t>(1.0 / fps);
 		}
 		new_time /= fps;
 	}
 
-	real_t prev_time = animation->get_marker_time(marker_name);
+	real_t prev_time = static_cast<real_t>(animation->get_marker_time(marker_name));
 
 	if (Math::is_equal_approx(new_time, prev_time)) {
 		return; // No change.
@@ -10062,13 +10062,13 @@ AnimationMarkerKeyEditEditor::AnimationMarkerKeyEditEditor(Ref<Animation> p_anim
 	spinner->set_allow_lesser(true);
 	add_child(spinner);
 
-	float time = animation->get_marker_time(marker_name);
+	float time = static_cast<float>(animation->get_marker_time(marker_name));
 
 	if (use_fps) {
 		spinner->set_step(FPS_DECIMAL);
 		real_t fps = animation->get_step();
 		if (fps > 0) {
-			fps = 1.0 / fps;
+			fps = static_cast<real_t>(1.0 / fps);
 		}
 		spinner->set_value(time * fps);
 		spinner->set_max(animation->get_length() * fps);

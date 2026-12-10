@@ -232,7 +232,7 @@ void AnimationNodeBlendTreeEditor::update_graph_immediately() {
 				if (path.size() >= 2 && path[0] == "conditions") {
 					prop->set_draw_label(true);
 					prop->set_label(path[1]);
-					ratio = 0.9;
+					ratio = 0.9f;
 				}
 				prop->set_name_split_ratio(ratio);
 				prop->update_property();
@@ -311,7 +311,7 @@ void AnimationNodeBlendTreeEditor::update_graph_immediately() {
 			node->add_theme_style_override(SceneStringName(panel), sb_panel);
 		}
 
-		node->add_theme_constant_override(SNAME("separation"), 4 * EDSCALE);
+		node->add_theme_constant_override(SNAME("separation"), static_cast<int>(4 * EDSCALE));
 	}
 
 	LocalVector<AnimationNodeBlendTree::NodeConnection> node_connections;

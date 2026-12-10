@@ -813,7 +813,7 @@ void AnimationLibraryEditor::_save_mixer_lib_folding(TreeItem *p_item) {
 		collapsed_libs = config->get_value(md, "folding");
 	}
 
-	for (int i = collapsed_libs.size() - 1; i >= 0; i--) {
+	for (int64_t i = collapsed_libs.size() - 1; i >= 0; i--) {
 		if (!mixer->has_animation_library(collapsed_libs[i])) {
 			collapsed_libs.remove_at(i);
 		}
@@ -1007,7 +1007,7 @@ AnimationLibraryEditor::AnimationLibraryEditor() {
 	tree->set_columns(2);
 	tree->set_column_titles_visible(true);
 	tree->set_column_expand(0, true);
-	tree->set_column_custom_minimum_width(1, EDSCALE * 250);
+	tree->set_column_custom_minimum_width(1, static_cast<int>(EDSCALE * 250));
 	tree->set_column_expand(1, false);
 	tree->set_hide_root(true);
 	tree->set_hide_folding(false);

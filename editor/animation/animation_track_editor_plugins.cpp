@@ -52,7 +52,7 @@ int AnimationTrackEditBool::get_key_height() const {
 
 Rect2 AnimationTrackEditBool::get_key_rect(int, float) {
 	Ref<Texture2D> checked = get_theme_icon(SNAME("checked"), SNAME("CheckBox"));
-	return Rect2(-checked->get_width() / 2, 0, checked->get_width(), get_size().height);
+	return Rect2(static_cast<real_t>(-checked->get_width() / 2), 0, static_cast<real_t>(checked->get_width()), get_size().height);
 }
 
 bool AnimationTrackEditBool::is_key_selectable_by_distance() const {
@@ -63,7 +63,7 @@ void AnimationTrackEditBool::draw_key(int p_index, float, int p_x, bool p_select
 	bool checked = get_animation()->track_get_key_value(get_track(), p_index);
 	Ref<Texture2D> icon = get_theme_icon(checked ? "checked" : "unchecked", "CheckBox");
 
-	Vector2 ofs(p_x - icon->get_width() / 2, int(get_size().height - icon->get_height()) / 2);
+	Vector2 ofs(static_cast<real_t>(p_x - icon->get_width() / 2), static_cast<real_t>(static_cast<int>(get_size().height - icon->get_height()) / 2));
 
 	if (ofs.x + icon->get_width() / 2 < p_clip_left) {
 		return;
@@ -86,14 +86,14 @@ void AnimationTrackEditBool::draw_key(int p_index, float, int p_x, bool p_select
 int AnimationTrackEditColor::get_key_height() const {
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-	return font->get_height(font_size) * 0.8;
+	return static_cast<int>(font->get_height(font_size) * 0.8);
 }
 
 Rect2 AnimationTrackEditColor::get_key_rect(int, float) {
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-	int fh = font->get_height(font_size) * 0.8;
-	return Rect2(-fh / 2, 0, fh, get_size().height);
+	int fh = static_cast<int>(font->get_height(font_size) * 0.8);
+	return Rect2(static_cast<real_t>(-fh / 2), 0, static_cast<real_t>(fh), get_size().height);
 }
 
 bool AnimationTrackEditColor::is_key_selectable_by_distance() const {
@@ -103,7 +103,7 @@ bool AnimationTrackEditColor::is_key_selectable_by_distance() const {
 void AnimationTrackEditColor::draw_key_link(int p_index_from, int p_index_to, float, int p_x, int p_next_x, int p_clip_left, int p_clip_right) {
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-	int fh = (font->get_height(font_size) * 0.8);
+	int fh = static_cast<int>(font->get_height(font_size) * 0.8);
 
 	fh /= 3;
 
@@ -112,7 +112,7 @@ void AnimationTrackEditColor::draw_key_link(int p_index_from, int p_index_to, fl
 	x_from = MAX(x_from, p_clip_left);
 	x_to = MIN(x_to, p_clip_right);
 
-	int y_from = (get_size().height - fh) / 2;
+	int y_from = static_cast<int>((get_size().height - fh) / 2);
 
 	if (x_from > p_clip_right || x_to < p_clip_left) {
 		return;
@@ -126,15 +126,15 @@ void AnimationTrackEditColor::draw_key_link(int p_index_from, int p_index_to, fl
 				(get_animation()->value_track_get_update_mode(get_track()) == Animation::UPDATE_CONTINUOUS ||
 						get_animation()->value_track_get_update_mode(get_track()) == Animation::UPDATE_CAPTURE) &&
 				!Math::is_zero_approx(get_animation()->track_get_key_transition(get_track(), p_index_from))) {
-			float start_time = get_animation()->track_get_key_time(get_track(), p_index_from);
-			float end_time = get_animation()->track_get_key_time(get_track(), p_index_to);
+			float start_time = static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index_from));
+			float end_time = static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index_to));
 
 			Color color_next = get_animation()->value_track_interpolate(get_track(), end_time);
 
 			if (!color_samples[0].is_equal_approx(color_next)) {
 				color_samples.resize(1 + (x_to - x_from) / 64); // Make a color sample every 64 px.
 				for (int i = 1; i < color_samples.size(); i++) {
-					float j = i;
+					float j = static_cast<float>(i);
 					color_samples.write[i] = get_animation()->value_track_interpolate(
 							get_track(),
 							Math::lerp(start_time, end_time, j / color_samples.size()));
@@ -148,12 +148,16 @@ void AnimationTrackEditColor::draw_key_link(int p_index_from, int p_index_to, fl
 		color_samples.append(get_animation()->track_get_key_value(get_track(), p_index_to));
 	}
 
+	const float x_from_f = static_cast<float>(x_from);
+	const float x_to_f = static_cast<float>(x_to);
+	const real_t y_top = static_cast<real_t>(y_from);
+	const real_t y_bottom = static_cast<real_t>(y_from + fh);
 	for (int i = 0; i < color_samples.size() - 1; i++) {
 		Vector<Vector2> points = {
-			Vector2(Math::lerp(x_from, x_to, float(i) / (color_samples.size() - 1)), y_from),
-			Vector2(Math::lerp(x_from, x_to, float(i + 1) / (color_samples.size() - 1)), y_from),
-			Vector2(Math::lerp(x_from, x_to, float(i + 1) / (color_samples.size() - 1)), y_from + fh),
-			Vector2(Math::lerp(x_from, x_to, float(i) / (color_samples.size() - 1)), y_from + fh)
+			Vector2(Math::lerp(x_from_f, x_to_f, static_cast<float>(i) / (color_samples.size() - 1)), y_top),
+			Vector2(Math::lerp(x_from_f, x_to_f, static_cast<float>(i + 1) / (color_samples.size() - 1)), y_top),
+			Vector2(Math::lerp(x_from_f, x_to_f, static_cast<float>(i + 1) / (color_samples.size() - 1)), y_bottom),
+			Vector2(Math::lerp(x_from_f, x_to_f, static_cast<float>(i) / (color_samples.size() - 1)), y_bottom)
 		};
 
 		Vector<Color> colors = {
@@ -172,14 +176,14 @@ void AnimationTrackEditColor::draw_key(int p_index, float, int p_x, bool p_selec
 
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-	int fh = font->get_height(font_size) * 0.8;
+	int fh = static_cast<int>(font->get_height(font_size) * 0.8);
 
-	Rect2 rect(Vector2(p_x - fh / 2, int(get_size().height - fh) / 2), Size2(fh, fh));
+	Rect2 rect(Vector2(static_cast<real_t>(p_x - fh / 2), static_cast<real_t>(static_cast<int>(get_size().height - fh) / 2)), Size2(static_cast<real_t>(fh), static_cast<real_t>(fh)));
 
-	draw_rect_clipped(Rect2(rect.position, rect.size / 2), Color(0.4, 0.4, 0.4));
-	draw_rect_clipped(Rect2(rect.position + rect.size / 2, rect.size / 2), Color(0.4, 0.4, 0.4));
-	draw_rect_clipped(Rect2(rect.position + Vector2(rect.size.x / 2, 0), rect.size / 2), Color(0.6, 0.6, 0.6));
-	draw_rect_clipped(Rect2(rect.position + Vector2(0, rect.size.y / 2), rect.size / 2), Color(0.6, 0.6, 0.6));
+	draw_rect_clipped(Rect2(rect.position, rect.size / 2), Color(0.4f, 0.4f, 0.4f));
+	draw_rect_clipped(Rect2(rect.position + rect.size / 2, rect.size / 2), Color(0.4f, 0.4f, 0.4f));
+	draw_rect_clipped(Rect2(rect.position + Vector2(rect.size.x / 2, 0), rect.size / 2), Color(0.6f, 0.6f, 0.6f));
+	draw_rect_clipped(Rect2(rect.position + Vector2(0, rect.size.y / 2), rect.size / 2), Color(0.6f, 0.6f, 0.6f));
 	draw_rect_clipped(rect, color);
 
 	if (p_selected) {
@@ -232,7 +236,7 @@ Rect2 AnimationTrackEditAudio::get_key_rect(int p_index, float p_pixels_sec) {
 
 	bool play = get_animation()->track_get_key_value(get_track(), p_index);
 	if (play) {
-		float len = stream->get_length();
+		float len = static_cast<float>(stream->get_length());
 
 		if (len == 0) {
 			Ref<AudioStreamPreview> preview = AudioStreamPreviewGenerator::get_singleton()->generate_preview(stream);
@@ -240,15 +244,15 @@ Rect2 AnimationTrackEditAudio::get_key_rect(int p_index, float p_pixels_sec) {
 		}
 
 		if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-			len = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
+			len = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
 		}
 
 		return Rect2(0, 0, len * p_pixels_sec, get_size().height);
 	} else {
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 0.8;
-		return Rect2(0, 0, fh, get_size().height);
+		int fh = static_cast<int>(font->get_height(font_size) * 0.8);
+		return Rect2(0, 0, static_cast<real_t>(fh), get_size().height);
 	}
 }
 
@@ -273,7 +277,7 @@ void AnimationTrackEditAudio::draw_key(int p_index, float p_pixels_sec, int p_x,
 
 	bool play = get_animation()->track_get_key_value(get_track(), p_index);
 	if (play) {
-		float len = stream->get_length();
+		float len = static_cast<float>(stream->get_length());
 
 		Ref<AudioStreamPreview> preview = AudioStreamPreviewGenerator::get_singleton()->generate_preview(stream);
 
@@ -283,7 +287,7 @@ void AnimationTrackEditAudio::draw_key(int p_index, float p_pixels_sec, int p_x,
 			len = preview_len;
 		}
 
-		int pixel_len = len * p_pixels_sec;
+		int pixel_len = static_cast<int>(len * p_pixels_sec);
 
 		int pixel_begin = p_x;
 		int pixel_end = p_x + pixel_len;
@@ -300,8 +304,8 @@ void AnimationTrackEditAudio::draw_key(int p_index, float p_pixels_sec, int p_x,
 		int to_x = MIN(pixel_end, p_clip_right);
 
 		if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-			float limit = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
-			int limit_x = pixel_begin + limit * p_pixels_sec;
+			float limit = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
+			int limit_x = static_cast<int>(pixel_begin + limit * p_pixels_sec);
 			to_x = MIN(limit_x, to_x);
 		}
 
@@ -311,8 +315,8 @@ void AnimationTrackEditAudio::draw_key(int p_index, float p_pixels_sec, int p_x,
 
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		float fh = int(font->get_height(font_size) * 1.5);
-		Rect2 rect = Rect2(from_x, (get_size().height - fh) / 2, to_x - from_x, fh);
+		float fh = static_cast<float>(static_cast<int>(font->get_height(font_size) * 1.5));
+		Rect2 rect = Rect2(static_cast<real_t>(from_x), (get_size().height - fh) / 2, static_cast<real_t>(to_x - from_x), fh);
 		draw_rect(rect, Color(0.25, 0.25, 0.25));
 
 		Vector<Vector2> points;
@@ -322,12 +326,12 @@ void AnimationTrackEditAudio::draw_key(int p_index, float p_pixels_sec, int p_x,
 		for (int i = from_x; i < to_x; i++) {
 			float ofs = (i - pixel_begin) * preview_len / pixel_len;
 			float ofs_n = ((i + 1) - pixel_begin) * preview_len / pixel_len;
-			float max = preview->get_max(ofs, ofs_n) * 0.5 + 0.5;
-			float min = preview->get_min(ofs, ofs_n) * 0.5 + 0.5;
+			float max = static_cast<float>(preview->get_max(ofs, ofs_n) * 0.5 + 0.5);
+			float min = static_cast<float>(preview->get_min(ofs, ofs_n) * 0.5 + 0.5);
 
 			int idx = i - from_x;
-			points.write[idx * 2 + 0] = Vector2(i, rect.position.y + min * rect.size.y);
-			points.write[idx * 2 + 1] = Vector2(i, rect.position.y + max * rect.size.y);
+			points.write[idx * 2 + 0] = Vector2(static_cast<real_t>(i), rect.position.y + min * rect.size.y);
+			points.write[idx * 2 + 1] = Vector2(static_cast<real_t>(i), rect.position.y + max * rect.size.y);
 		}
 
 		Vector<Color> colors = { Color(0.75, 0.75, 0.75) };
@@ -341,8 +345,8 @@ void AnimationTrackEditAudio::draw_key(int p_index, float p_pixels_sec, int p_x,
 	} else {
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 0.8;
-		Rect2 rect(Vector2(p_x, int(get_size().height - fh) / 2), Size2(fh, fh));
+		int fh = static_cast<int>(font->get_height(font_size) * 0.8);
+		Rect2 rect(Vector2(static_cast<real_t>(p_x), static_cast<real_t>(static_cast<int>(get_size().height - fh) / 2)), Size2(static_cast<real_t>(fh), static_cast<real_t>(fh)));
 
 		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
 		draw_rect_clipped(rect, color);
@@ -424,7 +428,7 @@ Rect2 AnimationTrackEditSpriteFrame::get_key_rect(int p_index, float p_pixels_se
 			int animation_track = get_animation()->find_track(animation_path, get_animation()->track_get_type(get_track()));
 
 			if (animation_track != -1) {
-				float track_time = get_animation()->track_get_key_time(get_track(), p_index);
+				float track_time = static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index));
 				int animation_index = get_animation()->track_find_key(animation_track, track_time);
 				if (animation_index != -1) {
 					animation_name = get_animation()->track_get_key_value(animation_track, animation_index);
@@ -444,16 +448,16 @@ Rect2 AnimationTrackEditSpriteFrame::get_key_rect(int p_index, float p_pixels_se
 	}
 
 	size = size.floor();
+	if (size.height <= 0) {
+		return AnimationTrackEdit::get_key_rect(p_index, p_pixels_sec);
+	}
 
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
 	int height = int(font->get_height(font_size) * 2);
-	if (size.height <= 0) {
-		return AnimationTrackEdit::get_key_rect(p_index, p_pixels_sec);
-	}
-	int width = height * size.width / size.height;
+	int width = static_cast<int>(height * size.width / size.height);
 
-	return Rect2(0, 0, width, get_size().height);
+	return Rect2(0, 0, static_cast<real_t>(width), get_size().height);
 }
 
 bool AnimationTrackEditSpriteFrame::is_key_selectable_by_distance() const {
@@ -486,8 +490,8 @@ void AnimationTrackEditSpriteFrame::draw_key(int p_index, float p_pixels_sec, in
 			coords = get_animation()->track_get_key_value(get_track(), p_index);
 		} else {
 			int frame = get_animation()->track_get_key_value(get_track(), p_index);
-			coords.x = frame % hframes;
-			coords.y = frame / hframes;
+			coords.x = static_cast<real_t>(frame % hframes);
+			coords.y = static_cast<real_t>(frame / hframes);
 		}
 
 		region.size = texture->get_size();
@@ -527,7 +531,7 @@ void AnimationTrackEditSpriteFrame::draw_key(int p_index, float p_pixels_sec, in
 			int animation_track = get_animation()->find_track(animation_path, get_animation()->track_get_type(get_track()));
 
 			if (animation_track != -1) {
-				float track_time = get_animation()->track_get_key_time(get_track(), p_index);
+				float track_time = static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index));
 				int animation_index = get_animation()->track_find_key(animation_track, track_time);
 				if (animation_index != -1) {
 					animation_name = get_animation()->track_get_key_value(animation_track, animation_index);
@@ -558,7 +562,7 @@ void AnimationTrackEditSpriteFrame::draw_key(int p_index, float p_pixels_sec, in
 	}
 	int width = static_cast<int>(height * region.size.width / region.size.height);
 
-	Rect2 rect(p_x, int(get_size().height - height) / 2, width, height);
+	Rect2 rect(static_cast<real_t>(p_x), static_cast<real_t>(static_cast<int>(get_size().height - height) / 2), static_cast<real_t>(width), static_cast<real_t>(height));
 
 	if (rect.position.x + rect.size.x < p_clip_left) {
 		return;
@@ -570,7 +574,7 @@ void AnimationTrackEditSpriteFrame::draw_key(int p_index, float p_pixels_sec, in
 
 	Color accent = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
 	Color bg = accent;
-	bg.a = 0.15;
+	bg.a = 0.15f;
 
 	draw_rect_clipped(rect, bg);
 
@@ -617,18 +621,18 @@ Rect2 AnimationTrackEditSubAnim::get_key_rect(int p_index, float p_pixels_sec) {
 	String anim = get_animation()->track_get_key_value(get_track(), p_index);
 
 	if (anim != "[stop]" && ap->has_animation(anim)) {
-		float len = ap->get_animation(anim)->get_length();
+		float len = static_cast<float>(ap->get_animation(anim)->get_length());
 
 		if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-			len = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
+			len = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
 		}
 
 		return Rect2(0, 0, len * p_pixels_sec, get_size().height);
 	} else {
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 0.8;
-		return Rect2(0, 0, fh, get_size().height);
+		int fh = static_cast<int>(font->get_height(font_size) * 0.8);
+		return Rect2(0, 0, static_cast<real_t>(fh), get_size().height);
 	}
 }
 
@@ -654,13 +658,13 @@ void AnimationTrackEditSubAnim::draw_key(int p_index, float p_pixels_sec, int p_
 	String anim = get_animation()->track_get_key_value(get_track(), p_index);
 
 	if (anim != "[stop]" && ap->has_animation(anim)) {
-		float len = ap->get_animation(anim)->get_length();
+		float len = static_cast<float>(ap->get_animation(anim)->get_length());
 
 		if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-			len = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
+			len = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
 		}
 
-		int pixel_len = len * p_pixels_sec;
+		int pixel_len = static_cast<int>(len * p_pixels_sec);
 
 		int pixel_begin = p_x;
 		int pixel_end = p_x + pixel_len;
@@ -682,9 +686,9 @@ void AnimationTrackEditSubAnim::draw_key(int p_index, float p_pixels_sec, int p_
 
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 1.5;
+		int fh = static_cast<int>(font->get_height(font_size) * 1.5);
 
-		Rect2 rect(from_x, int(get_size().height - fh) / 2, to_x - from_x, fh);
+		Rect2 rect(static_cast<real_t>(from_x), static_cast<real_t>(static_cast<int>(get_size().height - fh) / 2), static_cast<real_t>(to_x - from_x), static_cast<real_t>(fh));
 
 		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
 		Color bg = color;
@@ -701,18 +705,18 @@ void AnimationTrackEditSubAnim::draw_key(int p_index, float p_pixels_sec, int p_
 			for (int i = 0; i < ap_anim->get_track_count(); i++) {
 				float h = (rect.size.height - 2) / ap_anim->get_track_count();
 
-				int y = 2 + h * i + h / 2;
+				int y = static_cast<int>(2 + h * i + h / 2);
 
 				for (int j = 0; j < ap_anim->track_get_key_count(i); j++) {
-					float ofs = ap_anim->track_get_key_time(i, j);
-					int x = p_x + ofs * p_pixels_sec + 2;
+					float ofs = static_cast<float>(ap_anim->track_get_key_time(i, j));
+					int x = static_cast<int>(p_x + ofs * p_pixels_sec + 2);
 
 					if (x < from_x || x >= (to_x - 4)) {
 						continue;
 					}
 
-					points.push_back(Point2(x, y));
-					points.push_back(Point2(x + 1, y));
+					points.push_back(Point2(static_cast<real_t>(x), static_cast<real_t>(y)));
+					points.push_back(Point2(static_cast<real_t>(x + 1), static_cast<real_t>(y)));
 				}
 			}
 		}
@@ -723,7 +727,7 @@ void AnimationTrackEditSubAnim::draw_key(int p_index, float p_pixels_sec, int p_
 
 		int limit = to_x - from_x - 4;
 		if (limit > 0) {
-			draw_string(font, Point2(from_x + 2, int(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), anim, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color);
+			draw_string(font, Point2(static_cast<real_t>(from_x + 2), static_cast<int>(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), anim, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color);
 		}
 
 		if (p_selected) {
@@ -733,8 +737,8 @@ void AnimationTrackEditSubAnim::draw_key(int p_index, float p_pixels_sec, int p_
 	} else {
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 0.8;
-		Rect2 rect(Vector2(p_x, int(get_size().height - fh) / 2), Size2(fh, fh));
+		int fh = static_cast<int>(font->get_height(font_size) * 0.8);
+		Rect2 rect(Vector2(static_cast<real_t>(p_x), static_cast<real_t>(static_cast<int>(get_size().height - fh) / 2)), Size2(static_cast<real_t>(fh), static_cast<real_t>(fh)));
 
 		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
 		draw_rect_clipped(rect, color);
@@ -754,27 +758,27 @@ void AnimationTrackEditSubAnim::set_node(Object *p_object) {
 
 int AnimationTrackEditVolumeDB::get_key_height() const {
 	Ref<Texture2D> volume_texture = get_editor_theme_icon(SNAME("ColorTrackVu"));
-	return volume_texture->get_height() * 1.2;
+	return static_cast<int>(volume_texture->get_height() * 1.2);
 }
 
 void AnimationTrackEditVolumeDB::draw_bg(int p_clip_left, int p_clip_right) {
 	Ref<Texture2D> volume_texture = get_editor_theme_icon(SNAME("ColorTrackVu"));
 	int tex_h = volume_texture->get_height();
 
-	int y_from = (get_size().height - tex_h) / 2;
+	int y_from = static_cast<int>((get_size().height - tex_h) / 2);
 	int y_size = tex_h;
 
-	Color color(1, 1, 1, 0.3);
-	draw_texture_rect(volume_texture, Rect2(p_clip_left, y_from, p_clip_right - p_clip_left, y_from + y_size), false, color);
+	Color color(1, 1, 1, 0.3f);
+	draw_texture_rect(volume_texture, Rect2(static_cast<real_t>(p_clip_left), static_cast<real_t>(y_from), static_cast<real_t>(p_clip_right - p_clip_left), static_cast<real_t>(y_from + y_size)), false, color);
 }
 
 void AnimationTrackEditVolumeDB::draw_fg(int p_clip_left, int p_clip_right) {
 	Ref<Texture2D> volume_texture = get_editor_theme_icon(SNAME("ColorTrackVu"));
 	int tex_h = volume_texture->get_height();
-	int y_from = (get_size().height - tex_h) / 2;
-	int db0 = y_from + (24 / 80.0) * tex_h;
+	int y_from = static_cast<int>((get_size().height - tex_h) / 2);
+	int db0 = static_cast<int>(y_from + (24 / 80.0) * tex_h);
 
-	draw_line(Vector2(p_clip_left, db0), Vector2(p_clip_right, db0), Color(1, 1, 1, 0.3));
+	draw_line(Vector2(static_cast<real_t>(p_clip_left), static_cast<real_t>(db0)), Vector2(static_cast<real_t>(p_clip_right), static_cast<real_t>(db0)), Color(1, 1, 1, 0.3f));
 }
 
 void AnimationTrackEditVolumeDB::draw_key_link(int p_index_from, int p_index_to, float, int p_x, int p_next_x, int p_clip_left, int p_clip_right) {
@@ -788,8 +792,8 @@ void AnimationTrackEditVolumeDB::draw_key_link(int p_index_from, int p_index_to,
 	db = CLAMP(db, -60, 24);
 	db_n = CLAMP(db_n, -60, 24);
 
-	float h = 1.0 - ((db + 60) / 84.0);
-	float h_n = 1.0 - ((db_n + 60) / 84.0);
+	float h = static_cast<float>(1.0 - ((db + 60) / 84.0));
+	float h_n = static_cast<float>(1.0 - ((db_n + 60) / 84.0));
 
 	int from_x = p_x;
 	int to_x = p_next_x;
@@ -807,12 +811,12 @@ void AnimationTrackEditVolumeDB::draw_key_link(int p_index_from, int p_index_to,
 	Ref<Texture2D> volume_texture = get_editor_theme_icon(SNAME("ColorTrackVu"));
 	int tex_h = volume_texture->get_height();
 
-	int y_from = (get_size().height - tex_h) / 2;
+	int y_from = static_cast<int>((get_size().height - tex_h) / 2);
 
 	Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
-	color.a *= 0.7;
+	color.a = static_cast<float>(color.a * 0.7);
 
-	draw_line(Point2(from_x, y_from + h * tex_h), Point2(to_x, y_from + h_n * tex_h), color, 2);
+	draw_line(Point2(static_cast<real_t>(from_x), y_from + h * tex_h), Point2(static_cast<real_t>(to_x), y_from + h_n * tex_h), color, 2);
 }
 
 ////////////////////////
@@ -845,7 +849,7 @@ Rect2 AnimationTrackEditTypeAudio::get_key_rect(int p_index, float p_pixels_sec)
 	float start_ofs = get_animation()->audio_track_get_key_start_offset(get_track(), p_index);
 	float end_ofs = get_animation()->audio_track_get_key_end_offset(get_track(), p_index);
 
-	float len = stream->get_length();
+	float len = static_cast<float>(stream->get_length());
 
 	if (len == 0) {
 		Ref<AudioStreamPreview> preview = AudioStreamPreviewGenerator::get_singleton()->generate_preview(stream);
@@ -855,11 +859,11 @@ Rect2 AnimationTrackEditTypeAudio::get_key_rect(int p_index, float p_pixels_sec)
 	len -= end_ofs;
 	len -= start_ofs;
 	if (len <= 0.0001) {
-		len = 0.0001;
+		len = 0.0001f;
 	}
 
 	if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-		len = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
+		len = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
 	}
 
 	return Rect2(0, 0, len * p_pixels_sec, get_size().height);
@@ -876,7 +880,7 @@ void AnimationTrackEditTypeAudio::draw_key(int p_index, float p_pixels_sec, int 
 		return;
 	}
 
-	float len = stream->get_length();
+	float len = static_cast<float>(stream->get_length());
 	if (len == 0) {
 		AnimationTrackEdit::draw_key(p_index, p_pixels_sec, p_x, p_selected, p_clip_left, p_clip_right); // Draw diamond.
 		return;
@@ -890,7 +894,7 @@ void AnimationTrackEditTypeAudio::draw_key(int p_index, float p_pixels_sec, int 
 		float ofs_local = len_resizing_rel / get_timeline()->get_zoom_scale();
 		if (len_resizing_start) {
 			start_ofs += ofs_local;
-			px_offset = ofs_local * p_pixels_sec;
+			px_offset = static_cast<int>(ofs_local * p_pixels_sec);
 		} else {
 			end_ofs -= ofs_local;
 		}
@@ -898,20 +902,20 @@ void AnimationTrackEditTypeAudio::draw_key(int p_index, float p_pixels_sec, int 
 
 	Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 	int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-	float fh = int(font->get_height(font_size) * 1.5);
+	float fh = static_cast<float>(static_cast<int>(font->get_height(font_size) * 1.5));
 
 	Ref<AudioStreamPreview> preview = AudioStreamPreviewGenerator::get_singleton()->generate_preview(stream);
 
-	int pixel_total_len = len * p_pixels_sec;
+	int pixel_total_len = static_cast<int>(len * p_pixels_sec);
 
 	len -= end_ofs;
 	len -= start_ofs;
 
 	if (len <= 0.0001) {
-		len = 0.0001;
+		len = 0.0001f;
 	}
 
-	int pixel_len = len * p_pixels_sec;
+	int pixel_len = static_cast<int>(len * p_pixels_sec);
 
 	int pixel_begin = px_offset + p_x;
 	int pixel_end = px_offset + p_x + pixel_len;
@@ -928,8 +932,8 @@ void AnimationTrackEditTypeAudio::draw_key(int p_index, float p_pixels_sec, int 
 	int to_x = MIN(pixel_end, p_clip_right);
 
 	if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-		float limit = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
-		int limit_x = pixel_begin + limit * p_pixels_sec;
+		float limit = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
+		int limit_x = static_cast<int>(pixel_begin + limit * p_pixels_sec);
 		to_x = MIN(limit_x, to_x);
 	}
 
@@ -937,8 +941,8 @@ void AnimationTrackEditTypeAudio::draw_key(int p_index, float p_pixels_sec, int 
 		to_x = from_x + 1;
 	}
 
-	int h = get_size().height;
-	Rect2 rect = Rect2(from_x, (h - fh) / 2, to_x - from_x, fh);
+	int h = static_cast<int>(get_size().height);
+	Rect2 rect = Rect2(static_cast<real_t>(from_x), (h - fh) / 2, static_cast<real_t>(to_x - from_x), fh);
 	draw_rect(rect, Color(0.25, 0.25, 0.25));
 
 	Vector<Vector2> points;
@@ -951,12 +955,12 @@ void AnimationTrackEditTypeAudio::draw_key(int p_index, float p_pixels_sec, int 
 		ofs += start_ofs;
 		ofs_n += start_ofs;
 
-		float max = preview->get_max(ofs, ofs_n) * 0.5 + 0.5;
-		float min = preview->get_min(ofs, ofs_n) * 0.5 + 0.5;
+		float max = static_cast<float>(preview->get_max(ofs, ofs_n) * 0.5 + 0.5);
+		float min = static_cast<float>(preview->get_min(ofs, ofs_n) * 0.5 + 0.5);
 
 		int idx = i - from_x;
-		points.write[idx * 2 + 0] = Vector2(i, rect.position.y + min * rect.size.y);
-		points.write[idx * 2 + 1] = Vector2(i, rect.position.y + max * rect.size.y);
+		points.write[idx * 2 + 0] = Vector2(static_cast<real_t>(i), rect.position.y + min * rect.size.y);
+		points.write[idx * 2 + 1] = Vector2(static_cast<real_t>(i), rect.position.y + max * rect.size.y);
 	}
 
 	Vector<Color> colors = { Color(0.75, 0.75, 0.75) };
@@ -964,12 +968,12 @@ void AnimationTrackEditTypeAudio::draw_key(int p_index, float p_pixels_sec, int 
 	RS::get_singleton()->canvas_item_add_multiline(get_canvas_item(), points, colors);
 
 	Color cut_color = get_theme_color(SNAME("accent_color"), EditorStringName(Editor));
-	cut_color.a = 0.7;
+	cut_color.a = 0.7f;
 	if (start_ofs > 0 && pixel_begin > p_clip_left) {
-		draw_rect(Rect2(pixel_begin, rect.position.y, 1, rect.size.y), cut_color);
+		draw_rect(Rect2(static_cast<real_t>(pixel_begin), rect.position.y, 1, rect.size.y), cut_color);
 	}
 	if (end_ofs > 0 && pixel_end < p_clip_right) {
-		draw_rect(Rect2(pixel_end, rect.position.y, 1, rect.size.y), cut_color);
+		draw_rect(Rect2(static_cast<real_t>(pixel_end), rect.position.y, 1, rect.size.y), cut_color);
 	}
 
 	if (p_selected) {
@@ -1022,14 +1026,14 @@ void AnimationTrackEditTypeAudio::drop_data(const Point2 &p_point, const Variant
 		}
 
 		if (stream.is_valid()) {
-			int x = p_point.x - get_timeline()->get_name_limit();
+			int x = static_cast<int>(p_point.x - get_timeline()->get_name_limit());
 			float ofs = x / get_timeline()->get_zoom_scale();
-			ofs += get_timeline()->get_value();
+			ofs = static_cast<float>(ofs + get_timeline()->get_value());
 
 			ofs = get_editor()->snap_time(ofs);
 
 			while (get_animation()->track_find_key(get_track(), ofs, Animation::FIND_MODE_APPROX) != -1) { //make sure insertion point is valid
-				ofs += 0.0001;
+				ofs = static_cast<float>(ofs + 0.0001);
 			}
 
 			EditorUndoRedoManager *undo_redo = EditorUndoRedoManager::get_singleton();
@@ -1059,7 +1063,7 @@ void AnimationTrackEditTypeAudio::gui_input(const Ref<InputEvent> &p_event) {
 				continue;
 			}
 
-			float len = stream->get_length();
+			float len = static_cast<float>(stream->get_length());
 			if (len == 0) {
 				continue;
 			}
@@ -1070,16 +1074,16 @@ void AnimationTrackEditTypeAudio::gui_input(const Ref<InputEvent> &p_event) {
 			len -= start_ofs;
 
 			if (get_animation()->track_get_key_count(get_track()) > i + 1) {
-				len = MIN(len, get_animation()->track_get_key_time(get_track(), i + 1) - get_animation()->track_get_key_time(get_track(), i));
+				len = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), i + 1) - get_animation()->track_get_key_time(get_track(), i)));
 			}
 
-			float ofs = get_animation()->track_get_key_time(get_track(), i);
+			float ofs = static_cast<float>(get_animation()->track_get_key_time(get_track(), i));
 
-			ofs -= get_timeline()->get_value();
+			ofs = static_cast<float>(ofs - get_timeline()->get_value());
 			ofs *= get_timeline()->get_zoom_scale();
 			ofs += get_timeline()->get_name_limit();
 
-			int end = ofs + len * get_timeline()->get_zoom_scale();
+			int end = static_cast<int>(ofs + len * get_timeline()->get_zoom_scale());
 
 			if (end >= get_timeline()->get_name_limit() && end <= get_size().width - get_timeline()->get_buttons_width() && Math::abs(mm->get_position().x - end) < 5 * EDSCALE) {
 				len_resizing_start = false;
@@ -1103,7 +1107,7 @@ void AnimationTrackEditTypeAudio::gui_input(const Ref<InputEvent> &p_event) {
 		float prev_ofs_start = get_animation()->audio_track_get_key_start_offset(get_track(), len_resizing_index);
 		float prev_ofs_end = get_animation()->audio_track_get_key_end_offset(get_track(), len_resizing_index);
 		Ref<AudioStream> stream = get_animation()->audio_track_get_key_stream(get_track(), len_resizing_index);
-		float len = stream->get_length();
+		float len = static_cast<float>(stream->get_length());
 		if (len == 0) {
 			Ref<AudioStreamPreview> preview = AudioStreamPreviewGenerator::get_singleton()->generate_preview(stream);
 			float preview_len = preview->get_length();
@@ -1219,18 +1223,18 @@ Rect2 AnimationTrackEditTypeAnimation::get_key_rect(int p_index, float p_pixels_
 	String anim = get_animation()->animation_track_get_key_animation(get_track(), p_index);
 
 	if (anim != "[stop]" && ap->has_animation(anim)) {
-		float len = ap->get_animation(anim)->get_length();
+		float len = static_cast<float>(ap->get_animation(anim)->get_length());
 
 		if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-			len = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
+			len = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
 		}
 
 		return Rect2(0, 0, len * p_pixels_sec, get_size().height);
 	} else {
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 0.8;
-		return Rect2(0, 0, fh, get_size().height);
+		int fh = static_cast<int>(font->get_height(font_size) * 0.8);
+		return Rect2(0, 0, static_cast<real_t>(fh), get_size().height);
 	}
 }
 
@@ -1256,13 +1260,13 @@ void AnimationTrackEditTypeAnimation::draw_key(int p_index, float p_pixels_sec, 
 	String anim = get_animation()->animation_track_get_key_animation(get_track(), p_index);
 
 	if (anim != "[stop]" && ap->has_animation(anim)) {
-		float len = ap->get_animation(anim)->get_length();
+		float len = static_cast<float>(ap->get_animation(anim)->get_length());
 
 		if (get_animation()->track_get_key_count(get_track()) > p_index + 1) {
-			len = MIN(len, get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index));
+			len = MIN(len, static_cast<float>(get_animation()->track_get_key_time(get_track(), p_index + 1) - get_animation()->track_get_key_time(get_track(), p_index)));
 		}
 
-		int pixel_len = len * p_pixels_sec;
+		int pixel_len = static_cast<int>(len * p_pixels_sec);
 
 		int pixel_begin = p_x;
 		int pixel_end = p_x + pixel_len;
@@ -1284,9 +1288,9 @@ void AnimationTrackEditTypeAnimation::draw_key(int p_index, float p_pixels_sec, 
 
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 1.5;
+		int fh = static_cast<int>(font->get_height(font_size) * 1.5);
 
-		Rect2 rect(from_x, int(get_size().height - fh) / 2, to_x - from_x, fh);
+		Rect2 rect(static_cast<real_t>(from_x), static_cast<real_t>(static_cast<int>(get_size().height - fh) / 2), static_cast<real_t>(to_x - from_x), static_cast<real_t>(fh));
 
 		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
 		Color bg = color;
@@ -1303,18 +1307,18 @@ void AnimationTrackEditTypeAnimation::draw_key(int p_index, float p_pixels_sec, 
 			for (int i = 0; i < ap_anim->get_track_count(); i++) {
 				float h = (rect.size.height - 2) / ap_anim->get_track_count();
 
-				int y = 2 + h * i + h / 2;
+				int y = static_cast<int>(2 + h * i + h / 2);
 
 				for (int j = 0; j < ap_anim->track_get_key_count(i); j++) {
-					float ofs = ap_anim->track_get_key_time(i, j);
-					int x = p_x + ofs * p_pixels_sec + 2;
+					float ofs = static_cast<float>(ap_anim->track_get_key_time(i, j));
+					int x = static_cast<int>(p_x + ofs * p_pixels_sec + 2);
 
 					if (x < from_x || x >= (to_x - 4)) {
 						continue;
 					}
 
-					points.push_back(Point2(x, y));
-					points.push_back(Point2(x + 1, y));
+					points.push_back(Point2(static_cast<real_t>(x), static_cast<real_t>(y)));
+					points.push_back(Point2(static_cast<real_t>(x + 1), static_cast<real_t>(y)));
 				}
 			}
 		}
@@ -1325,7 +1329,7 @@ void AnimationTrackEditTypeAnimation::draw_key(int p_index, float p_pixels_sec, 
 
 		int limit = to_x - from_x - 4;
 		if (limit > 0) {
-			draw_string(font, Point2(from_x + 2, int(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), anim, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color);
+			draw_string(font, Point2(static_cast<real_t>(from_x + 2), static_cast<int>(get_size().height - font->get_height(font_size)) / 2 + font->get_ascent(font_size)), anim, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, color);
 		}
 
 		if (p_selected) {
@@ -1335,8 +1339,8 @@ void AnimationTrackEditTypeAnimation::draw_key(int p_index, float p_pixels_sec, 
 	} else {
 		Ref<Font> font = get_theme_font(SceneStringName(font), SNAME("Label"));
 		int font_size = get_theme_font_size(SceneStringName(font_size), SNAME("Label"));
-		int fh = font->get_height(font_size) * 0.8;
-		Rect2 rect(Vector2(p_x, int(get_size().height - fh) / 2), Size2(fh, fh));
+		int fh = static_cast<int>(font->get_height(font_size) * 0.8);
+		Rect2 rect(Vector2(static_cast<real_t>(p_x), static_cast<real_t>(static_cast<int>(get_size().height - fh) / 2)), Size2(static_cast<real_t>(fh), static_cast<real_t>(fh)));
 
 		Color color = get_theme_color(SceneStringName(font_color), SNAME("Label"));
 		draw_rect_clipped(rect, color);

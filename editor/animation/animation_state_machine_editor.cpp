@@ -102,7 +102,7 @@ String AnimationNodeStateMachineEditor::_get_root_playback_path(String &r_node_d
 				if (anodesm->get_state_machine_type() != AnimationNodeStateMachine::STATE_MACHINE_TYPE_GROUPED) {
 					is_playable_anodesm_found = true;
 				} else {
-					int idx = edited_path.size() - 1;
+					int64_t idx = edited_path.size() - 1;
 					node_directory_path.push_back(edited_path[idx]);
 					edited_path.remove_at(idx);
 				}
@@ -248,7 +248,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 		selected_node = StringName();
 		connected_nodes.clear();
 
-		for (int i = node_rects.size() - 1; i >= 0; i--) { //inverse to draw order
+		for (int64_t i = node_rects.size() - 1; i >= 0; i--) { //inverse to draw order
 			if (node_rects[i].play.has_point(mb->get_position())) { //edit name
 				if (play_mode->get_selected() == 1 || !playback->is_playing()) {
 					// Start
@@ -311,7 +311,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 
 		// Test the transition lines.
 		int closest = -1;
-		float closest_d = 1e20;
+		float closest_d = 1e20f;
 		Vector<int> close_candidates;
 
 		// First find closest lines using point-to-segment distance.
@@ -336,7 +336,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 
 		// Use midpoint distance as bias.
 		if (close_candidates.size() > 1) {
-			float best_midpoint_dist = 1e20;
+			float best_midpoint_dist = 1e20f;
 
 			for (int idx : close_candidates) {
 				Vector2 midpoint = (transition_lines[idx].from + transition_lines[idx].to) / 2.0;
@@ -395,7 +395,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 
 	// Connect nodes
 	if (mb.is_valid() && ((tool_select->is_pressed() && mb->is_shift_pressed()) || tool_connect->is_pressed()) && mb->get_button_index() == MouseButton::LEFT && mb->is_pressed()) {
-		for (int i = node_rects.size() - 1; i >= 0; i--) { //inverse to draw order
+		for (int64_t i = node_rects.size() - 1; i >= 0; i--) { //inverse to draw order
 			if (node_rects[i].node.has_point(mb->get_position())) { //select node since nothing else was selected
 				connecting = true;
 				connection_follows_cursor = true;
@@ -517,7 +517,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 
 	if (mb.is_valid() && mb->is_pressed() && mb->get_button_index() == MouseButton::LEFT) {
 		StringName clicked_node;
-		for (int i = node_rects.size() - 1; i >= 0; i--) {
+		for (int64_t i = node_rects.size() - 1; i >= 0; i--) {
 			if (node_rects[i].node.has_point(mb->get_position())) {
 				clicked_node = node_rects[i].node_name;
 				break;
@@ -572,7 +572,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 		connecting_to_node = StringName();
 		state_machine_draw->queue_redraw();
 
-		for (int i = node_rects.size() - 1; i >= 0; i--) { //inverse to draw order
+		for (int64_t i = node_rects.size() - 1; i >= 0; i--) { //inverse to draw order
 			if (node_rects[i].node_name != connecting_from && node_rects[i].node.has_point(connecting_to)) { //select node since nothing else was selected
 				connecting_to_node = node_rects[i].node_name;
 				return;
@@ -586,7 +586,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 		reconnecting_transition_target = StringName();
 		reconnecting_to_node_rect_index = -1;
 
-		for (int i = node_rects.size() - 1; i >= 0; i--) {
+		for (int64_t i = node_rects.size() - 1; i >= 0; i--) {
 			if (node_rects[i].node.has_point(reconnecting_transition_pos)) {
 				reconnecting_transition_target = node_rects[i].node_name;
 				reconnecting_to_node_rect_index = i;
@@ -609,8 +609,8 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 			Vector2 cpos = state_machine->get_node_position(selected_node) + drag_ofs / EDSCALE;
 			LocalVector<StringName> nodes = state_machine->get_node_list();
 
-			float best_d_x = 1e20;
-			float best_d_y = 1e20;
+			float best_d_x = 1e20f;
+			float best_d_y = 1e20f;
 
 			for (const StringName &E : nodes) {
 				if (E == selected_node) {
@@ -668,7 +668,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 		String new_hovered_node_name;
 		HoveredNodeArea new_hovered_node_area = HOVER_NODE_NONE;
 		if (tool_select->is_pressed()) {
-			for (int i = node_rects.size() - 1; i >= 0; i--) { // Inverse to draw order.
+			for (int64_t i = node_rects.size() - 1; i >= 0; i--) { // Inverse to draw order.
 
 				if (!state_machine->can_edit_node(node_rects[i].node_name)) {
 					continue; // start/end node can't be edited
@@ -693,7 +693,7 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 		}
 
 		// Skip if over node.
-		for (int i = node_rects.size() - 1; i >= 0; i--) {
+		for (int64_t i = node_rects.size() - 1; i >= 0; i--) {
 			if (node_rects[i].node.has_point(mm->get_position())) {
 				if (hovered_transition_index != -1) {
 					hovered_transition_index = -1;
@@ -709,8 +709,8 @@ void AnimationNodeStateMachineEditor::_state_machine_gui_input(const Ref<InputEv
 		if (tool_select->is_pressed()) {
 			int closest_for_highlight = -1;
 			int closest_for_tooltip = -1;
-			float closest_d_highlight = 1e20;
-			float closest_d_tooltip = 1e20;
+			float closest_d_highlight = 1e20f;
+			float closest_d_tooltip = 1e20f;
 			bool closest_is_start = false;
 
 			for (int i = 0; i < transition_lines.size(); i++) {
@@ -782,7 +782,7 @@ Control::CursorShape AnimationNodeStateMachineEditor::get_cursor_shape(const Poi
 		Transform2D xform = panel->get_transform() * state_machine_draw->get_transform();
 		Point2 pos = xform.xform_inv(p_pos);
 
-		for (int i = node_rects.size() - 1; i >= 0; i--) { // Inverse to draw order.
+		for (int64_t i = node_rects.size() - 1; i >= 0; i--) { // Inverse to draw order.
 			if (node_rects[i].node.has_point(pos)) {
 				if (node_rects[i].name.has_point(pos)) {
 					if (state_machine->can_edit_node(node_rects[i].node_name)) {
@@ -877,13 +877,13 @@ bool AnimationNodeStateMachineEditor::_create_submenu(PopupMenu *p_menu, Ref<Ani
 			String path = String(p_path) + "/" + E;
 
 			if (ansm == state_machine) {
-				end_menu->add_item(E, nodes_to_connect.size());
+				end_menu->add_item(E, static_cast<int>(nodes_to_connect.size()));
 				nodes_to_connect.push_back(SceneStringName(End));
 				continue;
 			}
 
 			if (ansm.is_valid()) {
-				state_machine_menu->add_item(E, nodes_to_connect.size());
+				state_machine_menu->add_item(E, static_cast<int>(nodes_to_connect.size()));
 				nodes_to_connect.push_back(path);
 
 				if (_create_submenu(nodes_menu, ansm, E, path)) {
@@ -891,7 +891,7 @@ bool AnimationNodeStateMachineEditor::_create_submenu(PopupMenu *p_menu, Ref<Ani
 					node_added = true;
 				}
 			} else {
-				nodes_menu->add_item(E, nodes_to_connect.size());
+				nodes_menu->add_item(E, static_cast<int>(nodes_to_connect.size()));
 				nodes_to_connect.push_back(path);
 				node_added = true;
 			}
@@ -1138,7 +1138,7 @@ void AnimationNodeStateMachineEditor::_connection_draw(const Vector2 &p_from, co
 		state_machine_draw->draw_line(p_from, p_from.lerp(p_to, p_fade_ratio), fade_line_color, 2);
 	}
 
-	const int ICON_COUNT = std_size(theme_cache.transition_icons);
+	const int ICON_COUNT = static_cast<int>(std_size(theme_cache.transition_icons));
 	int icon_index = p_mode + (p_auto_advance ? ICON_COUNT / 2 : 0);
 	ERR_FAIL_COND(icon_index >= ICON_COUNT);
 	Ref<Texture2D> icon = theme_cache.transition_icons[icon_index];
@@ -1146,7 +1146,7 @@ void AnimationNodeStateMachineEditor::_connection_draw(const Vector2 &p_from, co
 	Transform2D xf;
 	xf.columns[0] = (p_to - p_from).normalized();
 	xf.columns[1] = xf.columns[0].orthogonal();
-	xf.columns[2] = (p_from + p_to) * 0.5 - xf.columns[1] * icon->get_height() * 0.5 - xf.columns[0] * icon->get_height() * 0.5;
+	xf.columns[2] = (p_from + p_to) * 0.5 - xf.columns[1] * static_cast<real_t>(icon->get_height()) * 0.5 - xf.columns[0] * static_cast<real_t>(icon->get_height()) * 0.5;
 
 	state_machine_draw->draw_set_transform_matrix(xf);
 	if (!p_is_across_group) {
@@ -1220,7 +1220,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 	if (state_machine_draw->has_focus(true)) {
 		state_machine_draw->draw_rect(Rect2(Point2(), state_machine_draw->get_size()), theme_cache.focus_color, false);
 	}
-	int sep = 3 * EDSCALE;
+	int sep = static_cast<int>(3 * EDSCALE);
 
 	LocalVector<StringName> nodes = state_machine->get_node_list();
 
@@ -1243,7 +1243,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 	//pre pass nodes so we know the rectangles
 	for (const StringName &E : nodes) {
 		String name = E;
-		int name_string_size = theme_cache.node_title_font->get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.node_title_font_size).width;
+		int name_string_size = static_cast<int>(theme_cache.node_title_font->get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.node_title_font_size).width);
 
 		Ref<AnimationNode> anode = state_machine->get_node(name);
 		bool needs_editor = AnimationTreeEditor::get_singleton()->can_edit(anode);
@@ -1307,7 +1307,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 	}
 
 	// TransitionImmediateBig
-	float tr_bidi_offset = int(theme_cache.transition_icons[0]->get_height() * 0.8);
+	float tr_bidi_offset = static_cast<float>(static_cast<int>(theme_cache.transition_icons[0]->get_height() * 0.8));
 
 	//draw transition lines
 	for (int i = 0; i < state_machine->get_transition_count(); i++) {
@@ -1353,7 +1353,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 
 		if (blend_from == tl.from_node && current == tl.to_node) {
 			tl.travel = true;
-			tl.fade_ratio = MIN(1.0, fading_pos / fading_time);
+			tl.fade_ratio = static_cast<float>(MIN(1.0, fading_pos / fading_time));
 		}
 
 		if (travel_path.size()) {
@@ -1425,7 +1425,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 			}
 
 		} else if (!tl.hidden) {
-			float opacity = 0.2; // Default to reduced opacity.
+			float opacity = 0.2f; // Default to reduced opacity.
 
 			if (selected_transition_from != StringName() && selected_transition_to != StringName()) {
 				// A transition is selected.
@@ -1456,7 +1456,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 	//draw actual nodes
 	for (int i = 0; i < node_rects.size(); i++) {
 		String name = node_rects[i].node_name;
-		int name_string_size = theme_cache.node_title_font->get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.node_title_font_size).width;
+		int name_string_size = static_cast<int>(theme_cache.node_title_font->get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, theme_cache.node_title_font_size).width);
 
 		Ref<AnimationNode> anode = state_machine->get_node(name);
 		bool needs_editor = AnimationTreeEditor::get_singleton()->can_edit(anode);
@@ -1464,17 +1464,17 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 
 		NodeRect &nr = node_rects.write[i];
 		Vector2 offset = nr.node.position;
-		int h = nr.node.size.height;
+		int h = static_cast<int>(nr.node.size.height);
 
 		float opacity = 1.0;
 		if (selected_transition_from != StringName() && selected_transition_to != StringName()) {
 			// A transition is selected.
 			if (name != selected_transition_from && name != selected_transition_to) {
-				opacity = 0.2;
+				opacity = 0.2f;
 			}
 		} else if (!connected_nodes.is_empty() && !connected_nodes.has(name)) {
 			// A node is selected.
-			opacity = 0.2;
+			opacity = 0.2f;
 		}
 
 		Ref<StyleBox> original_style = is_selected ? theme_cache.node_frame_selected : theme_cache.node_frame;
@@ -1497,7 +1497,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 
 		offset.x += original_style->get_offset().x;
 
-		nr.play.position = offset + Vector2(0, (h - theme_cache.play_node->get_height()) / 2).floor();
+		nr.play.position = offset + Vector2(0, static_cast<real_t>((h - theme_cache.play_node->get_height()) / 2)).floor();
 		nr.play.size = theme_cache.play_node->get_size();
 
 		Color color_mod = Color(1, 1, 1, opacity);
@@ -1510,7 +1510,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 		offset.x += sep + theme_cache.play_node->get_width();
 
 		nr.name.position = offset + Vector2(0, (h - theme_cache.node_title_font->get_height(theme_cache.node_title_font_size)) / 2).floor();
-		nr.name.size = Vector2(name_string_size, theme_cache.node_title_font->get_height(theme_cache.node_title_font_size));
+		nr.name.size = Vector2(static_cast<real_t>(name_string_size), theme_cache.node_title_font->get_height(theme_cache.node_title_font_size));
 
 		Color font_color = theme_cache.node_title_font_color;
 		font_color.a *= opacity;
@@ -1519,7 +1519,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 
 		nr.can_edit = needs_editor;
 		if (needs_editor) {
-			nr.edit.position = offset + Vector2(0, (h - theme_cache.edit_node->get_height()) / 2).floor();
+			nr.edit.position = offset + Vector2(0, static_cast<real_t>((h - theme_cache.edit_node->get_height()) / 2)).floor();
 			nr.edit.size = theme_cache.edit_node->get_size();
 
 			if (hovered_node_name == name && hovered_node_area == HOVER_NODE_EDIT) {
@@ -1532,7 +1532,7 @@ void AnimationNodeStateMachineEditor::_state_machine_draw() {
 
 	//draw box select
 	if (box_selecting) {
-		state_machine_draw->draw_rect(box_selecting_rect, Color(0.7, 0.7, 1.0, 0.3));
+		state_machine_draw->draw_rect(box_selecting_rect, Color(0.7f, 0.7f, 1.0f, 0.3f));
 	}
 
 	scroll_range.position -= state_machine_draw->get_size();
@@ -1605,7 +1605,7 @@ void AnimationNodeStateMachineEditor::_state_machine_pos_draw_individual(const S
 
 	Vector2 from;
 	from.x = nr.play.position.x;
-	from.y = (nr.play.position.y + nr.play.size.y + nr.node.position.y + nr.node.size.y) * 0.5;
+	from.y = (nr.play.position.y + nr.play.size.y + nr.node.position.y + nr.node.size.y) * real_t(0.5);
 
 	Vector2 to;
 	if (nr.edit.size.x) {
@@ -1632,14 +1632,14 @@ void AnimationNodeStateMachineEditor::_state_machine_pos_draw_all() {
 	}
 
 	{
-		float len = MAX(0.0001, current_length);
+		float len = static_cast<float>(MAX(0.0001, current_length));
 		float pos = CLAMP(current_play_pos, 0, len);
 		float c = pos / len;
 		_state_machine_pos_draw_individual(playback->get_current_node(), c);
 	}
 
 	{
-		float len = MAX(0.0001, fade_from_length);
+		float len = static_cast<float>(MAX(0.0001, fade_from_length));
 		float pos = CLAMP(fade_from_current_play_pos, 0, len);
 		float c = pos / len;
 		_state_machine_pos_draw_individual(playback->get_fading_from_node(), c);
@@ -1883,7 +1883,7 @@ void AnimationNodeStateMachineEditor::_scroll_changed(double) {
 		return;
 	}
 
-	state_machine->set_graph_offset(Vector2(h_scroll->get_value(), v_scroll->get_value()));
+	state_machine->set_graph_offset(Vector2(static_cast<real_t>(h_scroll->get_value()), static_cast<real_t>(v_scroll->get_value())));
 	state_machine_draw->queue_redraw();
 }
 
@@ -2192,7 +2192,7 @@ void EditorAnimationMultiTransitionEdit::add_transition(const StringName &p_from
 }
 
 bool EditorAnimationMultiTransitionEdit::_set(const StringName &p_name, const Variant &p_property) {
-	int index = String(p_name).get_slicec('/', 0).to_int();
+	int64_t index = String(p_name).get_slicec('/', 0).to_int();
 	StringName prop = String(p_name).get_slicec('/', 1);
 
 	bool found;
@@ -2205,7 +2205,7 @@ bool EditorAnimationMultiTransitionEdit::_set(const StringName &p_name, const Va
 }
 
 bool EditorAnimationMultiTransitionEdit::_get(const StringName &p_name, Variant &r_property) const {
-	int index = String(p_name).get_slicec('/', 0).to_int();
+	int64_t index = String(p_name).get_slicec('/', 0).to_int();
 	StringName prop = String(p_name).get_slicec('/', 1);
 
 	if (prop == "transition_path") {

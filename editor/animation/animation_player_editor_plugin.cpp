@@ -130,7 +130,7 @@ void AnimationPlayerEditor::_notification(int p_what) {
 					}
 				}
 				frame->set_value(player->get_current_animation_position());
-				track_editor->set_anim_pos(player->get_current_animation_position());
+				track_editor->set_anim_pos(static_cast<float>(player->get_current_animation_position()));
 			} else {
 				if (!player->is_valid()) {
 					// Reset timeline when the player has been stopped externally
@@ -138,7 +138,7 @@ void AnimationPlayerEditor::_notification(int p_what) {
 				} else if (last_active) {
 					// Need the last frame after it stopped.
 					frame->set_value(player->get_current_animation_position());
-					track_editor->set_anim_pos(player->get_current_animation_position());
+					track_editor->set_anim_pos(static_cast<float>(player->get_current_animation_position()));
 				}
 				stop->set_button_icon(stop_icon);
 			}
@@ -195,9 +195,9 @@ void AnimationPlayerEditor::_notification(int p_what) {
 				Ref<Image> autoplay_img = autoplay_icon->get_image();
 				Ref<Image> reset_img = reset_icon->get_image();
 				Size2 icon_size = autoplay_img->get_size();
-				Ref<Image> autoplay_reset_img = Image::create_empty(icon_size.x * 2, icon_size.y, false, autoplay_img->get_format());
+				Ref<Image> autoplay_reset_img = Image::create_empty(static_cast<int>(icon_size.x * 2), static_cast<int>(icon_size.y), false, autoplay_img->get_format());
 				autoplay_reset_img->blit_rect(autoplay_img, Rect2i(Point2i(), icon_size), Point2i());
-				autoplay_reset_img->blit_rect(reset_img, Rect2i(Point2i(), icon_size), Point2i(icon_size.x, 0));
+				autoplay_reset_img->blit_rect(reset_img, Rect2i(Point2i(), icon_size), Point2i(static_cast<int>(icon_size.x), 0));
 				autoplay_reset_icon = ImageTexture::create_from_image(autoplay_reset_img);
 			}
 
@@ -268,7 +268,7 @@ void AnimationPlayerEditor::go_to_nearest_keyframe(bool p_backward) {
 	double time_offset = MAX(CMP_EPSILON * 2, current_time * CMP_EPSILON * 2);
 	double current_time_offset = current_time + (p_backward ? -time_offset : time_offset);
 
-	float nearest_key_time = p_backward ? 0 : anim->get_length();
+	float nearest_key_time = p_backward ? 0.0f : static_cast<float>(anim->get_length());
 	int track_count = anim->get_track_count();
 	bool bezier_active = track_editor->is_bezier_editor_active();
 
@@ -295,7 +295,7 @@ void AnimationPlayerEditor::go_to_nearest_keyframe(bool p_backward) {
 			}
 			double key_time = anim->track_get_key_time(track, key);
 			if ((p_backward && key_time > nearest_key_time) || (!p_backward && key_time < nearest_key_time)) {
-				nearest_key_time = key_time;
+				nearest_key_time = static_cast<float>(key_time);
 			}
 		}
 	} else {
@@ -309,7 +309,7 @@ void AnimationPlayerEditor::go_to_nearest_keyframe(bool p_backward) {
 			}
 			double key_time = anim->track_get_key_time(track, key);
 			if ((p_backward && key_time > nearest_key_time) || (!p_backward && key_time < nearest_key_time)) {
-				nearest_key_time = key_time;
+				nearest_key_time = static_cast<float>(key_time);
 			}
 		}
 	}
@@ -622,7 +622,7 @@ float AnimationPlayerEditor::_get_editor_step() const {
 	float step = track_editor->get_snap_unit();
 
 	// Use more precise snapping when holding Shift
-	return Input::get_singleton()->is_key_pressed(Key::SHIFT) ? step * 0.25 : step;
+	return Input::get_singleton()->is_key_pressed(Key::SHIFT) ? step * 0.25f : step;
 }
 
 void AnimationPlayerEditor::_animation_name_edited() {
@@ -994,7 +994,7 @@ void AnimationPlayerEditor::_animation_edit() {
 }
 
 void AnimationPlayerEditor::_scale_changed(const String &p_scale) {
-	player->set_speed_scale(p_scale.to_float());
+	player->set_speed_scale(static_cast<float>(p_scale.to_float()));
 }
 
 void AnimationPlayerEditor::_update_animation() {
@@ -1341,7 +1341,7 @@ void AnimationPlayerEditor::forward_force_draw_over_viewport(Control *p_overlay)
 
 	Rect2 dst_rect = Rect2(Point2(), p_overlay->get_size());
 
-	float alpha_step = 1.0 / (onion.steps + 1);
+	float alpha_step = static_cast<float>(1.0 / (onion.steps + 1));
 
 	uint32_t capture_idx = 0;
 	if (onion.past) {
@@ -1384,10 +1384,10 @@ void AnimationPlayerEditor::_animation_duplicate() {
 		return;
 	}
 
-	int count = 2;
+	int64_t count = 2;
 	String new_name = current;
 	PackedStringArray split = new_name.split("_");
-	int last_index = split.size() - 1;
+	int64_t last_index = split.size() - 1;
 	if (last_index > 0 && split[last_index].is_valid_int() && split[last_index].to_int() >= 0) {
 		count = split[last_index].to_int();
 		split.remove_at(last_index);
@@ -1462,7 +1462,7 @@ void AnimationPlayerEditor::_seek_value_changed(float p_value, bool p_timeline_o
 		player->seek_internal(pos, true, true, false);
 	}
 
-	track_editor->set_anim_pos(pos);
+	track_editor->set_anim_pos(static_cast<float>(pos));
 }
 
 void AnimationPlayerEditor::_animation_player_changed(Object *) {
@@ -1734,7 +1734,7 @@ void AnimationPlayerEditor::_allocate_onion_layers() {
 		// Each capture is a viewport with a canvas item attached that renders a full-size rect with the contents of the main viewport.
 		onion.captures[i] = RS::get_singleton()->viewport_create();
 
-		RS::get_singleton()->viewport_set_size(onion.captures[i], capture_size.width, capture_size.height);
+		RS::get_singleton()->viewport_set_size(onion.captures[i], static_cast<int>(capture_size.width), static_cast<int>(capture_size.height));
 		RS::get_singleton()->viewport_set_update_mode(onion.captures[i], RSE::VIEWPORT_UPDATE_ALWAYS);
 		RS::get_singleton()->viewport_set_transparent_background(onion.captures[i], !is_present);
 		RS::get_singleton()->viewport_attach_canvas(onion.captures[i], onion.capture.canvas);

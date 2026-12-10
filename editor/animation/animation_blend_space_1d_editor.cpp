@@ -139,7 +139,7 @@ void AnimationNodeBlendSpace1DEditor::_blend_space_gui_input(const Ref<InputEven
 			add_point_pos += blend_space->get_min_space();
 
 			if (snap->is_pressed()) {
-				add_point_pos = Math::snapped(add_point_pos, blend_space->get_snap());
+				add_point_pos = static_cast<float>(Math::snapped(add_point_pos, blend_space->get_snap()));
 			}
 		}
 	}
@@ -201,7 +201,7 @@ void AnimationNodeBlendSpace1DEditor::_blend_space_gui_input(const Ref<InputEven
 				point += drag_ofs.x;
 
 				if (snap->is_pressed()) {
-					point = Math::snapped(point, blend_space->get_snap());
+					point = static_cast<float>(Math::snapped(point, blend_space->get_snap()));
 				}
 				point = CLAMP(point, blend_space->get_min_space(), blend_space->get_max_space());
 
@@ -320,7 +320,7 @@ void AnimationNodeBlendSpace1DEditor::_blend_space_draw() {
 	}
 
 	if (snap->is_pressed()) {
-		linecolor_soft.a = linecolor.a * 0.1;
+		linecolor_soft.a = static_cast<float>(linecolor.a * 0.1);
 
 		if (blend_space->get_snap() > 0) {
 			int prev_idx = -1;
@@ -330,7 +330,7 @@ void AnimationNodeBlendSpace1DEditor::_blend_space_draw() {
 				int idx = int(v / blend_space->get_snap());
 
 				if (i > 0 && prev_idx != idx) {
-					blend_space_draw->draw_line(ofs + Point2(i, 0), ofs + Point2(i, s.height), linecolor_soft, Math::round(EDSCALE));
+					blend_space_draw->draw_line(ofs + Point2(static_cast<real_t>(i), 0), ofs + Point2(static_cast<real_t>(i), s.height), linecolor_soft, Math::round(EDSCALE));
 				}
 
 				prev_idx = idx;
@@ -344,7 +344,7 @@ void AnimationNodeBlendSpace1DEditor::_blend_space_draw() {
 		if (!read_only && dragging_selected && selected_point == i) {
 			point += drag_ofs.x;
 			if (snap->is_pressed()) {
-				point = Math::snapped(point, blend_space->get_snap());
+				point = static_cast<float>(Math::snapped(point, blend_space->get_snap()));
 			}
 			point = CLAMP(point, blend_space->get_min_space(), blend_space->get_max_space());
 		}
@@ -364,13 +364,13 @@ void AnimationNodeBlendSpace1DEditor::_blend_space_draw() {
 				is_key_valid = false;
 			}
 		}
-		Vector2 gui_point = (ofs + Vector2(point, s.height / 2.0) - icon->get_size() / 2.0).floor();
+		Vector2 gui_point = (ofs + Vector2(point, s.height / real_t(2.0)) - icon->get_size() / 2.0).floor();
 		blend_space_draw->draw_texture(is_key_valid ? (i == selected_point ? icon_selected : icon) : icon_invalid, gui_point);
 
 		if (point >= 0.0 && point <= s.width && editing_point != i) {
 			String name_text = show_indices ? itos(i) : String(blend_space->get_blend_point_name(i));
 			Vector2 text_size = font->get_string_size(name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size);
-			Vector2 text_pos = ofs + Vector2(CLAMP(point - text_size.x / 2.0, 0, s.width - text_size.x), gui_point.y - ofs.y - 4 * EDSCALE);
+			Vector2 text_pos = ofs + Vector2(static_cast<real_t>(CLAMP(point - text_size.x / 2.0, 0, s.width - text_size.x)), gui_point.y - ofs.y - 4 * EDSCALE);
 
 			Color name_color = i == selected_point ? get_theme_color(SNAME("accent_color"), EditorStringName(Editor)) : linecolor;
 			blend_space_draw->draw_string(font, text_pos, name_text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, name_color);
@@ -398,7 +398,7 @@ void AnimationNodeBlendSpace1DEditor::_blend_space_draw() {
 		point = (point - blend_space->get_min_space()) / (blend_space->get_max_space() - blend_space->get_min_space());
 		point *= s.width;
 
-		Vector2 gui_point = ofs + Vector2(point, s.height / 2.0);
+		Vector2 gui_point = ofs + Vector2(point, s.height / real_t(2.0));
 
 		float mind = 5 * EDSCALE;
 		float maxd = 15 * EDSCALE;
@@ -603,7 +603,7 @@ void AnimationNodeBlendSpace1DEditor::_update_edited_point_pos() {
 			pos += drag_ofs.x;
 
 			if (snap->is_pressed()) {
-				pos = Math::snapped(pos, blend_space->get_snap());
+				pos = static_cast<float>(Math::snapped(pos, blend_space->get_snap()));
 			}
 			pos = CLAMP(pos, blend_space->get_min_space(), blend_space->get_max_space());
 		}
@@ -860,7 +860,7 @@ void AnimationNodeBlendSpace1DEditor::_start_inline_edit(int p_point) {
 		const float pm = POINT_MARGIN * EDSCALE;
 		const Size2 s = blend_space_draw->get_size() - Vector2(pm * 2, pm * 2);
 
-		float editor_x = inline_editor_point_x - editor_width / 2.0;
+		float editor_x = static_cast<float>(inline_editor_point_x - editor_width / 2.0);
 		editor_x = CLAMP(editor_x, pm, pm + s.width - editor_width);
 		inline_editor->set_position(Vector2(editor_x, text_rect.position.y - 1 * EDSCALE));
 	}
@@ -916,7 +916,7 @@ void AnimationNodeBlendSpace1DEditor::_inline_editor_text_changed(const String &
 	const float pm = POINT_MARGIN * EDSCALE;
 	const Size2 s = blend_space_draw->get_size() - Vector2(pm * 2, pm * 2);
 
-	float editor_x = inline_editor_point_x - editor_size.x / 2.0;
+	float editor_x = static_cast<float>(inline_editor_point_x - editor_size.x / 2.0);
 	editor_x = CLAMP(editor_x, pm, pm + s.width - editor_size.x);
 
 	inline_editor->set_position(Vector2(editor_x, inline_editor->get_position().y));

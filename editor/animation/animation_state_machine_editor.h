@@ -171,7 +171,7 @@ class AnimationNodeStateMachineEditor : public AnimationTreeNodeEditorPlugin {
 	int reconnecting_transition_index = -1;
 	bool reconnecting_transition_start = false;
 	int reconnecting_from_node_rect_index = -1;
-	int reconnecting_to_node_rect_index = -1;
+	int64_t reconnecting_to_node_rect_index = -1;
 	Vector2 reconnecting_transition_pos;
 	StringName reconnecting_transition_target;
 
