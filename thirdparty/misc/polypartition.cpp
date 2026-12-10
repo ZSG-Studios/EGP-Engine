@@ -48,10 +48,10 @@ void TPPLPoly::Clear() {
   points = NULL;
 }
 
-void TPPLPoly::Init(long numpoints) {
+void TPPLPoly::Init(long p_numpoints) {
   Clear();
-  this->numpoints = numpoints;
-  points = new TPPLPoint[numpoints];
+  this->numpoints = p_numpoints;
+  points = new TPPLPoint[p_numpoints];
 }
 
 void TPPLPoly::Triangle(TPPLPoint &p1, TPPLPoint &p2, TPPLPoint &p3) {
@@ -1631,9 +1631,9 @@ bool TPPLPartition::VertexSorter::operator()(long index1, long index2) {
   return false;
 }
 
-bool TPPLPartition::ScanLineEdge::IsConvex(const TPPLPoint &p1, const TPPLPoint &p2, const TPPLPoint &p3) const {
+bool TPPLPartition::ScanLineEdge::IsConvex(const TPPLPoint &a, const TPPLPoint &b, const TPPLPoint &c) const {
   tppl_float tmp;
-  tmp = (p3.y - p1.y) * (p2.x - p1.x) - (p3.x - p1.x) * (p2.y - p1.y);
+  tmp = (c.y - a.y) * (b.x - a.x) - (c.x - a.x) * (b.y - a.y);
   if (tmp > 0) {
     return 1;
   }

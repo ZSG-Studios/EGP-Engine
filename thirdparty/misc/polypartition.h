@@ -99,7 +99,7 @@ class TPPLPoly {
   void Clear();
 
   // Inits the polygon with numpoints vertices.
-  void Init(long numpoints);
+  void Init(long p_numpoints);
 
   // Creates a triangle with points p1, p2, and p3.
   void Triangle(TPPLPoint &p1, TPPLPoint &p2, TPPLPoint &p3);
@@ -196,7 +196,7 @@ public:
     // Determines if the edge is to the left of another edge.
     bool operator<(const ScanLineEdge &other) const;
 
-    bool IsConvex(const TPPLPoint &p1, const TPPLPoint &p2, const TPPLPoint &p3) const;
+    bool IsConvex(const TPPLPoint &a, const TPPLPoint &b, const TPPLPoint &c) const;
   };
 
   // Standard helper functions.

@@ -65,7 +65,7 @@ static const char *Smaz_cb[241] = {
 };
 
 /* Reverse compression codebook, used for decompression */
-static char *Smaz_rcb[254] = {
+static const char *Smaz_rcb[254] = {
 " ", "the", "e", "t", "a", "of", "o", "and", "i", "n", "s", "e ", "r", " th",
 " t", "in", "he", "th", "h", "he ", "to", "\r\n", "l", "s ", "d", " a", "an",
 "er", "c", " o", "d ", "on", " of", "re", "of ", "t ", ", ", "is", "u", "at",
@@ -97,7 +97,7 @@ int smaz_compress(const char *in, int inlen, char *out, int outlen) {
     while(inlen) {
         int j = 7, needed;
         char *flush = NULL;
-        char *slot;
+        const char *slot;
 
         h1 = h2 = in[0]<<3;
         if (inlen > 1) h2 += in[1];

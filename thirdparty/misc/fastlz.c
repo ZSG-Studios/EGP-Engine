@@ -261,8 +261,10 @@ static void fastlz_memmove(uint8_t* dest, const uint8_t* src, uint32_t count) {
         break;
       case 3:
         *dest++ = *src++;
+        /* fall through */
       case 2:
         *dest++ = *src++;
+        /* fall through */
       case 1:
         *dest++ = *src++;
       case 0:
