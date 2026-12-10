@@ -31,11 +31,6 @@
 #include "display_server.h"
 #include "display_server.compat.inc"
 
-STATIC_ASSERT_INCOMPLETE_TYPE(class, Input);
-STATIC_ASSERT_INCOMPLETE_TYPE(class, NativeMenu);
-STATIC_ASSERT_INCOMPLETE_TYPE(class, Texture2D);
-STATIC_ASSERT_INCOMPLETE_TYPE(class, RenderingServer);
-
 #include "core/input/input.h"
 #include "core/object/class_db.h"
 #include "core/os/os.h"

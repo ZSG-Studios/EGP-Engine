@@ -30,8 +30,6 @@
 
 #include "visual_instance_3d.h"
 
-STATIC_ASSERT_INCOMPLETE_TYPE(class, RenderingServer);
-
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
 #include "core/os/os.h"

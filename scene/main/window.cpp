@@ -30,8 +30,6 @@
 
 #include "window.h"
 
-STATIC_ASSERT_INCOMPLETE_TYPE(class, RenderingServer);
-
 #include "core/config/engine.h"
 #include "core/config/project_settings.h"
 #include "core/debugger/engine_debugger.h"

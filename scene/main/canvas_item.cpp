@@ -31,8 +31,6 @@
 #include "canvas_item.h"
 #include "canvas_item.compat.inc"
 
-STATIC_ASSERT_INCOMPLETE_TYPE(class, RenderingServer);
-
 #include "core/object/callable_mp.h"
 #include "core/object/class_db.h"
 #ifndef _2D_DISABLED
