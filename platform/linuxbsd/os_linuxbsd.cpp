@@ -772,7 +772,7 @@ int OS_LinuxBSD::_stretch_to_fc(int p_stretch) const {
 }
 #endif // FONTCONFIG_ENABLED
 
-Vector<String> OS_LinuxBSD::get_system_font_path_for_text(const String &p_font_name, const String &p_text, const String &p_locale, const String &p_script, int p_weight, int p_stretch, bool p_italic) const {
+Vector<String> OS_LinuxBSD::get_system_font_path_for_text(const String &p_font_name, const String &p_text, const String &p_locale, const String &, int p_weight, int p_stretch, bool p_italic) const {
 #ifdef FONTCONFIG_ENABLED
 	if (!font_config_initialized) {
 		ERR_FAIL_V_MSG(Vector<String>(), "Unable to load fontconfig, system font support is disabled.");
@@ -927,7 +927,7 @@ String OS_LinuxBSD::get_cache_path() const {
 	}
 }
 
-String OS_LinuxBSD::get_system_dir(SystemDir p_dir, bool p_shared_storage) const {
+String OS_LinuxBSD::get_system_dir(SystemDir p_dir, bool) const {
 	if (p_dir == SYSTEM_DIR_DESKTOP && !system_dir_desktop_cache.is_empty()) {
 		return system_dir_desktop_cache;
 	}

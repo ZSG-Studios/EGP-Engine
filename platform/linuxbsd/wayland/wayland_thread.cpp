@@ -815,7 +815,7 @@ void WaylandThread::_wl_registry_on_global(void *data, struct wl_registry *wl_re
 	}
 }
 
-void WaylandThread::_wl_registry_on_global_remove(void *data, struct wl_registry *wl_registry, uint32_t name) {
+void WaylandThread::_wl_registry_on_global_remove(void *data, struct wl_registry *, uint32_t name) {
 	RegistryState *registry = (RegistryState *)data;
 	ERR_FAIL_NULL(registry);
 
@@ -1301,7 +1301,7 @@ void WaylandThread::_wl_registry_on_global_remove(void *data, struct wl_registry
 	}
 }
 
-void WaylandThread::_wl_surface_on_enter(void *data, struct wl_surface *wl_surface, struct wl_output *wl_output) {
+void WaylandThread::_wl_surface_on_enter(void *data, struct wl_surface *, struct wl_output *wl_output) {
 	if (!wl_output || !wl_proxy_is_godot((struct wl_proxy *)wl_output)) {
 		// This won't have the right data bound to it. Not worth it and would probably
 		// just break everything.
@@ -1324,7 +1324,7 @@ void WaylandThread::_wl_surface_on_enter(void *data, struct wl_surface *wl_surfa
 	}
 }
 
-void WaylandThread::_frame_wl_callback_on_done(void *data, struct wl_callback *wl_callback, uint32_t callback_data) {
+void WaylandThread::_frame_wl_callback_on_done(void *data, struct wl_callback *wl_callback, uint32_t) {
 	wl_callback_destroy(wl_callback);
 
 	WindowState *ws = (WindowState *)data;
@@ -1339,7 +1339,7 @@ void WaylandThread::_frame_wl_callback_on_done(void *data, struct wl_callback *w
 	wl_callback_add_listener(ws->frame_callback, &frame_wl_callback_listener, ws);
 }
 
-void WaylandThread::_wl_surface_on_leave(void *data, struct wl_surface *wl_surface, struct wl_output *wl_output) {
+void WaylandThread::_wl_surface_on_leave(void *data, struct wl_surface *, struct wl_output *wl_output) {
 	if (!wl_output || !wl_proxy_is_godot((struct wl_proxy *)wl_output)) {
 		// This won't have the right data bound to it. Not worth it and would probably
 		// just break everything.
@@ -1355,14 +1355,14 @@ void WaylandThread::_wl_surface_on_leave(void *data, struct wl_surface *wl_surfa
 }
 
 // TODO: Add support to this event.
-void WaylandThread::_wl_surface_on_preferred_buffer_scale(void *data, struct wl_surface *wl_surface, int32_t factor) {
+void WaylandThread::_wl_surface_on_preferred_buffer_scale(void *, struct wl_surface *, int32_t) {
 }
 
 // TODO: Add support to this event.
-void WaylandThread::_wl_surface_on_preferred_buffer_transform(void *data, struct wl_surface *wl_surface, uint32_t transform) {
+void WaylandThread::_wl_surface_on_preferred_buffer_transform(void *, struct wl_surface *, uint32_t) {
 }
 
-void WaylandThread::_wl_output_on_geometry(void *data, struct wl_output *wl_output, int32_t x, int32_t y, int32_t physical_width, int32_t physical_height, int32_t subpixel, const char *make, const char *model, int32_t transform) {
+void WaylandThread::_wl_output_on_geometry(void *data, struct wl_output *wl_output, int32_t x, int32_t y, int32_t physical_width, int32_t physical_height, int32_t, const char *make, const char *model, int32_t) {
 	ScreenState *ss = (ScreenState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -1429,13 +1429,13 @@ void WaylandThread::_wl_output_on_scale(void *data, struct wl_output *wl_output,
 	DEBUG_LOG_WAYLAND_THREAD(vformat("Output %x scale %d", (size_t)wl_output, factor));
 }
 
-void WaylandThread::_wl_output_on_name(void *data, struct wl_output *wl_output, const char *name) {
+void WaylandThread::_wl_output_on_name(void *, struct wl_output *, const char *) {
 }
 
-void WaylandThread::_wl_output_on_description(void *data, struct wl_output *wl_output, const char *description) {
+void WaylandThread::_wl_output_on_description(void *, struct wl_output *, const char *) {
 }
 
-void WaylandThread::_xdg_wm_base_on_ping(void *data, struct xdg_wm_base *xdg_wm_base, uint32_t serial) {
+void WaylandThread::_xdg_wm_base_on_ping(void *, struct xdg_wm_base *xdg_wm_base, uint32_t serial) {
 	xdg_wm_base_pong(xdg_wm_base, serial);
 }
 
@@ -1450,7 +1450,7 @@ void WaylandThread::_xdg_surface_on_configure(void *data, struct xdg_surface *xd
 	DEBUG_LOG_WAYLAND_THREAD(vformat("xdg surface on configure rect %s", ws->rect));
 }
 
-void WaylandThread::_xdg_toplevel_on_configure(void *data, struct xdg_toplevel *xdg_toplevel, int32_t width, int32_t height, struct wl_array *states) {
+void WaylandThread::_xdg_toplevel_on_configure(void *data, struct xdg_toplevel *, int32_t width, int32_t height, struct wl_array *states) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
@@ -1522,7 +1522,7 @@ void WaylandThread::_xdg_toplevel_on_configure(void *data, struct xdg_toplevel *
 	DEBUG_LOG_WAYLAND_THREAD(vformat("XDG toplevel on configure width %d height %d.", width, height));
 }
 
-void WaylandThread::_xdg_toplevel_on_close(void *data, struct xdg_toplevel *xdg_toplevel) {
+void WaylandThread::_xdg_toplevel_on_close(void *data, struct xdg_toplevel *) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
@@ -1533,10 +1533,10 @@ void WaylandThread::_xdg_toplevel_on_close(void *data, struct xdg_toplevel *xdg_
 	ws->wayland_thread->push_message(msg);
 }
 
-void WaylandThread::_xdg_toplevel_on_configure_bounds(void *data, struct xdg_toplevel *xdg_toplevel, int32_t width, int32_t height) {
+void WaylandThread::_xdg_toplevel_on_configure_bounds(void *, struct xdg_toplevel *, int32_t, int32_t) {
 }
 
-void WaylandThread::_xdg_toplevel_on_wm_capabilities(void *data, struct xdg_toplevel *xdg_toplevel, struct wl_array *capabilities) {
+void WaylandThread::_xdg_toplevel_on_wm_capabilities(void *data, struct xdg_toplevel *, struct wl_array *capabilities) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
@@ -1564,7 +1564,7 @@ void WaylandThread::_xdg_toplevel_on_wm_capabilities(void *data, struct xdg_topl
 	}
 }
 
-void WaylandThread::_xdg_popup_on_configure(void *data, struct xdg_popup *xdg_popup, int32_t x, int32_t y, int32_t width, int32_t height) {
+void WaylandThread::_xdg_popup_on_configure(void *data, struct xdg_popup *, int32_t x, int32_t y, int32_t width, int32_t height) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
@@ -1617,7 +1617,7 @@ void WaylandThread::_xdg_popup_on_configure(void *data, struct xdg_popup *xdg_po
 	DEBUG_LOG_WAYLAND_THREAD(vformat("xdg popup on configure x%d y%d w%d h%d", x, y, width, height));
 }
 
-void WaylandThread::_xdg_popup_on_popup_done(void *data, struct xdg_popup *xdg_popup) {
+void WaylandThread::_xdg_popup_on_popup_done(void *data, struct xdg_popup *) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
@@ -1629,26 +1629,26 @@ void WaylandThread::_xdg_popup_on_popup_done(void *data, struct xdg_popup *xdg_p
 	ws->wayland_thread->push_message(ev_msg);
 }
 
-void WaylandThread::_xdg_popup_on_repositioned(void *data, struct xdg_popup *xdg_popup, uint32_t token) {
+void WaylandThread::_xdg_popup_on_repositioned(void *, struct xdg_popup *, uint32_t token) {
 	DEBUG_LOG_WAYLAND_THREAD(vformat("stub xdg popup repositioned %x", token));
 }
 
 // NOTE: Deprecated.
-void WaylandThread::_xdg_exported_v1_on_handle(void *data, zxdg_exported_v1 *exported, const char *handle) {
+void WaylandThread::_xdg_exported_v1_on_handle(void *data, zxdg_exported_v1 *, const char *handle) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
 	ws->exported_handle = vformat("wayland:%s", String::utf8(handle));
 }
 
-void WaylandThread::_xdg_exported_v2_on_handle(void *data, zxdg_exported_v2 *exported, const char *handle) {
+void WaylandThread::_xdg_exported_v2_on_handle(void *data, zxdg_exported_v2 *, const char *handle) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
 	ws->exported_handle = vformat("wayland:%s", String::utf8(handle));
 }
 
-void WaylandThread::_xdg_toplevel_decoration_on_configure(void *data, struct zxdg_toplevel_decoration_v1 *xdg_toplevel_decoration, uint32_t mode) {
+void WaylandThread::_xdg_toplevel_decoration_on_configure(void *, struct zxdg_toplevel_decoration_v1 *, uint32_t mode) {
 	if (mode == ZXDG_TOPLEVEL_DECORATION_V1_MODE_CLIENT_SIDE) {
 #ifdef LIBDECOR_ENABLED
 		WARN_PRINT_ONCE("Native client side decorations are not yet supported without libdecor!");
@@ -1659,7 +1659,7 @@ void WaylandThread::_xdg_toplevel_decoration_on_configure(void *data, struct zxd
 }
 
 #ifdef LIBDECOR_ENABLED
-void WaylandThread::libdecor_on_error(struct libdecor *context, enum libdecor_error error, const char *message) {
+void WaylandThread::libdecor_on_error(struct libdecor *, enum libdecor_error error, const char *message) {
 	ERR_PRINT(vformat("libdecor error %d: %s", error, message));
 }
 
@@ -1738,7 +1738,7 @@ void WaylandThread::libdecor_frame_on_configure(struct libdecor_frame *frame, st
 	DEBUG_LOG_WAYLAND_THREAD(vformat("libdecor frame on configure rect %s", ws->rect));
 }
 
-void WaylandThread::libdecor_frame_on_close(struct libdecor_frame *frame, void *user_data) {
+void WaylandThread::libdecor_frame_on_close(struct libdecor_frame *, void *user_data) {
 	WindowState *ws = (WindowState *)user_data;
 	ERR_FAIL_NULL(ws);
 
@@ -1752,14 +1752,14 @@ void WaylandThread::libdecor_frame_on_close(struct libdecor_frame *frame, void *
 	DEBUG_LOG_WAYLAND_THREAD("libdecor frame on close");
 }
 
-void WaylandThread::libdecor_frame_on_commit(struct libdecor_frame *frame, void *user_data) {
+void WaylandThread::libdecor_frame_on_commit(struct libdecor_frame *, void *) {
 	// We're skipping this as we don't really care about libdecor's commit for
 	// atomicity reasons. See `_frame_wl_callback_on_done` for more info.
 
 	DEBUG_LOG_WAYLAND_THREAD("libdecor frame on commit");
 }
 
-void WaylandThread::libdecor_frame_on_dismiss_popup(struct libdecor_frame *frame, const char *seat_name, void *user_data) {
+void WaylandThread::libdecor_frame_on_dismiss_popup(struct libdecor_frame *, const char *, void *) {
 }
 #endif // LIBDECOR_ENABLED
 
@@ -1902,7 +1902,7 @@ void WaylandThread::_wl_seat_on_capabilities(void *data, struct wl_seat *wl_seat
 	}
 }
 
-void WaylandThread::_wl_seat_on_name(void *data, struct wl_seat *wl_seat, const char *name) {
+void WaylandThread::_wl_seat_on_name(void *, struct wl_seat *, const char *) {
 }
 
 void WaylandThread::_cursor_frame_callback_on_done(void *data, struct wl_callback *wl_callback, uint32_t time_ms) {
@@ -1946,7 +1946,7 @@ void WaylandThread::_wl_pointer_on_enter(void *data, struct wl_pointer *wl_point
 	}
 }
 
-void WaylandThread::_wl_pointer_on_leave(void *data, struct wl_pointer *wl_pointer, uint32_t serial, struct wl_surface *surface) {
+void WaylandThread::_wl_pointer_on_leave(void *data, struct wl_pointer *wl_pointer, uint32_t, struct wl_surface *) {
 	// NOTE: `surface` will probably be null when the surface is destroyed.
 	// See: https://gitlab.freedesktop.org/wayland/wayland/-/issues/366
 	// See: https://gitlab.freedesktop.org/wayland/wayland/-/issues/465
@@ -2062,7 +2062,7 @@ void WaylandThread::_wl_pointer_on_axis(void *data, struct wl_pointer *wl_pointe
 	}
 }
 
-void WaylandThread::_wl_pointer_on_frame(void *data, struct wl_pointer *wl_pointer) {
+void WaylandThread::_wl_pointer_on_frame(void *data, struct wl_pointer *) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2319,20 +2319,20 @@ void WaylandThread::_wl_pointer_on_frame(void *data, struct wl_pointer *wl_point
 	}
 }
 
-void WaylandThread::_wl_pointer_on_axis_source(void *data, struct wl_pointer *wl_pointer, uint32_t axis_source) {
+void WaylandThread::_wl_pointer_on_axis_source(void *data, struct wl_pointer *, uint32_t axis_source) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
 	ss->pointer_data_buffer.scroll_type = axis_source;
 }
 
-void WaylandThread::_wl_pointer_on_axis_stop(void *data, struct wl_pointer *wl_pointer, uint32_t time, uint32_t axis) {
+void WaylandThread::_wl_pointer_on_axis_stop(void *, struct wl_pointer *, uint32_t, uint32_t) {
 }
 
 // NOTE: This event is deprecated since version 8 and superseded by
 // `wl_pointer::axis_value120`. This thus converts the data to its
 // fraction-of-120 format.
-void WaylandThread::_wl_pointer_on_axis_discrete(void *data, struct wl_pointer *wl_pointer, uint32_t axis, int32_t discrete) {
+void WaylandThread::_wl_pointer_on_axis_discrete(void *data, struct wl_pointer *, uint32_t axis, int32_t discrete) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2351,7 +2351,7 @@ void WaylandThread::_wl_pointer_on_axis_discrete(void *data, struct wl_pointer *
 }
 
 // Supersedes `wl_pointer::axis_discrete` Since version 8.
-void WaylandThread::_wl_pointer_on_axis_value120(void *data, struct wl_pointer *wl_pointer, uint32_t axis, int32_t value120) {
+void WaylandThread::_wl_pointer_on_axis_value120(void *data, struct wl_pointer *, uint32_t axis, int32_t value120) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2367,10 +2367,10 @@ void WaylandThread::_wl_pointer_on_axis_value120(void *data, struct wl_pointer *
 }
 
 // TODO: Add support to this event.
-void WaylandThread::_wl_pointer_on_axis_relative_direction(void *data, struct wl_pointer *wl_pointer, uint32_t axis, uint32_t direction) {
+void WaylandThread::_wl_pointer_on_axis_relative_direction(void *, struct wl_pointer *, uint32_t, uint32_t) {
 }
 
-void WaylandThread::_wl_keyboard_on_keymap(void *data, struct wl_keyboard *wl_keyboard, uint32_t format, int32_t fd, uint32_t size) {
+void WaylandThread::_wl_keyboard_on_keymap(void *data, struct wl_keyboard *, uint32_t format, int32_t fd, uint32_t size) {
 	ERR_FAIL_COND_MSG(format != WL_KEYBOARD_KEYMAP_FORMAT_XKB_V1, "Unsupported keymap format announced from the Wayland compositor.");
 
 	SeatState *ss = (SeatState *)data;
@@ -2416,7 +2416,7 @@ void WaylandThread::_wl_keyboard_on_keymap(void *data, struct wl_keyboard *wl_ke
 	xkb_state_update_mask(ss->xkb_state, ss->mods_depressed, ss->mods_latched, ss->mods_locked, 0, 0, ss->current_layout_index);
 }
 
-void WaylandThread::_wl_keyboard_on_enter(void *data, struct wl_keyboard *wl_keyboard, uint32_t serial, struct wl_surface *surface, struct wl_array *keys) {
+void WaylandThread::_wl_keyboard_on_enter(void *data, struct wl_keyboard *, uint32_t, struct wl_surface *surface, struct wl_array *) {
 	WindowState *ws = wl_surface_get_window_state(surface);
 	if (!ws) {
 		return;
@@ -2441,7 +2441,7 @@ void WaylandThread::_wl_keyboard_on_enter(void *data, struct wl_keyboard *wl_key
 	DEBUG_LOG_WAYLAND_THREAD(vformat("Keyboard focused window %d.", ws->id));
 }
 
-void WaylandThread::_wl_keyboard_on_leave(void *data, struct wl_keyboard *wl_keyboard, uint32_t serial, struct wl_surface *surface) {
+void WaylandThread::_wl_keyboard_on_leave(void *data, struct wl_keyboard *, uint32_t, struct wl_surface *surface) {
 	// NOTE: `surface` will probably be null when the surface is destroyed.
 	// See: https://gitlab.freedesktop.org/wayland/wayland/-/issues/366
 	// See: https://gitlab.freedesktop.org/wayland/wayland/-/issues/465
@@ -2486,7 +2486,7 @@ void WaylandThread::_wl_keyboard_on_leave(void *data, struct wl_keyboard *wl_key
 	DEBUG_LOG_WAYLAND_THREAD(vformat("Keyboard unfocused window %d.", ws->id));
 }
 
-void WaylandThread::_wl_keyboard_on_key(void *data, struct wl_keyboard *wl_keyboard, uint32_t serial, uint32_t time, uint32_t key, uint32_t state) {
+void WaylandThread::_wl_keyboard_on_key(void *data, struct wl_keyboard *, uint32_t serial, uint32_t, uint32_t key, uint32_t state) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2513,7 +2513,7 @@ void WaylandThread::_wl_keyboard_on_key(void *data, struct wl_keyboard *wl_keybo
 	_seat_state_handle_xkb_keycode(ss, xkb_keycode, pressed);
 }
 
-void WaylandThread::_wl_keyboard_on_modifiers(void *data, struct wl_keyboard *wl_keyboard, uint32_t serial, uint32_t mods_depressed, uint32_t mods_latched, uint32_t mods_locked, uint32_t group) {
+void WaylandThread::_wl_keyboard_on_modifiers(void *data, struct wl_keyboard *, uint32_t, uint32_t mods_depressed, uint32_t mods_latched, uint32_t mods_locked, uint32_t group) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2534,7 +2534,7 @@ void WaylandThread::_wl_keyboard_on_modifiers(void *data, struct wl_keyboard *wl
 	ss->meta_pressed = xkb_state_mod_name_is_active(ss->xkb_state, XKB_MOD_NAME_LOGO, XKB_STATE_MODS_EFFECTIVE);
 }
 
-void WaylandThread::_wl_keyboard_on_repeat_info(void *data, struct wl_keyboard *wl_keyboard, int32_t rate, int32_t delay) {
+void WaylandThread::_wl_keyboard_on_repeat_info(void *data, struct wl_keyboard *, int32_t rate, int32_t delay) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2542,7 +2542,7 @@ void WaylandThread::_wl_keyboard_on_repeat_info(void *data, struct wl_keyboard *
 	ss->repeat_start_delay_msec = delay;
 }
 
-void WaylandThread::_wl_touch_on_down(void *data, struct wl_touch *wl_touch, uint32_t serial, uint32_t time, struct wl_surface *surface, int32_t id, wl_fixed_t x, wl_fixed_t y) {
+void WaylandThread::_wl_touch_on_down(void *data, struct wl_touch *, uint32_t, uint32_t time, struct wl_surface *surface, int32_t id, wl_fixed_t x, wl_fixed_t y) {
 	WindowState *ws = wl_surface_get_window_state(surface);
 	if (!ws) {
 		return;
@@ -2563,7 +2563,7 @@ void WaylandThread::_wl_touch_on_down(void *data, struct wl_touch *wl_touch, uin
 	tp.position.y = wl_fixed_to_double(y);
 }
 
-void WaylandThread::_wl_touch_on_up(void *data, struct wl_touch *wl_touch, uint32_t serial, uint32_t time, int32_t id) {
+void WaylandThread::_wl_touch_on_up(void *data, struct wl_touch *wl_touch, uint32_t, uint32_t, int32_t id) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2582,7 +2582,7 @@ void WaylandThread::_wl_touch_on_up(void *data, struct wl_touch *wl_touch, uint3
 	_wl_touch_on_frame(data, wl_touch);
 }
 
-void WaylandThread::_wl_touch_on_motion(void *data, struct wl_touch *wl_touch, uint32_t time, int32_t id, wl_fixed_t x, wl_fixed_t y) {
+void WaylandThread::_wl_touch_on_motion(void *data, struct wl_touch *, uint32_t time, int32_t id, wl_fixed_t x, wl_fixed_t y) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2596,7 +2596,7 @@ void WaylandThread::_wl_touch_on_motion(void *data, struct wl_touch *wl_touch, u
 	tp.position.y = wl_fixed_to_double(y);
 }
 
-void WaylandThread::_wl_touch_on_frame(void *data, struct wl_touch *wl_touch) {
+void WaylandThread::_wl_touch_on_frame(void *data, struct wl_touch *) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2702,7 +2702,7 @@ void WaylandThread::_wl_touch_on_frame(void *data, struct wl_touch *wl_touch) {
 
 // NOTE: Per the spec, a frame event is not required after this event, so let's
 // assume that it's not going to happen.
-void WaylandThread::_wl_touch_on_cancel(void *data, struct wl_touch *wl_touch) {
+void WaylandThread::_wl_touch_on_cancel(void *data, struct wl_touch *) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2737,19 +2737,19 @@ void WaylandThread::_wl_touch_on_cancel(void *data, struct wl_touch *wl_touch) {
 	ss->touch_points.clear();
 }
 
-void WaylandThread::_wl_touch_on_shape(void *data, struct wl_touch *wl_touch, int32_t id, wl_fixed_t major, wl_fixed_t minor) {
+void WaylandThread::_wl_touch_on_shape(void *, struct wl_touch *, int32_t, wl_fixed_t, wl_fixed_t) {
 }
 
-void WaylandThread::_wl_touch_on_orientation(void *data, struct wl_touch *wl_touch, int32_t id, wl_fixed_t orientation) {
+void WaylandThread::_wl_touch_on_orientation(void *, struct wl_touch *, int32_t, wl_fixed_t) {
 }
 
 // NOTE: Don't forget to `memfree` the offer's state.
-void WaylandThread::_wl_data_device_on_data_offer(void *data, struct wl_data_device *wl_data_device, struct wl_data_offer *id) {
+void WaylandThread::_wl_data_device_on_data_offer(void *, struct wl_data_device *, struct wl_data_offer *id) {
 	wl_proxy_tag_godot((struct wl_proxy *)id);
 	wl_data_offer_add_listener(id, &wl_data_offer_listener, memnew(OfferState));
 }
 
-void WaylandThread::_wl_data_device_on_enter(void *data, struct wl_data_device *wl_data_device, uint32_t serial, struct wl_surface *surface, wl_fixed_t x, wl_fixed_t y, struct wl_data_offer *id) {
+void WaylandThread::_wl_data_device_on_enter(void *data, struct wl_data_device *, uint32_t serial, struct wl_surface *surface, wl_fixed_t, wl_fixed_t, struct wl_data_offer *id) {
 	WindowState *ws = wl_surface_get_window_state(surface);
 	if (!ws) {
 		return;
@@ -2768,7 +2768,7 @@ void WaylandThread::_wl_data_device_on_enter(void *data, struct wl_data_device *
 	wl_data_offer_set_actions(id, WL_DATA_DEVICE_MANAGER_DND_ACTION_COPY, WL_DATA_DEVICE_MANAGER_DND_ACTION_COPY);
 }
 
-void WaylandThread::_wl_data_device_on_leave(void *data, struct wl_data_device *wl_data_device) {
+void WaylandThread::_wl_data_device_on_leave(void *data, struct wl_data_device *) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2780,10 +2780,10 @@ void WaylandThread::_wl_data_device_on_leave(void *data, struct wl_data_device *
 	}
 }
 
-void WaylandThread::_wl_data_device_on_motion(void *data, struct wl_data_device *wl_data_device, uint32_t time, wl_fixed_t x, wl_fixed_t y) {
+void WaylandThread::_wl_data_device_on_motion(void *, struct wl_data_device *, uint32_t, wl_fixed_t, wl_fixed_t) {
 }
 
-void WaylandThread::_wl_data_device_on_drop(void *data, struct wl_data_device *wl_data_device) {
+void WaylandThread::_wl_data_device_on_drop(void *data, struct wl_data_device *) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2816,7 +2816,7 @@ void WaylandThread::_wl_data_device_on_drop(void *data, struct wl_data_device *w
 	ss->dnd_id = DisplayServerEnums::INVALID_WINDOW_ID;
 }
 
-void WaylandThread::_wl_data_device_on_selection(void *data, struct wl_data_device *wl_data_device, struct wl_data_offer *id) {
+void WaylandThread::_wl_data_device_on_selection(void *data, struct wl_data_device *, struct wl_data_offer *id) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2828,7 +2828,7 @@ void WaylandThread::_wl_data_device_on_selection(void *data, struct wl_data_devi
 	ss->wl_data_offer_selection = id;
 }
 
-void WaylandThread::_wl_data_offer_on_offer(void *data, struct wl_data_offer *wl_data_offer, const char *mime_type) {
+void WaylandThread::_wl_data_offer_on_offer(void *data, struct wl_data_offer *, const char *mime_type) {
 	OfferState *os = (OfferState *)data;
 	ERR_FAIL_NULL(os);
 
@@ -2837,13 +2837,13 @@ void WaylandThread::_wl_data_offer_on_offer(void *data, struct wl_data_offer *wl
 	}
 }
 
-void WaylandThread::_wl_data_offer_on_source_actions(void *data, struct wl_data_offer *wl_data_offer, uint32_t source_actions) {
+void WaylandThread::_wl_data_offer_on_source_actions(void *, struct wl_data_offer *, uint32_t) {
 }
 
-void WaylandThread::_wl_data_offer_on_action(void *data, struct wl_data_offer *wl_data_offer, uint32_t dnd_action) {
+void WaylandThread::_wl_data_offer_on_action(void *, struct wl_data_offer *, uint32_t) {
 }
 
-void WaylandThread::_wl_data_source_on_target(void *data, struct wl_data_source *wl_data_source, const char *mime_type) {
+void WaylandThread::_wl_data_source_on_target(void *, struct wl_data_source *, const char *) {
 }
 
 void WaylandThread::_wl_data_source_on_send(void *data, struct wl_data_source *wl_data_source, const char *mime_type, int32_t fd) {
@@ -2877,16 +2877,16 @@ void WaylandThread::_wl_data_source_on_cancelled(void *data, struct wl_data_sour
 	}
 }
 
-void WaylandThread::_wl_data_source_on_dnd_drop_performed(void *data, struct wl_data_source *wl_data_source) {
+void WaylandThread::_wl_data_source_on_dnd_drop_performed(void *, struct wl_data_source *) {
 }
 
-void WaylandThread::_wl_data_source_on_dnd_finished(void *data, struct wl_data_source *wl_data_source) {
+void WaylandThread::_wl_data_source_on_dnd_finished(void *, struct wl_data_source *) {
 }
 
-void WaylandThread::_wl_data_source_on_action(void *data, struct wl_data_source *wl_data_source, uint32_t dnd_action) {
+void WaylandThread::_wl_data_source_on_action(void *, struct wl_data_source *, uint32_t) {
 }
 
-void WaylandThread::_zwp_locked_pointer_v1_on_locked(void *data, struct zwp_locked_pointer_v1 *zwp_locked_pointer_v1) {
+void WaylandThread::_zwp_locked_pointer_v1_on_locked(void *data, struct zwp_locked_pointer_v1 *) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -2905,38 +2905,38 @@ void WaylandThread::_zwp_locked_pointer_v1_on_locked(void *data, struct zwp_lock
 	}
 }
 
-void WaylandThread::_zwp_locked_pointer_v1_on_unlocked(void *data, struct zwp_locked_pointer_v1 *zwp_locked_pointer_v1) {
+void WaylandThread::_zwp_locked_pointer_v1_on_unlocked(void *, struct zwp_locked_pointer_v1 *) {
 }
 
-void WaylandThread::_wp_color_manager_on_supported_intent(void *data, struct wp_color_manager_v1 *wp_color_manager_v1, uint32_t render_intent) {
+void WaylandThread::_wp_color_manager_on_supported_intent(void *data, struct wp_color_manager_v1 *, uint32_t render_intent) {
 	ColorManagementState *cms = (ColorManagementState *)data;
 	ERR_FAIL_NULL(cms);
 
 	cms->supported_render_intents |= 1 << render_intent;
 }
 
-void WaylandThread::_wp_color_manager_on_supported_feature(void *data, struct wp_color_manager_v1 *wp_color_manager_v1, uint32_t feature) {
+void WaylandThread::_wp_color_manager_on_supported_feature(void *data, struct wp_color_manager_v1 *, uint32_t feature) {
 	ColorManagementState *cms = (ColorManagementState *)data;
 	ERR_FAIL_NULL(cms);
 
 	cms->supported_render_feature |= 1 << feature;
 }
 
-void WaylandThread::_wp_color_manager_on_supported_tf_named(void *data, struct wp_color_manager_v1 *wp_color_manager_v1, uint32_t tf) {
+void WaylandThread::_wp_color_manager_on_supported_tf_named(void *data, struct wp_color_manager_v1 *, uint32_t tf) {
 	ColorManagementState *cms = (ColorManagementState *)data;
 	ERR_FAIL_NULL(cms);
 
 	cms->supported_transfer_function |= 1 << tf;
 }
 
-void WaylandThread::_wp_color_manager_on_supported_primaries_named(void *data, struct wp_color_manager_v1 *wp_color_manager_v1, uint32_t primaries) {
+void WaylandThread::_wp_color_manager_on_supported_primaries_named(void *data, struct wp_color_manager_v1 *, uint32_t primaries) {
 	ColorManagementState *cms = (ColorManagementState *)data;
 	ERR_FAIL_NULL(cms);
 
 	cms->supported_primaries |= 1 << primaries;
 }
 
-void WaylandThread::_wp_color_manager_on_done(void *data, struct wp_color_manager_v1 *wp_color_manager_v1) {
+void WaylandThread::_wp_color_manager_on_done(void *data, struct wp_color_manager_v1 *) {
 	ColorManagementState *cms = (ColorManagementState *)data;
 	ERR_FAIL_NULL(cms);
 
@@ -2954,13 +2954,13 @@ void WaylandThread::_wp_color_management_surface_feedback_on_preferred_changed(v
 	_wp_color_management_surface_feedback_on_preferred_changed2(data, wp_color_management_surface_feedback_v1, 0, identity);
 }
 
-void WaylandThread::_wp_color_management_surface_feedback_on_preferred_changed2(void *data, struct wp_color_management_surface_feedback_v1 *wp_color_management_surface_feedback_v1, uint32_t identity_high, uint32_t identity_low) {
+void WaylandThread::_wp_color_management_surface_feedback_on_preferred_changed2(void *data, struct wp_color_management_surface_feedback_v1 *wp_color_management_surface_feedback_v1, uint32_t, uint32_t) {
 	struct wp_image_description_v1 *image_description = wp_color_management_surface_feedback_v1_get_preferred_parametric(wp_color_management_surface_feedback_v1);
 
 	wp_image_description_v1_add_listener(image_description, &wp_image_description_listener, data);
 }
 
-void WaylandThread::_wp_image_description_on_failed(void *data, struct wp_image_description_v1 *image_descrptor, uint32_t cause, const char *msg) {
+void WaylandThread::_wp_image_description_on_failed(void *, struct wp_image_description_v1 *, uint32_t, const char *msg) {
 	WARN_PRINT(msg);
 }
 
@@ -2968,7 +2968,7 @@ void WaylandThread::_wp_image_description_on_ready(void *data, struct wp_image_d
 	_wp_image_description_on_ready2(data, image_descriptor, 0, identity);
 }
 
-void WaylandThread::_wp_image_description_on_ready2(void *data, struct wp_image_description_v1 *image_descriptor, uint32_t identity_high, uint32_t identity_low) {
+void WaylandThread::_wp_image_description_on_ready2(void *data, struct wp_image_description_v1 *image_descriptor, uint32_t, uint32_t) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
@@ -2997,41 +2997,41 @@ void WaylandThread::_wp_image_description_info_on_done(void *data, struct wp_ima
 	msg->wayland_thread->push_message(msg);
 }
 
-void WaylandThread::_wp_image_description_info_on_icc_file(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, int32_t icc, uint32_t icc_size) {
+void WaylandThread::_wp_image_description_info_on_icc_file(void *, struct wp_image_description_info_v1 *, int32_t icc, uint32_t) {
 	::close(icc);
 }
 
-void WaylandThread::_wp_image_description_info_on_primaries(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, int32_t r_x, int32_t r_y, int32_t g_x, int32_t g_y, int32_t b_x, int32_t b_y, int32_t w_x, int32_t w_y) {
+void WaylandThread::_wp_image_description_info_on_primaries(void *, struct wp_image_description_info_v1 *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) {
 }
 
-void WaylandThread::_wp_image_description_info_on_primaries_named(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, uint32_t primaries) {
+void WaylandThread::_wp_image_description_info_on_primaries_named(void *data, struct wp_image_description_info_v1 *, uint32_t primaries) {
 	ColorProfileMessage *msg = (ColorProfileMessage *)data;
 	ERR_FAIL_NULL(msg);
 
 	msg->color_profile.named_primary = primaries;
 }
 
-void WaylandThread::_wp_image_description_info_on_tf_power(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, uint32_t eexp) {
+void WaylandThread::_wp_image_description_info_on_tf_power(void *, struct wp_image_description_info_v1 *, uint32_t) {
 }
 
-void WaylandThread::_wp_image_description_info_on_tf_named(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, uint32_t tf) {
+void WaylandThread::_wp_image_description_info_on_tf_named(void *data, struct wp_image_description_info_v1 *, uint32_t tf) {
 	ColorProfileMessage *msg = (ColorProfileMessage *)data;
 	ERR_FAIL_NULL(msg);
 
 	msg->color_profile.named_transfer_function = tf;
 }
 
-void WaylandThread::_wp_image_description_info_on_luminances(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, uint32_t min_lum, uint32_t max_lum, uint32_t reference_lum) {
+void WaylandThread::_wp_image_description_info_on_luminances(void *data, struct wp_image_description_info_v1 *, uint32_t, uint32_t, uint32_t reference_lum) {
 	ColorProfileMessage *msg = (ColorProfileMessage *)data;
 	ERR_FAIL_NULL(msg);
 
 	msg->color_profile.reference_luminance = reference_lum;
 }
 
-void WaylandThread::_wp_image_description_info_on_target_primaries(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, int32_t r_x, int32_t r_y, int32_t g_x, int32_t g_y, int32_t b_x, int32_t b_y, int32_t w_x, int32_t w_y) {
+void WaylandThread::_wp_image_description_info_on_target_primaries(void *, struct wp_image_description_info_v1 *, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t) {
 }
 
-void WaylandThread::_wp_image_description_info_on_target_luminance(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, uint32_t min_lum, uint32_t max_lum) {
+void WaylandThread::_wp_image_description_info_on_target_luminance(void *data, struct wp_image_description_info_v1 *, uint32_t min_lum, uint32_t max_lum) {
 	ColorProfileMessage *msg = (ColorProfileMessage *)data;
 	ERR_FAIL_NULL(msg);
 
@@ -3040,13 +3040,13 @@ void WaylandThread::_wp_image_description_info_on_target_luminance(void *data, s
 	msg->color_profile.target_max_luminance = max_lum;
 }
 
-void WaylandThread::_wp_image_description_info_on_target_max_cll(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, uint32_t max_cll) {
+void WaylandThread::_wp_image_description_info_on_target_max_cll(void *, struct wp_image_description_info_v1 *, uint32_t) {
 }
 
-void WaylandThread::_wp_image_description_info_on_target_max_fall(void *data, struct wp_image_description_info_v1 *wp_image_description_info_v1, uint32_t max_fall) {
+void WaylandThread::_wp_image_description_info_on_target_max_fall(void *, struct wp_image_description_info_v1 *, uint32_t) {
 }
 
-void WaylandThread::_wp_fractional_scale_on_preferred_scale(void *data, struct wp_fractional_scale_v1 *wp_fractional_scale_v1, uint32_t scale) {
+void WaylandThread::_wp_fractional_scale_on_preferred_scale(void *data, struct wp_fractional_scale_v1 *, uint32_t scale) {
 	WindowState *ws = (WindowState *)data;
 	ERR_FAIL_NULL(ws);
 
@@ -3055,7 +3055,7 @@ void WaylandThread::_wp_fractional_scale_on_preferred_scale(void *data, struct w
 	window_state_update_size(ws, ws->rect.size.width, ws->rect.size.height);
 }
 
-void WaylandThread::_wp_relative_pointer_on_relative_motion(void *data, struct zwp_relative_pointer_v1 *wp_relative_pointer, uint32_t uptime_hi, uint32_t uptime_lo, wl_fixed_t dx, wl_fixed_t dy, wl_fixed_t dx_unaccel, wl_fixed_t dy_unaccel) {
+void WaylandThread::_wp_relative_pointer_on_relative_motion(void *data, struct zwp_relative_pointer_v1 *, uint32_t, uint32_t uptime_lo, wl_fixed_t dx, wl_fixed_t dy, wl_fixed_t, wl_fixed_t) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -3067,7 +3067,7 @@ void WaylandThread::_wp_relative_pointer_on_relative_motion(void *data, struct z
 	pd.relative_motion_time = uptime_lo;
 }
 
-void WaylandThread::_wp_pointer_gesture_pinch_on_begin(void *data, struct zwp_pointer_gesture_pinch_v1 *wp_pointer_gesture_pinch_v1, uint32_t serial, uint32_t time, struct wl_surface *surface, uint32_t fingers) {
+void WaylandThread::_wp_pointer_gesture_pinch_on_begin(void *data, struct zwp_pointer_gesture_pinch_v1 *, uint32_t, uint32_t, struct wl_surface *, uint32_t fingers) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -3077,7 +3077,7 @@ void WaylandThread::_wp_pointer_gesture_pinch_on_begin(void *data, struct zwp_po
 	}
 }
 
-void WaylandThread::_wp_pointer_gesture_pinch_on_update(void *data, struct zwp_pointer_gesture_pinch_v1 *wp_pointer_gesture_pinch_v1, uint32_t time, wl_fixed_t dx, wl_fixed_t dy, wl_fixed_t scale, wl_fixed_t rotation) {
+void WaylandThread::_wp_pointer_gesture_pinch_on_update(void *data, struct zwp_pointer_gesture_pinch_v1 *, uint32_t, wl_fixed_t dx, wl_fixed_t dy, wl_fixed_t scale, wl_fixed_t) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -3146,7 +3146,7 @@ void WaylandThread::_wp_pointer_gesture_pinch_on_update(void *data, struct zwp_p
 	}
 }
 
-void WaylandThread::_wp_pointer_gesture_pinch_on_end(void *data, struct zwp_pointer_gesture_pinch_v1 *wp_pointer_gesture_pinch_v1, uint32_t serial, uint32_t time, int32_t cancelled) {
+void WaylandThread::_wp_pointer_gesture_pinch_on_end(void *data, struct zwp_pointer_gesture_pinch_v1 *, uint32_t, uint32_t, int32_t) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -3154,12 +3154,12 @@ void WaylandThread::_wp_pointer_gesture_pinch_on_end(void *data, struct zwp_poin
 }
 
 // NOTE: Don't forget to `memfree` the offer's state.
-void WaylandThread::_wp_primary_selection_device_on_data_offer(void *data, struct zwp_primary_selection_device_v1 *wp_primary_selection_device_v1, struct zwp_primary_selection_offer_v1 *offer) {
+void WaylandThread::_wp_primary_selection_device_on_data_offer(void *, struct zwp_primary_selection_device_v1 *, struct zwp_primary_selection_offer_v1 *offer) {
 	wl_proxy_tag_godot((struct wl_proxy *)offer);
 	zwp_primary_selection_offer_v1_add_listener(offer, &wp_primary_selection_offer_listener, memnew(OfferState));
 }
 
-void WaylandThread::_wp_primary_selection_device_on_selection(void *data, struct zwp_primary_selection_device_v1 *wp_primary_selection_device_v1, struct zwp_primary_selection_offer_v1 *id) {
+void WaylandThread::_wp_primary_selection_device_on_selection(void *data, struct zwp_primary_selection_device_v1 *, struct zwp_primary_selection_offer_v1 *id) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -3171,7 +3171,7 @@ void WaylandThread::_wp_primary_selection_device_on_selection(void *data, struct
 	ss->wp_primary_selection_offer = id;
 }
 
-void WaylandThread::_wp_primary_selection_offer_on_offer(void *data, struct zwp_primary_selection_offer_v1 *wp_primary_selection_offer_v1, const char *mime_type) {
+void WaylandThread::_wp_primary_selection_offer_on_offer(void *data, struct zwp_primary_selection_offer_v1 *, const char *mime_type) {
 	OfferState *os = (OfferState *)data;
 	ERR_FAIL_NULL(os);
 
@@ -3211,10 +3211,10 @@ void WaylandThread::_wp_primary_selection_source_on_cancelled(void *data, struct
 	}
 }
 
-void WaylandThread::_wp_tablet_seat_on_tablet_added(void *data, struct zwp_tablet_seat_v2 *wp_tablet_seat_v2, struct zwp_tablet_v2 *id) {
+void WaylandThread::_wp_tablet_seat_on_tablet_added(void *, struct zwp_tablet_seat_v2 *, struct zwp_tablet_v2 *) {
 }
 
-void WaylandThread::_wp_tablet_seat_on_tool_added(void *data, struct zwp_tablet_seat_v2 *wp_tablet_seat_v2, struct zwp_tablet_tool_v2 *id) {
+void WaylandThread::_wp_tablet_seat_on_tool_added(void *data, struct zwp_tablet_seat_v2 *, struct zwp_tablet_tool_v2 *id) {
 	SeatState *ss = (SeatState *)data;
 	ERR_FAIL_NULL(ss);
 
@@ -3226,10 +3226,10 @@ void WaylandThread::_wp_tablet_seat_on_tool_added(void *data, struct zwp_tablet_
 	ss->tablet_tools.push_back(id);
 }
 
-void WaylandThread::_wp_tablet_seat_on_pad_added(void *data, struct zwp_tablet_seat_v2 *wp_tablet_seat_v2, struct zwp_tablet_pad_v2 *id) {
+void WaylandThread::_wp_tablet_seat_on_pad_added(void *, struct zwp_tablet_seat_v2 *, struct zwp_tablet_pad_v2 *) {
 }
 
-void WaylandThread::_wp_tablet_tool_on_type(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t tool_type) {
+void WaylandThread::_wp_tablet_tool_on_type(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t tool_type) {
 	TabletToolState *state = wp_tablet_tool_get_state(wp_tablet_tool_v2);
 
 	if (state && tool_type == ZWP_TABLET_TOOL_V2_TYPE_ERASER) {
@@ -3237,19 +3237,19 @@ void WaylandThread::_wp_tablet_tool_on_type(void *data, struct zwp_tablet_tool_v
 	}
 }
 
-void WaylandThread::_wp_tablet_tool_on_hardware_serial(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t hardware_serial_hi, uint32_t hardware_serial_lo) {
+void WaylandThread::_wp_tablet_tool_on_hardware_serial(void *, struct zwp_tablet_tool_v2 *, uint32_t, uint32_t) {
 }
 
-void WaylandThread::_wp_tablet_tool_on_hardware_id_wacom(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t hardware_id_hi, uint32_t hardware_id_lo) {
+void WaylandThread::_wp_tablet_tool_on_hardware_id_wacom(void *, struct zwp_tablet_tool_v2 *, uint32_t, uint32_t) {
 }
 
-void WaylandThread::_wp_tablet_tool_on_capability(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t capability) {
+void WaylandThread::_wp_tablet_tool_on_capability(void *, struct zwp_tablet_tool_v2 *, uint32_t) {
 }
 
-void WaylandThread::_wp_tablet_tool_on_done(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2) {
+void WaylandThread::_wp_tablet_tool_on_done(void *, struct zwp_tablet_tool_v2 *) {
 }
 
-void WaylandThread::_wp_tablet_tool_on_removed(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2) {
+void WaylandThread::_wp_tablet_tool_on_removed(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2) {
 	TabletToolState *ts = wp_tablet_tool_get_state(wp_tablet_tool_v2);
 	if (!ts) {
 		return;
@@ -3272,7 +3272,7 @@ void WaylandThread::_wp_tablet_tool_on_removed(void *data, struct zwp_tablet_too
 	}
 }
 
-void WaylandThread::_wp_tablet_tool_on_proximity_in(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t serial, struct zwp_tablet_v2 *tablet, struct wl_surface *surface) {
+void WaylandThread::_wp_tablet_tool_on_proximity_in(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t serial, struct zwp_tablet_v2 *, struct wl_surface *surface) {
 	// NOTE: Works pretty much like wl_pointer::enter.
 
 	WindowState *ws = wl_surface_get_window_state(surface);
@@ -3290,7 +3290,7 @@ void WaylandThread::_wp_tablet_tool_on_proximity_in(void *data, struct zwp_table
 	DEBUG_LOG_WAYLAND_THREAD(vformat("Tablet tool entered window %d.", ts->data_pending.proximal_id));
 }
 
-void WaylandThread::_wp_tablet_tool_on_proximity_out(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2) {
+void WaylandThread::_wp_tablet_tool_on_proximity_out(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2) {
 	// NOTE: Works pretty much like wl_pointer::leave.
 
 	TabletToolState *ts = wp_tablet_tool_get_state(wp_tablet_tool_v2);
@@ -3309,7 +3309,7 @@ void WaylandThread::_wp_tablet_tool_on_proximity_out(void *data, struct zwp_tabl
 	DEBUG_LOG_WAYLAND_THREAD(vformat("Tablet tool left window %d.", id));
 }
 
-void WaylandThread::_wp_tablet_tool_on_down(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t serial) {
+void WaylandThread::_wp_tablet_tool_on_down(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t) {
 	// NOTE: Works pretty much like wl_pointer::button but only for a pressed left
 	// button.
 
@@ -3327,7 +3327,7 @@ void WaylandThread::_wp_tablet_tool_on_down(void *data, struct zwp_tablet_tool_v
 	td.button_time = OS::get_singleton()->get_ticks_msec();
 }
 
-void WaylandThread::_wp_tablet_tool_on_up(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2) {
+void WaylandThread::_wp_tablet_tool_on_up(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2) {
 	// NOTE: Works pretty much like wl_pointer::button but only for a released left
 	// button.
 
@@ -3343,7 +3343,7 @@ void WaylandThread::_wp_tablet_tool_on_up(void *data, struct zwp_tablet_tool_v2 
 	td.button_time = OS::get_singleton()->get_ticks_msec();
 }
 
-void WaylandThread::_wp_tablet_tool_on_motion(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, wl_fixed_t x, wl_fixed_t y) {
+void WaylandThread::_wp_tablet_tool_on_motion(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, wl_fixed_t x, wl_fixed_t y) {
 	// NOTE: Works pretty much like wl_pointer::motion.
 
 	TabletToolState *ts = wp_tablet_tool_get_state(wp_tablet_tool_v2);
@@ -3355,18 +3355,18 @@ void WaylandThread::_wp_tablet_tool_on_motion(void *data, struct zwp_tablet_tool
 	td.position.y = wl_fixed_to_double(y);
 }
 
-void WaylandThread::_wp_tablet_tool_on_pressure(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t pressure) {
+void WaylandThread::_wp_tablet_tool_on_pressure(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t pressure) {
 	TabletToolState *ts = wp_tablet_tool_get_state(wp_tablet_tool_v2);
 	ERR_FAIL_NULL(ts);
 
 	ts->data_pending.pressure = pressure;
 }
 
-void WaylandThread::_wp_tablet_tool_on_distance(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t distance) {
+void WaylandThread::_wp_tablet_tool_on_distance(void *, struct zwp_tablet_tool_v2 *, uint32_t) {
 	// Unsupported
 }
 
-void WaylandThread::_wp_tablet_tool_on_tilt(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, wl_fixed_t tilt_x, wl_fixed_t tilt_y) {
+void WaylandThread::_wp_tablet_tool_on_tilt(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, wl_fixed_t tilt_x, wl_fixed_t tilt_y) {
 	TabletToolState *ts = wp_tablet_tool_get_state(wp_tablet_tool_v2);
 	ERR_FAIL_NULL(ts);
 
@@ -3376,19 +3376,19 @@ void WaylandThread::_wp_tablet_tool_on_tilt(void *data, struct zwp_tablet_tool_v
 	td.tilt.y = wl_fixed_to_double(tilt_y);
 }
 
-void WaylandThread::_wp_tablet_tool_on_rotation(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, wl_fixed_t degrees) {
+void WaylandThread::_wp_tablet_tool_on_rotation(void *, struct zwp_tablet_tool_v2 *, wl_fixed_t) {
 	// Unsupported.
 }
 
-void WaylandThread::_wp_tablet_tool_on_slider(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, int32_t position) {
+void WaylandThread::_wp_tablet_tool_on_slider(void *, struct zwp_tablet_tool_v2 *, int32_t) {
 	// Unsupported.
 }
 
-void WaylandThread::_wp_tablet_tool_on_wheel(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, wl_fixed_t degrees, int32_t clicks) {
+void WaylandThread::_wp_tablet_tool_on_wheel(void *, struct zwp_tablet_tool_v2 *, wl_fixed_t, int32_t) {
 	// TODO
 }
 
-void WaylandThread::_wp_tablet_tool_on_button(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t serial, uint32_t button, uint32_t state) {
+void WaylandThread::_wp_tablet_tool_on_button(void *, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t, uint32_t button, uint32_t state) {
 	// NOTE: Works pretty much like wl_pointer::button.
 
 	TabletToolState *ts = wp_tablet_tool_get_state(wp_tablet_tool_v2);
@@ -3423,7 +3423,7 @@ void WaylandThread::_wp_tablet_tool_on_button(void *data, struct zwp_tablet_tool
 	}
 }
 
-void WaylandThread::_wp_tablet_tool_on_frame(void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t time) {
+void WaylandThread::_wp_tablet_tool_on_frame([[maybe_unused]] void *data, struct zwp_tablet_tool_v2 *wp_tablet_tool_v2, uint32_t time) {
 	// NOTE: Works pretty much like wl_pointer::frame.
 
 	TabletToolState *ts = wp_tablet_tool_get_state(wp_tablet_tool_v2);
@@ -3567,7 +3567,7 @@ void WaylandThread::_wp_tablet_tool_on_frame(void *data, struct zwp_tablet_tool_
 	}
 }
 
-void WaylandThread::_wp_text_input_on_enter(void *data, struct zwp_text_input_v3 *wp_text_input_v3, struct wl_surface *surface) {
+void WaylandThread::_wp_text_input_on_enter(void *data, struct zwp_text_input_v3 *, struct wl_surface *surface) {
 	SeatState *ss = (SeatState *)data;
 	if (!ss) {
 		return;
@@ -3583,7 +3583,7 @@ void WaylandThread::_wp_text_input_on_enter(void *data, struct zwp_text_input_v3
 }
 
 // NOTE: From now on, we must ignore all further events until an enter event.
-void WaylandThread::_wp_text_input_on_leave(void *data, struct zwp_text_input_v3 *wp_text_input_v3, struct wl_surface *surface) {
+void WaylandThread::_wp_text_input_on_leave(void *data, struct zwp_text_input_v3 *, struct wl_surface *) {
 	SeatState *ss = (SeatState *)data;
 	if (!ss) {
 		return;
@@ -3608,7 +3608,7 @@ void WaylandThread::_wp_text_input_on_leave(void *data, struct zwp_text_input_v3
 	ss->ime_cursor = Vector2i();
 }
 
-void WaylandThread::_wp_text_input_on_preedit_string(void *data, struct zwp_text_input_v3 *wp_text_input_v3, const char *text, int32_t cursor_begin, int32_t cursor_end) {
+void WaylandThread::_wp_text_input_on_preedit_string(void *data, struct zwp_text_input_v3 *, const char *text, int32_t cursor_begin, int32_t cursor_end) {
 	SeatState *ss = (SeatState *)data;
 	if (!ss) {
 		return;
@@ -3660,7 +3660,7 @@ void WaylandThread::_wp_text_input_on_preedit_string(void *data, struct zwp_text
 	ss->ime_cursor = Vector2i(cursor_begin_utf32, cursor_end_utf32 - cursor_begin_utf32);
 }
 
-void WaylandThread::_wp_text_input_on_commit_string(void *data, struct zwp_text_input_v3 *wp_text_input_v3, const char *text) {
+void WaylandThread::_wp_text_input_on_commit_string(void *data, struct zwp_text_input_v3 *, const char *text) {
 	SeatState *ss = (SeatState *)data;
 	if (!ss) {
 		return;
@@ -3673,11 +3673,11 @@ void WaylandThread::_wp_text_input_on_commit_string(void *data, struct zwp_text_
 	ss->ime_text_commit = String::utf8(text);
 }
 
-void WaylandThread::_wp_text_input_on_delete_surrounding_text(void *data, struct zwp_text_input_v3 *wp_text_input_v3, uint32_t before_length, uint32_t after_length) {
+void WaylandThread::_wp_text_input_on_delete_surrounding_text(void *, struct zwp_text_input_v3 *, uint32_t, uint32_t) {
 	// Not implemented.
 }
 
-void WaylandThread::_wp_text_input_on_done(void *data, struct zwp_text_input_v3 *wp_text_input_v3, uint32_t serial) {
+void WaylandThread::_wp_text_input_on_done(void *data, struct zwp_text_input_v3 *, uint32_t) {
 	SeatState *ss = (SeatState *)data;
 	if (!ss) {
 		return;
@@ -3764,7 +3764,7 @@ void WaylandThread::_godot_embedded_client_on_window_embedded(void *data, struct
 	ecomp_state->mapped_clients[state->pid] = godot_embedded_client;
 }
 
-void WaylandThread::_godot_embedded_client_on_window_focus_in(void *data, struct godot_embedded_client *godot_embedded_client) {
+void WaylandThread::_godot_embedded_client_on_window_focus_in(void *data, struct godot_embedded_client *) {
 	EmbeddedClientState *state = (EmbeddedClientState *)data;
 	ERR_FAIL_NULL(state);
 
@@ -3775,7 +3775,7 @@ void WaylandThread::_godot_embedded_client_on_window_focus_in(void *data, struct
 	DEBUG_LOG_WAYLAND_THREAD(vformat("Embedded client pid %d focus in", state->pid));
 }
 
-void WaylandThread::_godot_embedded_client_on_window_focus_out(void *data, struct godot_embedded_client *godot_embedded_client) {
+void WaylandThread::_godot_embedded_client_on_window_focus_out(void *data, struct godot_embedded_client *) {
 	EmbeddedClientState *state = (EmbeddedClientState *)data;
 	ERR_FAIL_NULL(state);
 
@@ -5855,7 +5855,7 @@ void WaylandThread::cursor_shape_clear_custom_image(DisplayServerEnums::CursorSh
 	}
 }
 
-void WaylandThread::window_set_ime_active(const bool p_active, DisplayServerEnums::WindowID p_window_id) {
+void WaylandThread::window_set_ime_active(const bool p_active, DisplayServerEnums::WindowID) {
 	SeatState *ss = wl_seat_get_seat_state(wl_seat_current);
 
 	if (ss && ss->wp_text_input && ss->ime_enabled) {

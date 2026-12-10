@@ -495,7 +495,7 @@ void DisplayServerX11::set_system_theme_change_callback(const Callable &p_callab
 	portal_desktop->set_system_theme_change_callback(p_callable);
 }
 
-Error DisplayServerX11::file_dialog_show(const String &p_title, const String &p_current_directory, const String &p_filename, bool p_show_hidden, DisplayServerEnums::FileDialogMode p_mode, const Vector<String> &p_filters, const Callable &p_callback, DisplayServerEnums::WindowID p_window_id) {
+Error DisplayServerX11::file_dialog_show(const String &p_title, const String &p_current_directory, const String &p_filename, bool, DisplayServerEnums::FileDialogMode p_mode, const Vector<String> &p_filters, const Callable &p_callback, DisplayServerEnums::WindowID p_window_id) {
 	ERR_FAIL_COND_V(!portal_desktop, ERR_UNAVAILABLE);
 	DisplayServerEnums::WindowID window_id = p_window_id;
 
@@ -507,7 +507,7 @@ Error DisplayServerX11::file_dialog_show(const String &p_title, const String &p_
 	return portal_desktop->file_dialog_show(p_window_id, xid, p_title, p_current_directory, String(), p_filename, p_mode, p_filters, TypedArray<Dictionary>(), p_callback, false);
 }
 
-Error DisplayServerX11::file_dialog_with_options_show(const String &p_title, const String &p_current_directory, const String &p_root, const String &p_filename, bool p_show_hidden, DisplayServerEnums::FileDialogMode p_mode, const Vector<String> &p_filters, const TypedArray<Dictionary> &p_options, const Callable &p_callback, DisplayServerEnums::WindowID p_window_id) {
+Error DisplayServerX11::file_dialog_with_options_show(const String &p_title, const String &p_current_directory, const String &p_root, const String &p_filename, bool, DisplayServerEnums::FileDialogMode p_mode, const Vector<String> &p_filters, const TypedArray<Dictionary> &p_options, const Callable &p_callback, DisplayServerEnums::WindowID p_window_id) {
 	ERR_FAIL_COND_V(!portal_desktop, ERR_UNAVAILABLE);
 	DisplayServerEnums::WindowID window_id = p_window_id;
 
@@ -724,7 +724,7 @@ void DisplayServerX11::clipboard_set_primary(const String &p_text) {
 	}
 }
 
-Bool DisplayServerX11::_predicate_clipboard_selection(Display *display, XEvent *event, XPointer arg) {
+Bool DisplayServerX11::_predicate_clipboard_selection(Display *, XEvent *event, XPointer arg) {
 	if (event->type == SelectionNotify && event->xselection.requestor == *(Window *)arg) {
 		return True;
 	} else {
@@ -732,7 +732,7 @@ Bool DisplayServerX11::_predicate_clipboard_selection(Display *display, XEvent *
 	}
 }
 
-Bool DisplayServerX11::_predicate_clipboard_incr(Display *display, XEvent *event, XPointer arg) {
+Bool DisplayServerX11::_predicate_clipboard_incr(Display *, XEvent *event, XPointer arg) {
 	if (event->type == PropertyNotify && event->xproperty.state == PropertyNewValue && event->xproperty.atom == *(Atom *)arg) {
 		return True;
 	} else {
@@ -1136,7 +1136,7 @@ bool DisplayServerX11::clipboard_has_image() const {
 	return target != None;
 }
 
-Bool DisplayServerX11::_predicate_clipboard_save_targets(Display *display, XEvent *event, XPointer arg) {
+Bool DisplayServerX11::_predicate_clipboard_save_targets(Display *, XEvent *event, XPointer arg) {
 	if (event->xany.window == *(Window *)arg) {
 		return (event->type == SelectionRequest) ||
 				(event->type == SelectionNotify);
@@ -1737,7 +1737,7 @@ float DisplayServerX11::screen_get_scale(int p_screen) const {
 	return 1.0;
 }
 
-int get_image_errorhandler(Display *dpy, XErrorEvent *ev) {
+int get_image_errorhandler(Display *, XErrorEvent *) {
 	return 0;
 }
 
@@ -1980,7 +1980,7 @@ Vector<DisplayServerEnums::WindowID> DisplayServerX11::get_window_list() const {
 	return ret;
 }
 
-DisplayServerEnums::WindowID DisplayServerX11::create_sub_window(DisplayServerEnums::WindowMode p_mode, DisplayServerEnums::VSyncMode p_vsync_mode, uint32_t p_flags, const Rect2i &p_rect, bool p_exclusive, DisplayServerEnums::WindowID p_transient_parent) {
+DisplayServerEnums::WindowID DisplayServerX11::create_sub_window(DisplayServerEnums::WindowMode p_mode, DisplayServerEnums::VSyncMode p_vsync_mode, uint32_t p_flags, const Rect2i &p_rect, bool, DisplayServerEnums::WindowID p_transient_parent) {
 	_THREAD_SAFE_METHOD_
 
 	DisplayServerEnums::WindowID id = _create_window(p_mode, p_vsync_mode, p_flags, p_rect, 0);
@@ -3153,7 +3153,7 @@ void DisplayServerX11::window_set_icon(const Ref<Image> &p_icon, DisplayServerEn
 
 bool DisplayServerX11::g_set_icon_error = false;
 
-int DisplayServerX11::set_icon_errorhandler(Display *dpy, XErrorEvent *ev) {
+int DisplayServerX11::set_icon_errorhandler(Display *, XErrorEvent *) {
 	g_set_icon_error = true;
 	return 0;
 }
@@ -4419,8 +4419,8 @@ void DisplayServerX11::_handle_selection_request_event(XSelectionRequestEvent *p
 	XFlush(x11_display);
 }
 
-int DisplayServerX11::_xim_preedit_start_callback(::XIM xim, ::XPointer client_data,
-		::XPointer call_data) {
+int DisplayServerX11::_xim_preedit_start_callback(::XIM, ::XPointer client_data,
+		::XPointer) {
 	DisplayServerX11 *ds = reinterpret_cast<DisplayServerX11 *>(client_data);
 	DisplayServerEnums::WindowID window_id = ds->_get_focused_window_or_popup();
 	WindowData &wd = ds->windows[window_id];
@@ -4431,8 +4431,8 @@ int DisplayServerX11::_xim_preedit_start_callback(::XIM xim, ::XPointer client_d
 	return -1; // Allow preedit strings of any length (no limit).
 }
 
-void DisplayServerX11::_xim_preedit_done_callback(::XIM xim, ::XPointer client_data,
-		::XPointer call_data) {
+void DisplayServerX11::_xim_preedit_done_callback(::XIM, ::XPointer client_data,
+		::XPointer) {
 	DisplayServerX11 *ds = reinterpret_cast<DisplayServerX11 *>(client_data);
 	DisplayServerEnums::WindowID window_id = ds->_get_focused_window_or_popup();
 	WindowData &wd = ds->windows[window_id];
@@ -4442,7 +4442,7 @@ void DisplayServerX11::_xim_preedit_done_callback(::XIM xim, ::XPointer client_d
 	}
 }
 
-void DisplayServerX11::_xim_preedit_draw_callback(::XIM xim, ::XPointer client_data,
+void DisplayServerX11::_xim_preedit_draw_callback(::XIM, ::XPointer client_data,
 		::XIMPreeditDrawCallbackStruct *call_data) {
 	DisplayServerX11 *ds = reinterpret_cast<DisplayServerX11 *>(client_data);
 	DisplayServerEnums::WindowID window_id = ds->_get_focused_window_or_popup();
@@ -4490,12 +4490,12 @@ void DisplayServerX11::_xim_preedit_draw_callback(::XIM xim, ::XPointer client_d
 	}
 }
 
-void DisplayServerX11::_xim_preedit_caret_callback(::XIM xim, ::XPointer client_data,
-		::XIMPreeditCaretCallbackStruct *call_data) {
+void DisplayServerX11::_xim_preedit_caret_callback(::XIM, ::XPointer,
+		::XIMPreeditCaretCallbackStruct *) {
 }
 
-void DisplayServerX11::_xim_destroy_callback(::XIM im, ::XPointer client_data,
-		::XPointer call_data) {
+void DisplayServerX11::_xim_destroy_callback(::XIM, ::XPointer client_data,
+		::XPointer) {
 	print_verbose("Input method stopped.");
 
 	DisplayServerX11 *ds = reinterpret_cast<DisplayServerX11 *>(client_data);
@@ -4632,7 +4632,7 @@ void DisplayServerX11::_poll_events_thread(void *ud) {
 	display_server->_poll_events();
 }
 
-Bool DisplayServerX11::_predicate_all_events(Display *display, XEvent *event, XPointer arg) {
+Bool DisplayServerX11::_predicate_all_events(Display *, XEvent *, XPointer) {
 	// Just accept all events.
 	return True;
 }
@@ -5796,7 +5796,7 @@ bool DisplayServerX11::is_window_transparency_available() const {
 	return OS::get_singleton()->is_layered_allowed();
 }
 
-void DisplayServerX11::set_native_icon(const String &p_filename) {
+void DisplayServerX11::set_native_icon(const String &) {
 	WARN_PRINT("Native icon not supported by this display server.");
 }
 
@@ -6675,7 +6675,7 @@ static ::XIMStyle _get_best_xim_style(const ::XIMStyle &p_style_a, const ::XIMSt
 }
 
 void DisplayServerX11::_xim_instantiate_callback(::Display *display, ::XPointer client_data,
-		::XPointer call_data) {
+		::XPointer) {
 	print_verbose("Input method started.");
 
 	DisplayServerX11 *ds = reinterpret_cast<DisplayServerX11 *>(client_data);

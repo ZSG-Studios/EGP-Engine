@@ -988,7 +988,7 @@ Error WaylandEmbedder::send_raw_message(int p_socket, std::initializer_list<stru
 	return OK;
 }
 
-Error WaylandEmbedder::send_raw_wayland_message(int p_socket, uint32_t p_id, uint32_t p_opcode, const uint32_t *p_args, const size_t p_args_words, bool p_log) {
+Error WaylandEmbedder::send_raw_wayland_message(int p_socket, uint32_t p_id, uint32_t p_opcode, const uint32_t *p_args, const size_t p_args_words, [[maybe_unused]] bool p_log) {
 	ERR_FAIL_COND_V(p_socket < 0, ERR_INVALID_PARAMETER);
 	ERR_FAIL_COND_V(p_id == INVALID_ID, ERR_INVALID_PARAMETER);
 
