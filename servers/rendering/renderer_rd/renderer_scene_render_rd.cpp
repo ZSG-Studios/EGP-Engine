@@ -45,10 +45,10 @@
 #include "servers/rendering/storage/camera_attributes_storage.h"
 
 void get_vogel_disk(float *r_kernel, int p_sample_count) {
-	const float golden_angle = 2.4;
+	const float golden_angle = 2.4f;
 
 	for (int i = 0; i < p_sample_count; i++) {
-		float r = Math::sqrt(float(i) + 0.5) / Math::sqrt(float(p_sample_count));
+		float r = static_cast<float>(Math::sqrt(float(i) + 0.5) / Math::sqrt(float(p_sample_count)));
 		float theta = float(i) * golden_angle;
 
 		r_kernel[i * 4] = Math::cos(theta) * r;
@@ -563,7 +563,7 @@ void RendererSceneRenderRD::_render_buffers_post_process_and_tonemap(const Rende
 		double step = RSG::camera_attributes->camera_attributes_get_auto_exposure_adjust_speed(p_render_data->camera_attributes) * time_step;
 		float auto_exposure_min_sensitivity = RSG::camera_attributes->camera_attributes_get_auto_exposure_min_sensitivity(p_render_data->camera_attributes);
 		float auto_exposure_max_sensitivity = RSG::camera_attributes->camera_attributes_get_auto_exposure_max_sensitivity(p_render_data->camera_attributes);
-		luminance->luminance_reduction(rb->get_internal_texture(0), rb->get_internal_size(), luminance_buffers, auto_exposure_min_sensitivity, auto_exposure_max_sensitivity, step, set_immediate);
+		luminance->luminance_reduction(rb->get_internal_texture(0), rb->get_internal_size(), luminance_buffers, auto_exposure_min_sensitivity, auto_exposure_max_sensitivity, static_cast<float>(step), set_immediate);
 
 		// Swap final reduce with prev luminance.
 
@@ -661,7 +661,7 @@ void RendererSceneRenderRD::_render_buffers_post_process_and_tonemap(const Rende
 					dest = rb->get_texture_slice(RB_SCOPE_BUFFERS, RB_TEX_BLUR_0, l, i + 2);
 					RID blend_tex = rb->get_texture_slice(RB_SCOPE_BUFFERS, RB_TEX_BLUR_1, l, i + 1);
 
-					copy_effects->gaussian_glow_upsample_raster(source, dest, blend_tex, luminance_multiplier, source_size, vp_size, glow_levels[i], i == (max_glow_index - 1) ? glow_levels[i + 1] : 1.0, use_debanding);
+					copy_effects->gaussian_glow_upsample_raster(source, dest, blend_tex, luminance_multiplier, source_size, vp_size, glow_levels[i], i == (max_glow_index - 1) ? glow_levels[i + 1] : 1.0f, use_debanding);
 				}
 				RD::get_singleton()->draw_command_end_label();
 			}
@@ -729,7 +729,7 @@ void RendererSceneRenderRD::_render_buffers_post_process_and_tonemap(const Rende
 			// When using HDR 2D, we use the parent window's output max value.
 			// Otherwise, we're tonemapping to an SDR low bit depth buffer, so
 			// we need to use SDR range with a max value of 1.0.
-			float max_value = using_hdr ? p_render_data->window_output_max_value : 1.0;
+			float max_value = using_hdr ? p_render_data->window_output_max_value : 1.0f;
 
 			tonemap.tonemap_mode = environment_get_tone_mapper(p_render_data->environment);
 			RendererEnvironmentStorage::TonemapParameters params = environment_get_tonemap_parameters(p_render_data->environment, limit_agx_white, max_value);
@@ -1310,7 +1310,7 @@ void RendererSceneRenderRD::render_scene(const Ref<RenderSceneBuffers> &p_render
 		// Also, take into account resolution scaling for the multiplier, since we have more leeway with quality
 		// degradation visibility. Conversely, allow upwards scaling, too, for increased mesh detail at high res.
 		const float scaling_3d_scale = GLOBAL_GET_CACHED(float, "rendering/scaling_3d/scale");
-		scene_data.lod_distance_multiplier = lod_distance_multiplier * (1.0 / scaling_3d_scale);
+		scene_data.lod_distance_multiplier = static_cast<float>(lod_distance_multiplier * (1.0 / scaling_3d_scale));
 
 		if (get_debug_draw_mode() == RSE::VIEWPORT_DEBUG_DRAW_DISABLE_LOD) {
 			scene_data.screen_mesh_lod_threshold = 0.0;
@@ -1320,13 +1320,13 @@ void RendererSceneRenderRD::render_scene(const Ref<RenderSceneBuffers> &p_render
 
 		if (p_shadow_atlas.is_valid()) {
 			int shadow_atlas_size = light_storage->shadow_atlas_get_size(p_shadow_atlas);
-			scene_data.shadow_atlas_pixel_size.x = 1.0 / shadow_atlas_size;
-			scene_data.shadow_atlas_pixel_size.y = 1.0 / shadow_atlas_size;
+			scene_data.shadow_atlas_pixel_size.x = static_cast<real_t>(1.0 / shadow_atlas_size);
+			scene_data.shadow_atlas_pixel_size.y = static_cast<real_t>(1.0 / shadow_atlas_size);
 		}
 		{
 			int directional_shadow_size = light_storage->directional_shadow_get_size();
-			scene_data.directional_shadow_pixel_size.x = 1.0 / directional_shadow_size;
-			scene_data.directional_shadow_pixel_size.y = 1.0 / directional_shadow_size;
+			scene_data.directional_shadow_pixel_size.x = static_cast<real_t>(1.0 / directional_shadow_size);
+			scene_data.directional_shadow_pixel_size.y = static_cast<real_t>(1.0 / directional_shadow_size);
 		}
 
 		if (p_environment.is_valid()) {
@@ -1342,11 +1342,11 @@ void RendererSceneRenderRD::render_scene(const Ref<RenderSceneBuffers> &p_render
 		if (p_reflection_atlas.is_valid()) {
 			float border_size = light_storage->reflection_atlas_get_border_size(p_reflection_atlas);
 			scene_data.reflection_atlas_border_size.x = border_size;
-			scene_data.reflection_atlas_border_size.y = 1.0f - border_size * 2.0;
+			scene_data.reflection_atlas_border_size.y = static_cast<real_t>(1.0f - border_size * 2.0);
 		}
 
-		scene_data.time = time;
-		scene_data.time_step = time_step;
+		scene_data.time = static_cast<float>(time);
+		scene_data.time_step = static_cast<float>(time_step);
 	}
 
 	//assign render data
@@ -1423,7 +1423,7 @@ void RendererSceneRenderRD::render_particle_collider_heightfield(RID p_collider,
 	ERR_FAIL_COND(!particles_storage->particles_collision_is_heightfield(p_collider));
 	Vector3 extents = particles_storage->particles_collision_get_extents(p_collider) * p_transform.basis.get_scale();
 	Projection cm;
-	cm.set_orthogonal(-extents.x, extents.x, -extents.z, extents.z, 0, extents.y * 2.0);
+	cm.set_orthogonal(-extents.x, extents.x, -extents.z, extents.z, 0, static_cast<real_t>(extents.y * 2.0));
 
 	Vector3 cam_pos = p_transform.origin;
 	cam_pos.y += extents.y;
@@ -1606,7 +1606,7 @@ PackedByteArray RendererSceneRenderRD::bake_render_area_light_atlas(const TypedA
 		RID texture = p_area_light_textures[t_idx];
 		Rect2 uv_rect = p_area_light_atlas_texture_rects[t_idx];
 		uv_rect.position = uv_rect.position.clampf(0.0, 1.0);
-		uv_rect.size = uv_rect.size.clamp(Vector2(0.0, 0.0), Vector2(1.0 - uv_rect.position.x, 1.0 - uv_rect.position.y));
+		uv_rect.size = uv_rect.size.clamp(Vector2(0.0, 0.0), Vector2(static_cast<real_t>(1.0 - uv_rect.position.x), static_cast<real_t>(1.0 - uv_rect.position.y)));
 		Vector<RID> blur_textures;
 		RID prev_blur_texture;
 
@@ -1616,7 +1616,7 @@ PackedByteArray RendererSceneRenderRD::bake_render_area_light_atlas(const TypedA
 			fb.push_back(mip_tex);
 			RID mip_fb = RD::get_singleton()->framebuffer_create(fb);
 
-			Vector2i mip_size = p_size / pow(2, i);
+			Vector2i mip_size = p_size / (1 << i);
 			Vector2i mip_tex_size = uv_rect.size * mip_size;
 			Rect2i uv_recti = Rect2i(uv_rect.position * mip_size, uv_rect.size * mip_size);
 			RID rd_texture = RendererRD::TextureStorage::get_singleton()->texture_get_rd_texture(texture);

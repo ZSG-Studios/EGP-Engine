@@ -203,7 +203,7 @@ public:
 
 			uint32_t hash() const {
 				uint32_t h = hash_murmur3_one_64(vertex_format_id);
-				h = hash_murmur3_one_32(framebuffer_format_id, h);
+				h = hash_murmur3_one_32(static_cast<uint32_t>(framebuffer_format_id), h);
 				h = hash_murmur3_one_32(cull_mode, h);
 				h = hash_murmur3_one_32(primitive_type, h);
 				h = hash_murmur3_one_32(version, h);
@@ -334,7 +334,7 @@ public:
 		uint64_t last_pass = 0;
 		uint32_t index = 0;
 		RID next_pass;
-		uint8_t priority;
+		uint8_t priority = -RSE::MATERIAL_RENDER_PRIORITY_MIN;
 		virtual void set_render_priority(int p_priority);
 		virtual void set_next_pass(RID p_pass);
 		virtual bool update_parameters(const HashMap<StringName, Variant> &p_parameters, bool p_uniform_dirty, bool p_textures_dirty);

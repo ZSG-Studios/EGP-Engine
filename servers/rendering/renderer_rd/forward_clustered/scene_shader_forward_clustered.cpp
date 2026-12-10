@@ -279,23 +279,23 @@ uint16_t SceneShaderForwardClustered::ShaderData::_get_shader_version(PipelineVe
 	uint32_t ubershader_base = p_ubershader ? ShaderVersion::SHADER_VERSION_COLOR_PASS : 0;
 	switch (p_pipeline_version) {
 		case PIPELINE_VERSION_DEPTH_PASS:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_DP:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_DP + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_DP + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_AND_VOXEL_GI:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_AND_VOXEL_GI + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_AND_VOXEL_GI + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_MULTIVIEW:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_MULTIVIEW + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_MULTIVIEW + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_MULTIVIEW:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_MULTIVIEW + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_MULTIVIEW + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_AND_VOXEL_GI_MULTIVIEW:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_AND_VOXEL_GI_MULTIVIEW + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_NORMAL_AND_ROUGHNESS_AND_VOXEL_GI_MULTIVIEW + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_WITH_MATERIAL:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_MATERIAL + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_MATERIAL + ubershader_base);
 		case PIPELINE_VERSION_DEPTH_PASS_WITH_SDF:
-			return ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_SDF + ubershader_base;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_DEPTH_PASS_WITH_SDF + ubershader_base);
 		case PIPELINE_VERSION_COLOR_PASS: {
 			int shader_flags = 0;
 
@@ -319,7 +319,7 @@ uint16_t SceneShaderForwardClustered::ShaderData::_get_shader_version(PipelineVe
 				shader_flags |= SHADER_COLOR_PASS_FLAG_MULTIVIEW;
 			}
 
-			return ShaderVersion::SHADER_VERSION_COLOR_PASS * 2 + shader_flags;
+			return static_cast<uint16_t>(ShaderVersion::SHADER_VERSION_COLOR_PASS * 2 + shader_flags);
 		} break;
 		default: {
 			DEV_ASSERT(false && "Unknown pipeline version.");
@@ -584,7 +584,8 @@ RendererRD::MaterialStorage::ShaderData *SceneShaderForwardClustered::_create_sh
 }
 
 void SceneShaderForwardClustered::MaterialData::set_render_priority(int p_priority) {
-	priority = p_priority - RSE::MATERIAL_RENDER_PRIORITY_MIN; //8 bits
+	ERR_FAIL_COND_MSG(p_priority < RSE::MATERIAL_RENDER_PRIORITY_MIN || p_priority > RSE::MATERIAL_RENDER_PRIORITY_MAX, "Render priority is out of range.");
+	priority = static_cast<uint8_t>(p_priority - RSE::MATERIAL_RENDER_PRIORITY_MIN); //8 bits
 }
 
 void SceneShaderForwardClustered::MaterialData::set_next_pass(RID p_pass) {

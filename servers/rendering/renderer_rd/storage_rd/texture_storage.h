@@ -341,8 +341,8 @@ private:
 		float albedo_mix = 1.0;
 		Color modulate = Color(1, 1, 1, 1);
 		uint32_t cull_mask = (1 << 20) - 1;
-		float upper_fade = 0.3;
-		float lower_fade = 0.3;
+		float upper_fade = 0.3f;
+		float lower_fade = 0.3f;
 		bool distance_fade = false;
 		float distance_fade_begin = 40.0;
 		float distance_fade_length = 10.0;

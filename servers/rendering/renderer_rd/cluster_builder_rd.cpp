@@ -102,7 +102,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 	{ // Sphere mesh data.
 		static const uint32_t icosphere_vertex_count = 42;
 		static const float icosphere_vertices[icosphere_vertex_count * 3] = {
-			0, 0, -1, 0.7236073, -0.5257253, -0.4472195, -0.276388, -0.8506492, -0.4472199, -0.8944262, 0, -0.4472156, -0.276388, 0.8506492, -0.4472199, 0.7236073, 0.5257253, -0.4472195, 0.276388, -0.8506492, 0.4472199, -0.7236073, -0.5257253, 0.4472195, -0.7236073, 0.5257253, 0.4472195, 0.276388, 0.8506492, 0.4472199, 0.8944262, 0, 0.4472156, 0, 0, 1, -0.1624555, -0.4999952, -0.8506544, 0.4253227, -0.3090114, -0.8506542, 0.2628688, -0.8090116, -0.5257377, 0.8506479, 0, -0.5257359, 0.4253227, 0.3090114, -0.8506542, -0.5257298, 0, -0.8506517, -0.6881894, -0.4999969, -0.5257362, -0.1624555, 0.4999952, -0.8506544, -0.6881894, 0.4999969, -0.5257362, 0.2628688, 0.8090116, -0.5257377, 0.9510579, -0.3090126, 0, 0.9510579, 0.3090126, 0, 0, -1, 0, 0.5877856, -0.8090167, 0, -0.9510579, -0.3090126, 0, -0.5877856, -0.8090167, 0, -0.5877856, 0.8090167, 0, -0.9510579, 0.3090126, 0, 0.5877856, 0.8090167, 0, 0, 1, 0, 0.6881894, -0.4999969, 0.5257362, -0.2628688, -0.8090116, 0.5257377, -0.8506479, 0, 0.5257359, -0.2628688, 0.8090116, 0.5257377, 0.6881894, 0.4999969, 0.5257362, 0.1624555, -0.4999952, 0.8506544, 0.5257298, 0, 0.8506517, -0.4253227, -0.3090114, 0.8506542, -0.4253227, 0.3090114, 0.8506542, 0.1624555, 0.4999952, 0.8506544
+			0, 0, -1, 0.7236073f, -0.5257253f, -0.4472195f, -0.276388f, -0.8506492f, -0.4472199f, -0.8944262f, 0, -0.4472156f, -0.276388f, 0.8506492f, -0.4472199f, 0.7236073f, 0.5257253f, -0.4472195f, 0.276388f, -0.8506492f, 0.4472199f, -0.7236073f, -0.5257253f, 0.4472195f, -0.7236073f, 0.5257253f, 0.4472195f, 0.276388f, 0.8506492f, 0.4472199f, 0.8944262f, 0, 0.4472156f, 0, 0, 1, -0.1624555f, -0.4999952f, -0.8506544f, 0.4253227f, -0.3090114f, -0.8506542f, 0.2628688f, -0.8090116f, -0.5257377f, 0.8506479f, 0, -0.5257359f, 0.4253227f, 0.3090114f, -0.8506542f, -0.5257298f, 0, -0.8506517f, -0.6881894f, -0.4999969f, -0.5257362f, -0.1624555f, 0.4999952f, -0.8506544f, -0.6881894f, 0.4999969f, -0.5257362f, 0.2628688f, 0.8090116f, -0.5257377f, 0.9510579f, -0.3090126f, 0, 0.9510579f, 0.3090126f, 0, 0, -1, 0, 0.5877856f, -0.8090167f, 0, -0.9510579f, -0.3090126f, 0, -0.5877856f, -0.8090167f, 0, -0.5877856f, 0.8090167f, 0, -0.9510579f, 0.3090126f, 0, 0.5877856f, 0.8090167f, 0, 0, 1, 0, 0.6881894f, -0.4999969f, 0.5257362f, -0.2628688f, -0.8090116f, 0.5257377f, -0.8506479f, 0, 0.5257359f, -0.2628688f, 0.8090116f, 0.5257377f, 0.6881894f, 0.4999969f, 0.5257362f, 0.1624555f, -0.4999952f, 0.8506544f, 0.5257298f, 0, 0.8506517f, -0.4253227f, -0.3090114f, 0.8506542f, -0.4253227f, 0.3090114f, 0.8506542f, 0.1624555f, 0.4999952f, 0.8506544f
 		};
 		static const uint32_t icosphere_triangle_count = 80;
 		static const uint16_t icosphere_triangle_indices[icosphere_triangle_count * 3] = {
@@ -113,7 +113,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 		vertex_data.resize(sizeof(float) * icosphere_vertex_count * 3);
 		memcpy(vertex_data.ptrw(), icosphere_vertices, vertex_data.size());
 
-		sphere_vertex_buffer = RD::get_singleton()->vertex_buffer_create(vertex_data.size(), vertex_data);
+		sphere_vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(vertex_data.size()), vertex_data);
 
 		Vector<uint8_t> index_data;
 		index_data.resize(sizeof(uint16_t) * icosphere_triangle_count * 3);
@@ -128,7 +128,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 
 		sphere_index_array = RD::get_singleton()->index_array_create(sphere_index_buffer, 0, icosphere_triangle_count * 3);
 
-		float min_d = 1e20;
+		float min_d = 1e20f;
 		for (uint32_t i = 0; i < icosphere_triangle_count; i++) {
 			Vector3 vertices[3];
 			for (uint32_t j = 0; j < 3; j++) {
@@ -140,13 +140,13 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 			Plane p(vertices[0], vertices[1], vertices[2]);
 			min_d = MIN(Math::abs(p.d), min_d);
 		}
-		sphere_overfit = 1.0 / min_d;
+		sphere_overfit = 1.0f / min_d;
 	}
 
 	{ // Cone mesh data.
 		static const uint32_t cone_vertex_count = 99;
 		static const float cone_vertices[cone_vertex_count * 3] = {
-			0, 1, -1, 0.1950903, 0.9807853, -1, 0.3826835, 0.9238795, -1, 0.5555703, 0.8314696, -1, 0.7071068, 0.7071068, -1, 0.8314697, 0.5555702, -1, 0.9238795, 0.3826834, -1, 0.9807853, 0.1950903, -1, 1, 0, -1, 0.9807853, -0.1950902, -1, 0.9238796, -0.3826833, -1, 0.8314697, -0.5555702, -1, 0.7071068, -0.7071068, -1, 0.5555702, -0.8314697, -1, 0.3826833, -0.9238796, -1, 0.1950901, -0.9807853, -1, -3.25841e-7, -1, -1, -0.1950907, -0.9807852, -1, -0.3826839, -0.9238793, -1, -0.5555707, -0.8314693, -1, -0.7071073, -0.7071063, -1, -0.83147, -0.5555697, -1, -0.9238799, -0.3826827, -1, 0, 0, 0, -0.9807854, -0.1950894, -1, -1, 9.65599e-7, -1, -0.9807851, 0.1950913, -1, -0.9238791, 0.3826845, -1, -0.8314689, 0.5555713, -1, -0.7071059, 0.7071077, -1, -0.5555691, 0.8314704, -1, -0.3826821, 0.9238801, -1, -0.1950888, 0.9807856, -1
+			0, 1, -1, 0.1950903f, 0.9807853f, -1, 0.3826835f, 0.9238795f, -1, 0.5555703f, 0.8314696f, -1, 0.7071068f, 0.7071068f, -1, 0.8314697f, 0.5555702f, -1, 0.9238795f, 0.3826834f, -1, 0.9807853f, 0.1950903f, -1, 1, 0, -1, 0.9807853f, -0.1950902f, -1, 0.9238796f, -0.3826833f, -1, 0.8314697f, -0.5555702f, -1, 0.7071068f, -0.7071068f, -1, 0.5555702f, -0.8314697f, -1, 0.3826833f, -0.9238796f, -1, 0.1950901f, -0.9807853f, -1, -3.25841e-7f, -1, -1, -0.1950907f, -0.9807852f, -1, -0.3826839f, -0.9238793f, -1, -0.5555707f, -0.8314693f, -1, -0.7071073f, -0.7071063f, -1, -0.83147f, -0.5555697f, -1, -0.9238799f, -0.3826827f, -1, 0, 0, 0, -0.9807854f, -0.1950894f, -1, -1, 9.65599e-7f, -1, -0.9807851f, 0.1950913f, -1, -0.9238791f, 0.3826845f, -1, -0.8314689f, 0.5555713f, -1, -0.7071059f, 0.7071077f, -1, -0.5555691f, 0.8314704f, -1, -0.3826821f, 0.9238801f, -1, -0.1950888f, 0.9807856f, -1
 		};
 		static const uint32_t cone_triangle_count = 62;
 		static const uint16_t cone_triangle_indices[cone_triangle_count * 3] = {
@@ -157,7 +157,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 		vertex_data.resize(sizeof(float) * cone_vertex_count * 3);
 		memcpy(vertex_data.ptrw(), cone_vertices, vertex_data.size());
 
-		cone_vertex_buffer = RD::get_singleton()->vertex_buffer_create(vertex_data.size(), vertex_data);
+		cone_vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(vertex_data.size()), vertex_data);
 
 		Vector<uint8_t> index_data;
 		index_data.resize(sizeof(uint16_t) * cone_triangle_count * 3);
@@ -172,7 +172,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 
 		cone_index_array = RD::get_singleton()->index_array_create(cone_index_buffer, 0, cone_triangle_count * 3);
 
-		float min_d = 1e20;
+		float min_d = 1e20f;
 		for (uint32_t i = 0; i < cone_triangle_count; i++) {
 			Vector3 vertices[3];
 			int32_t zero_index = -1;
@@ -194,7 +194,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 				min_d = MIN(Math::abs(p.d), min_d);
 			}
 		}
-		cone_overfit = 1.0 / min_d;
+		cone_overfit = 1.0f / min_d;
 	}
 
 	{ // Box mesh data.
@@ -211,7 +211,7 @@ ClusterBuilderSharedDataRD::ClusterBuilderSharedDataRD() {
 		vertex_data.resize(sizeof(float) * box_vertex_count * 3);
 		memcpy(vertex_data.ptrw(), box_vertices, vertex_data.size());
 
-		box_vertex_buffer = RD::get_singleton()->vertex_buffer_create(vertex_data.size(), vertex_data);
+		box_vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(vertex_data.size()), vertex_data);
 
 		Vector<uint8_t> index_data;
 		index_data.resize(sizeof(uint16_t) * box_triangle_count * 3);
@@ -409,7 +409,7 @@ void ClusterBuilderRD::begin(const Transform3D &p_view_transform, const Projecti
 	camera_orthogonal = p_cam_projection.is_orthogonal();
 	adjusted_projection = projection;
 	if (!camera_orthogonal) {
-		adjusted_projection.adjust_perspective_znear(0.0001);
+		adjusted_projection.adjust_perspective_znear(real_t(0.0001));
 	}
 
 	Projection correction;
@@ -441,7 +441,7 @@ void ClusterBuilderRD::bake_cluster() {
 			StateUniform state;
 
 			RendererRD::MaterialStorage::store_camera(adjusted_projection, state.projection);
-			state.inv_z_far = 1.0 / z_far;
+			state.inv_z_far = 1.0f / z_far;
 			state.screen_to_clusters_shift = Math::get_shift_from_power_of_2(cluster_size);
 			state.screen_to_clusters_shift -= divisor; //screen is smaller, shift one less
 

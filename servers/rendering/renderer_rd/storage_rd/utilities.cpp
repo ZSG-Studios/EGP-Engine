@@ -327,13 +327,13 @@ String Utilities::get_video_adapter_api_version() const {
 Size2i Utilities::get_maximum_viewport_size() const {
 	RenderingDevice *device = RenderingDevice::get_singleton();
 
-	int max_x = device->limit_get(RenderingDevice::LIMIT_MAX_VIEWPORT_DIMENSIONS_X);
-	int max_y = device->limit_get(RenderingDevice::LIMIT_MAX_VIEWPORT_DIMENSIONS_Y);
+	int max_x = static_cast<int>(device->limit_get(RenderingDevice::LIMIT_MAX_VIEWPORT_DIMENSIONS_X));
+	int max_y = static_cast<int>(device->limit_get(RenderingDevice::LIMIT_MAX_VIEWPORT_DIMENSIONS_Y));
 	return Size2i(max_x, max_y);
 }
 
 uint32_t Utilities::get_maximum_shader_varyings() const {
-	return RenderingDevice::get_singleton()->limit_get(RenderingDevice::LIMIT_MAX_SHADER_VARYINGS);
+	return static_cast<uint32_t>(RenderingDevice::get_singleton()->limit_get(RenderingDevice::LIMIT_MAX_SHADER_VARYINGS));
 }
 
 uint64_t Utilities::get_maximum_uniform_buffer_size() const {

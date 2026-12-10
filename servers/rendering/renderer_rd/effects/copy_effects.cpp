@@ -469,7 +469,7 @@ void CopyEffects::copy_octmap_to_panorama(RID p_source_octmap, RID p_dest_panora
 	copy.push_constant.octmap_border_size[1] = p_source_octmap_border_size.y;
 
 	// TODO, if this is needed at the copy stage, then we need to pass in the multiplier.
-	copy.push_constant.luminance_multiplier = raster_effects.has_flag(RASTER_EFFECT_COPY) ? 2.0 : 1.0;
+	copy.push_constant.luminance_multiplier = raster_effects.has_flag(RASTER_EFFECT_COPY) ? 2.0f : 1.0f;
 
 	// setup our uniforms
 	RID default_sampler = material_storage->sampler_rd_get_default(RSE::CANVAS_ITEM_TEXTURE_FILTER_LINEAR, RSE::CANVAS_ITEM_TEXTURE_REPEAT_DISABLED);
@@ -786,8 +786,8 @@ void CopyEffects::gaussian_blur_raster(RID p_source_rd_texture, RID p_dest_textu
 
 	BlurRasterMode blur_mode = BLUR_MODE_GAUSSIAN_BLUR;
 
-	blur_raster.push_constant.dest_pixel_size[0] = 1.0 / float(p_size.x);
-	blur_raster.push_constant.dest_pixel_size[1] = 1.0 / float(p_size.y);
+	blur_raster.push_constant.dest_pixel_size[0] = 1.0f / static_cast<float>(p_size.x);
+	blur_raster.push_constant.dest_pixel_size[1] = 1.0f / static_cast<float>(p_size.y);
 
 	// setup our uniforms
 	RID default_sampler = material_storage->sampler_rd_get_default(RSE::CANVAS_ITEM_TEXTURE_FILTER_LINEAR, RSE::CANVAS_ITEM_TEXTURE_REPEAT_DISABLED);
@@ -872,8 +872,8 @@ void CopyEffects::gaussian_glow_downsample_raster(RID p_source_rd_texture, RID p
 
 	BlurRasterMode blur_mode = p_first_pass ? BLUR_MODE_GAUSSIAN_GLOW_GATHER : BLUR_MODE_GAUSSIAN_GLOW_DOWNSAMPLE;
 
-	blur_raster.push_constant.source_pixel_size[0] = 1.0 / float(p_size.x);
-	blur_raster.push_constant.source_pixel_size[1] = 1.0 / float(p_size.y);
+	blur_raster.push_constant.source_pixel_size[0] = 1.0f / static_cast<float>(p_size.x);
+	blur_raster.push_constant.source_pixel_size[1] = 1.0f / static_cast<float>(p_size.y);
 
 	blur_raster.push_constant.glow_strength = p_strength;
 	blur_raster.push_constant.glow_bloom = p_bloom;
@@ -915,12 +915,12 @@ void CopyEffects::gaussian_glow_upsample_raster(RID p_source_rd_texture, RID p_d
 
 	BlurRasterMode blur_mode = BLUR_MODE_GAUSSIAN_GLOW_UPSAMPLE;
 
-	blur_raster.push_constant.source_pixel_size[0] = 1.0 / float(p_source_size.x);
-	blur_raster.push_constant.source_pixel_size[1] = 1.0 / float(p_source_size.y);
-	blur_raster.push_constant.dest_pixel_size[0] = 1.0 / float(p_dest_size.x);
-	blur_raster.push_constant.dest_pixel_size[1] = 1.0 / float(p_dest_size.y);
+	blur_raster.push_constant.source_pixel_size[0] = 1.0f / static_cast<float>(p_source_size.x);
+	blur_raster.push_constant.source_pixel_size[1] = 1.0f / static_cast<float>(p_source_size.y);
+	blur_raster.push_constant.dest_pixel_size[0] = 1.0f / static_cast<float>(p_dest_size.x);
+	blur_raster.push_constant.dest_pixel_size[1] = 1.0f / static_cast<float>(p_dest_size.y);
 	blur_raster.push_constant.luminance_multiplier = p_luminance_multiplier;
-	blur_raster.push_constant.level = p_level * 0.5;
+	blur_raster.push_constant.level = p_level * 0.5f;
 	blur_raster.push_constant.glow_strength = p_base_strength;
 
 	uint32_t spec_constant = p_use_debanding ? 1 : 0;
@@ -993,8 +993,8 @@ void CopyEffects::make_mipmap_raster(RID p_source_rd_texture, RID p_dest_texture
 
 	BlurRasterMode mode = BLUR_MIPMAP;
 
-	blur_raster.push_constant.dest_pixel_size[0] = 1.0 / float(p_size.x);
-	blur_raster.push_constant.dest_pixel_size[1] = 1.0 / float(p_size.y);
+	blur_raster.push_constant.dest_pixel_size[0] = 1.0f / static_cast<float>(p_size.x);
+	blur_raster.push_constant.dest_pixel_size[1] = 1.0f / static_cast<float>(p_size.y);
 
 	// setup our uniforms
 	RID default_sampler = material_storage->sampler_rd_get_default(RSE::CANVAS_ITEM_TEXTURE_FILTER_LINEAR, RSE::CANVAS_ITEM_TEXTURE_REPEAT_DISABLED);
@@ -1355,7 +1355,7 @@ void CopyEffects::octmap_roughness(RID p_source_rd_texture, RID p_dest_texture, 
 	roughness.push_constant.dest_size = p_dest_size;
 	roughness.push_constant.use_direct_write = p_roughness == 0.0;
 	roughness.push_constant.border_size[0] = p_border_size;
-	roughness.push_constant.border_size[1] = 1.0f - p_border_size * 2.0;
+	roughness.push_constant.border_size[1] = 1.0f - p_border_size * 2.0f;
 
 	// setup our uniforms
 	RID default_mipmap_sampler = material_storage->sampler_rd_get_default(RSE::CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, RSE::CANVAS_ITEM_TEXTURE_REPEAT_DISABLED);
@@ -1412,7 +1412,7 @@ void CopyEffects::octmap_roughness_raster(RID p_source_rd_texture, RID p_dest_fr
 	roughness.push_constant.dest_size = p_dest_size;
 	roughness.push_constant.use_direct_write = p_roughness == 0.0;
 	roughness.push_constant.border_size[0] = p_border_size;
-	roughness.push_constant.border_size[1] = 1.0f - p_border_size * 2.0;
+	roughness.push_constant.border_size[1] = 1.0f - p_border_size * 2.0f;
 
 	// Setup our uniforms.
 	RID default_sampler = material_storage->sampler_rd_get_default(RSE::CANVAS_ITEM_TEXTURE_FILTER_LINEAR_WITH_MIPMAPS, RSE::CANVAS_ITEM_TEXTURE_REPEAT_DISABLED);

@@ -488,14 +488,16 @@ void Fog::VolumetricFog::init(const Vector3i &fog_size, RID p_sky_shader) {
 	RD::get_singleton()->set_resource_name(fog_map, "Fog map");
 
 	if (atomic_type == RD::UNIFORM_TYPE_STORAGE_BUFFER) {
+		const int64_t dm_size = static_cast<int64_t>(fog_size.x) * fog_size.y * fog_size.z * 4;
+		ERR_FAIL_COND_MSG(dm_size > UINT32_MAX, "Volumetric fog buffer size exceeds 4 GiB.");
 		Vector<uint8_t> dm;
-		dm.resize_initialized(fog_size.x * fog_size.y * fog_size.z * 4);
+		dm.resize_initialized(dm_size);
 
-		density_map = RD::get_singleton()->storage_buffer_create(dm.size(), dm);
+		density_map = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(dm.size()), dm);
 		RD::get_singleton()->set_resource_name(density_map, "Fog density map");
-		light_map = RD::get_singleton()->storage_buffer_create(dm.size(), dm);
+		light_map = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(dm.size()), dm);
 		RD::get_singleton()->set_resource_name(light_map, "Fog light map");
-		emissive_map = RD::get_singleton()->storage_buffer_create(dm.size(), dm);
+		emissive_map = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(dm.size()), dm);
 		RD::get_singleton()->set_resource_name(emissive_map, "Fog emissive map");
 	} else {
 		tf.format = RD::DATA_FORMAT_R32_UINT;
@@ -550,13 +552,13 @@ Fog::VolumetricFog::~VolumetricFog() {
 
 Vector3i Fog::_point_get_position_in_froxel_volume(const Vector3 &p_point, float fog_end, const Vector2 &fog_near_size, const Vector2 &fog_far_size, float volumetric_fog_detail_spread, const Vector3 &fog_size, const Transform3D &p_cam_transform) {
 	Vector3 view_position = p_cam_transform.affine_inverse().xform(p_point);
-	view_position.z = MIN(view_position.z, -0.01); // Clamp to the front of camera
+	view_position.z = MIN(view_position.z, real_t(-0.01)); // Clamp to the front of camera
 	Vector3 fog_position = Vector3(0, 0, 0);
 
 	view_position.y = -view_position.y;
 	fog_position.z = -view_position.z / fog_end;
-	fog_position.x = (view_position.x / (2 * (fog_near_size.x * (1.0 - fog_position.z) + fog_far_size.x * fog_position.z))) + 0.5;
-	fog_position.y = (view_position.y / (2 * (fog_near_size.y * (1.0 - fog_position.z) + fog_far_size.y * fog_position.z))) + 0.5;
+	fog_position.x = static_cast<real_t>((view_position.x / (2 * (fog_near_size.x * (1.0 - fog_position.z) + fog_far_size.x * fog_position.z))) + 0.5);
+	fog_position.y = static_cast<real_t>((view_position.y / (2 * (fog_near_size.y * (1.0 - fog_position.z) + fog_far_size.y * fog_position.z))) + 0.5);
 	fog_position.z = Math::pow(float(fog_position.z), float(1.0 / volumetric_fog_detail_spread));
 	fog_position = fog_position * fog_size - Vector3(0.5, 0.5, 0.5);
 
@@ -592,7 +594,7 @@ void Fog::volumetric_fog_update(const VolumetricFogSettings &p_settings, const P
 		if (p_cam_projection.is_orthogonal()) {
 			fog_near_size = fog_far_size;
 		} else {
-			fog_near_size = frustum_near_size.maxf(0.001);
+			fog_near_size = frustum_near_size.maxf(real_t(0.001));
 		}
 
 		params.fog_frustum_size_begin[0] = fog_near_size.x;
@@ -604,7 +606,7 @@ void Fog::volumetric_fog_update(const VolumetricFogSettings &p_settings, const P
 		params.fog_frustum_end = fog_end;
 		params.z_near = z_near;
 		params.z_far = z_far;
-		params.time = p_settings.time;
+		params.time = static_cast<float>(p_settings.time);
 
 		params.fog_volume_size[0] = fog->width;
 		params.fog_volume_size[1] = fog->height;
@@ -702,7 +704,7 @@ void Fog::volumetric_fog_update(const VolumetricFogSettings &p_settings, const P
 
 			if (volume_type != RSE::FOG_VOLUME_SHAPE_WORLD) {
 				// Local fog volume.
-				Vector3 fog_size = Vector3(fog->width, fog->height, fog->depth);
+				Vector3 fog_size = Vector3(static_cast<real_t>(fog->width), static_cast<real_t>(fog->height), static_cast<real_t>(fog->depth));
 				float volumetric_fog_detail_spread = RendererSceneRenderRD::get_singleton()->environment_get_volumetric_fog_detail_spread(p_settings.env);
 				Vector3 corners[8]{
 					fog_volume_instance->transform.xform(Vector3(extents.x, extents.y, extents.z)),
@@ -752,7 +754,7 @@ void Fog::volumetric_fog_update(const VolumetricFogSettings &p_settings, const P
 				kernel_size = froxel_max - froxel_min;
 			} else {
 				// Volume type global runs on all cells
-				extents = Vector3(fog->width, fog->height, fog->depth);
+				extents = Vector3(static_cast<real_t>(fog->width), static_cast<real_t>(fog->height), static_cast<real_t>(fog->depth));
 				froxel_min = Vector3i(0, 0, 0);
 				kernel_size = Vector3i(int32_t(fog->width), int32_t(fog->height), int32_t(fog->depth));
 			}
@@ -1078,7 +1080,7 @@ void Fog::volumetric_fog_update(const VolumetricFogSettings &p_settings, const P
 	if (p_cam_projection.is_orthogonal()) {
 		fog_near_size = fog_far_size;
 	} else {
-		fog_near_size = frustum_near_size.maxf(0.001);
+		fog_near_size = frustum_near_size.maxf(real_t(0.001));
 	}
 
 	params.fog_frustum_size_begin[0] = fog_near_size.x;
@@ -1158,8 +1160,8 @@ void Fog::volumetric_fog_update(const VolumetricFogSettings &p_settings, const P
 		params.cluster_type_size = cluster_screen_width * cluster_screen_height * (params.max_cluster_element_count_div_32 + 32);
 		params.cluster_width = cluster_screen_width;
 
-		params.screen_size[0] = p_settings.rb_size.x;
-		params.screen_size[1] = p_settings.rb_size.y;
+		params.screen_size[0] = static_cast<float>(p_settings.rb_size.x);
+		params.screen_size[1] = static_cast<float>(p_settings.rb_size.y);
 	}
 
 	Basis sky_transform = RendererSceneRenderRD::get_singleton()->environment_get_sky_orientation(p_settings.env);

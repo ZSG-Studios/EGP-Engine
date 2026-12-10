@@ -62,8 +62,8 @@ void MotionVectorsStore::process(Ref<RenderSceneBuffersRD> p_render_buffers,
 
 	PushConstant push_constant;
 	{
-		push_constant.resolution[0] = internal_size.width;
-		push_constant.resolution[1] = internal_size.height;
+		push_constant.resolution[0] = static_cast<float>(internal_size.width);
+		push_constant.resolution[1] = static_cast<float>(internal_size.height);
 
 		Projection correction;
 		correction.set_depth_correction(true, true, false);

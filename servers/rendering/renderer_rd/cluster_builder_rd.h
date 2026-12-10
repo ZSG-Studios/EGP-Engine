@@ -293,8 +293,8 @@ public:
 
 			real_t len = Math::tan(Math::deg_to_rad(p_spot_aperture)) * radius;
 			// Approximate, probably better to use a cone support function.
-			float max_d = -1e20;
-			float min_d = 1e20;
+			float max_d = -1e20f;
+			float min_d = 1e20f;
 #define CONE_MINMAX(m_x, m_y) \
 	{ \
 		float d = -xform.xform(Vector3(len * m_x, len * m_y, -radius)).z; \
@@ -333,7 +333,7 @@ public:
 
 			cluster_count_by_type[ELEMENT_TYPE_SPOT_LIGHT]++;
 		} else { /* LIGHT_TYPE_AREA */
-			Vector3 scale = Vector3(p_area_size.x / 2.0 + radius, p_area_size.y / 2.0 + radius, radius / 2.0);
+			Vector3 scale = Vector3(static_cast<real_t>(p_area_size.x / 2.0 + radius), static_cast<real_t>(p_area_size.y / 2.0 + radius), static_cast<real_t>(radius / 2.0));
 
 			for (uint32_t i = 0; i < 3; i++) {
 				float s = xform.basis.rows[i].length();

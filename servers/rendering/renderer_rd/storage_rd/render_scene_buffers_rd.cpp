@@ -852,5 +852,5 @@ uint32_t RenderSceneBuffersRD::get_vrs_usage_bits() {
 float RenderSceneBuffersRD::get_luminance_multiplier() const {
 	// LDR output without HDR2D uses a 0-2 luminance range in UNORM buffers.
 	// to fit 0-2 range color values into a UNORM buffer.
-	return (force_hdr || can_be_storage) ? 1.0 : 2.0;
+	return (force_hdr || can_be_storage) ? 1.0f : 2.0f;
 }

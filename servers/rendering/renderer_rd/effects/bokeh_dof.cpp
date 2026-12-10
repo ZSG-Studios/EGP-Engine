@@ -125,7 +125,7 @@ void BokehDOF::bokeh_dof_compute(const BokehBuffers &p_buffers, RID p_camera_att
 	bokeh.push_constant.blur_size_near = bokeh_size; // Only used with physically-based.
 
 	bokeh.push_constant.use_jitter = use_jitter;
-	bokeh.push_constant.jitter_seed = Math::randf() * 1000.0;
+	bokeh.push_constant.jitter_seed = Math::randf() * 1000.0f;
 
 	bokeh.push_constant.z_near = p_cam_znear;
 	bokeh.push_constant.z_far = p_cam_zfar;
@@ -463,7 +463,7 @@ void BokehDOF::bokeh_dof_raster(const BokehBuffers &p_buffers, RID p_camera_attr
 
 			static const float quality_scale[4] = { 8.0, 4.0, 1.0, 0.5 };
 			bokeh.push_constant.blur_scale = quality_scale[blur_quality];
-			bokeh.push_constant.steps = 0.0;
+			bokeh.push_constant.steps = 0;
 
 			RID framebuffer = bokeh.push_constant.half_size ? p_buffers.half_fb[0] : p_buffers.secondary_fb;
 

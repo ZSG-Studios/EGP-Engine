@@ -569,7 +569,7 @@ void RenderForwardClustered::_render_list_template(RenderingDevice::DrawListID p
 				push_constant.multimesh_motion_vectors_previous_offset = 0;
 			}
 
-			size_t push_constant_size = 0;
+			uint32_t push_constant_size = 0;
 			if (pipeline_key.ubershader) {
 				push_constant_size = sizeof(SceneState::PushConstant);
 				push_constant.ubershader.specialization = pipeline_specialization;
@@ -693,7 +693,7 @@ uint32_t RenderForwardClustered::_setup_environment(const RenderDataRD *p_render
 		}
 	}
 
-	float luminance_multiplier = rd.is_valid() ? rd->get_luminance_multiplier() : 1.0;
+	float luminance_multiplier = rd.is_valid() ? rd->get_luminance_multiplier() : 1.0f;
 
 	p_render_data->scene_data->update_ubo(scene_state.uniform_buffers[uniform_buffer_index], get_debug_draw_mode(), env, reflection_probe_instance, p_render_data->camera_attributes, p_pancake_shadows, p_screen_size, p_viewport_size, p_default_bg_color, luminance_multiplier, p_opaque_render_buffers, p_apply_alpha_multiplier);
 
@@ -722,14 +722,14 @@ uint32_t RenderForwardClustered::_setup_environment(const RenderDataRD *p_render
 			scene_state.ubo.volumetric_fog_enabled = true;
 			float fog_end = fog->length;
 			if (fog_end > 0.0) {
-				scene_state.ubo.volumetric_fog_inv_length = 1.0 / fog_end;
+				scene_state.ubo.volumetric_fog_inv_length = 1.0f / fog_end;
 			} else {
 				scene_state.ubo.volumetric_fog_inv_length = 1.0;
 			}
 
 			float fog_detail_spread = fog->spread; //reverse lookup
 			if (fog_detail_spread > 0.0) {
-				scene_state.ubo.volumetric_fog_detail_spread = 1.0 / fog_detail_spread;
+				scene_state.ubo.volumetric_fog_detail_spread = 1.0f / fog_detail_spread;
 			} else {
 				scene_state.ubo.volumetric_fog_detail_spread = 1.0;
 			}
@@ -777,9 +777,11 @@ uint32_t RenderForwardClustered::_setup_environment(const RenderDataRD *p_render
 void RenderForwardClustered::SceneState::grow_instance_buffer(RenderListType p_render_list, uint32_t p_req_element_count, bool p_append) {
 	if (p_req_element_count > 0) {
 		if (instance_buffer[p_render_list].get_size(0u) < p_req_element_count * sizeof(SceneState::InstanceData)) {
+			const uint64_t new_size = Math::nearest_power_of_2_templated(MAX(uint64_t(INSTANCE_DATA_BUFFER_MIN_SIZE), p_req_element_count));
+			const uint64_t new_size_bytes = new_size * sizeof(SceneState::InstanceData);
+			ERR_FAIL_COND_MSG(new_size_bytes > UINT32_MAX, "Instance data buffer size exceeds 4 GiB.");
 			instance_buffer[p_render_list].uninit();
-			uint32_t new_size = Math::nearest_power_of_2_templated(MAX(uint64_t(INSTANCE_DATA_BUFFER_MIN_SIZE), p_req_element_count));
-			instance_buffer[p_render_list].set_storage_size(0u, new_size * sizeof(SceneState::InstanceData));
+			instance_buffer[p_render_list].set_storage_size(0u, static_cast<uint32_t>(new_size_bytes));
 			curr_gpu_ptr[p_render_list] = nullptr;
 		}
 
@@ -1204,7 +1206,7 @@ void RenderForwardClustered::_fill_render_list(RenderListType p_render_list, con
 }
 
 void RenderForwardClustered::_setup_voxelgis(const PagedArray<RID> &p_voxelgis) {
-	scene_state.voxelgis_used = MIN(p_voxelgis.size(), uint32_t(MAX_VOXEL_GI_INSTANCESS));
+	scene_state.voxelgis_used = static_cast<uint32_t>(MIN(p_voxelgis.size(), uint32_t(MAX_VOXEL_GI_INSTANCESS)));
 	for (uint32_t i = 0; i < scene_state.voxelgis_used; i++) {
 		scene_state.voxelgi_ids[i] = p_voxelgis[i];
 	}
@@ -1228,8 +1230,8 @@ void RenderForwardClustered::_setup_lightmaps(const RenderDataRD *p_render_data,
 
 		// Light texture size.
 		Vector2i lightmap_size = light_storage->lightmap_get_light_texture_size(lightmap);
-		scene_state.lightmaps[i].texture_size[0] = lightmap_size[0];
-		scene_state.lightmaps[i].texture_size[1] = lightmap_size[1];
+		scene_state.lightmaps[i].texture_size[0] = static_cast<float>(lightmap_size[0]);
+		scene_state.lightmaps[i].texture_size[1] = static_cast<float>(lightmap_size[1]);
 
 		// Exposure.
 		scene_state.lightmaps[i].exposure_normalization = 1.0;
@@ -2061,7 +2063,7 @@ void RenderForwardClustered::_render_scene(RenderDataRD *p_render_data, const Co
 	bool draw_sky = false;
 	bool draw_sky_fog_only = false;
 	// We invert luminance_multiplier for sky so that we can combine it with exposure value.
-	float sky_luminance_multiplier = 1.0 / rb->get_luminance_multiplier();
+	float sky_luminance_multiplier = 1.0f / rb->get_luminance_multiplier();
 	float sky_brightness_multiplier = 1.0;
 
 	Color clear_color;
@@ -2539,7 +2541,7 @@ void RenderForwardClustered::_render_scene(RenderDataRD *p_render_data, const Co
 			for (uint32_t v = 0; v < rb->get_view_count(); v++) {
 				real_t fov = p_render_data->scene_data->cam_projection.get_fov();
 				real_t aspect = p_render_data->scene_data->cam_projection.get_aspect();
-				real_t fovy = p_render_data->scene_data->cam_projection.get_fovy(fov, 1.0 / aspect);
+				real_t fovy = p_render_data->scene_data->cam_projection.get_fovy(fov, real_t(1.0) / aspect);
 				Vector2 jitter = p_render_data->scene_data->taa_jitter * Vector2(rb->get_internal_size()) * 0.5f;
 				RendererRD::FSR2Effect::Parameters params;
 				params.context = rb_data->get_fsr2_context();
@@ -2702,7 +2704,7 @@ void RenderForwardClustered::_render_shadow_pass(RID p_light, RID p_shadow_atlas
 			}
 		}
 
-		float directional_shadow_size = light_storage->directional_shadow_get_size();
+		float directional_shadow_size = static_cast<float>(light_storage->directional_shadow_get_size());
 		Rect2 atlas_rect_norm = atlas_rect;
 		atlas_rect_norm.position /= directional_shadow_size;
 		atlas_rect_norm.size /= directional_shadow_size;
@@ -2792,7 +2794,7 @@ void RenderForwardClustered::_render_shadow_pass(RID p_light, RID p_shadow_atlas
 		} else if (light_storage->light_get_type(base) == RSE::LIGHT_AREA) {
 			Vector2 area_size = light_storage->light_area_get_size(base);
 
-			zfar = light_storage->light_get_param(base, RSE::LIGHT_PARAM_RANGE) + area_size.length() / 2.0;
+			zfar = static_cast<float>(light_storage->light_get_param(base, RSE::LIGHT_PARAM_RANGE) + area_size.length() / real_t(2.0));
 
 			light_transform = light_storage->light_instance_get_shadow_transform(p_light, 0);
 
@@ -2851,10 +2853,10 @@ void RenderForwardClustered::_render_shadow_append(RID p_framebuffer, const Page
 	scene_data.z_far = p_zfar;
 	scene_data.z_near = 0.0;
 	scene_data.lod_distance_multiplier = p_lod_distance_multiplier;
-	scene_data.dual_paraboloid_side = p_use_dp_flip ? -1 : 1;
+	scene_data.dual_paraboloid_side = p_use_dp_flip ? -1.0f : 1.0f;
 	scene_data.opaque_prepass_threshold = 0.1f;
-	scene_data.time = time;
-	scene_data.time_step = time_step;
+	scene_data.time = static_cast<float>(time);
+	scene_data.time_step = static_cast<float>(time_step);
 	scene_data.main_cam_transform = p_main_cam_transform;
 	scene_data.shadow_pass = true;
 
@@ -2957,8 +2959,8 @@ void RenderForwardClustered::_render_particle_collider_heightfield(RID p_fb, con
 	scene_data.z_far = p_cam_projection.get_z_far();
 	scene_data.dual_paraboloid_side = 0;
 	scene_data.opaque_prepass_threshold = 0.0;
-	scene_data.time = time;
-	scene_data.time_step = time_step;
+	scene_data.time = static_cast<float>(time);
+	scene_data.time_step = static_cast<float>(time_step);
 	scene_data.main_cam_transform = p_cam_transform;
 	scene_data.shadow_pass = true; // Not a shadow pass, but should be treated like one.
 
@@ -3004,8 +3006,8 @@ void RenderForwardClustered::_render_material(const Transform3D &p_cam_transform
 	scene_data.material_uv2_mode = false;
 	scene_data.opaque_prepass_threshold = 0.0f;
 	scene_data.emissive_exposure_normalization = p_exposure_normalization;
-	scene_data.time = time;
-	scene_data.time_step = time_step;
+	scene_data.time = static_cast<float>(time);
+	scene_data.time_step = static_cast<float>(time_step);
 	scene_data.main_cam_transform = p_cam_transform;
 
 	RenderDataRD render_data;
@@ -3187,7 +3189,7 @@ void RenderForwardClustered::_render_sdfgi(Ref<RenderSceneBuffersRD>, const Vect
 
 		float h_size = half_size[right_axis];
 		float v_size = half_size[up_axis];
-		float d_size = half_size[i] * 2.0;
+		float d_size = static_cast<float>(half_size[i] * real_t(2.0));
 		scene_data.cam_projection.set_orthogonal(-h_size, h_size, -v_size, v_size, 0, d_size);
 		//print_line("pass: " + itos(i) + " cam hsize: " + rtos(h_size) + " vsize: " + rtos(v_size) + " dsize " + rtos(d_size));
 
@@ -4187,9 +4189,9 @@ uint32_t RenderForwardClustered::sdfgi_get_pending_region_cascade(const Ref<Rend
 	Vector3i size;
 
 	Ref<RenderSceneBuffersRD> rb = p_render_buffers;
-	ERR_FAIL_COND_V(rb.is_null(), -1);
+	ERR_FAIL_COND_V(rb.is_null(), UINT32_MAX);
 	Ref<RendererRD::GI::SDFGI> sdfgi = rb->get_custom_data(RB_SCOPE_SDFGI);
-	ERR_FAIL_COND_V(sdfgi.is_null(), -1);
+	ERR_FAIL_COND_V(sdfgi.is_null(), UINT32_MAX);
 
 	return sdfgi->get_pending_region_data(p_region, from, size, bounds);
 }
@@ -4445,7 +4447,7 @@ void RenderForwardClustered::_geometry_instance_update(RenderGeometryInstance *p
 			if (materials) {
 				//if no materials, no surfaces.
 				const RID *inst_materials = ginstance->data->surface_materials.ptr();
-				uint32_t surf_mat_count = ginstance->data->surface_materials.size();
+				const int64_t surf_mat_count = ginstance->data->surface_materials.size();
 
 				for (uint32_t j = 0; j < surface_count; j++) {
 					RID material = (j < surf_mat_count && inst_materials[j].is_valid()) ? inst_materials[j] : materials[j];
@@ -4628,10 +4630,10 @@ static RD::FramebufferFormatID _get_color_framebuffer_format_for_pipeline(RD::Da
 
 	int *color_attachments = passes.ptrw()[0].color_attachments.ptrw();
 	for (int64_t i = 0; i < attachments.size() - 1; i++) {
-		color_attachments[i] = (attachments[i].usage_flags == RD::AttachmentFormat::UNUSED_ATTACHMENT) ? RD::ATTACHMENT_UNUSED : i;
+		color_attachments[i] = (attachments[i].usage_flags == RD::AttachmentFormat::UNUSED_ATTACHMENT) ? RD::ATTACHMENT_UNUSED : static_cast<int>(i);
 	}
 
-	passes.ptrw()[0].depth_attachment = attachments.size() - 1;
+	passes.ptrw()[0].depth_attachment = static_cast<int32_t>(attachments.size() - 1);
 
 	return RD::get_singleton()->framebuffer_format_create_multipass(attachments, passes, p_view_count);
 }
@@ -4682,7 +4684,7 @@ static RD::FramebufferFormatID _get_depth_framebuffer_format_for_pipeline(bool p
 
 	int *color_attachments = passes.ptrw()[0].color_attachments.ptrw();
 	for (int64_t i = 1; i < attachments.size(); i++) {
-		color_attachments[i - 1] = (attachments[i].usage_flags == RD::AttachmentFormat::UNUSED_ATTACHMENT) ? RD::ATTACHMENT_UNUSED : i;
+		color_attachments[i - 1] = (attachments[i].usage_flags == RD::AttachmentFormat::UNUSED_ATTACHMENT) ? RD::ATTACHMENT_UNUSED : static_cast<int>(i);
 	}
 
 	passes.ptrw()[0].depth_attachment = 0;

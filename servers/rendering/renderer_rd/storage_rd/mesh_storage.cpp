@@ -59,7 +59,7 @@ MeshStorage::MeshStorage() {
 				fptr[1] = 0.0;
 				fptr[2] = 0.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_VERTEX] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_VERTEX] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 
 		{ //normal
@@ -71,7 +71,7 @@ MeshStorage::MeshStorage() {
 				fptr[1] = 0.0;
 				fptr[2] = 0.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_NORMAL] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_NORMAL] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 
 		{ //tangent
@@ -84,7 +84,7 @@ MeshStorage::MeshStorage() {
 				fptr[2] = 0.0;
 				fptr[3] = 0.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_TANGENT] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_TANGENT] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 
 		{ //color
@@ -97,7 +97,7 @@ MeshStorage::MeshStorage() {
 				fptr[2] = 1.0;
 				fptr[3] = 1.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_COLOR] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_COLOR] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 
 		{ //tex uv 1
@@ -108,7 +108,7 @@ MeshStorage::MeshStorage() {
 				fptr[0] = 0.0;
 				fptr[1] = 0.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_TEX_UV] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_TEX_UV] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 		{ //tex uv 2
 			buffer.resize(sizeof(float) * 2);
@@ -118,7 +118,7 @@ MeshStorage::MeshStorage() {
 				fptr[0] = 0.0;
 				fptr[1] = 0.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_TEX_UV2] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_TEX_UV2] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 
 		for (int i = 0; i < RSE::ARRAY_CUSTOM_COUNT; i++) {
@@ -131,7 +131,7 @@ MeshStorage::MeshStorage() {
 				fptr[2] = 0.0;
 				fptr[3] = 0.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_CUSTOM0 + i] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_CUSTOM0 + i] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 
 		{ //bones
@@ -144,7 +144,7 @@ MeshStorage::MeshStorage() {
 				fptr[2] = 0;
 				fptr[3] = 0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_BONES] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_BONES] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 
 		{ //weights
@@ -157,7 +157,7 @@ MeshStorage::MeshStorage() {
 				fptr[2] = 0.0;
 				fptr[3] = 0.0;
 			}
-			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_WEIGHTS] = RD::get_singleton()->vertex_buffer_create(buffer.size(), buffer);
+			mesh_default_rd_buffers[DEFAULT_RD_BUFFER_WEIGHTS] = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(buffer.size()), buffer);
 		}
 	}
 
@@ -369,6 +369,13 @@ void MeshStorage::mesh_add_surface(RID p_mesh, const RenderingServerTypes::Surfa
 	}
 #endif
 
+	// RenderingDevice buffer sizes are 32-bit; the vertex data may get sizeof(uint16_t) * 2 bytes of padding below.
+	const int64_t max_buffer_size = UINT32_MAX;
+	ERR_FAIL_COND_MSG(new_surface.vertex_data.size() > max_buffer_size - 4 || new_surface.attribute_data.size() > max_buffer_size || new_surface.skin_data.size() > max_buffer_size || new_surface.index_data.size() > max_buffer_size || new_surface.blend_shape_data.size() > max_buffer_size, "Surface data exceeds the maximum RenderingDevice buffer size.");
+	for (const RenderingServerTypes::SurfaceData::LOD &lod : new_surface.lods) {
+		ERR_FAIL_COND_MSG(lod.index_data.size() > max_buffer_size, "Surface LOD index data exceeds the maximum RenderingDevice buffer size.");
+	}
+
 	Mesh::Surface *s = memnew(Mesh::Surface);
 
 	s->format = new_surface.format;
@@ -391,21 +398,21 @@ void MeshStorage::mesh_add_surface(RID p_mesh, const RenderingServerTypes::Surfa
 			Vector<uint8_t> new_vertex_data;
 			new_vertex_data.resize_initialized(new_surface.vertex_data.size() + sizeof(uint16_t) * 2);
 			memcpy(new_vertex_data.ptrw(), new_surface.vertex_data.ptr(), new_surface.vertex_data.size());
-			s->vertex_buffer = RD::get_singleton()->vertex_buffer_create(new_vertex_data.size(), new_vertex_data, as_storage_flag);
-			s->vertex_buffer_size = new_vertex_data.size();
+			s->vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(new_vertex_data.size()), new_vertex_data, as_storage_flag);
+			s->vertex_buffer_size = static_cast<uint32_t>(new_vertex_data.size());
 		} else {
-			s->vertex_buffer = RD::get_singleton()->vertex_buffer_create(new_surface.vertex_data.size(), new_surface.vertex_data, as_storage_flag);
-			s->vertex_buffer_size = new_surface.vertex_data.size();
+			s->vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(new_surface.vertex_data.size()), new_surface.vertex_data, as_storage_flag);
+			s->vertex_buffer_size = static_cast<uint32_t>(new_surface.vertex_data.size());
 		}
 	}
 
 	if (new_surface.attribute_data.size()) {
-		s->attribute_buffer = RD::get_singleton()->vertex_buffer_create(new_surface.attribute_data.size(), new_surface.attribute_data, requested_storage_flag);
-		s->attribute_buffer_size = new_surface.attribute_data.size();
+		s->attribute_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(new_surface.attribute_data.size()), new_surface.attribute_data, requested_storage_flag);
+		s->attribute_buffer_size = static_cast<uint32_t>(new_surface.attribute_data.size());
 	}
 	if (new_surface.skin_data.size()) {
-		s->skin_buffer = RD::get_singleton()->vertex_buffer_create(new_surface.skin_data.size(), new_surface.skin_data, as_storage_flag);
-		s->skin_buffer_size = new_surface.skin_data.size();
+		s->skin_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(new_surface.skin_data.size()), new_surface.skin_data, as_storage_flag);
+		s->skin_buffer_size = static_cast<uint32_t>(new_surface.skin_data.size());
 	}
 
 	s->vertex_count = new_surface.vertex_count;
@@ -418,17 +425,17 @@ void MeshStorage::mesh_add_surface(RID p_mesh, const RenderingServerTypes::Surfa
 		bool is_index_16 = new_surface.vertex_count <= 65536 && new_surface.vertex_count > 0;
 
 		s->index_buffer = RD::get_singleton()->index_buffer_create(new_surface.index_count, is_index_16 ? RD::INDEX_BUFFER_FORMAT_UINT16 : RD::INDEX_BUFFER_FORMAT_UINT32, new_surface.index_data, false, requested_storage_flag);
-		s->index_buffer_size = new_surface.index_data.size();
+		s->index_buffer_size = static_cast<uint32_t>(new_surface.index_data.size());
 		s->index_count = new_surface.index_count;
 		s->index_array = RD::get_singleton()->index_array_create(s->index_buffer, 0, s->index_count);
 		if (new_surface.lods.size()) {
 			s->lods = memnew_arr(Mesh::Surface::LOD, new_surface.lods.size());
-			s->lod_count = new_surface.lods.size();
+			s->lod_count = static_cast<uint32_t>(new_surface.lods.size());
 
 			for (int i = 0; i < new_surface.lods.size(); i++) {
-				uint32_t indices = new_surface.lods[i].index_data.size() / (is_index_16 ? 2 : 4);
+				uint32_t indices = static_cast<uint32_t>(new_surface.lods[i].index_data.size() / (is_index_16 ? 2 : 4));
 				s->lods[i].index_buffer = RD::get_singleton()->index_buffer_create(indices, is_index_16 ? RD::INDEX_BUFFER_FORMAT_UINT16 : RD::INDEX_BUFFER_FORMAT_UINT32, new_surface.lods[i].index_data);
-				s->lods[i].index_buffer_size = new_surface.lods[i].index_data.size();
+				s->lods[i].index_buffer_size = static_cast<uint32_t>(new_surface.lods[i].index_data.size());
 				s->lods[i].index_array = RD::get_singleton()->index_array_create(s->lods[i].index_buffer, 0, indices);
 				s->lods[i].edge_length = new_surface.lods[i].edge_length;
 				s->lods[i].index_count = indices;
@@ -445,8 +452,8 @@ void MeshStorage::mesh_add_surface(RID p_mesh, const RenderingServerTypes::Surfa
 	s->uv_scale = new_surface.uv_scale;
 
 	if (mesh->blend_shape_count > 0) {
-		s->blend_shape_buffer = RD::get_singleton()->storage_buffer_create(new_surface.blend_shape_data.size(), new_surface.blend_shape_data);
-		s->blend_shape_buffer_size = new_surface.blend_shape_data.size();
+		s->blend_shape_buffer = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(new_surface.blend_shape_data.size()), new_surface.blend_shape_data);
+		s->blend_shape_buffer_size = static_cast<uint32_t>(new_surface.blend_shape_data.size());
 	}
 
 	if (use_as_storage) {
@@ -578,9 +585,10 @@ void MeshStorage::mesh_surface_update_vertex_region(RID p_mesh, int p_surface, i
 	ERR_FAIL_COND(mesh->surfaces[p_surface]->vertex_buffer.is_null());
 
 	uint64_t data_size = p_data.size();
+	ERR_FAIL_COND(data_size > UINT32_MAX);
 	const uint8_t *r = p_data.ptr();
 
-	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->vertex_buffer, p_offset, data_size, r);
+	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->vertex_buffer, p_offset, static_cast<uint32_t>(data_size), r);
 }
 
 void MeshStorage::mesh_surface_update_attribute_region(RID p_mesh, int p_surface, int p_offset, const Vector<uint8_t> &p_data) {
@@ -591,9 +599,10 @@ void MeshStorage::mesh_surface_update_attribute_region(RID p_mesh, int p_surface
 	ERR_FAIL_COND(mesh->surfaces[p_surface]->attribute_buffer.is_null());
 
 	uint64_t data_size = p_data.size();
+	ERR_FAIL_COND(data_size > UINT32_MAX);
 	const uint8_t *r = p_data.ptr();
 
-	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->attribute_buffer, p_offset, data_size, r);
+	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->attribute_buffer, p_offset, static_cast<uint32_t>(data_size), r);
 }
 
 void MeshStorage::mesh_surface_update_skin_region(RID p_mesh, int p_surface, int p_offset, const Vector<uint8_t> &p_data) {
@@ -604,9 +613,10 @@ void MeshStorage::mesh_surface_update_skin_region(RID p_mesh, int p_surface, int
 	ERR_FAIL_COND(mesh->surfaces[p_surface]->skin_buffer.is_null());
 
 	uint64_t data_size = p_data.size();
+	ERR_FAIL_COND(data_size > UINT32_MAX);
 	const uint8_t *r = p_data.ptr();
 
-	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->skin_buffer, p_offset, data_size, r);
+	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->skin_buffer, p_offset, static_cast<uint32_t>(data_size), r);
 }
 
 void RendererRD::MeshStorage::mesh_surface_update_index_region(RID p_mesh, int p_surface, int p_offset, const Vector<uint8_t> &p_data) {
@@ -617,9 +627,10 @@ void RendererRD::MeshStorage::mesh_surface_update_index_region(RID p_mesh, int p
 	ERR_FAIL_COND(mesh->surfaces[p_surface]->index_buffer.is_null());
 
 	uint64_t data_size = p_data.size();
+	ERR_FAIL_COND(data_size > UINT32_MAX);
 	const uint8_t *r = p_data.ptr();
 
-	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->index_buffer, p_offset, data_size, r);
+	RD::get_singleton()->buffer_update(mesh->surfaces[p_surface]->index_buffer, p_offset, static_cast<uint32_t>(data_size), r);
 }
 
 RID MeshStorage::mesh_surface_get_vertex_buffer_rd_rid(RID p_mesh, int p_surface) const {
@@ -757,7 +768,7 @@ AABB MeshStorage::mesh_get_aabb(RID p_mesh, RID p_skeleton) {
 		AABB laabb;
 		const Mesh::Surface &surface = *mesh->surfaces[i];
 		if ((surface.format & RSE::ARRAY_FORMAT_BONES) && surface.bone_aabbs.size()) {
-			int bs = surface.bone_aabbs.size();
+			int64_t bs = surface.bone_aabbs.size();
 			const AABB *skbones = surface.bone_aabbs.ptr();
 
 			int sbs = skeleton->size;
@@ -1628,7 +1639,7 @@ void MeshStorage::_multimesh_allocate_data(RID p_multimesh, int p_instances, RSE
 	multimesh->visible_instances = MIN(multimesh->visible_instances, multimesh->instances);
 	multimesh->motion_vectors_current_offset = 0;
 	multimesh->motion_vectors_previous_offset = 0;
-	multimesh->motion_vectors_last_change = -1;
+	multimesh->motion_vectors_last_change = UINT64_MAX;
 	multimesh->motion_vectors_enabled = false;
 
 	if (multimesh->instances) {
@@ -1650,7 +1661,7 @@ void MeshStorage::_multimesh_enable_motion_vectors(MultiMesh *multimesh) {
 
 	multimesh->motion_vectors_current_offset = 0;
 	multimesh->motion_vectors_previous_offset = 0;
-	multimesh->motion_vectors_last_change = -1;
+	multimesh->motion_vectors_last_change = UINT64_MAX;
 
 	if (!multimesh->data_cache.is_empty()) {
 		multimesh->data_cache.append_array(multimesh->data_cache);
@@ -1784,7 +1795,7 @@ void MeshStorage::_multimesh_update_motion_vectors_data_cache(MultiMesh *multime
 		return;
 	}
 
-	uint32_t frame = RSG::rasterizer->get_frame_number();
+	uint64_t frame = RSG::rasterizer->get_frame_number();
 	if (multimesh->motion_vectors_last_change != frame) {
 		multimesh->motion_vectors_previous_offset = multimesh->motion_vectors_current_offset;
 		multimesh->motion_vectors_current_offset = multimesh->instances - multimesh->motion_vectors_current_offset;
@@ -2155,6 +2166,7 @@ void MeshStorage::_multimesh_set_buffer(RID p_multimesh, const Vector<float> &p_
 	MultiMesh *multimesh = multimesh_owner.get_or_null(p_multimesh);
 	ERR_FAIL_NULL(multimesh);
 	ERR_FAIL_COND(p_buffer.size() != (multimesh->instances * (int)multimesh->stride_cache));
+	ERR_FAIL_COND(p_buffer.size() * sizeof(float) > UINT32_MAX);
 
 	bool used_motion_vectors = multimesh->motion_vectors_enabled;
 	bool uses_motion_vectors = (RSG::viewport->get_num_viewports_with_motion_vectors() > 0) || (RendererCompositorStorage::get_singleton()->get_num_compositor_effects_with_motion_vectors() > 0);
@@ -2163,7 +2175,7 @@ void MeshStorage::_multimesh_set_buffer(RID p_multimesh, const Vector<float> &p_
 	}
 
 	if (multimesh->motion_vectors_enabled) {
-		uint32_t frame = RSG::rasterizer->get_frame_number();
+		uint64_t frame = RSG::rasterizer->get_frame_number();
 
 		if (multimesh->motion_vectors_last_change != frame) {
 			multimesh->motion_vectors_previous_offset = multimesh->motion_vectors_current_offset;
@@ -2174,11 +2186,11 @@ void MeshStorage::_multimesh_set_buffer(RID p_multimesh, const Vector<float> &p_
 
 	{
 		const float *r = p_buffer.ptr();
-		RD::get_singleton()->buffer_update(multimesh->buffer, multimesh->motion_vectors_current_offset * multimesh->stride_cache * sizeof(float), p_buffer.size() * sizeof(float), r);
+		RD::get_singleton()->buffer_update(multimesh->buffer, static_cast<uint32_t>(multimesh->motion_vectors_current_offset * multimesh->stride_cache * sizeof(float)), static_cast<uint32_t>(p_buffer.size() * sizeof(float)), r);
 		if (multimesh->motion_vectors_enabled && !used_motion_vectors) {
 			// Motion vectors were just enabled, and the other half of the buffer will be empty.
 			// Need to ensure that both halves are filled for correct operation.
-			RD::get_singleton()->buffer_update(multimesh->buffer, multimesh->motion_vectors_previous_offset * multimesh->stride_cache * sizeof(float), p_buffer.size() * sizeof(float), r);
+			RD::get_singleton()->buffer_update(multimesh->buffer, static_cast<uint32_t>(multimesh->motion_vectors_previous_offset * multimesh->stride_cache * sizeof(float)), static_cast<uint32_t>(p_buffer.size() * sizeof(float)), r);
 		}
 		multimesh->buffer_set = true;
 	}

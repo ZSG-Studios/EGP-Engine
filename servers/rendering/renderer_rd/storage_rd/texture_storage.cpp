@@ -1097,7 +1097,7 @@ void TextureStorage::texture_2d_layered_initialize(RID p_texture, const Vector<R
 
 	texture.width = p_layers[0]->get_width();
 	texture.height = p_layers[0]->get_height();
-	texture.layers = p_layers.size();
+	texture.layers = static_cast<int>(p_layers.size());
 	texture.mipmaps = p_layers[0]->get_mipmap_count() + 1;
 	texture.depth = 1;
 	texture.format = p_layers[0]->get_format();
@@ -1194,13 +1194,15 @@ void TextureStorage::texture_3d_initialize(RID p_texture, Image::Format p_format
 				validated_format = images[0]->get_format();
 			}
 
-			all_data_size += images[i]->get_data().size();
+			const int64_t image_size = images[i]->get_data().size();
+			ERR_FAIL_COND_MSG(image_size > static_cast<int64_t>(UINT32_MAX - all_data_size), "3D texture data must be smaller than 4 GiB.");
+			all_data_size += static_cast<uint32_t>(image_size);
 		}
 
 		all_data.resize(all_data_size); //consolidate all data here
 		uint32_t offset = 0;
 		for (int i = 0; i < p_data.size(); i++) {
-			uint32_t s = images[i]->get_data().size();
+			uint32_t s = static_cast<uint32_t>(images[i]->get_data().size());
 
 			memcpy(&all_data.write[offset], images[i]->get_data().ptr(), s);
 			{
@@ -1242,7 +1244,7 @@ void TextureStorage::texture_3d_initialize(RID p_texture, Image::Format p_format
 	texture.format = p_data[0]->get_format();
 	texture.validated_format = validated_format;
 
-	texture.buffer_size_3d = all_data.size();
+	texture.buffer_size_3d = static_cast<uint32_t>(all_data.size());
 	texture.buffer_slices_3d = slices;
 
 	texture.rd_type = RD::TEXTURE_TYPE_3D;
@@ -1676,7 +1678,9 @@ void TextureStorage::texture_3d_update(RID p_texture, const Vector<Ref<Image>> &
 				image = image->duplicate();
 				image->convert(tex->validated_format);
 			}
-			all_data_size += image->get_data().size();
+			const int64_t image_size = image->get_data().size();
+			ERR_FAIL_COND_MSG(image_size > static_cast<int64_t>(UINT32_MAX - all_data_size), "3D texture data must be smaller than 4 GiB.");
+			all_data_size += static_cast<uint32_t>(image_size);
 			images.write[i] = image;
 		}
 
@@ -1684,7 +1688,7 @@ void TextureStorage::texture_3d_update(RID p_texture, const Vector<Ref<Image>> &
 		uint32_t offset = 0;
 
 		for (int i = 0; i < p_data.size(); i++) {
-			uint32_t s = images[i]->get_data().size();
+			uint32_t s = static_cast<uint32_t>(images[i]->get_data().size());
 			memcpy(&all_data.write[offset], images[i]->get_data().ptr(), s);
 			offset += s;
 		}
@@ -1852,7 +1856,7 @@ void TextureStorage::texture_drawable_blit_rect(const TypedArray<RID> &p_texture
 	push_constant.modulate[2] = p_modulate.b;
 	push_constant.modulate[3] = p_modulate.a;
 	push_constant.convert_to_srgb = srgb_mask;
-	push_constant.time = RSG::rasterizer->get_total_time();
+	push_constant.time = static_cast<float>(RSG::rasterizer->get_total_time());
 
 	Rect2i tex_blit_rr;
 
@@ -1929,7 +1933,7 @@ Ref<Image> TextureStorage::texture_2d_get(RID p_texture) const {
 		uint16_t *ndp = (uint16_t *)new_data.ptr();
 
 		uint32_t *ptr = (uint32_t *)data.ptr();
-		uint32_t num_pixels = data.size() / 4;
+		uint32_t num_pixels = static_cast<uint32_t>(data.size() / 4);
 
 		for (uint32_t ofs = 0; ofs < num_pixels; ofs++) {
 			uint32_t px = ptr[ofs];
@@ -1938,10 +1942,10 @@ Ref<Image> TextureStorage::texture_2d_get(RID p_texture) const {
 			uint32_t b = ((px >> 20) & 0x3FF);
 			uint32_t a = ((px >> 30) & 0x3);
 
-			ndp[ofs * 4 + 0] = Math::make_half_float(float(r) / 1023.0);
-			ndp[ofs * 4 + 1] = Math::make_half_float(float(g) / 1023.0);
-			ndp[ofs * 4 + 2] = Math::make_half_float(float(b) / 1023.0);
-			ndp[ofs * 4 + 3] = Math::make_half_float(float(a) / 3.0);
+			ndp[ofs * 4 + 0] = Math::make_half_float(static_cast<float>(static_cast<float>(r) / 1023.0));
+			ndp[ofs * 4 + 1] = Math::make_half_float(static_cast<float>(static_cast<float>(g) / 1023.0));
+			ndp[ofs * 4 + 2] = Math::make_half_float(static_cast<float>(static_cast<float>(b) / 1023.0));
+			ndp[ofs * 4 + 3] = Math::make_half_float(static_cast<float>(static_cast<float>(a) / 3.0));
 		}
 		image = Image::create_from_data(tex->width, tex->height, tex->mipmaps > 1, tex->validated_format, new_data);
 	} else {
@@ -3518,7 +3522,7 @@ void TextureStorage::update_area_light_atlas() {
 			AreaLightAtlas::SortItem &si = itemsv.write[idx];
 
 			Texture *src_tex = get_texture(E.key);
-			Vector2i b_size = Vector2i(Math::ceil(float(src_tex->width) / border), Math::ceil(float(src_tex->height) / border));
+			Vector2i b_size = Vector2i(static_cast<int32_t>(Math::ceil(static_cast<float>(src_tex->width) / border)), static_cast<int32_t>(Math::ceil(static_cast<float>(src_tex->height) / border)));
 			si.size.width = b_size.width + 1;
 			si.size.height = b_size.height + 1;
 
@@ -3542,7 +3546,7 @@ void TextureStorage::update_area_light_atlas() {
 		itemsv.sort();
 
 		//attempt to create atlas
-		int item_count = itemsv.size();
+		int item_count = static_cast<int>(itemsv.size());
 		AreaLightAtlas::SortItem *items = itemsv.ptrw();
 
 		int atlas_height = 0;
@@ -3679,7 +3683,7 @@ void TextureStorage::update_area_light_atlas() {
 			Rect2 uv_rect = t->uv_rect;
 
 			for (int i = 0; i < area_light_atlas.texture_mipmaps.size(); i++) {
-				Vector2i mip_size = area_light_atlas.size / pow(2, i);
+				Vector2i mip_size = area_light_atlas.size / (1 << i);
 				Vector2i mip_tex_size = uv_rect.size * mip_size;
 				if (MIN(mip_tex_size.x, mip_tex_size.y) < 1) {
 					break; // already too small
@@ -3999,7 +4003,7 @@ void TextureStorage::update_decal_atlas() {
 		itemsv.sort();
 
 		//attempt to create atlas
-		int item_count = itemsv.size();
+		int item_count = static_cast<int>(itemsv.size());
 		DecalAtlas::SortItem *items = itemsv.ptrw();
 
 		int atlas_height = 0;
@@ -4239,11 +4243,11 @@ void TextureStorage::update_decal_buffer(const PagedArray<RID> &p_decals, const 
 	uv_xform.basis.scale(Vector3(2.0, 1.0, 2.0));
 	uv_xform.origin = Vector3(-1.0, 0.0, -1.0);
 
-	uint32_t decals_size = p_decals.size();
+	uint64_t decals_size = p_decals.size();
 
 	decal_count = 0;
 
-	for (uint32_t i = 0; i < decals_size; i++) {
+	for (uint64_t i = 0; i < decals_size; i++) {
 		if (decal_count == max_decals) {
 			break;
 		}

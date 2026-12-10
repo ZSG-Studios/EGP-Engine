@@ -152,17 +152,17 @@ void LightStorage::_light_initialize(RID p_light, RSE::LightType p_type) {
 	light.param[RSE::LIGHT_PARAM_SPOT_ANGLE] = 45;
 	light.param[RSE::LIGHT_PARAM_SPOT_ATTENUATION] = 1.0;
 	light.param[RSE::LIGHT_PARAM_SHADOW_MAX_DISTANCE] = 0;
-	light.param[RSE::LIGHT_PARAM_SHADOW_SPLIT_1_OFFSET] = 0.1;
-	light.param[RSE::LIGHT_PARAM_SHADOW_SPLIT_2_OFFSET] = 0.3;
-	light.param[RSE::LIGHT_PARAM_SHADOW_SPLIT_3_OFFSET] = 0.6;
-	light.param[RSE::LIGHT_PARAM_SHADOW_FADE_START] = 0.8;
+	light.param[RSE::LIGHT_PARAM_SHADOW_SPLIT_1_OFFSET] = 0.1f;
+	light.param[RSE::LIGHT_PARAM_SHADOW_SPLIT_2_OFFSET] = 0.3f;
+	light.param[RSE::LIGHT_PARAM_SHADOW_SPLIT_3_OFFSET] = 0.6f;
+	light.param[RSE::LIGHT_PARAM_SHADOW_FADE_START] = 0.8f;
 	light.param[RSE::LIGHT_PARAM_SHADOW_NORMAL_BIAS] = 1.0;
-	light.param[RSE::LIGHT_PARAM_SHADOW_BIAS] = 0.02;
+	light.param[RSE::LIGHT_PARAM_SHADOW_BIAS] = 0.02f;
 	light.param[RSE::LIGHT_PARAM_SHADOW_OPACITY] = 1.0;
 	light.param[RSE::LIGHT_PARAM_SHADOW_BLUR] = 0;
 	light.param[RSE::LIGHT_PARAM_SHADOW_PANCAKE_SIZE] = 20.0;
-	light.param[RSE::LIGHT_PARAM_TRANSMITTANCE_BIAS] = 0.05;
-	light.param[RSE::LIGHT_PARAM_INTENSITY] = p_type == RSE::LIGHT_DIRECTIONAL ? 100000.0 : 1000.0;
+	light.param[RSE::LIGHT_PARAM_TRANSMITTANCE_BIAS] = 0.05f;
+	light.param[RSE::LIGHT_PARAM_INTENSITY] = p_type == RSE::LIGHT_DIRECTIONAL ? 100000.0f : 1000.0f;
 	light.param[RSE::LIGHT_PARAM_CONTACT_SHADOW_BLUR] = 1.0;
 
 	light_owner.initialize_rid(p_light, light);
@@ -543,8 +543,8 @@ AABB LightStorage::light_get_aabb(RID p_light) const {
 		};
 		case RSE::LIGHT_AREA: {
 			float len = light->param[RSE::LIGHT_PARAM_RANGE];
-			float width = light->area_size.x / 2.0 + len;
-			float height = light->area_size.y / 2.0 + len;
+			float width = static_cast<float>(light->area_size.x / 2.0 + len);
+			float height = static_cast<float>(light->area_size.y / 2.0 + len);
 			return AABB(-Vector3(width, height, 0), Vector3(width * 2, height * 2, -len));
 		};
 		case RSE::LIGHT_DIRECTIONAL: {
@@ -767,14 +767,14 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 				light_data.direction[1] = direction.y;
 				light_data.direction[2] = direction.z;
 
-				float sign = light->negative ? -1 : 1;
+				float sign = light->negative ? -1.0f : 1.0f;
 
 				light_data.energy = sign * light->param[RSE::LIGHT_PARAM_ENERGY];
 
 				if (RendererSceneRenderRD::get_singleton()->is_using_physical_light_units()) {
 					light_data.energy *= light->param[RSE::LIGHT_PARAM_INTENSITY];
 				} else {
-					light_data.energy *= Math::PI;
+					light_data.energy = static_cast<float>(light_data.energy * Math::PI);
 				}
 
 				if (p_render_data->camera_attributes.is_valid()) {
@@ -792,11 +792,11 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 
 				float size = light->param[RSE::LIGHT_PARAM_SIZE];
 
-				light_data.size = 1.0 - Math::cos(Math::deg_to_rad(size)); //angle to cosine offset
+				light_data.size = 1.0f - Math::cos(Math::deg_to_rad(size)); //angle to cosine offset
 
 				light_data.shadow_opacity = (p_using_shadows && light->shadow)
 						? light->param[RSE::LIGHT_PARAM_SHADOW_OPACITY]
-						: 0.0;
+						: 0.0f;
 				light_data.sscs_index = (light->shadow && light->allow_contact_shadows)
 						? directional_contact_shadows_count++
 						: 0xffffffff;
@@ -847,9 +847,9 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 						Projection shadow_mtx = rectm * bias * matrix * modelview;
 						light_data.shadow_split_offsets[j] = split;
 						const float bias_scale = light_instance->shadow_transform[j].bias_scale * MAX(light_data.soft_shadow_scale, 1.0f);
-						light_data.shadow_bias[j] = light->param[RSE::LIGHT_PARAM_SHADOW_BIAS] / 100.0 * bias_scale;
+						light_data.shadow_bias[j] = static_cast<float>(light->param[RSE::LIGHT_PARAM_SHADOW_BIAS] / 100.0 * bias_scale);
 						light_data.shadow_normal_bias[j] = light->param[RSE::LIGHT_PARAM_SHADOW_NORMAL_BIAS] * light_instance->shadow_transform[j].shadow_texel_size;
-						light_data.shadow_transmittance_bias[j] = light->param[RSE::LIGHT_PARAM_TRANSMITTANCE_BIAS] / 100.0 * bias_scale;
+						light_data.shadow_transmittance_bias[j] = static_cast<float>(light->param[RSE::LIGHT_PARAM_TRANSMITTANCE_BIAS] / 100.0 * bias_scale);
 						light_data.shadow_z_range[j] = light_instance->shadow_transform[j].farplane;
 						light_data.shadow_range_begin[j] = light_instance->shadow_transform[j].range_begin;
 						RendererRD::MaterialStorage::store_camera(shadow_mtx, light_data.shadow_matrices[j]);
@@ -877,7 +877,7 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 					}
 
 					float fade_start = light->param[RSE::LIGHT_PARAM_SHADOW_FADE_START];
-					light_data.fade_from = -light_data.shadow_split_offsets[limit] * MIN(fade_start, 0.999); //using 1.0 would break smoothstep
+					light_data.fade_from = static_cast<float>(-light_data.shadow_split_offsets[limit] * MIN(fade_start, 0.999)); //using 1.0 would break smoothstep
 					light_data.fade_to = -light_data.shadow_split_offsets[limit];
 				}
 
@@ -1019,7 +1019,7 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 		LightData &light_data = *light_data_ptr;
 		Transform3D light_transform = light_instance->transform;
 
-		float sign = light->negative ? -1 : 1;
+		float sign = light->negative ? -1.0f : 1.0f;
 		Color linear_col = light->color.srgb_to_linear();
 
 		light_data.attenuation = light->param[RSE::LIGHT_PARAM_ATTENUATION];
@@ -1053,16 +1053,16 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 
 			// Convert from Luminous Power to Luminous Intensity
 			if (type == RSE::LIGHT_OMNI) {
-				energy *= 1.0 / (Math::PI * 4.0);
+				energy = static_cast<float>(energy * (1.0 / (Math::PI * 4.0)));
 			} else if (type == RSE::LIGHT_AREA) {
-				energy *= 1.0 / (Math::PI * 2.0);
+				energy = static_cast<float>(energy * (1.0 / (Math::PI * 2.0)));
 			} else {
 				// Spot Lights are not physically accurate, Luminous Intensity should change in relation to the cone angle.
 				// We make this assumption to keep them easy to control.
-				energy *= 1.0 / Math::PI;
+				energy = static_cast<float>(energy * (1.0 / Math::PI));
 			}
 		} else {
-			energy *= Math::PI;
+			energy = static_cast<float>(energy * Math::PI);
 		}
 
 		if (p_render_data->camera_attributes.is_valid()) {
@@ -1072,12 +1072,12 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 		light_data.color[0] = linear_col.r * energy;
 		light_data.color[1] = linear_col.g * energy;
 		light_data.color[2] = linear_col.b * energy;
-		light_data.specular_amount = light->param[RSE::LIGHT_PARAM_SPECULAR] * 2.0;
+		light_data.specular_amount = light->param[RSE::LIGHT_PARAM_SPECULAR] * 2.0f;
 		light_data.volumetric_fog_energy = light->param[RSE::LIGHT_PARAM_VOLUMETRIC_FOG_ENERGY];
 		light_data.bake_mode = light->bake_mode;
 
-		float radius = MAX(0.001, light->param[RSE::LIGHT_PARAM_RANGE]);
-		light_data.inv_radius = 1.0 / radius;
+		float radius = static_cast<float>(MAX(0.001, light->param[RSE::LIGHT_PARAM_RANGE]));
+		light_data.inv_radius = static_cast<float>(1.0 / radius);
 		Vector2 area_size = light->area_size;
 		Vector3 pos = inverse_transform.xform(light_transform.origin);
 		light_data.position[0] = pos.x;
@@ -1108,7 +1108,7 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 			light_data.area_height[0] = area_vec_b.x;
 			light_data.area_height[1] = area_vec_b.y;
 			light_data.area_height[2] = area_vec_b.z;
-			light_data.inv_spot_attenuation = 1.0 / (radius + area_size.length() / 2.0); // center range
+			light_data.inv_spot_attenuation = static_cast<float>(1.0 / (radius + area_size.length() / 2.0)); // center range
 
 			if (light->area_normalize_energy) {
 				// normalization to make larger lights output same amount of light as smaller lights with same energy
@@ -1139,7 +1139,7 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 				light_data.projector_rect[0] = rect.position.x;
 				light_data.projector_rect[1] = rect.position.y;
 				light_data.projector_rect[2] = rect.size.width;
-				light_data.projector_rect[3] = rect.size.height * 0.5; //used by dp, so needs to be half
+				light_data.projector_rect[3] = static_cast<float>(rect.size.height * 0.5); //used by dp, so needs to be half
 			}
 		} else {
 			light_data.projector_rect[0] = 0;
@@ -1179,10 +1179,10 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 			light_data.shadow_opacity = light->param[RSE::LIGHT_PARAM_SHADOW_OPACITY] * shadow_opacity_fade;
 
 			float shadow_texel_size = light_instance_get_shadow_texel_size(light_instance->self, p_shadow_atlas);
-			light_data.shadow_normal_bias = light->param[RSE::LIGHT_PARAM_SHADOW_NORMAL_BIAS] * shadow_texel_size * 10.0;
+			light_data.shadow_normal_bias = static_cast<float>(light->param[RSE::LIGHT_PARAM_SHADOW_NORMAL_BIAS] * shadow_texel_size * 10.0);
 
 			if (type == RSE::LIGHT_SPOT) {
-				light_data.shadow_bias = light->param[RSE::LIGHT_PARAM_SHADOW_BIAS] / 100.0;
+				light_data.shadow_bias = static_cast<float>(light->param[RSE::LIGHT_PARAM_SHADOW_BIAS] / 100.0);
 			} else { //omni or area
 				light_data.shadow_bias = light->param[RSE::LIGHT_PARAM_SHADOW_BIAS];
 			}
@@ -1243,7 +1243,7 @@ void LightStorage::update_light_buffers(RenderDataRD *p_render_data, const Paged
 					// Only enable PCSS-like soft shadows if blurring is enabled.
 					// Otherwise, performance would decrease with no visual difference.
 					float half_np = cm.get_z_near() * Math::tan(Math::deg_to_rad(spot_angle));
-					light_data.soft_shadow_size = (size * 0.5 / radius) / (half_np / cm.get_z_near()) * rect.size.width;
+					light_data.soft_shadow_size = static_cast<float>((size * 0.5 / radius) / (half_np / cm.get_z_near()) * rect.size.width);
 				} else {
 					light_data.soft_shadow_size = 0.0;
 					light_data.soft_shadow_scale *= RendererSceneRenderRD::get_singleton()->shadows_quality_radius_get(); // Only use quality radius for PCF
@@ -2024,7 +2024,7 @@ void LightStorage::update_reflection_probe_buffer(RenderDataRD *p_render_data, c
 		reflection_ubo.box_extents[0] = extents.x;
 		reflection_ubo.box_extents[1] = extents.y;
 		reflection_ubo.box_extents[2] = extents.z;
-		reflection_ubo.index = rpi->atlas_index;
+		reflection_ubo.index = static_cast<float>(rpi->atlas_index);
 
 		Vector3 origin_offset = probe->origin_offset;
 
@@ -2263,7 +2263,7 @@ void LightStorage::lightmap_tap_sh_light(RID p_lightmap, const Vector3 &p_point,
 	Color barycentric = Geometry3D::tetrahedron_get_barycentric_coords(points[0], points[1], points[2], points[3], p_point);
 
 	for (int i = 0; i < 4; i++) {
-		float c = CLAMP(barycentric[i], 0.0, 1.0);
+		float c = static_cast<float>(CLAMP(barycentric[i], 0.0, 1.0));
 		for (int j = 0; j < 9; j++) {
 			r_sh[j] += sh_colors[i][j] * c;
 		}
@@ -2504,7 +2504,7 @@ bool LightStorage::_shadow_atlas_find_shadow(ShadowAtlas *shadow_atlas, int *p_i
 		}
 
 		//look for an empty space
-		int sc = shadow_atlas->quadrants[qidx].shadows.size();
+		int sc = static_cast<int>(shadow_atlas->quadrants[qidx].shadows.size());
 		const ShadowAtlas::Quadrant::Shadow *sarr = shadow_atlas->quadrants[qidx].shadows.ptr();
 
 		int found_free_idx = -1; //found a free one
@@ -2559,7 +2559,7 @@ bool LightStorage::_shadow_atlas_find_omni_shadows(ShadowAtlas *shadow_atlas, in
 		}
 
 		//look for an empty space
-		int sc = shadow_atlas->quadrants[qidx].shadows.size();
+		int sc = static_cast<int>(shadow_atlas->quadrants[qidx].shadows.size());
 		const ShadowAtlas::Quadrant::Shadow *sarr = shadow_atlas->quadrants[qidx].shadows.ptr();
 
 		int found_idx = -1;

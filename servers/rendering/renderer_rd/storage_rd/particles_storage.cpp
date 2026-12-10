@@ -565,7 +565,7 @@ void ParticlesStorage::_particles_allocate_emission_buffer(Particles *particles)
 	particles->emission_buffer = reinterpret_cast<ParticleEmissionBuffer *>(particles->emission_buffer_data.ptrw());
 	particles->emission_buffer->particle_max = particles->amount;
 
-	particles->emission_storage_buffer = RD::get_singleton()->storage_buffer_create(particles->emission_buffer_data.size(), particles->emission_buffer_data);
+	particles->emission_storage_buffer = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(particles->emission_buffer_data.size()), particles->emission_buffer_data);
 
 	if (RD::get_singleton()->uniform_set_is_valid(particles->particles_material_uniform_set)) {
 		//will need to be re-created
@@ -660,7 +660,7 @@ AABB ParticlesStorage::particles_get_current_aabb(RID p_particles) {
 
 	int total_amount = particles->amount;
 	if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
-		total_amount *= particles->trail_bind_poses.size();
+		total_amount *= static_cast<int>(particles->trail_bind_poses.size());
 	}
 
 	uint32_t particle_data_size = sizeof(ParticleData) + sizeof(float) * 4 * particles->userdata_count;
@@ -737,7 +737,7 @@ int ParticlesStorage::particles_get_draw_passes(RID p_particles) const {
 	const Particles *particles = particles_owner.get_or_null(p_particles);
 	ERR_FAIL_NULL_V(particles, 0);
 
-	return particles->draw_passes.size();
+	return static_cast<int>(particles->draw_passes.size());
 }
 
 RID ParticlesStorage::particles_get_draw_pass_mesh(RID p_particles, int p_pass) const {
@@ -856,13 +856,13 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
 	}
 
 	frame_params.emitting = p_particles->emitting;
-	frame_params.system_phase = new_phase;
-	frame_params.prev_system_phase = p_particles->phase;
+	frame_params.system_phase = static_cast<float>(new_phase);
+	frame_params.prev_system_phase = static_cast<float>(p_particles->phase);
 
 	p_particles->phase = new_phase;
 
-	frame_params.time = RendererCompositorRD::get_singleton()->get_total_time();
-	frame_params.delta = p_delta;
+	frame_params.time = static_cast<float>(RendererCompositorRD::get_singleton()->get_total_time());
+	frame_params.delta = static_cast<float>(p_delta);
 	frame_params.random_seed = p_particles->random_seed;
 	frame_params.explosiveness = p_particles->explosiveness;
 	frame_params.randomness = p_particles->randomness;
@@ -982,7 +982,7 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
 					case RSE::PARTICLES_COLLISION_TYPE_SPHERE_ATTRACT: {
 						attr.type = ParticlesFrameParams::ATTRACTOR_TYPE_SPHERE;
 						float radius = pc->radius;
-						radius *= (scale.x + scale.y + scale.z) / 3.0;
+						radius = static_cast<float>(radius * ((scale.x + scale.y + scale.z) / 3.0));
 						attr.extents[0] = radius;
 						attr.extents[1] = radius;
 						attr.extents[2] = radius;
@@ -1026,7 +1026,7 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
 					case RSE::PARTICLES_COLLISION_TYPE_SPHERE_COLLIDE: {
 						col.type = ParticlesFrameParams::COLLISION_TYPE_SPHERE;
 						float radius = pc->radius;
-						radius *= (scale.x + scale.y + scale.z) / 3.0;
+						radius = static_cast<float>(radius * ((scale.x + scale.y + scale.z) / 3.0));
 						col.extents[0] = radius;
 						col.extents[1] = radius;
 						col.extents[2] = radius;
@@ -1048,7 +1048,7 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
 						col.extents[1] = extents.y;
 						col.extents[2] = extents.z;
 						col.texture_index = collision_3d_textures_used;
-						col.scale = (scale.x + scale.y + scale.z) * 0.333333333333; //non uniform scale non supported
+						col.scale = static_cast<float>((scale.x + scale.y + scale.z) * 0.333333333333); //non uniform scale non supported
 
 						collision_3d_textures[collision_3d_textures_used] = pc->field_texture;
 						collision_3d_textures_used++;
@@ -1137,11 +1137,11 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
 	int process_amount = p_particles->amount;
 
 	if (p_particles->trails_enabled && p_particles->trail_bind_poses.size() > 1) {
-		process_amount *= p_particles->trail_bind_poses.size();
+		process_amount *= static_cast<int>(p_particles->trail_bind_poses.size());
 	}
 	push_constant.clear = p_particles->clear;
 	push_constant.total_particles = p_particles->amount;
-	push_constant.lifetime = p_particles->lifetime;
+	push_constant.lifetime = static_cast<float>(p_particles->lifetime);
 	push_constant.trail_size = p_particles->trail_params.size();
 	push_constant.use_fractional_delta = p_particles->fractional_delta;
 	push_constant.sub_emitter_mode = !p_particles->emitting && p_particles->emission_buffer && (p_particles->emission_buffer->particle_count > 0 || p_particles->force_sub_emit);
@@ -1219,7 +1219,7 @@ void ParticlesStorage::_particles_process(Particles *p_particles, double p_delta
 
 	if (p_particles->trails_enabled && p_particles->trail_bind_poses.size() > 1) {
 		//trails requires two passes in order to catch particle starts
-		RD::get_singleton()->compute_list_dispatch_threads(compute_list, process_amount / p_particles->trail_bind_poses.size(), 1, 1);
+		RD::get_singleton()->compute_list_dispatch_threads(compute_list, static_cast<uint32_t>(process_amount / p_particles->trail_bind_poses.size()), 1, 1);
 
 		RD::get_singleton()->compute_list_add_barrier(compute_list);
 
@@ -1274,14 +1274,14 @@ void ParticlesStorage::particles_set_view_axis(RID p_particles, const Vector3 &p
 	ParticlesShader::CopyPushConstant copy_push_constant;
 
 	if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
-		int fixed_fps = 60.0;
+		int fixed_fps = 60;
 		if (particles->fixed_fps > 0) {
 			fixed_fps = particles->fixed_fps;
 		}
 
-		copy_push_constant.trail_size = particles->trail_bind_poses.size();
+		copy_push_constant.trail_size = static_cast<uint32_t>(particles->trail_bind_poses.size());
 		copy_push_constant.trail_total = particles->frame_history.size();
-		copy_push_constant.frame_delta = 1.0 / fixed_fps;
+		copy_push_constant.frame_delta = static_cast<float>(1.0 / fixed_fps);
 	} else {
 		copy_push_constant.trail_size = 1;
 		copy_push_constant.trail_total = 1;
@@ -1293,7 +1293,7 @@ void ParticlesStorage::particles_set_view_axis(RID p_particles, const Vector3 &p
 	copy_push_constant.lifetime_reverse = particles->draw_order == RSE::PARTICLES_DRAW_ORDER_REVERSE_LIFETIME;
 	copy_push_constant.motion_vectors_current_offset = particles->instance_motion_vectors_current_offset;
 
-	copy_push_constant.frame_remainder = particles->interpolate ? particles->frame_remainder : 0.0;
+	copy_push_constant.frame_remainder = static_cast<float>(particles->interpolate ? particles->frame_remainder : 0.0);
 	copy_push_constant.total_particles = particles->amount;
 	copy_push_constant.copy_mode_2d = false;
 
@@ -1332,7 +1332,7 @@ void ParticlesStorage::particles_set_view_axis(RID p_particles, const Vector3 &p
 	}
 
 	if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
-		copy_push_constant.total_particles *= particles->trail_bind_poses.size();
+		copy_push_constant.total_particles *= static_cast<uint32_t>(particles->trail_bind_poses.size());
 	}
 
 	RD::ComputeListID compute_list = RD::get_singleton()->compute_list_begin();
@@ -1391,7 +1391,7 @@ void ParticlesStorage::_particles_update_buffers(Particles *particles) {
 	if (particles->amount > 0) {
 		int total_amount = particles->amount;
 		if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
-			total_amount *= particles->trail_bind_poses.size();
+			total_amount *= static_cast<int>(particles->trail_bind_poses.size());
 		}
 
 		uint32_t xform_size = particles->mode == RSE::PARTICLES_MODE_2D ? 2 : 3;
@@ -1437,7 +1437,7 @@ void ParticlesStorage::_particles_update_buffers(Particles *particles) {
 
 		particles->instance_motion_vectors_current_offset = 0;
 		particles->instance_motion_vectors_previous_offset = 0;
-		particles->instance_motion_vectors_last_change = -1;
+		particles->instance_motion_vectors_last_change = UINT64_MAX;
 
 		if (only_instances_changed) {
 			// Notify the renderer the instances uniform must be retrieved again, as it's the only element that has been changed because motion vectors were enabled.
@@ -1451,7 +1451,7 @@ void ParticlesStorage::update_particles() {
 	}
 
 	RENDER_TIMESTAMP("Update GPUParticles");
-	uint32_t frame = RSG::rasterizer->get_frame_number();
+	uint64_t frame = RSG::rasterizer->get_frame_number();
 	bool uses_motion_vectors = RSG::viewport->get_num_viewports_with_motion_vectors() > 0 || (RendererCompositorStorage::get_singleton()->get_num_compositor_effects_with_motion_vectors() > 0);
 	while (particle_update_list.first()) {
 		//use transform feedback to process particles
@@ -1495,7 +1495,7 @@ void ParticlesStorage::update_particles() {
 		}
 
 		// TODO: Should use display refresh rate for all this.
-		float screen_hz = 60;
+		int screen_hz = 60;
 
 		int fixed_fps = 0;
 		if (particles->fixed_fps > 0) {
@@ -1509,7 +1509,7 @@ void ParticlesStorage::update_particles() {
 			int trail_steps = 1;
 			if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
 				history_size = MAX(1, int(particles->trail_lifetime * fixed_fps));
-				trail_steps = particles->trail_bind_poses.size();
+				trail_steps = static_cast<int>(particles->trail_bind_poses.size());
 			}
 
 			if (uint32_t(history_size) != particles->frame_history.size()) {
@@ -1531,7 +1531,7 @@ void ParticlesStorage::update_particles() {
 			}
 
 			if (particles->trail_bind_poses.size() > 1 && particles->trail_bind_pose_buffer.is_null()) {
-				particles->trail_bind_pose_buffer = RD::get_singleton()->storage_buffer_create(sizeof(float) * 16 * particles->trail_bind_poses.size());
+				particles->trail_bind_pose_buffer = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(sizeof(float) * 16 * particles->trail_bind_poses.size()));
 				particles->trail_bind_poses_dirty = true;
 			}
 
@@ -1555,34 +1555,34 @@ void ParticlesStorage::update_particles() {
 
 			if (particles->trail_bind_pose_buffer.is_valid() && particles->trail_bind_poses_dirty) {
 				if (particles_shader.pose_update_buffer.size() < uint32_t(particles->trail_bind_poses.size()) * 16) {
-					particles_shader.pose_update_buffer.resize(particles->trail_bind_poses.size() * 16);
+					particles_shader.pose_update_buffer.resize(static_cast<uint32_t>(particles->trail_bind_poses.size() * 16));
 				}
 
 				for (int i = 0; i < particles->trail_bind_poses.size(); i++) {
 					RendererRD::MaterialStorage::store_transform(particles->trail_bind_poses[i], &particles_shader.pose_update_buffer[i * 16]);
 				}
 
-				RD::get_singleton()->buffer_update(particles->trail_bind_pose_buffer, 0, particles->trail_bind_poses.size() * 16 * sizeof(float), particles_shader.pose_update_buffer.ptr());
+				RD::get_singleton()->buffer_update(particles->trail_bind_pose_buffer, 0, static_cast<uint32_t>(particles->trail_bind_poses.size() * 16 * sizeof(float)), particles_shader.pose_update_buffer.ptr());
 			}
 		}
 
-		float todo = particles->clear ? particles->pre_process_time : 0;
+		float todo = static_cast<float>(particles->clear ? particles->pre_process_time : 0);
 		todo = todo > particles->request_process_time ? todo : particles->request_process_time;
 		todo = todo > particles->request_process_time_residual ? todo : particles->request_process_time_residual;
 
 		if (todo > 0.0) {
 			real_t frame_time;
 			if (fixed_fps > 0) {
-				frame_time = 1.0 / fixed_fps;
+				frame_time = static_cast<real_t>(1.0 / fixed_fps);
 			} else {
-				frame_time = 1.0 / 30.0;
+				frame_time = static_cast<real_t>(1.0 / 30.0);
 			}
 
 			double tmp_scale = particles->speed_scale;
 			// We need this otherwise the speed scale of the particle system influences the TODO.
 			particles->speed_scale = 1.0;
 			if (particles->clear) {
-				todo = particles->pre_process_time;
+				todo = static_cast<float>(particles->pre_process_time);
 				while (todo > 0.0) {
 					_particles_process(particles, frame_time > todo ? todo : frame_time);
 					todo -= frame_time;
@@ -1609,16 +1609,16 @@ void ParticlesStorage::update_particles() {
 		particles->request_process_time = 0.0;
 		particles->request_process_time_residual = 0.0;
 
-		float time_scale = MAX(particles->speed_scale, 0.0);
+		float time_scale = static_cast<float>(MAX(particles->speed_scale, 0.0));
 		if (fixed_fps > 0) {
-			float frame_time = 1.0 / fixed_fps;
+			float frame_time = static_cast<float>(1.0 / fixed_fps);
 			float delta = (float)RendererCompositorRD::get_singleton()->get_frame_delta_time();
 			if (delta > 0.1) { //avoid recursive stalls if fps goes below 10
-				delta = 0.1;
+				delta = 0.1f;
 			} else if (delta < 0.0) {
 				delta = 0.0;
 			}
-			todo = particles->frame_remainder + delta * time_scale;
+			todo = static_cast<float>(particles->frame_remainder + delta * time_scale);
 
 			while (todo >= frame_time || particles->clear) {
 				_particles_process(particles, frame_time);
@@ -1634,7 +1634,7 @@ void ParticlesStorage::update_particles() {
 
 		int total_amount = particles->amount;
 		if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
-			total_amount *= particles->trail_bind_poses.size();
+			total_amount *= static_cast<int>(particles->trail_bind_poses.size());
 		}
 
 		// Swap offsets for motion vectors. Motion vectors can only be used when the draw order keeps the indices consistent across frames.
@@ -1690,7 +1690,7 @@ void ParticlesStorage::update_particles() {
 			}
 
 			copy_push_constant.total_particles = total_amount;
-			copy_push_constant.frame_remainder = particles->interpolate ? particles->frame_remainder : 0.0;
+			copy_push_constant.frame_remainder = static_cast<float>(particles->interpolate ? particles->frame_remainder : 0.0);
 			copy_push_constant.align_mode = particles->transform_align;
 			copy_push_constant.align_up[0] = 0;
 			copy_push_constant.align_up[1] = 0;
@@ -1699,9 +1699,9 @@ void ParticlesStorage::update_particles() {
 			copy_push_constant.align_axis = uint32_t(particles->transform_align_axis);
 
 			if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
-				copy_push_constant.trail_size = particles->trail_bind_poses.size();
+				copy_push_constant.trail_size = static_cast<uint32_t>(particles->trail_bind_poses.size());
 				copy_push_constant.trail_total = particles->frame_history.size();
-				copy_push_constant.frame_delta = 1.0 / fixed_fps;
+				copy_push_constant.frame_delta = static_cast<float>(1.0 / fixed_fps);
 			} else {
 				copy_push_constant.trail_size = 1;
 				copy_push_constant.trail_total = 1;

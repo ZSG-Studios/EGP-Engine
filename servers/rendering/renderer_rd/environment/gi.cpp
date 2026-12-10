@@ -90,16 +90,17 @@ void GI::voxel_gi_allocate_data(RID p_voxel_gi, const Transform3D &p_to_cell_xfo
 
 	if (p_octree_cells.size()) {
 		ERR_FAIL_COND(p_octree_cells.size() % 32 != 0); //cells size must be a multiple of 32
+		ERR_FAIL_COND(p_octree_cells.size() > UINT32_MAX); // GPU buffer sizes are 32-bit.
 
-		uint32_t cell_count = p_octree_cells.size() / 32;
+		uint32_t cell_count = static_cast<uint32_t>(p_octree_cells.size() / 32);
 
 		ERR_FAIL_COND(p_data_cells.size() != (int)cell_count * 16); //see that data size matches
 
 		voxel_gi->cell_count = cell_count;
-		voxel_gi->octree_buffer = RD::get_singleton()->storage_buffer_create(p_octree_cells.size(), p_octree_cells);
-		voxel_gi->octree_buffer_size = p_octree_cells.size();
-		voxel_gi->data_buffer = RD::get_singleton()->storage_buffer_create(p_data_cells.size(), p_data_cells);
-		voxel_gi->data_buffer_size = p_data_cells.size();
+		voxel_gi->octree_buffer = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(p_octree_cells.size()), p_octree_cells);
+		voxel_gi->octree_buffer_size = static_cast<uint32_t>(p_octree_cells.size());
+		voxel_gi->data_buffer = RD::get_singleton()->storage_buffer_create(static_cast<uint32_t>(p_data_cells.size()), p_data_cells);
+		voxel_gi->data_buffer_size = static_cast<uint32_t>(p_data_cells.size());
 
 		if (p_distance_field.size()) {
 			RD::TextureFormat tf;
@@ -566,7 +567,7 @@ void GI::SDFGI::create(RID p_env, const Vector3 &p_world_position, uint32_t p_re
 		Vector3 world_position = p_world_position;
 		world_position.y *= y_mult;
 		int32_t probe_cells = cascade_size / SDFGI::PROBE_DIVISOR;
-		Vector3 probe_size = Vector3(1, 1, 1) * cascade.cell_size * probe_cells;
+		Vector3 probe_size = Vector3(1, 1, 1) * cascade.cell_size * static_cast<real_t>(probe_cells);
 		Vector3i probe_pos = Vector3i((world_position / probe_size + Vector3(0.5, 0.5, 0.5)).floor());
 		cascade.position = probe_pos * probe_cells;
 
@@ -1262,9 +1263,9 @@ void GI::SDFGI::update_light() {
 
 	SDFGIShader::DirectLightPushConstant push_constant;
 
-	push_constant.grid_size[0] = cascade_size;
-	push_constant.grid_size[1] = cascade_size;
-	push_constant.grid_size[2] = cascade_size;
+	push_constant.grid_size[0] = static_cast<float>(cascade_size);
+	push_constant.grid_size[1] = static_cast<float>(cascade_size);
+	push_constant.grid_size[2] = static_cast<float>(cascade_size);
 	push_constant.max_cascades = cascades.size();
 	push_constant.probe_axis_size = probe_axis_count;
 	push_constant.bounce_feedback = bounce_feedback;
@@ -1314,9 +1315,9 @@ void GI::SDFGI::update_probes(RID p_env, SkyRD::Sky *p_sky) {
 	RD::get_singleton()->draw_command_begin_label("SDFGI Update Probes");
 
 	SDFGIShader::IntegratePushConstant push_constant;
-	push_constant.grid_size[1] = cascade_size;
-	push_constant.grid_size[2] = cascade_size;
-	push_constant.grid_size[0] = cascade_size;
+	push_constant.grid_size[1] = static_cast<float>(cascade_size);
+	push_constant.grid_size[2] = static_cast<float>(cascade_size);
+	push_constant.grid_size[0] = static_cast<float>(cascade_size);
 	push_constant.max_cascades = cascades.size();
 	push_constant.probe_axis_size = probe_axis_count;
 	push_constant.history_index = render_pass % history_size;
@@ -1330,7 +1331,7 @@ void GI::SDFGI::update_probes(RID p_env, SkyRD::Sky *p_sky) {
 
 	const float sky_irradiance_border_size = p_sky != nullptr ? p_sky->uv_border_size : 0.0f;
 	push_constant.sky_irradiance_border_size[0] = sky_irradiance_border_size;
-	push_constant.sky_irradiance_border_size[1] = 1.0 - sky_irradiance_border_size * 2.0f;
+	push_constant.sky_irradiance_border_size[1] = 1.0f - sky_irradiance_border_size * 2.0f;
 
 	RID sky_uniform_set = gi->sdfgi_shader.integrate_default_sky_uniform_set;
 	push_constant.sky_flags = 0;
@@ -1417,9 +1418,9 @@ void GI::SDFGI::store_probes() {
 	RD::get_singleton()->draw_command_begin_label("SDFGI Store Probes");
 
 	SDFGIShader::IntegratePushConstant push_constant;
-	push_constant.grid_size[1] = cascade_size;
-	push_constant.grid_size[2] = cascade_size;
-	push_constant.grid_size[0] = cascade_size;
+	push_constant.grid_size[1] = static_cast<float>(cascade_size);
+	push_constant.grid_size[2] = static_cast<float>(cascade_size);
+	push_constant.grid_size[0] = static_cast<float>(cascade_size);
 	push_constant.max_cascades = cascades.size();
 	push_constant.probe_axis_size = probe_axis_count;
 	push_constant.history_index = render_pass % history_size;
@@ -1467,8 +1468,8 @@ int GI::SDFGI::get_pending_region_data(int p_region, Vector3i &r_local_offset, V
 				r_local_offset = Vector3i();
 				r_local_size = Vector3i(1, 1, 1) * cascade_size;
 
-				r_bounds.position = Vector3((Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + c.position)) * c.cell_size * Vector3(1, 1.0 / y_mult, 1);
-				r_bounds.size = Vector3(r_local_size) * c.cell_size * Vector3(1, 1.0 / y_mult, 1);
+				r_bounds.position = Vector3((Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + c.position)) * c.cell_size * Vector3(1, real_t(1.0) / y_mult, 1);
+				r_bounds.size = Vector3(r_local_size) * c.cell_size * Vector3(1, real_t(1.0) / y_mult, 1);
 				return i;
 			}
 			dirty_count++;
@@ -1499,8 +1500,8 @@ int GI::SDFGI::get_pending_region_data(int p_region, Vector3i &r_local_offset, V
 						r_local_offset = from;
 						r_local_size = to - from;
 
-						r_bounds.position = Vector3(from + Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + c.position) * c.cell_size * Vector3(1, 1.0 / y_mult, 1);
-						r_bounds.size = Vector3(r_local_size) * c.cell_size * Vector3(1, 1.0 / y_mult, 1);
+						r_bounds.position = Vector3(from + Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + c.position) * c.cell_size * Vector3(1, real_t(1.0) / y_mult, 1);
+						r_bounds.size = Vector3(r_local_size) * c.cell_size * Vector3(1, real_t(1.0) / y_mult, 1);
 
 						return i;
 					}
@@ -1524,7 +1525,7 @@ void GI::SDFGI::update_cascades() {
 		cascade_data[i].offset[0] = pos.x;
 		cascade_data[i].offset[1] = pos.y;
 		cascade_data[i].offset[2] = pos.z;
-		cascade_data[i].to_cell = 1.0 / cascades[i].cell_size;
+		cascade_data[i].to_cell = 1.0f / cascades[i].cell_size;
 		cascade_data[i].probe_offset[0] = cascades[i].position.x / probe_divisor;
 		cascade_data[i].probe_offset[1] = cascades[i].position.y / probe_divisor;
 		cascade_data[i].probe_offset[2] = cascades[i].position.z / probe_divisor;
@@ -1637,9 +1638,9 @@ void GI::SDFGI::debug_draw(uint32_t p_view_count, const Projection *p_projection
 		RD::get_singleton()->compute_list_bind_uniform_set(compute_list, debug_uniform_set[v], 0);
 
 		SDFGIShader::DebugPushConstant push_constant;
-		push_constant.grid_size[0] = cascade_size;
-		push_constant.grid_size[1] = cascade_size;
-		push_constant.grid_size[2] = cascade_size;
+		push_constant.grid_size[0] = static_cast<float>(cascade_size);
+		push_constant.grid_size[1] = static_cast<float>(cascade_size);
+		push_constant.grid_size[2] = static_cast<float>(cascade_size);
 		push_constant.max_cascades = cascades.size();
 		push_constant.screen_size[0] = p_width;
 		push_constant.screen_size[1] = p_height;
@@ -1700,15 +1701,15 @@ void GI::SDFGI::debug_probes(RID p_framebuffer, const uint32_t p_view_count, con
 	push_constant.band_power = 4;
 	push_constant.sections_in_band = ((band_points / 2) - 1);
 	push_constant.band_mask = band_points - 2;
-	push_constant.section_arc = Math::TAU / float(push_constant.sections_in_band);
+	push_constant.section_arc = static_cast<float>(Math::TAU / static_cast<float>(push_constant.sections_in_band));
 	push_constant.y_mult = y_mult;
 
 	uint32_t total_points = push_constant.sections_in_band * band_points;
 	uint32_t total_probes = probe_axis_count * probe_axis_count * probe_axis_count;
 
-	push_constant.grid_size[0] = cascade_size;
-	push_constant.grid_size[1] = cascade_size;
-	push_constant.grid_size[2] = cascade_size;
+	push_constant.grid_size[0] = static_cast<float>(cascade_size);
+	push_constant.grid_size[1] = static_cast<float>(cascade_size);
+	push_constant.grid_size[2] = static_cast<float>(cascade_size);
 	push_constant.cascade = 0;
 
 	push_constant.probe_axis_size = probe_axis_count;
@@ -1766,19 +1767,19 @@ void GI::SDFGI::debug_probes(RID p_framebuffer, const uint32_t p_view_count, con
 
 	if (gi->sdfgi_debug_probe_dir != Vector3()) {
 		uint32_t cascade = 0;
-		Vector3 offset = Vector3((Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + cascades[cascade].position)) * cascades[cascade].cell_size * Vector3(1.0, 1.0 / y_mult, 1.0);
-		Vector3 probe_size = cascades[cascade].cell_size * (cascade_size / SDFGI::PROBE_DIVISOR) * Vector3(1.0, 1.0 / y_mult, 1.0);
+		Vector3 offset = Vector3((Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + cascades[cascade].position)) * cascades[cascade].cell_size * Vector3(1.0, real_t(1.0) / y_mult, 1.0);
+		Vector3 probe_size = cascades[cascade].cell_size * (cascade_size / SDFGI::PROBE_DIVISOR) * Vector3(1.0, real_t(1.0) / y_mult, 1.0);
 		Vector3 ray_from = gi->sdfgi_debug_probe_pos;
-		Vector3 ray_to = gi->sdfgi_debug_probe_pos + gi->sdfgi_debug_probe_dir * cascades[cascade].cell_size * Math::sqrt(3.0) * cascade_size;
-		float sphere_radius = 0.2;
-		float closest_dist = 1e20;
+		Vector3 ray_to = gi->sdfgi_debug_probe_pos + gi->sdfgi_debug_probe_dir * cascades[cascade].cell_size * Math::sqrt(real_t(3.0)) * static_cast<real_t>(cascade_size);
+		float sphere_radius = 0.2f;
+		float closest_dist = 1e20f;
 		gi->sdfgi_debug_probe_enabled = false;
 
 		Vector3i probe_from = cascades[cascade].position / (cascade_size / SDFGI::PROBE_DIVISOR);
 		for (int i = 0; i < (SDFGI::PROBE_DIVISOR + 1); i++) {
 			for (int j = 0; j < (SDFGI::PROBE_DIVISOR + 1); j++) {
 				for (int k = 0; k < (SDFGI::PROBE_DIVISOR + 1); k++) {
-					Vector3 pos = offset + probe_size * Vector3(i, j, k);
+					Vector3 pos = offset + probe_size * Vector3(static_cast<real_t>(i), static_cast<real_t>(j), static_cast<real_t>(k));
 					Vector3 res;
 					if (Geometry3D::segment_intersects_sphere(ray_from, ray_to, pos, sphere_radius, &res)) {
 						float d = ray_from.distance_to(res);
@@ -1835,25 +1836,25 @@ void GI::SDFGI::pre_process_gi(const Transform3D &p_transform, RenderDataRD *p_r
 
 	SDFGIData sdfgi_data;
 
-	sdfgi_data.grid_size[0] = cascade_size;
-	sdfgi_data.grid_size[1] = cascade_size;
-	sdfgi_data.grid_size[2] = cascade_size;
+	sdfgi_data.grid_size[0] = static_cast<float>(cascade_size);
+	sdfgi_data.grid_size[1] = static_cast<float>(cascade_size);
+	sdfgi_data.grid_size[2] = static_cast<float>(cascade_size);
 
 	sdfgi_data.max_cascades = cascades.size();
 	sdfgi_data.probe_axis_size = probe_axis_count;
-	sdfgi_data.cascade_probe_size[0] = sdfgi_data.probe_axis_size - 1; //float version for performance
-	sdfgi_data.cascade_probe_size[1] = sdfgi_data.probe_axis_size - 1;
-	sdfgi_data.cascade_probe_size[2] = sdfgi_data.probe_axis_size - 1;
+	sdfgi_data.cascade_probe_size[0] = static_cast<float>(sdfgi_data.probe_axis_size - 1); //float version for performance
+	sdfgi_data.cascade_probe_size[1] = static_cast<float>(sdfgi_data.probe_axis_size - 1);
+	sdfgi_data.cascade_probe_size[2] = static_cast<float>(sdfgi_data.probe_axis_size - 1);
 
-	float csize = cascade_size;
-	sdfgi_data.probe_to_uvw = 1.0 / float(sdfgi_data.cascade_probe_size[0]);
+	float csize = static_cast<float>(cascade_size);
+	sdfgi_data.probe_to_uvw = 1.0f / sdfgi_data.cascade_probe_size[0];
 	sdfgi_data.use_occlusion = uses_occlusion;
 	//sdfgi_data.energy = energy;
 
 	sdfgi_data.y_mult = y_mult;
 
 	float cascade_voxel_size = (csize / sdfgi_data.cascade_probe_size[0]);
-	float occlusion_clamp = (cascade_voxel_size - 0.5) / cascade_voxel_size;
+	float occlusion_clamp = static_cast<float>((cascade_voxel_size - 0.5) / cascade_voxel_size);
 	sdfgi_data.occlusion_clamp[0] = occlusion_clamp;
 	sdfgi_data.occlusion_clamp[1] = occlusion_clamp;
 	sdfgi_data.occlusion_clamp[2] = occlusion_clamp;
@@ -1864,8 +1865,8 @@ void GI::SDFGI::pre_process_gi(const Transform3D &p_transform, RenderDataRD *p_r
 
 	uint32_t oct_size = SDFGI::LIGHTPROBE_OCT_SIZE;
 
-	sdfgi_data.lightprobe_tex_pixel_size[0] = 1.0 / ((oct_size + 2) * sdfgi_data.probe_axis_size * sdfgi_data.probe_axis_size);
-	sdfgi_data.lightprobe_tex_pixel_size[1] = 1.0 / ((oct_size + 2) * sdfgi_data.probe_axis_size);
+	sdfgi_data.lightprobe_tex_pixel_size[0] = static_cast<float>(1.0 / ((oct_size + 2) * sdfgi_data.probe_axis_size * sdfgi_data.probe_axis_size));
+	sdfgi_data.lightprobe_tex_pixel_size[1] = static_cast<float>(1.0 / ((oct_size + 2) * sdfgi_data.probe_axis_size));
 	sdfgi_data.lightprobe_tex_pixel_size[2] = 1.0;
 
 	sdfgi_data.energy = energy;
@@ -1876,7 +1877,7 @@ void GI::SDFGI::pre_process_gi(const Transform3D &p_transform, RenderDataRD *p_r
 
 	sdfgi_data.occlusion_renormalize[0] = 0.5;
 	sdfgi_data.occlusion_renormalize[1] = 1.0;
-	sdfgi_data.occlusion_renormalize[2] = 1.0 / float(sdfgi_data.max_cascades);
+	sdfgi_data.occlusion_renormalize[2] = 1.0f / static_cast<float>(sdfgi_data.max_cascades);
 
 	int32_t probe_divisor = cascade_size / SDFGI::PROBE_DIVISOR;
 
@@ -1889,14 +1890,14 @@ void GI::SDFGI::pre_process_gi(const Transform3D &p_transform, RenderDataRD *p_r
 		c.position[0] = pos.x;
 		c.position[1] = pos.y;
 		c.position[2] = pos.z;
-		c.to_probe = 1.0 / (float(cascade_size) * cascades[i].cell_size / float(probe_axis_count - 1));
+		c.to_probe = 1.0f / (static_cast<float>(cascade_size) * cascades[i].cell_size / static_cast<float>(probe_axis_count - 1));
 
 		Vector3i probe_ofs = cascades[i].position / probe_divisor;
 		c.probe_world_offset[0] = probe_ofs.x;
 		c.probe_world_offset[1] = probe_ofs.y;
 		c.probe_world_offset[2] = probe_ofs.z;
 
-		c.to_cell = 1.0 / cascades[i].cell_size;
+		c.to_cell = 1.0f / cascades[i].cell_size;
 		c.exposure_normalization = 1.0;
 		if (p_render_data->camera_attributes.is_valid()) {
 			float exposure_normalization = RSG::camera_attributes->camera_attributes_get_exposure_normalization_factor(p_render_data->camera_attributes);
@@ -1956,7 +1957,7 @@ void GI::SDFGI::pre_process_gi(const Transform3D &p_transform, RenderDataRD *p_r
 
 		AABB cascade_aabb;
 		cascade_aabb.position = Vector3((Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + cascade.position)) * cascade.cell_size;
-		cascade_aabb.size = Vector3(1, 1, 1) * cascade_size * cascade.cell_size;
+		cascade_aabb.size = Vector3(1, 1, 1) * static_cast<real_t>(cascade_size) * cascade.cell_size;
 
 		for (uint32_t j = 0; j < p_render_data->sdfgi_update_data->positional_light_count; j++) {
 			if (idx == SDFGI::MAX_DYNAMIC_LIGHTS) {
@@ -2005,11 +2006,11 @@ void GI::SDFGI::pre_process_gi(const Transform3D &p_transform, RenderDataRD *p_r
 
 				// Convert from Luminous Power to Luminous Intensity
 				if (lights[idx].type == RSE::LIGHT_OMNI) {
-					lights[idx].energy *= 1.0 / (Math::PI * 4.0);
+					lights[idx].energy = static_cast<float>(lights[idx].energy * (1.0 / (Math::PI * 4.0)));
 				} else if (lights[idx].type == RSE::LIGHT_SPOT) {
 					// Spot Lights are not physically accurate, Luminous Intensity should change in relation to the cone angle.
 					// We make this assumption to keep them easy to control.
-					lights[idx].energy *= 1.0 / Math::PI;
+					lights[idx].energy = static_cast<float>(lights[idx].energy * (1.0 / Math::PI));
 				}
 			}
 
@@ -2146,9 +2147,9 @@ void GI::SDFGI::render_region(Ref<RenderSceneBuffersRD> p_render_buffers, int p_
 				//scroll probes and their history also
 
 				SDFGIShader::IntegratePushConstant ipush_constant;
-				ipush_constant.grid_size[1] = cascade_size;
-				ipush_constant.grid_size[2] = cascade_size;
-				ipush_constant.grid_size[0] = cascade_size;
+				ipush_constant.grid_size[1] = static_cast<float>(cascade_size);
+				ipush_constant.grid_size[2] = static_cast<float>(cascade_size);
+				ipush_constant.grid_size[0] = static_cast<float>(cascade_size);
 				ipush_constant.max_cascades = cascades.size();
 				ipush_constant.probe_axis_size = probe_axis_count;
 				ipush_constant.history_index = 0;
@@ -2447,7 +2448,7 @@ void GI::SDFGI::render_static_lights(RenderDataRD *p_render_data, Ref<RenderScen
 
 			AABB cascade_aabb;
 			cascade_aabb.position = Vector3((Vector3i(1, 1, 1) * -int32_t(cascade_size >> 1) + cc.position)) * cc.cell_size;
-			cascade_aabb.size = Vector3(1, 1, 1) * cascade_size * cc.cell_size;
+			cascade_aabb.size = Vector3(1, 1, 1) * static_cast<real_t>(cascade_size) * cc.cell_size;
 
 			int idx = 0;
 
@@ -2500,11 +2501,11 @@ void GI::SDFGI::render_static_lights(RenderDataRD *p_render_data, Ref<RenderScen
 
 					// Convert from Luminous Power to Luminous Intensity
 					if (lights[idx].type == RSE::LIGHT_OMNI) {
-						lights[idx].energy *= 1.0 / (Math::PI * 4.0);
+						lights[idx].energy = static_cast<float>(lights[idx].energy * (1.0 / (Math::PI * 4.0)));
 					} else if (lights[idx].type == RSE::LIGHT_SPOT) {
 						// Spot Lights are not physically accurate, Luminous Intensity should change in relation to the cone angle.
 						// We make this assumption to keep them easy to control.
-						lights[idx].energy *= 1.0 / Math::PI;
+						lights[idx].energy = static_cast<float>(lights[idx].energy * (1.0 / Math::PI));
 					}
 				}
 
@@ -2571,9 +2572,9 @@ void GI::SDFGI::render_static_lights(RenderDataRD *p_render_data, Ref<RenderScen
 
 	SDFGIShader::DirectLightPushConstant dl_push_constant;
 
-	dl_push_constant.grid_size[0] = cascade_size;
-	dl_push_constant.grid_size[1] = cascade_size;
-	dl_push_constant.grid_size[2] = cascade_size;
+	dl_push_constant.grid_size[0] = static_cast<float>(cascade_size);
+	dl_push_constant.grid_size[1] = static_cast<float>(cascade_size);
+	dl_push_constant.grid_size[2] = static_cast<float>(cascade_size);
 	dl_push_constant.max_cascades = cascades.size();
 	dl_push_constant.probe_axis_size = probe_axis_count;
 	dl_push_constant.bounce_feedback = 0.0; // this is static light, do not multibounce yet
@@ -2642,14 +2643,14 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 			tf.height = octree_size.y;
 			tf.depth = octree_size.z;
 			tf.texture_type = RD::TEXTURE_TYPE_3D;
-			tf.mipmaps = levels.size();
+			tf.mipmaps = static_cast<uint32_t>(levels.size());
 
 			tf.usage_bits = RD::TEXTURE_USAGE_SAMPLING_BIT | RD::TEXTURE_USAGE_STORAGE_BIT | RD::TEXTURE_USAGE_CAN_COPY_TO_BIT;
 
 			texture = RD::get_singleton()->texture_create(tf, RD::TextureView());
 			RD::get_singleton()->set_resource_name(texture, "VoxelGI Instance Texture");
 
-			RD::get_singleton()->texture_clear(texture, Color(0, 0, 0, 0), 0, levels.size(), 0, 1);
+			RD::get_singleton()->texture_clear(texture, Color(0, 0, 0, 0), 0, static_cast<uint32_t>(levels.size()), 0, 1);
 
 			{
 				int total_elements = 0;
@@ -2663,7 +2664,7 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 			for (int i = 0; i < levels.size(); i++) {
 				VoxelGIInstance::Mipmap mipmap;
 				mipmap.texture = RD::get_singleton()->texture_create_shared_from_slice(RD::TextureView(), texture, 0, i, 1, RD::TEXTURE_SLICE_3D);
-				mipmap.level = levels.size() - i - 1;
+				mipmap.level = static_cast<uint32_t>(levels.size() - i - 1);
 				mipmap.cell_offset = 0;
 				for (uint32_t j = 0; j < mipmap.level; j++) {
 					mipmap.cell_offset += levels[j];
@@ -2968,7 +2969,7 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 
 	if (has_dynamic_object_data) {
 		//if it has dynamic object data, it needs to be cleared
-		RD::get_singleton()->texture_clear(texture, Color(0, 0, 0, 0), 0, mipmaps.size(), 0, 1);
+		RD::get_singleton()->texture_clear(texture, Color(0, 0, 0, 0), 0, static_cast<uint32_t>(mipmaps.size()), 0, 1);
 	}
 
 	uint32_t light_count = 0;
@@ -3003,13 +3004,13 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 
 					// Convert from Luminous Power to Luminous Intensity
 					if (l.type == RSE::LIGHT_OMNI) {
-						l.energy *= 1.0 / (Math::PI * 4.0);
+						l.energy = static_cast<float>(l.energy * (1.0 / (Math::PI * 4.0)));
 					} else if (l.type == RSE::LIGHT_AREA) {
-						l.energy *= 1.0 / (Math::PI * 2.0);
+						l.energy = static_cast<float>(l.energy * (1.0 / (Math::PI * 2.0)));
 					} else if (l.type == RSE::LIGHT_SPOT) {
 						// Spot Lights are not physically accurate, Luminous Intensity should change in relation to the cone angle.
 						// We make this assumption to keep them easy to control.
-						l.energy *= 1.0 / Math::PI;
+						l.energy = static_cast<float>(l.energy * (1.0 / Math::PI));
 					}
 				}
 
@@ -3078,14 +3079,14 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 			Vector3i probe_size = gi->voxel_gi_get_octree_size(probe);
 
 			Vector3 ps = probe_size / gi->voxel_gi_get_bounds(probe).size;
-			float cell_size = (1.0 / MAX(MAX(ps.x, ps.y), ps.z)); // probe size relative to 1 unit in world space
+			float cell_size = static_cast<float>(real_t(1.0) / MAX(MAX(ps.x, ps.y), ps.z)); // probe size relative to 1 unit in world space
 
 			VoxelGIPushConstant push_constant;
 
 			push_constant.limits[0] = probe_size.x;
 			push_constant.limits[1] = probe_size.y;
 			push_constant.limits[2] = probe_size.z;
-			push_constant.stack_size = mipmaps.size();
+			push_constant.stack_size = static_cast<uint32_t>(mipmaps.size());
 			push_constant.emission_scale = 1.0;
 			push_constant.propagation = gi->voxel_gi_get_propagation(probe);
 			push_constant.dynamic_range = gi->voxel_gi_get_dynamic_range(probe);
@@ -3146,9 +3147,9 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 						while (wg_todo) {
 							int64_t wg_count = MIN(wg_todo, wg_limit_x);
 							RD::get_singleton()->compute_list_set_push_constant(compute_list, &push_constant, sizeof(VoxelGIPushConstant));
-							RD::get_singleton()->compute_list_dispatch(compute_list, wg_count, 1, 1);
+							RD::get_singleton()->compute_list_dispatch(compute_list, static_cast<uint32_t>(wg_count), 1, 1);
 							wg_todo -= wg_count;
-							push_constant.cell_offset += wg_count * wg_size;
+							push_constant.cell_offset += static_cast<uint32_t>(wg_count * wg_size);
 						}
 					}
 
@@ -3167,9 +3168,9 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 					while (wg_todo) {
 						int64_t wg_count = MIN(wg_todo, wg_limit_x);
 						RD::get_singleton()->compute_list_set_push_constant(compute_list, &push_constant, sizeof(VoxelGIPushConstant));
-						RD::get_singleton()->compute_list_dispatch(compute_list, wg_count, 1, 1);
+						RD::get_singleton()->compute_list_dispatch(compute_list, static_cast<uint32_t>(wg_count), 1, 1);
 						wg_todo -= wg_count;
-						push_constant.cell_offset += wg_count * wg_size;
+						push_constant.cell_offset += static_cast<uint32_t>(wg_count * wg_size);
 					}
 				}
 			}
@@ -3185,7 +3186,7 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 		int multiplier = dynamic_maps[0].size / MAX(MAX(octree_size.x, octree_size.y), octree_size.z);
 
 		Transform3D oversample_scale;
-		oversample_scale.basis.scale(Vector3(multiplier, multiplier, multiplier));
+		oversample_scale.basis.scale(Vector3(static_cast<real_t>(multiplier), static_cast<real_t>(multiplier), static_cast<real_t>(multiplier)));
 
 		Transform3D to_cell = oversample_scale * gi->voxel_gi_get_to_cell_xform(probe);
 		Transform3D to_world_xform = transform * to_cell.affine_inverse();
@@ -3264,13 +3265,13 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 				Vector3 z_dir = -xform.basis.get_column(2);
 				int z_axis = int(Vector3(0, 1, 2).dot(z_dir.abs()));
 
-				Rect2i rect(aabb.position[x_axis], aabb.position[y_axis], aabb.size[x_axis], aabb.size[y_axis]);
+				Rect2i rect(static_cast<int>(aabb.position[x_axis]), static_cast<int>(aabb.position[y_axis]), static_cast<int>(aabb.size[x_axis]), static_cast<int>(aabb.size[y_axis]));
 				bool x_flip = bool(Vector3(1, 1, 1).dot(xform.basis.get_column(0)) < 0);
 				bool y_flip = bool(Vector3(1, 1, 1).dot(xform.basis.get_column(1)) < 0);
 				bool z_flip = bool(Vector3(1, 1, 1).dot(xform.basis.get_column(2)) > 0);
 
 				Projection cm;
-				cm.set_orthogonal(-rect.size.width / 2, rect.size.width / 2, -rect.size.height / 2, rect.size.height / 2, 0.0001, aabb.size[z_axis]);
+				cm.set_orthogonal(static_cast<real_t>(-rect.size.width / 2), static_cast<real_t>(rect.size.width / 2), static_cast<real_t>(-rect.size.height / 2), static_cast<real_t>(rect.size.height / 2), real_t(0.0001), aabb.size[z_axis]);
 
 				if (RendererSceneRenderRD::get_singleton()->cull_argument.size() == 0) {
 					RendererSceneRenderRD::get_singleton()->cull_argument.push_back(nullptr);
@@ -3285,25 +3286,25 @@ void GI::VoxelGIInstance::update(bool p_update_light_instances, const Vector<RID
 				RendererSceneRenderRD::get_singleton()->_render_material(to_world_xform * xform, cm, true, RendererSceneRenderRD::get_singleton()->cull_argument, dynamic_maps[0].fb, Rect2i(Vector2i(), rect.size), exposure_normalization);
 
 				Vector3 ps = octree_size / gi->voxel_gi_get_bounds(probe).size;
-				float cell_size = (1.0 / MAX(MAX(ps.x, ps.y), ps.z)); // probe size relative to 1 unit in world space
+				float cell_size = static_cast<float>(real_t(1.0) / MAX(MAX(ps.x, ps.y), ps.z)); // probe size relative to 1 unit in world space
 
 				VoxelGIDynamicPushConstant push_constant;
 				memset(&push_constant, 0, sizeof(VoxelGIDynamicPushConstant));
 				push_constant.limits[0] = octree_size.x;
 				push_constant.limits[1] = octree_size.y;
 				push_constant.limits[2] = octree_size.z;
-				push_constant.light_count = p_light_instances.size();
-				push_constant.x_dir[0] = x_dir[0];
-				push_constant.x_dir[1] = x_dir[1];
-				push_constant.x_dir[2] = x_dir[2];
-				push_constant.y_dir[0] = y_dir[0];
-				push_constant.y_dir[1] = y_dir[1];
-				push_constant.y_dir[2] = y_dir[2];
-				push_constant.z_dir[0] = z_dir[0];
-				push_constant.z_dir[1] = z_dir[1];
-				push_constant.z_dir[2] = z_dir[2];
+				push_constant.light_count = static_cast<uint32_t>(p_light_instances.size());
+				push_constant.x_dir[0] = static_cast<int32_t>(x_dir[0]);
+				push_constant.x_dir[1] = static_cast<int32_t>(x_dir[1]);
+				push_constant.x_dir[2] = static_cast<int32_t>(x_dir[2]);
+				push_constant.y_dir[0] = static_cast<int32_t>(y_dir[0]);
+				push_constant.y_dir[1] = static_cast<int32_t>(y_dir[1]);
+				push_constant.y_dir[2] = static_cast<int32_t>(y_dir[2]);
+				push_constant.z_dir[0] = static_cast<int32_t>(z_dir[0]);
+				push_constant.z_dir[1] = static_cast<int32_t>(z_dir[1]);
+				push_constant.z_dir[2] = static_cast<int32_t>(z_dir[2]);
 				push_constant.z_base = xform.origin[z_axis];
-				push_constant.z_sign = (z_flip ? -1.0 : 1.0);
+				push_constant.z_sign = (z_flip ? -1.0f : 1.0f);
 				push_constant.pos_multiplier = float(1.0) / multiplier;
 				push_constant.dynamic_range = gi->voxel_gi_get_dynamic_range(probe);
 				push_constant.flip_x = x_flip;
@@ -3924,7 +3925,7 @@ void GI::setup_voxel_gi_instances(RenderDataRD *p_render_data, Ref<RenderSceneBu
 				gipd.bias = voxel_gi_get_bias(base_probe);
 				gipd.normal_bias = voxel_gi_get_normal_bias(base_probe);
 				gipd.blend_ambient = !voxel_gi_is_interior(base_probe);
-				gipd.mipmaps = gipi->mipmaps.size();
+				gipd.mipmaps = static_cast<uint32_t>(gipi->mipmaps.size());
 				gipd.exposure_normalization = 1.0;
 				if (p_render_data->camera_attributes.is_valid()) {
 					float exposure_normalization = RSG::camera_attributes->camera_attributes_get_exposure_normalization_factor(p_render_data->camera_attributes);
@@ -3963,7 +3964,7 @@ void GI::setup_voxel_gi_instances(RenderDataRD *p_render_data, Ref<RenderSceneBu
 	if (p_voxel_gi_instances.size() > 0) {
 		RD::get_singleton()->draw_command_begin_label("VoxelGIs Setup");
 
-		RD::get_singleton()->buffer_update(voxel_gi_buffer, 0, sizeof(VoxelGIData) * MIN((uint64_t)MAX_VOXEL_GI_INSTANCES, p_voxel_gi_instances.size()), voxel_gi_data);
+		RD::get_singleton()->buffer_update(voxel_gi_buffer, 0, static_cast<uint32_t>(sizeof(VoxelGIData) * MIN(static_cast<uint64_t>(MAX_VOXEL_GI_INSTANCES), p_voxel_gi_instances.size())), voxel_gi_data);
 
 		RD::get_singleton()->draw_command_end_label();
 	}
@@ -4069,7 +4070,7 @@ void GI::process_gi(Ref<RenderSceneBuffersRD> p_render_buffers, const RID *p_nor
 
 	PushConstant push_constant;
 
-	push_constant.max_voxel_gi_instances = MIN((uint64_t)MAX_VOXEL_GI_INSTANCES, p_voxel_gi_instances.size());
+	push_constant.max_voxel_gi_instances = static_cast<uint32_t>(MIN(static_cast<uint64_t>(MAX_VOXEL_GI_INSTANCES), p_voxel_gi_instances.size()));
 	push_constant.high_quality_vct = voxel_gi_quality == RSE::VOXEL_GI_QUALITY_HIGH;
 
 	// these should be the same for all views

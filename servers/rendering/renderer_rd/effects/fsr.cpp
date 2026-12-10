@@ -87,10 +87,10 @@ void FSR::process(Ref<RenderSceneBuffersRD> p_render_buffers, RID p_source_rd_te
 	RD::ComputeListID compute_list = RD::get_singleton()->compute_list_begin();
 	RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, pipeline.get_rid());
 
-	push_constant.resolution_width = internal_size.width;
-	push_constant.resolution_height = internal_size.height;
-	push_constant.upscaled_width = target_size.width;
-	push_constant.upscaled_height = target_size.height;
+	push_constant.resolution_width = static_cast<float>(internal_size.width);
+	push_constant.resolution_height = static_cast<float>(internal_size.height);
+	push_constant.upscaled_width = static_cast<float>(target_size.width);
+	push_constant.upscaled_height = static_cast<float>(target_size.height);
 	push_constant.sharpness = fsr_upscale_sharpness;
 
 	const FSRShaderVariant variant = RD::get_singleton()->has_feature(RD::SUPPORTS_HALF_FLOAT) ? FSR_SHADER_VARIANT_NORMAL : FSR_SHADER_VARIANT_FALLBACK;

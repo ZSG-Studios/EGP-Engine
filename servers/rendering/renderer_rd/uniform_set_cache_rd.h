@@ -123,7 +123,7 @@ class UniformSetCacheRD : public Object {
 		c->set = p_set;
 		c->shader = p_shader;
 		c->cache = rid;
-		c->uniforms.resize(p_uniforms.size());
+		c->uniforms.resize(static_cast<uint32_t>(p_uniforms.size()));
 		for (uint32_t i = 0; i < c->uniforms.size(); i++) {
 			c->uniforms[i] = p_uniforms[i];
 		}

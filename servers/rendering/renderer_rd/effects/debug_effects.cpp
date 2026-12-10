@@ -220,7 +220,7 @@ void DebugEffects::draw_shadow_frustum(RID p_light, const Projection &p_cam_proj
 	}
 
 	// Make sure we've not got bad info coming in.
-	max_distance = MAX(max_distance, min_distance + 0.001);
+	max_distance = static_cast<real_t>(MAX(max_distance, min_distance + 0.001));
 	min_distance = MIN(min_distance, max_distance);
 	real_t range = max_distance - min_distance;
 
@@ -232,10 +232,10 @@ void DebugEffects::draw_shadow_frustum(RID p_light, const Projection &p_cam_proj
 	distances[splits] = max_distance;
 
 	Color colors[4] = {
-		Color(1.0, 0.0, 0.0, 0.1),
-		Color(0.0, 1.0, 0.0, 0.1),
-		Color(0.0, 0.0, 1.0, 0.1),
-		Color(1.0, 1.0, 0.0, 0.1),
+		Color(1.0, 0.0, 0.0, 0.1f),
+		Color(0.0, 1.0, 0.0, 0.1f),
+		Color(0.0, 0.0, 1.0, 0.1f),
+		Color(1.0, 1.0, 0.0, 0.1f),
 	};
 
 	for (int split = 0; split < splits; split++) {
@@ -246,7 +246,7 @@ void DebugEffects::draw_shadow_frustum(RID p_light, const Projection &p_cam_proj
 		Projection projection;
 
 		if (is_orthogonal) {
-			projection.set_orthogonal(vp_he.y * 2.0, aspect, distances[(split == 0 || !overlap) ? split : split - 1], distances[split + 1], false);
+			projection.set_orthogonal(vp_he.y * real_t(2.0), aspect, distances[(split == 0 || !overlap) ? split : split - 1], distances[split + 1], false);
 		} else {
 			projection.set_perspective(fov, aspect, distances[(split == 0 || !overlap) ? split : split - 1], distances[split + 1], true);
 		}
@@ -360,8 +360,8 @@ void DebugEffects::draw_motion_vectors(RID p_velocity, RID p_depth, RID p_dest_f
 	Projection reprojection = (correction * p_previous_projection) * p_previous_transform.affine_inverse() * p_current_transform * (correction * p_current_projection).inverse();
 	RendererRD::MaterialStorage::store_camera(reprojection, motion_vectors.push_constant.reprojection_matrix);
 
-	motion_vectors.push_constant.resolution[0] = p_resolution.width;
-	motion_vectors.push_constant.resolution[1] = p_resolution.height;
+	motion_vectors.push_constant.resolution[0] = static_cast<float>(p_resolution.width);
+	motion_vectors.push_constant.resolution[1] = static_cast<float>(p_resolution.height);
 	motion_vectors.push_constant.force_derive_from_depth = false;
 
 	RID shader = motion_vectors.shader.version_get_shader(motion_vectors.shader_version, 0);

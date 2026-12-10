@@ -82,7 +82,7 @@ SSEffects::SSEffects() {
 				int b = spmap[subPass];
 
 				float ca, sa;
-				float angle0 = (float(a) + float(b) / float(sub_pass_count)) * Math::PI * 0.5f;
+				float angle0 = static_cast<float>((float(a) + float(b) / float(sub_pass_count)) * Math::PI * 0.5f);
 
 				ca = Math::cos(angle0);
 				sa = Math::sin(angle0);
@@ -625,8 +625,8 @@ void SSEffects::downsample_depth(Ref<RenderSceneBuffersRD> p_render_buffers, uin
 		ss_effects.downsample_push_constant.z_near = p_projection.get_z_near();
 		ss_effects.downsample_push_constant.z_far = p_projection.get_z_far();
 	}
-	ss_effects.downsample_push_constant.pixel_size[0] = 1.0 / full_screen_size.x;
-	ss_effects.downsample_push_constant.pixel_size[1] = 1.0 / full_screen_size.y;
+	ss_effects.downsample_push_constant.pixel_size[0] = static_cast<float>(1.0 / full_screen_size.x);
+	ss_effects.downsample_push_constant.pixel_size[1] = static_cast<float>(1.0 / full_screen_size.y);
 	ss_effects.downsample_push_constant.radius_sq = 1.0;
 
 	RID default_sampler = material_storage->sampler_rd_get_default(RSE::CANVAS_ITEM_TEXTURE_FILTER_LINEAR, RSE::CANVAS_ITEM_TEXTURE_REPEAT_DISABLED);
@@ -691,8 +691,8 @@ void SSEffects::gather_ssil(RD::ComputeListID p_compute_list, const RID *p_ssil_
 
 		ssil.gather_push_constant.pass_coord_offset[0] = i % 2;
 		ssil.gather_push_constant.pass_coord_offset[1] = i / 2;
-		ssil.gather_push_constant.pass_uv_offset[0] = ((i % 2) - 0.0) / p_settings.full_screen_size.x;
-		ssil.gather_push_constant.pass_uv_offset[1] = ((i / 2) - 0.0) / p_settings.full_screen_size.y;
+		ssil.gather_push_constant.pass_uv_offset[0] = static_cast<float>(((i % 2) - 0.0) / p_settings.full_screen_size.x);
+		ssil.gather_push_constant.pass_uv_offset[1] = static_cast<float>(((i / 2) - 0.0) / p_settings.full_screen_size.y);
 		ssil.gather_push_constant.pass = i;
 		RD::get_singleton()->compute_list_bind_uniform_set(p_compute_list, uniform_set_cache->get_cache(shader, 2, u_ssil_slice, u_edges_slice), 2);
 		RD::get_singleton()->compute_list_set_push_constant(p_compute_list, &ssil.gather_push_constant, sizeof(SSILGatherPushConstant));
@@ -796,19 +796,19 @@ void SSEffects::screen_space_indirect_lighting(Ref<RenderSceneBuffersRD> p_rende
 		ssil.gather_push_constant.screen_size[0] = p_settings.full_screen_size.x;
 		ssil.gather_push_constant.screen_size[1] = p_settings.full_screen_size.y;
 
-		ssil.gather_push_constant.half_screen_pixel_size[0] = 2.0 / p_settings.full_screen_size.x;
-		ssil.gather_push_constant.half_screen_pixel_size[1] = 2.0 / p_settings.full_screen_size.y;
+		ssil.gather_push_constant.half_screen_pixel_size[0] = static_cast<float>(2.0 / p_settings.full_screen_size.x);
+		ssil.gather_push_constant.half_screen_pixel_size[1] = static_cast<float>(2.0 / p_settings.full_screen_size.y);
 		if (ssil_half_size) {
 			ssil.gather_push_constant.half_screen_pixel_size[0] *= 2.0;
 			ssil.gather_push_constant.half_screen_pixel_size[1] *= 2.0;
 		}
-		ssil.gather_push_constant.half_screen_pixel_size_x025[0] = ssil.gather_push_constant.half_screen_pixel_size[0] * 0.75;
-		ssil.gather_push_constant.half_screen_pixel_size_x025[1] = ssil.gather_push_constant.half_screen_pixel_size[1] * 0.75;
-		float tan_half_fov_x = 1.0 / p_projection.columns[0][0];
-		float tan_half_fov_y = 1.0 / p_projection.columns[1][1];
-		ssil.gather_push_constant.NDC_to_view_mul[0] = tan_half_fov_x * 2.0;
-		ssil.gather_push_constant.NDC_to_view_mul[1] = tan_half_fov_y * -2.0;
-		ssil.gather_push_constant.NDC_to_view_add[0] = tan_half_fov_x * -1.0;
+		ssil.gather_push_constant.half_screen_pixel_size_x025[0] = ssil.gather_push_constant.half_screen_pixel_size[0] * 0.75f;
+		ssil.gather_push_constant.half_screen_pixel_size_x025[1] = ssil.gather_push_constant.half_screen_pixel_size[1] * 0.75f;
+		float tan_half_fov_x = static_cast<float>(1.0 / p_projection.columns[0][0]);
+		float tan_half_fov_y = static_cast<float>(1.0 / p_projection.columns[1][1]);
+		ssil.gather_push_constant.NDC_to_view_mul[0] = tan_half_fov_x * 2.0f;
+		ssil.gather_push_constant.NDC_to_view_mul[1] = tan_half_fov_y * -2.0f;
+		ssil.gather_push_constant.NDC_to_view_add[0] = tan_half_fov_x * -1.0f;
 		ssil.gather_push_constant.NDC_to_view_add[1] = tan_half_fov_y;
 		ssil.gather_push_constant.z_near = p_projection.get_z_near();
 		ssil.gather_push_constant.z_far = p_projection.get_z_far();
@@ -824,14 +824,14 @@ void SSEffects::screen_space_indirect_lighting(Ref<RenderSceneBuffersRD> p_rende
 			}
 		}
 		radius_near_limit /= tan_half_fov_y;
-		ssil.gather_push_constant.intensity = p_settings.intensity * Math::PI;
-		ssil.gather_push_constant.fade_out_mul = -1.0 / (ssil_fadeout_to - ssil_fadeout_from);
-		ssil.gather_push_constant.fade_out_add = ssil_fadeout_from / (ssil_fadeout_to - ssil_fadeout_from) + 1.0;
+		ssil.gather_push_constant.intensity = static_cast<float>(p_settings.intensity * Math::PI);
+		ssil.gather_push_constant.fade_out_mul = -1.0f / (ssil_fadeout_to - ssil_fadeout_from);
+		ssil.gather_push_constant.fade_out_add = static_cast<float>(ssil_fadeout_from / (ssil_fadeout_to - ssil_fadeout_from) + 1.0);
 		ssil.gather_push_constant.inv_radius_near_limit = 1.0f / radius_near_limit;
-		ssil.gather_push_constant.neg_inv_radius = -1.0 / ssil.gather_push_constant.radius;
+		ssil.gather_push_constant.neg_inv_radius = -1.0f / ssil.gather_push_constant.radius;
 		ssil.gather_push_constant.normal_rejection_amount = p_settings.normal_rejection;
 
-		ssil.gather_push_constant.load_counter_avg_div = 9.0 / float((p_ssil_buffers.half_buffer_width) * (p_ssil_buffers.half_buffer_height) * 255);
+		ssil.gather_push_constant.load_counter_avg_div = 9.0f / float((p_ssil_buffers.half_buffer_width) * (p_ssil_buffers.half_buffer_height) * 255);
 		ssil.gather_push_constant.adaptive_sample_limit = ssil_adaptive_target;
 
 		ssil.gather_push_constant.quality = MAX(0, ssil_quality - 1);
@@ -904,9 +904,9 @@ void SSEffects::screen_space_indirect_lighting(Ref<RenderSceneBuffersRD> p_rende
 
 		if (ssil_quality == RSE::ENV_SSIL_QUALITY_ULTRA) {
 			RD::get_singleton()->draw_command_begin_label("Generate Importance Map");
-			ssil.importance_map_push_constant.half_screen_pixel_size[0] = 1.0 / p_ssil_buffers.buffer_width;
-			ssil.importance_map_push_constant.half_screen_pixel_size[1] = 1.0 / p_ssil_buffers.buffer_height;
-			ssil.importance_map_push_constant.intensity = p_settings.intensity * Math::PI;
+			ssil.importance_map_push_constant.half_screen_pixel_size[0] = static_cast<float>(1.0 / p_ssil_buffers.buffer_width);
+			ssil.importance_map_push_constant.half_screen_pixel_size[1] = static_cast<float>(1.0 / p_ssil_buffers.buffer_height);
+			ssil.importance_map_push_constant.intensity = static_cast<float>(p_settings.intensity * Math::PI);
 
 			//base pass
 			RD::get_singleton()->compute_list_bind_compute_pipeline(compute_list, ssil.pipelines[SSIL_GATHER_BASE].get_rid());
@@ -961,9 +961,9 @@ void SSEffects::screen_space_indirect_lighting(Ref<RenderSceneBuffersRD> p_rende
 
 	{
 		RD::get_singleton()->draw_command_begin_label("Edge Aware Blur");
-		ssil.blur_push_constant.edge_sharpness = 1.0 - p_settings.sharpness;
-		ssil.blur_push_constant.half_screen_pixel_size[0] = 1.0 / p_ssil_buffers.buffer_width;
-		ssil.blur_push_constant.half_screen_pixel_size[1] = 1.0 / p_ssil_buffers.buffer_height;
+		ssil.blur_push_constant.edge_sharpness = 1.0f - p_settings.sharpness;
+		ssil.blur_push_constant.half_screen_pixel_size[0] = static_cast<float>(1.0 / p_ssil_buffers.buffer_width);
+		ssil.blur_push_constant.half_screen_pixel_size[1] = static_cast<float>(1.0 / p_ssil_buffers.buffer_height);
 
 		int blur_passes = ssil_quality > RSE::ENV_SSIL_QUALITY_VERY_LOW ? ssil_blur_passes : 1;
 
@@ -1030,9 +1030,9 @@ void SSEffects::screen_space_indirect_lighting(Ref<RenderSceneBuffersRD> p_rende
 
 	{
 		RD::get_singleton()->draw_command_begin_label("Interleave Buffers");
-		ssil.interleave_push_constant.inv_sharpness = 1.0 - p_settings.sharpness;
-		ssil.interleave_push_constant.pixel_size[0] = 1.0 / p_settings.full_screen_size.x;
-		ssil.interleave_push_constant.pixel_size[1] = 1.0 / p_settings.full_screen_size.y;
+		ssil.interleave_push_constant.inv_sharpness = 1.0f - p_settings.sharpness;
+		ssil.interleave_push_constant.pixel_size[0] = static_cast<float>(1.0 / p_settings.full_screen_size.x);
+		ssil.interleave_push_constant.pixel_size[1] = static_cast<float>(1.0 / p_settings.full_screen_size.y);
 		ssil.interleave_push_constant.size_modifier = uint32_t(ssil_half_size ? 4 : 2);
 
 		int interleave_pipeline = SSIL_INTERLEAVE_HALF;
@@ -1106,8 +1106,8 @@ void SSEffects::gather_ssao(RD::ComputeListID p_compute_list, const RID *p_ao_sl
 
 		ssao.gather_push_constant.pass_coord_offset[0] = i % 2;
 		ssao.gather_push_constant.pass_coord_offset[1] = i / 2;
-		ssao.gather_push_constant.pass_uv_offset[0] = ((i % 2) - 0.0) / p_settings.full_screen_size.x;
-		ssao.gather_push_constant.pass_uv_offset[1] = ((i / 2) - 0.0) / p_settings.full_screen_size.y;
+		ssao.gather_push_constant.pass_uv_offset[0] = static_cast<float>(((i % 2) - 0.0) / p_settings.full_screen_size.x);
+		ssao.gather_push_constant.pass_uv_offset[1] = static_cast<float>(((i / 2) - 0.0) / p_settings.full_screen_size.y);
 		ssao.gather_push_constant.pass = i;
 		RD::get_singleton()->compute_list_bind_uniform_set(p_compute_list, uniform_set_cache->get_cache(shader, 2, u_ao_slice), 2);
 		RD::get_singleton()->compute_list_set_push_constant(p_compute_list, &ssao.gather_push_constant, sizeof(SSAOGatherPushConstant));
@@ -1194,19 +1194,19 @@ void SSEffects::generate_ssao(Ref<RenderSceneBuffersRD> p_render_buffers, SSAORe
 		ssao.gather_push_constant.screen_size[0] = p_settings.full_screen_size.x;
 		ssao.gather_push_constant.screen_size[1] = p_settings.full_screen_size.y;
 
-		ssao.gather_push_constant.half_screen_pixel_size[0] = 2.0 / p_settings.full_screen_size.x;
-		ssao.gather_push_constant.half_screen_pixel_size[1] = 2.0 / p_settings.full_screen_size.y;
+		ssao.gather_push_constant.half_screen_pixel_size[0] = static_cast<float>(2.0 / p_settings.full_screen_size.x);
+		ssao.gather_push_constant.half_screen_pixel_size[1] = static_cast<float>(2.0 / p_settings.full_screen_size.y);
 		if (ssao_half_size) {
 			ssao.gather_push_constant.half_screen_pixel_size[0] *= 2.0;
 			ssao.gather_push_constant.half_screen_pixel_size[1] *= 2.0;
 		}
-		ssao.gather_push_constant.half_screen_pixel_size_x025[0] = ssao.gather_push_constant.half_screen_pixel_size[0] * 0.75;
-		ssao.gather_push_constant.half_screen_pixel_size_x025[1] = ssao.gather_push_constant.half_screen_pixel_size[1] * 0.75;
-		float tan_half_fov_x = 1.0 / p_projection.columns[0][0];
-		float tan_half_fov_y = 1.0 / p_projection.columns[1][1];
-		ssao.gather_push_constant.NDC_to_view_mul[0] = tan_half_fov_x * 2.0;
-		ssao.gather_push_constant.NDC_to_view_mul[1] = tan_half_fov_y * -2.0;
-		ssao.gather_push_constant.NDC_to_view_add[0] = tan_half_fov_x * -1.0;
+		ssao.gather_push_constant.half_screen_pixel_size_x025[0] = ssao.gather_push_constant.half_screen_pixel_size[0] * 0.75f;
+		ssao.gather_push_constant.half_screen_pixel_size_x025[1] = ssao.gather_push_constant.half_screen_pixel_size[1] * 0.75f;
+		float tan_half_fov_x = static_cast<float>(1.0 / p_projection.columns[0][0]);
+		float tan_half_fov_y = static_cast<float>(1.0 / p_projection.columns[1][1]);
+		ssao.gather_push_constant.NDC_to_view_mul[0] = tan_half_fov_x * 2.0f;
+		ssao.gather_push_constant.NDC_to_view_mul[1] = tan_half_fov_y * -2.0f;
+		ssao.gather_push_constant.NDC_to_view_add[0] = tan_half_fov_x * -1.0f;
 		ssao.gather_push_constant.NDC_to_view_add[1] = tan_half_fov_y;
 		ssao.gather_push_constant.is_orthogonal = p_projection.is_orthogonal();
 
@@ -1222,14 +1222,14 @@ void SSEffects::generate_ssao(Ref<RenderSceneBuffersRD> p_render_buffers, SSAORe
 		radius_near_limit /= tan_half_fov_y;
 		ssao.gather_push_constant.intensity = p_settings.intensity;
 		ssao.gather_push_constant.shadow_power = p_settings.power;
-		ssao.gather_push_constant.shadow_clamp = 0.98;
-		ssao.gather_push_constant.fade_out_mul = -1.0 / (ssao_fadeout_to - ssao_fadeout_from);
-		ssao.gather_push_constant.fade_out_add = ssao_fadeout_from / (ssao_fadeout_to - ssao_fadeout_from) + 1.0;
+		ssao.gather_push_constant.shadow_clamp = 0.98f;
+		ssao.gather_push_constant.fade_out_mul = -1.0f / (ssao_fadeout_to - ssao_fadeout_from);
+		ssao.gather_push_constant.fade_out_add = static_cast<float>(ssao_fadeout_from / (ssao_fadeout_to - ssao_fadeout_from) + 1.0);
 		ssao.gather_push_constant.horizon_angle_threshold = p_settings.horizon;
 		ssao.gather_push_constant.inv_radius_near_limit = 1.0f / radius_near_limit;
-		ssao.gather_push_constant.neg_inv_radius = -1.0 / ssao.gather_push_constant.radius;
+		ssao.gather_push_constant.neg_inv_radius = -1.0f / ssao.gather_push_constant.radius;
 
-		ssao.gather_push_constant.load_counter_avg_div = 9.0 / float((p_ssao_buffers.half_buffer_width) * (p_ssao_buffers.half_buffer_height) * 255);
+		ssao.gather_push_constant.load_counter_avg_div = 9.0f / float((p_ssao_buffers.half_buffer_width) * (p_ssao_buffers.half_buffer_height) * 255);
 		ssao.gather_push_constant.adaptive_sample_limit = ssao_adaptive_target;
 
 		ssao.gather_push_constant.detail_intensity = p_settings.detail;
@@ -1286,8 +1286,8 @@ void SSEffects::generate_ssao(Ref<RenderSceneBuffersRD> p_render_buffers, SSAORe
 
 		if (ssao_quality == RSE::ENV_SSAO_QUALITY_ULTRA) {
 			RD::get_singleton()->draw_command_begin_label("Generate Importance Map");
-			ssao.importance_map_push_constant.half_screen_pixel_size[0] = 1.0 / p_ssao_buffers.buffer_width;
-			ssao.importance_map_push_constant.half_screen_pixel_size[1] = 1.0 / p_ssao_buffers.buffer_height;
+			ssao.importance_map_push_constant.half_screen_pixel_size[0] = static_cast<float>(1.0 / p_ssao_buffers.buffer_width);
+			ssao.importance_map_push_constant.half_screen_pixel_size[1] = static_cast<float>(1.0 / p_ssao_buffers.buffer_height);
 			ssao.importance_map_push_constant.intensity = p_settings.intensity;
 			ssao.importance_map_push_constant.power = p_settings.power;
 
@@ -1351,9 +1351,9 @@ void SSEffects::generate_ssao(Ref<RenderSceneBuffersRD> p_render_buffers, SSAORe
 	//
 	{
 		RD::get_singleton()->draw_command_begin_label("Edge-Aware Blur");
-		ssao.blur_push_constant.edge_sharpness = 1.0 - p_settings.sharpness;
-		ssao.blur_push_constant.half_screen_pixel_size[0] = 1.0 / p_ssao_buffers.buffer_width;
-		ssao.blur_push_constant.half_screen_pixel_size[1] = 1.0 / p_ssao_buffers.buffer_height;
+		ssao.blur_push_constant.edge_sharpness = 1.0f - p_settings.sharpness;
+		ssao.blur_push_constant.half_screen_pixel_size[0] = static_cast<float>(1.0 / p_ssao_buffers.buffer_width);
+		ssao.blur_push_constant.half_screen_pixel_size[1] = static_cast<float>(1.0 / p_ssao_buffers.buffer_height);
 
 		int blur_passes = ssao_quality > RSE::ENV_SSAO_QUALITY_VERY_LOW ? ssao_blur_passes : 1;
 
@@ -1414,9 +1414,9 @@ void SSEffects::generate_ssao(Ref<RenderSceneBuffersRD> p_render_buffers, SSAORe
 	// back to full size
 	{
 		RD::get_singleton()->draw_command_begin_label("Interleave Buffers");
-		ssao.interleave_push_constant.inv_sharpness = 1.0 - p_settings.sharpness;
-		ssao.interleave_push_constant.pixel_size[0] = 1.0 / p_settings.full_screen_size.x;
-		ssao.interleave_push_constant.pixel_size[1] = 1.0 / p_settings.full_screen_size.y;
+		ssao.interleave_push_constant.inv_sharpness = 1.0f - p_settings.sharpness;
+		ssao.interleave_push_constant.pixel_size[0] = static_cast<float>(1.0 / p_settings.full_screen_size.x);
+		ssao.interleave_push_constant.pixel_size[1] = static_cast<float>(1.0 / p_settings.full_screen_size.y);
 		ssao.interleave_push_constant.size_modifier = uint32_t(ssao_half_size ? 4 : 2);
 
 		shader = ssao.interleave_shader.version_get_shader(ssao.interleave_shader_version, 0);
@@ -1820,18 +1820,18 @@ void SSEffects::screen_space_contact_shadows(Ref<RenderSceneBuffersRD> p_render_
 					(projected_light.x / projected_light.w * 0.5f + 0.5f) * p_sscs_buffers.size.width,
 					(projected_light.y / projected_light.w * 0.5f + 0.5f) * p_sscs_buffers.size.height,
 					projected_light.z / projected_light.w,
-					projected_light.w > 0 ? 1 : -1);
+					projected_light.w > 0 ? real_t(1) : real_t(-1));
 			bound_start = Vector2i(
-					Math::floor(-light.x / wave_size) - 1,
-					Math::floor(-light.y / wave_size) - 1);
+					static_cast<int32_t>(Math::floor(-light.x / wave_size) - 1),
+					static_cast<int32_t>(Math::floor(-light.y / wave_size) - 1));
 			bound_end = Vector2i(
-					Math::ceil((p_sscs_buffers.size.width - light.x) / wave_size) + 2,
-					Math::ceil((p_sscs_buffers.size.height - light.y) / wave_size) + 2);
+					static_cast<int32_t>(Math::ceil((p_sscs_buffers.size.width - light.x) / wave_size) + 2),
+					static_cast<int32_t>(Math::ceil((p_sscs_buffers.size.height - light.y) / wave_size) + 2));
 		} else {
 			// Light rays are (or nearly) parallel lines in screen space. This is a special case and requires special handling in the SSCS shader as well.
 			light = Vector4(
-					projected_light.x * p_sscs_buffers.size.width * 0.5,
-					projected_light.y * p_sscs_buffers.size.height * 0.5,
+					projected_light.x * p_sscs_buffers.size.width * real_t(0.5),
+					projected_light.y * p_sscs_buffers.size.height * real_t(0.5),
 					projected_light.z,
 					0);
 			light = light / MAX(Math::abs(light.x), Math::abs(light.y));
@@ -1840,8 +1840,8 @@ void SSEffects::screen_space_contact_shadows(Ref<RenderSceneBuffersRD> p_render_
 					light.x > 0 && light.x < Math::abs(light.y) ? -1 : 0,
 					light.y > 0 && light.y < Math::abs(light.x) ? -1 : 0);
 			bound_end = Vector2i(
-					Math::ceil(p_sscs_buffers.size.width / float(wave_size)) + (light.x < 0 ? 1 : 0),
-					Math::ceil(p_sscs_buffers.size.height / float(wave_size)) + (light.y < 0 ? 1 : 0));
+					static_cast<int32_t>(Math::ceil(p_sscs_buffers.size.width / float(wave_size)) + (light.x < 0 ? 1 : 0)),
+					static_cast<int32_t>(Math::ceil(p_sscs_buffers.size.height / float(wave_size)) + (light.y < 0 ? 1 : 0)));
 		}
 
 		Size2i bound_size = bound_end - bound_start;

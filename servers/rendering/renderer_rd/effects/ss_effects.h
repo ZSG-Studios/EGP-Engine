@@ -110,7 +110,7 @@ public:
 	struct SSILSettings {
 		float radius = 1.0;
 		float intensity = 2.0;
-		float sharpness = 0.98;
+		float sharpness = 0.98f;
 		float normal_rejection = 1.0;
 
 		Size2i full_screen_size;
@@ -135,8 +135,8 @@ public:
 		float intensity = 2.0;
 		float power = 1.5;
 		float detail = 0.5;
-		float horizon = 0.06;
-		float sharpness = 0.98;
+		float horizon = 0.06f;
+		float sharpness = 0.98f;
 
 		Size2i full_screen_size;
 	};
@@ -197,8 +197,8 @@ private:
 	bool ssr_half_size = false;
 
 	RSE::SubSurfaceScatteringQuality sss_quality = RSE::SUB_SURFACE_SCATTERING_QUALITY_MEDIUM;
-	float sss_scale = 0.05;
-	float sss_depth_scale = 0.01;
+	float sss_scale = 0.05f;
+	float sss_depth_scale = 0.01f;
 
 	/* SS Downsampler */
 

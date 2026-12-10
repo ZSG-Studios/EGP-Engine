@@ -241,7 +241,7 @@ private:
 		bool motion_vectors_enabled = false;
 		uint32_t motion_vectors_current_offset = 0;
 		uint32_t motion_vectors_previous_offset = 0;
-		uint64_t motion_vectors_last_change = -1;
+		uint64_t motion_vectors_last_change = UINT64_MAX;
 		uint32_t stride_cache = 0;
 		uint32_t color_offset_cache = 0;
 		uint32_t custom_data_offset_cache = 0;
@@ -551,7 +551,7 @@ public:
 		Mesh *mesh = mi->mesh;
 		ERR_FAIL_UNSIGNED_INDEX(p_surface_index, mesh->surface_count);
 
-		MeshInstance::Surface *mis = &mi->surfaces[p_surface_index];
+		MeshInstance::Surface *mis = &mi->surfaces[static_cast<uint32_t>(p_surface_index)];
 		Mesh::Surface *s = mesh->surfaces[p_surface_index];
 		uint32_t current_buffer = mis->current_buffer;
 

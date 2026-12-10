@@ -47,8 +47,8 @@ void ShaderRD::_add_stage(const char *p_code, StageType p_stage_type) {
 
 	String text;
 
-	int line_count = lines.size();
-	for (int i = 0; i < line_count; i++) {
+	int64_t line_count = lines.size();
+	for (int64_t i = 0; i < line_count; i++) {
 		const String &l = lines[i];
 		bool push_chunk = false;
 
@@ -107,7 +107,7 @@ void ShaderRD::_add_stage(const char *p_code, StageType p_stage_type) {
 						// Add these lines into our parse list so we parse them as well.
 						Vector<String> include_lines = include_code.split("\n");
 
-						for (int j = include_lines.size() - 1; j >= 0; j--) {
+						for (int64_t j = include_lines.size() - 1; j >= 0; j--) {
 							lines.insert(i + 1, include_lines[j]);
 						}
 
@@ -268,7 +268,7 @@ void ShaderRD::_initialize_version(Version *p_version) {
 	p_version->variant_data.resize(variant_defines.size());
 	p_version->group_compilation_tasks.resize_initialized(group_enabled.size());
 	p_version->group_loaded_from_cache.resize_initialized(group_enabled.size());
-	p_version->variant_cache_rejected.resize_initialized(variant_defines.size());
+	p_version->variant_cache_rejected.resize_initialized(static_cast<uint32_t>(variant_defines.size()));
 }
 
 void ShaderRD::_clear_version(Version *p_version) {
@@ -684,7 +684,7 @@ bool ShaderRD::_load_from_cache(Version *p_version, int p_group) {
 		Vector<uint8_t> variant_bytes;
 		variant_bytes.resize(variant_size);
 
-		uint32_t br = f->get_buffer(variant_bytes.ptrw(), variant_size);
+		uint64_t br = f->get_buffer(variant_bytes.ptrw(), variant_size);
 
 		ERR_FAIL_COND_V(br != variant_size, false);
 

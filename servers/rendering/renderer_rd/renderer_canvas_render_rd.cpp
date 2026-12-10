@@ -113,7 +113,9 @@ RendererCanvasRender::PolygonID RendererCanvasRenderRD::request_polygon(const Ve
 
 	RendererRD::MeshStorage *mesh_storage = RendererRD::MeshStorage::get_singleton();
 
-	uint32_t vertex_count = p_points.size();
+	// At most 12 floats per vertex, and the vertex buffer's byte size is a uint32_t.
+	ERR_FAIL_COND_V(p_points.size() > static_cast<int64_t>(UINT32_MAX / (12 * sizeof(float))), 0);
+	uint32_t vertex_count = static_cast<uint32_t>(p_points.size());
 	uint32_t stride = 2; //vertices always repeat
 	if ((uint32_t)p_colors.size() == vertex_count || p_colors.size() == 1) {
 		stride += 4;
@@ -125,7 +127,7 @@ RendererCanvasRender::PolygonID RendererCanvasRenderRD::request_polygon(const Ve
 		stride += 4;
 	}
 
-	uint32_t buffer_size = stride * p_points.size();
+	uint32_t buffer_size = stride * vertex_count;
 
 	Vector<uint8_t> polygon_buffer;
 	polygon_buffer.resize(buffer_size * sizeof(float));
@@ -241,10 +243,11 @@ RendererCanvasRender::PolygonID RendererCanvasRenderRD::request_polygon(const Ve
 			for (uint32_t i = 0; i < vertex_count; i++) {
 				uint16_t *bone16w = (uint16_t *)&uptr[base_offset + i * stride];
 
-				bone16w[0] = bone_ptr[i * 4 + 0];
-				bone16w[1] = bone_ptr[i * 4 + 1];
-				bone16w[2] = bone_ptr[i * 4 + 2];
-				bone16w[3] = bone_ptr[i * 4 + 3];
+				for (uint32_t j = 0; j < 4; j++) {
+					const int bone = bone_ptr[i * 4 + j];
+					ERR_FAIL_COND_V_MSG(bone < 0 || bone > UINT16_MAX, 0, "Polygon bone index is outside the 16-bit range.");
+					bone16w[j] = static_cast<uint16_t>(bone);
+				}
 			}
 
 			base_offset += 2;
@@ -274,10 +277,10 @@ RendererCanvasRender::PolygonID RendererCanvasRenderRD::request_polygon(const Ve
 			for (uint32_t i = 0; i < vertex_count; i++) {
 				uint16_t *weight16w = (uint16_t *)&uptr[base_offset + i * stride];
 
-				weight16w[0] = CLAMP(weight_ptr[i * 4 + 0] * 65535, 0, 65535);
-				weight16w[1] = CLAMP(weight_ptr[i * 4 + 1] * 65535, 0, 65535);
-				weight16w[2] = CLAMP(weight_ptr[i * 4 + 2] * 65535, 0, 65535);
-				weight16w[3] = CLAMP(weight_ptr[i * 4 + 3] * 65535, 0, 65535);
+				weight16w[0] = static_cast<uint16_t>(CLAMP(weight_ptr[i * 4 + 0] * 65535, 0, 65535));
+				weight16w[1] = static_cast<uint16_t>(CLAMP(weight_ptr[i * 4 + 1] * 65535, 0, 65535));
+				weight16w[2] = static_cast<uint16_t>(CLAMP(weight_ptr[i * 4 + 2] * 65535, 0, 65535));
+				weight16w[3] = static_cast<uint16_t>(CLAMP(weight_ptr[i * 4 + 3] * 65535, 0, 65535));
 			}
 
 			base_offset += 2;
@@ -300,14 +303,14 @@ RendererCanvasRender::PolygonID RendererCanvasRenderRD::request_polygon(const Ve
 	ERR_FAIL_COND_V(vertex_id == RD::INVALID_ID, 0);
 
 	PolygonBuffers pb;
-	pb.vertex_buffer = RD::get_singleton()->vertex_buffer_create(polygon_buffer.size(), polygon_buffer);
+	pb.vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(polygon_buffer.size()), polygon_buffer);
 	for (int i = 0; i < descriptions.size(); i++) {
 		if (buffers[i] == RID()) { //if put in vertex, use as vertex
 			buffers.write[i] = pb.vertex_buffer;
 		}
 	}
 
-	pb.vertex_array = RD::get_singleton()->vertex_array_create(p_points.size(), vertex_id, buffers);
+	pb.vertex_array = RD::get_singleton()->vertex_array_create(vertex_count, vertex_id, buffers);
 	pb.primitive_count = vertex_count;
 
 	if (p_indices.size()) {
@@ -557,8 +560,8 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 			state.light_uniforms[index].color[3] *= l->energy; //use alpha for energy, so base color can go separate
 
 			if (state.shadow_fb.is_valid()) {
-				state.light_uniforms[index].shadow_pixel_size = (1.0 / state.shadow_texture_size) * (1.0 + l->shadow_smooth);
-				state.light_uniforms[index].shadow_z_far_inv = 1.0 / clight->shadow.z_far;
+				state.light_uniforms[index].shadow_pixel_size = static_cast<float>((1.0 / state.shadow_texture_size) * (1.0 + l->shadow_smooth));
+				state.light_uniforms[index].shadow_z_far_inv = static_cast<float>(1.0 / clight->shadow.z_far);
 				state.light_uniforms[index].shadow_y_ofs = clight->shadow.y_offset;
 			} else {
 				state.light_uniforms[index].shadow_pixel_size = 1.0;
@@ -607,7 +610,7 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 			if (!RSG::canvas->_interpolation_data.interpolation_enabled || !l->interpolated || !l->on_interpolate_transform_list) {
 				final_xform = l->xform_curr;
 			} else {
-				real_t f = Engine::get_singleton()->get_physics_interpolation_fraction();
+				real_t f = static_cast<real_t>(Engine::get_singleton()->get_physics_interpolation_fraction());
 				TransformInterpolator::interpolate_transform_2d(l->xform_prev, l->xform_curr, final_xform, f);
 			}
 			// Convert light position to canvas coordinates, as all computation is done in canvas coordinates to avoid precision loss.
@@ -618,7 +621,7 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 			_update_transform_2d_to_mat2x4(l->light_shader_xform.affine_inverse(), state.light_uniforms[index].matrix);
 			_update_transform_2d_to_mat2x4(l->xform_cache.affine_inverse(), state.light_uniforms[index].shadow_matrix);
 
-			state.light_uniforms[index].height = l->height * (p_canvas_transform.columns[0].length() + p_canvas_transform.columns[1].length()) * 0.5; //approximate height conversion to the canvas size, since all calculations are done in canvas coords to avoid precision loss
+			state.light_uniforms[index].height = static_cast<float>(l->height * (p_canvas_transform.columns[0].length() + p_canvas_transform.columns[1].length()) * 0.5); //approximate height conversion to the canvas size, since all calculations are done in canvas coords to avoid precision loss
 			for (int i = 0; i < 4; i++) {
 				state.light_uniforms[index].shadow_color[i] = uint8_t(CLAMP(int32_t(l->shadow_color[i] * 255.0), 0, 255));
 				state.light_uniforms[index].color[i] = l->color[i];
@@ -627,8 +630,8 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 			state.light_uniforms[index].color[3] *= l->energy; //use alpha for energy, so base color can go separate
 
 			if (state.shadow_fb.is_valid()) {
-				state.light_uniforms[index].shadow_pixel_size = (1.0 / state.shadow_texture_size) * (1.0 + l->shadow_smooth);
-				state.light_uniforms[index].shadow_z_far_inv = 1.0 / clight->shadow.z_far;
+				state.light_uniforms[index].shadow_pixel_size = static_cast<float>((1.0 / state.shadow_texture_size) * (1.0 + l->shadow_smooth));
+				state.light_uniforms[index].shadow_z_far_inv = static_cast<float>(1.0 / clight->shadow.z_far);
 				state.light_uniforms[index].shadow_y_ofs = clight->shadow.y_offset;
 			} else {
 				state.light_uniforms[index].shadow_pixel_size = 1.0;
@@ -699,10 +702,10 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 		state_buffer.canvas_modulate[3] = modulate.a;
 
 		Size2 render_target_size = texture_storage->render_target_get_size(p_to_render_target);
-		state_buffer.screen_pixel_size[0] = 1.0 / render_target_size.x;
-		state_buffer.screen_pixel_size[1] = 1.0 / render_target_size.y;
+		state_buffer.screen_pixel_size[0] = static_cast<float>(1.0 / render_target_size.x);
+		state_buffer.screen_pixel_size[1] = static_cast<float>(1.0 / render_target_size.y);
 
-		state_buffer.time = state.time;
+		state_buffer.time = static_cast<float>(state.time);
 		state_buffer.use_pixel_snap = p_snap_2d_vertices_to_pixel;
 
 		state_buffer.directional_light_count = directional_light_count;
@@ -712,19 +715,19 @@ void RendererCanvasRenderRD::canvas_render_items(RID p_to_render_target, Item *p
 		state_buffer.sdf_to_screen[0] = render_target_size.width / canvas_scale.x;
 		state_buffer.sdf_to_screen[1] = render_target_size.height / canvas_scale.y;
 
-		state_buffer.screen_to_sdf[0] = 1.0 / state_buffer.sdf_to_screen[0];
-		state_buffer.screen_to_sdf[1] = 1.0 / state_buffer.sdf_to_screen[1];
+		state_buffer.screen_to_sdf[0] = static_cast<float>(1.0 / state_buffer.sdf_to_screen[0]);
+		state_buffer.screen_to_sdf[1] = static_cast<float>(1.0 / state_buffer.sdf_to_screen[1]);
 
 		Rect2 sdf_rect = texture_storage->render_target_get_sdf_rect(p_to_render_target);
 		Rect2 sdf_tex_rect(sdf_rect.position / canvas_scale, sdf_rect.size / canvas_scale);
 
-		state_buffer.sdf_to_tex[0] = 1.0 / sdf_tex_rect.size.width;
-		state_buffer.sdf_to_tex[1] = 1.0 / sdf_tex_rect.size.height;
+		state_buffer.sdf_to_tex[0] = static_cast<float>(1.0 / sdf_tex_rect.size.width);
+		state_buffer.sdf_to_tex[1] = static_cast<float>(1.0 / sdf_tex_rect.size.height);
 		state_buffer.sdf_to_tex[2] = -sdf_tex_rect.position.x / sdf_tex_rect.size.width;
 		state_buffer.sdf_to_tex[3] = -sdf_tex_rect.position.y / sdf_tex_rect.size.height;
 
 		//print_line("w: " + itos(ssize.width) + " s: " + rtos(canvas_scale));
-		state_buffer.tex_to_sdf = 1.0 / ((canvas_scale.x + canvas_scale.y) * 0.5);
+		state_buffer.tex_to_sdf = static_cast<float>(1.0 / ((canvas_scale.x + canvas_scale.y) * 0.5));
 		state_buffer.shadow_pixel_size = 1.0f / (float)(state.shadow_texture_size);
 
 		state_buffer.flags = use_linear_colors ? CANVAS_FLAGS_CONVERT_ATTRIBUTES_TO_LINEAR : 0;
@@ -1143,8 +1146,8 @@ void RendererCanvasRenderRD::light_update_directional_shadow(RID p_rid, int p_sh
 	float to_edge_distance = Math::abs(light_dir.dot(p_clip_rect.get_support(-light_dir)) - light_dir.dot(center));
 
 	Vector2 from_pos = center - light_dir * (to_edge_distance + p_cull_distance);
-	float distance = to_edge_distance * 2.0 + p_cull_distance;
-	float half_size = p_clip_rect.size.length() * 0.5; //shadow length, must keep this no matter the angle
+	float distance = static_cast<float>(to_edge_distance * 2.0 + p_cull_distance);
+	float half_size = static_cast<float>(p_clip_rect.size.length() * 0.5); //shadow length, must keep this no matter the angle
 
 	cl->shadow.z_far = distance;
 	cl->shadow.y_offset = float(p_shadow_index * 2 + 1) / float(MAX_LIGHTS_PER_RENDER * 2);
@@ -1204,7 +1207,7 @@ void RendererCanvasRenderRD::light_update_directional_shadow(RID p_rid, int p_sh
 	RD::get_singleton()->draw_list_end();
 
 	Transform2D to_shadow;
-	to_shadow.columns[0].x = 1.0 / -(half_size * 2.0);
+	to_shadow.columns[0].x = static_cast<real_t>(1.0 / -(half_size * 2.0));
 	to_shadow.columns[2].x = 0.5;
 
 	cl->shadow.directional_xform = to_shadow * to_light_xform;
@@ -1217,8 +1220,8 @@ void RendererCanvasRenderRD::render_sdf(RID p_render_target, LightOccluderInstan
 	Rect2i rect = texture_storage->render_target_get_sdf_rect(p_render_target);
 
 	Transform2D to_sdf;
-	to_sdf.columns[0] *= rect.size.width;
-	to_sdf.columns[1] *= rect.size.height;
+	to_sdf.columns[0] *= static_cast<real_t>(rect.size.width);
+	to_sdf.columns[1] *= static_cast<real_t>(rect.size.height);
 	to_sdf.columns[2] = rect.position;
 
 	Transform2D to_clip;
@@ -1292,7 +1295,7 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 	Vector<Vector2> lines;
 
 	if (p_points.size()) {
-		int lc = p_points.size() * 2;
+		int lc = static_cast<int>(p_points.size()) * 2;
 
 		lines.resize(lc - (p_closed ? 0 : 2));
 		{
@@ -1323,14 +1326,14 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 		oc->index_array = RID();
 		oc->index_buffer = RID();
 
-		oc->line_point_count = lines.size();
+		oc->line_point_count = static_cast<int>(lines.size());
 	}
 
 	if (lines.size()) {
-		oc->line_point_count = lines.size();
+		oc->line_point_count = static_cast<int>(lines.size());
 		Vector<uint8_t> geometry;
 		Vector<uint8_t> indices;
-		int lc = lines.size();
+		int lc = static_cast<int>(lines.size());
 
 		geometry.resize(lc * 6 * sizeof(float));
 		indices.resize(lc * 3 * sizeof(uint16_t));
@@ -1362,13 +1365,13 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 				vwptr[i * 12 + 10] = lr[i * 2 + 0].y;
 				vwptr[i * 12 + 11] = -POLY_HEIGHT;
 
-				iwptr[i * 6 + 0] = i * 4 + 0;
-				iwptr[i * 6 + 1] = i * 4 + 1;
-				iwptr[i * 6 + 2] = i * 4 + 2;
+				iwptr[i * 6 + 0] = static_cast<uint16_t>(i * 4 + 0);
+				iwptr[i * 6 + 1] = static_cast<uint16_t>(i * 4 + 1);
+				iwptr[i * 6 + 2] = static_cast<uint16_t>(i * 4 + 2);
 
-				iwptr[i * 6 + 3] = i * 4 + 2;
-				iwptr[i * 6 + 4] = i * 4 + 3;
-				iwptr[i * 6 + 5] = i * 4 + 0;
+				iwptr[i * 6 + 3] = static_cast<uint16_t>(i * 4 + 2);
+				iwptr[i * 6 + 4] = static_cast<uint16_t>(i * 4 + 3);
+				iwptr[i * 6 + 5] = static_cast<uint16_t>(i * 4 + 0);
 			}
 		}
 
@@ -1390,9 +1393,9 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 		} else {
 			//update existing
 			const uint8_t *vr = geometry.ptr();
-			RD::get_singleton()->buffer_update(oc->vertex_buffer, 0, geometry.size(), vr);
+			RD::get_singleton()->buffer_update(oc->vertex_buffer, 0, static_cast<uint32_t>(geometry.size()), vr);
 			const uint8_t *ir = indices.ptr();
-			RD::get_singleton()->buffer_update(oc->index_buffer, 0, indices.size(), ir);
+			RD::get_singleton()->buffer_update(oc->index_buffer, 0, static_cast<uint32_t>(indices.size()), ir);
 		}
 	}
 
@@ -1405,7 +1408,7 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 			sdf_indices = Geometry2D::triangulate_polygon(p_points);
 			oc->sdf_is_lines = false;
 		} else {
-			int max = p_points.size();
+			int max = static_cast<int>(p_points.size());
 			sdf_indices.resize(max * 2);
 
 			int *iw = sdf_indices.ptrw();
@@ -1428,8 +1431,8 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 		oc->sdf_index_array = RID();
 		oc->sdf_index_buffer = RID();
 
-		oc->sdf_index_count = sdf_indices.size();
-		oc->sdf_point_count = p_points.size();
+		oc->sdf_index_count = static_cast<int>(sdf_indices.size());
+		oc->sdf_point_count = static_cast<int>(p_points.size());
 
 		oc->sdf_is_lines = false;
 	}
@@ -1446,16 +1449,16 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 				float_points_ptr[i * 2] = p_points[i].x;
 				float_points_ptr[i * 2 + 1] = p_points[i].y;
 			}
-			oc->sdf_vertex_buffer = RD::get_singleton()->vertex_buffer_create(p_points.size() * 2 * sizeof(float), float_points.span().reinterpret<uint8_t>());
+			oc->sdf_vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(p_points.size() * 2 * sizeof(float)), float_points.span().reinterpret<uint8_t>());
 #else
-			oc->sdf_vertex_buffer = RD::get_singleton()->vertex_buffer_create(p_points.size() * 2 * sizeof(float), p_points.span().reinterpret<uint8_t>());
+			oc->sdf_vertex_buffer = RD::get_singleton()->vertex_buffer_create(static_cast<uint32_t>(p_points.size() * 2 * sizeof(float)), p_points.span().reinterpret<uint8_t>());
 #endif
-			oc->sdf_index_buffer = RD::get_singleton()->index_buffer_create(sdf_indices.size(), RD::INDEX_BUFFER_FORMAT_UINT32, sdf_indices.span().reinterpret<uint8_t>());
-			oc->sdf_index_array = RD::get_singleton()->index_array_create(oc->sdf_index_buffer, 0, sdf_indices.size());
+			oc->sdf_index_buffer = RD::get_singleton()->index_buffer_create(static_cast<uint32_t>(sdf_indices.size()), RD::INDEX_BUFFER_FORMAT_UINT32, sdf_indices.span().reinterpret<uint8_t>());
+			oc->sdf_index_array = RD::get_singleton()->index_array_create(oc->sdf_index_buffer, 0, static_cast<uint32_t>(sdf_indices.size()));
 
 			Vector<RID> buffer;
 			buffer.push_back(oc->sdf_vertex_buffer);
-			oc->sdf_vertex_array = RD::get_singleton()->vertex_array_create(p_points.size(), shadow_render.sdf_vertex_format, buffer);
+			oc->sdf_vertex_array = RD::get_singleton()->vertex_array_create(static_cast<uint32_t>(p_points.size()), shadow_render.sdf_vertex_format, buffer);
 			//indices
 
 		} else {
@@ -1468,11 +1471,11 @@ void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Ve
 				float_points_ptr[i * 2] = p_points[i].x;
 				float_points_ptr[i * 2 + 1] = p_points[i].y;
 			}
-			RD::get_singleton()->buffer_update(oc->sdf_vertex_buffer, 0, sizeof(float) * 2 * p_points.size(), float_points.ptr());
+			RD::get_singleton()->buffer_update(oc->sdf_vertex_buffer, 0, static_cast<uint32_t>(sizeof(float) * 2 * p_points.size()), float_points.ptr());
 #else
-			RD::get_singleton()->buffer_update(oc->sdf_vertex_buffer, 0, sizeof(float) * 2 * p_points.size(), p_points.ptr());
+			RD::get_singleton()->buffer_update(oc->sdf_vertex_buffer, 0, static_cast<uint32_t>(sizeof(float) * 2 * p_points.size()), p_points.ptr());
 #endif
-			RD::get_singleton()->buffer_update(oc->sdf_index_buffer, 0, sdf_indices.size() * sizeof(int32_t), sdf_indices.ptr());
+			RD::get_singleton()->buffer_update(oc->sdf_index_buffer, 0, static_cast<uint32_t>(sdf_indices.size() * sizeof(int32_t)), sdf_indices.ptr());
 		}
 	}
 }
@@ -1994,7 +1997,7 @@ RendererCanvasRenderRD::RendererCanvasRenderRD() {
 		offset += sizeof(float) * 4;
 		vf.push_back(vd); // attrib_E
 
-		uint32_t attrib_F_index = vf.size();
+		uint32_t attrib_F_index = static_cast<uint32_t>(vf.size());
 		vd.location = 13;
 		vd.offset = offset;
 		offset += sizeof(float) * 4;
@@ -2238,7 +2241,7 @@ void RendererCanvasRenderRD::_render_batch_items(RenderTarget p_to_render_target
 				Transform2D base_transform = p_canvas_transform_inverse * ci->final_transform;
 				_record_item_commands(ci, p_to_render_target, base_transform, current_clip, p_lights, batch_broken, r_sdf_used, current_batch);
 			} else {
-				Point2 start_pos = ci->repeat_size * -(ci->repeat_times / 2);
+				Point2 start_pos = ci->repeat_size * static_cast<real_t>(-(ci->repeat_times / 2));
 				Point2 offset;
 				int repeat_times_x = ci->repeat_size.x ? ci->repeat_times : 0;
 				int repeat_times_y = ci->repeat_size.y ? ci->repeat_times : 0;
@@ -2568,8 +2571,8 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 
 				if (np->texture.is_valid() && np->source != Rect2()) {
 					src_rect = Rect2(np->source.position.x * tex_info->texpixel_size.width, np->source.position.y * tex_info->texpixel_size.height, np->source.size.x * tex_info->texpixel_size.width, np->source.size.y * tex_info->texpixel_size.height);
-					instance_data->ninepatch_pixel_size[0] = 1.0 / np->source.size.width;
-					instance_data->ninepatch_pixel_size[1] = 1.0 / np->source.size.height;
+					instance_data->ninepatch_pixel_size[0] = static_cast<float>(1.0 / np->source.size.width);
+					instance_data->ninepatch_pixel_size[1] = static_cast<float>(1.0 / np->source.size.height);
 				} else {
 					src_rect = Rect2(0, 0, 1, 1);
 					// Set the default ninepatch pixel size to the full texture size.
@@ -2836,7 +2839,7 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 						{
 							Rect2 sdf_rect = texture_storage->render_target_get_sdf_rect(p_render_target.render_target);
 
-							to_screen.size = Vector2(1.0 / sdf_rect.size.width, 1.0 / sdf_rect.size.height);
+							to_screen.size = Vector2(static_cast<real_t>(1.0 / sdf_rect.size.width), static_cast<real_t>(1.0 / sdf_rect.size.height));
 							to_screen.position = -sdf_rect.position * to_screen.size;
 						}
 
@@ -2897,7 +2900,7 @@ void RendererCanvasRenderRD::_record_item_commands(const Item *p_item, RenderTar
 #ifdef DEBUG_ENABLED
 	if (debug_redraw && p_item->debug_redraw_time > 0.0) {
 		Color dc = debug_redraw_color;
-		dc.a *= p_item->debug_redraw_time / debug_redraw_time;
+		dc.a = static_cast<float>(dc.a * (p_item->debug_redraw_time / debug_redraw_time));
 
 		// 1: If commands are different, start a new batch.
 		if (r_current_batch->command_type != Item::Command::TYPE_RECT) {
@@ -3352,7 +3355,7 @@ void RendererCanvasRenderRD::_prepare_batch_texture_info(RID p_texture, TextureS
 	uint8_t r = uint8_t(CLAMP(info.specular_color.r * 255.0, 0.0, 255.0));
 	p_info->specular_shininess = uint32_t(a) << 24 | uint32_t(b) << 16 | uint32_t(g) << 8 | uint32_t(r);
 
-	p_info->texpixel_size = Vector2(1.0 / float(info.size.width), 1.0 / float(info.size.height));
+	p_info->texpixel_size = Vector2(static_cast<real_t>(1.0 / static_cast<float>(info.size.width)), static_cast<real_t>(1.0 / static_cast<float>(info.size.height)));
 }
 
 RendererCanvasRenderRD::~RendererCanvasRenderRD() {

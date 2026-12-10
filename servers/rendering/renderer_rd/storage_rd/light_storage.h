@@ -247,7 +247,7 @@ private:
 		bool enable_shadows = false;
 		uint32_t cull_mask = (1 << 20) - 1;
 		uint32_t reflection_mask = (1 << 20) - 1;
-		float mesh_lod_threshold = 0.01;
+		float mesh_lod_threshold = 0.01f;
 		float baked_exposure = 1.0;
 
 		Dependency dependency;
@@ -975,13 +975,13 @@ public:
 		rpi->cull_mask = p_render_pass;
 	}
 
-	_FORCE_INLINE_ void reflection_probe_instance_set_render_pass(RID p_instance, uint32_t p_render_pass) {
+	_FORCE_INLINE_ void reflection_probe_instance_set_render_pass(RID p_instance, uint64_t p_render_pass) {
 		ReflectionProbeInstance *rpi = reflection_probe_instance_owner.get_or_null(p_instance);
 		ERR_FAIL_NULL(rpi);
 		rpi->last_pass = p_render_pass;
 	}
 
-	_FORCE_INLINE_ uint32_t reflection_probe_instance_get_render_pass(RID p_instance) {
+	_FORCE_INLINE_ uint64_t reflection_probe_instance_get_render_pass(RID p_instance) {
 		ReflectionProbeInstance *rpi = reflection_probe_instance_owner.get_or_null(p_instance);
 		ERR_FAIL_NULL_V(rpi, 0);
 
@@ -1080,7 +1080,7 @@ public:
 
 	_FORCE_INLINE_ int lightmap_array_get_size() const {
 		ERR_FAIL_COND_V(!using_lightmap_array, 0); //only for arrays
-		return lightmap_textures.size();
+		return static_cast<int>(lightmap_textures.size());
 	}
 
 	_FORCE_INLINE_ const Vector<RID> &lightmap_array_get_textures() const {
@@ -1131,7 +1131,7 @@ public:
 	}
 	_FORCE_INLINE_ uint32_t shadow_atlas_get_light_instance_key(RID p_atlas, RID p_light_instance) {
 		ShadowAtlas *atlas = shadow_atlas_owner.get_or_null(p_atlas);
-		ERR_FAIL_NULL_V(atlas, -1);
+		ERR_FAIL_NULL_V(atlas, UINT32_MAX);
 		return atlas->shadow_owners[p_light_instance];
 	}
 
@@ -1151,7 +1151,7 @@ public:
 		ShadowAtlas *atlas = shadow_atlas_owner.get_or_null(p_atlas);
 		ERR_FAIL_NULL_V(atlas, 0);
 		ERR_FAIL_UNSIGNED_INDEX_V(p_quadrant, 4, 0);
-		return atlas->quadrants[p_quadrant].shadows.size();
+		return static_cast<int>(atlas->quadrants[p_quadrant].shadows.size());
 	}
 
 	_FORCE_INLINE_ uint32_t shadow_atlas_get_quadrant_subdivision(RID p_atlas, uint32_t p_quadrant) {

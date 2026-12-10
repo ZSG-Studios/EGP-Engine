@@ -233,11 +233,11 @@ private:
 		bool interpolate = true;
 		bool fractional_delta = false;
 		double frame_remainder = 0;
-		real_t collision_base_size = 0.01;
+		real_t collision_base_size = real_t(0.01);
 
 		uint32_t instance_motion_vectors_current_offset = 0;
 		uint32_t instance_motion_vectors_previous_offset = 0;
-		uint64_t instance_motion_vectors_last_change = -1;
+		uint64_t instance_motion_vectors_last_change = UINT64_MAX;
 		bool instance_motion_vectors_enabled = false;
 
 		bool clear = true;
@@ -522,7 +522,7 @@ public:
 		ERR_FAIL_NULL_V(particles, 0);
 
 		if (particles->trails_enabled && particles->trail_bind_poses.size() > 1) {
-			r_trail_divisor = particles->trail_bind_poses.size();
+			r_trail_divisor = static_cast<uint32_t>(particles->trail_bind_poses.size());
 		} else {
 			r_trail_divisor = 1;
 		}

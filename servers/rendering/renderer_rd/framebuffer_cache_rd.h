@@ -59,17 +59,17 @@ class FramebufferCacheRD : public Object {
 		h = hash_murmur3_one_32(p.depth_attachment, h);
 		h = hash_murmur3_one_32(p.depth_resolve_attachment, h);
 
-		h = hash_murmur3_one_32(p.color_attachments.size(), h);
+		h = hash_murmur3_one_32(static_cast<uint32_t>(p.color_attachments.size()), h);
 		for (int i = 0; i < p.color_attachments.size(); i++) {
 			h = hash_murmur3_one_32(p.color_attachments[i], h);
 		}
 
-		h = hash_murmur3_one_32(p.resolve_attachments.size(), h);
+		h = hash_murmur3_one_32(static_cast<uint32_t>(p.resolve_attachments.size()), h);
 		for (int i = 0; i < p.resolve_attachments.size(); i++) {
 			h = hash_murmur3_one_32(p.resolve_attachments[i], h);
 		}
 
-		h = hash_murmur3_one_32(p.preserve_attachments.size(), h);
+		h = hash_murmur3_one_32(static_cast<uint32_t>(p.preserve_attachments.size()), h);
 		for (int i = 0; i < p.preserve_attachments.size(); i++) {
 			h = hash_murmur3_one_32(p.preserve_attachments[i], h);
 		}
@@ -162,11 +162,11 @@ class FramebufferCacheRD : public Object {
 		c->views = p_views;
 		c->cache = rid;
 		c->hash = p_hash;
-		c->textures.resize(p_textures.size());
+		c->textures.resize(static_cast<uint32_t>(p_textures.size()));
 		for (uint32_t i = 0; i < c->textures.size(); i++) {
 			c->textures[i] = p_textures[i];
 		}
-		c->passes.resize(p_passes.size());
+		c->passes.resize(static_cast<uint32_t>(p_passes.size()));
 		for (uint32_t i = 0; i < c->passes.size(); i++) {
 			c->passes[i] = p_passes[i];
 		}
@@ -240,11 +240,11 @@ public:
 
 	RID get_cache_multipass(const Vector<RID> &p_textures, const Vector<RD::FramebufferPass> &p_passes, uint32_t p_views = 1) {
 		uint32_t h = hash_murmur3_one_32(p_views);
-		h = hash_murmur3_one_32(p_textures.size(), h);
+		h = hash_murmur3_one_32(static_cast<uint32_t>(p_textures.size()), h);
 		for (int i = 0; i < p_textures.size(); i++) {
 			h = hash_murmur3_one_64(p_textures[i].get_id(), h);
 		}
-		h = hash_murmur3_one_32(p_passes.size(), h);
+		h = hash_murmur3_one_32(static_cast<uint32_t>(p_passes.size()), h);
 		for (int i = 0; i < p_passes.size(); i++) {
 			h = _hash_pass(p_passes[i], h);
 		}

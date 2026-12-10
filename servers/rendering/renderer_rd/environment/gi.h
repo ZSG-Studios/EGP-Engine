@@ -84,7 +84,7 @@ public:
 		float dynamic_range = 2.0;
 		float energy = 1.0;
 		float baked_exposure = 1.0;
-		float bias = 1.4;
+		float bias = 1.4f;
 		float normal_bias = 0.0;
 		float propagation = 0.5;
 		bool interior = false;
@@ -673,8 +673,8 @@ public:
 		float bounce_feedback = 0.5;
 		bool reads_sky = true;
 		float energy = 1.0;
-		float normal_bias = 1.1;
-		float probe_bias = 1.1;
+		float normal_bias = 1.1f;
+		float probe_bias = 1.1f;
 		RSE::EnvironmentSDFGIYScale y_scale_mode = RSE::ENV_SDFGI_Y_SCALE_75_PERCENT;
 
 		float y_mult = 1.0;

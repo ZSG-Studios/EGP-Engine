@@ -104,9 +104,9 @@ public:
 	struct TonemapSettings {
 		bool use_glow = false;
 		RSE::EnvironmentGlowBlendMode glow_mode = RSE::ENV_GLOW_BLEND_MODE_SCREEN;
-		float glow_intensity = 0.3;
+		float glow_intensity = 0.3f;
 		float glow_map_strength = 0.0f;
-		float glow_levels[7] = { 1.0, 0.8, 0.4, 0.1, 0.0, 0.0, 0.0 };
+		float glow_levels[7] = { 1.0, 0.8f, 0.4f, 0.1f, 0.0, 0.0, 0.0 };
 		Vector2i glow_texture_size;
 		bool glow_use_bicubic_upscale = false;
 		RID glow_texture;

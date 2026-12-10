@@ -147,7 +147,7 @@ private:
 	/* GI */
 	bool screen_space_roughness_limiter = false;
 	float screen_space_roughness_limiter_amount = 0.25;
-	float screen_space_roughness_limiter_limit = 0.18;
+	float screen_space_roughness_limiter_limit = 0.18f;
 
 	/* Light data */
 

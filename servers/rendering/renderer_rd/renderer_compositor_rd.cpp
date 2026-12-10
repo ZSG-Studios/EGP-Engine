@@ -76,7 +76,7 @@ void RendererCompositorRD::blit_render_targets_to_screen(DisplayServerEnums::Win
 			it = render_target_descriptors.insert(rd_texture, uniform_set);
 		}
 
-		Size2 screen_size(RD::get_singleton()->screen_get_width(p_screen), RD::get_singleton()->screen_get_height(p_screen));
+		Size2 screen_size(static_cast<real_t>(RD::get_singleton()->screen_get_width(p_screen)), static_cast<real_t>(RD::get_singleton()->screen_get_height(p_screen)));
 
 		RD::get_singleton()->draw_list_bind_render_pipeline(draw_list, blit_pipelines.pipelines[mode]);
 		RD::get_singleton()->draw_list_bind_index_array(draw_list, blit.array);

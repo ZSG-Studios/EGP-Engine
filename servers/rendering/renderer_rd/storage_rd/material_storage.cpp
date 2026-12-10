@@ -269,7 +269,7 @@ static void _fill_std140_variant_ubo_value(ShaderLanguage::DataType type, int p_
 
 			if (p_array_size > 0) {
 				const PackedFloat32Array &a = value;
-				int s = a.size();
+				int s = static_cast<int>(a.size());
 
 				for (int i = 0, j = 0; i < p_array_size * 4; i += 4, j += 8) {
 					if (i + 3 < s) {
@@ -311,7 +311,7 @@ static void _fill_std140_variant_ubo_value(ShaderLanguage::DataType type, int p_
 			if (p_array_size > 0) {
 				const PackedFloat32Array &a = convert_array_std140<Basis, float>(value);
 				const Basis default_basis;
-				const int s = a.size();
+				const int s = static_cast<int>(a.size());
 
 				for (int i = 0, j = 0; i < p_array_size * 9; i += 9, j += 12) {
 					if (i + 8 < s) {
@@ -956,7 +956,7 @@ void MaterialStorage::MaterialData::update_textures(const HashMap<StringName, Va
 			if (uniform_array_size > 0) {
 				if (textures.size() < uniform_array_size) {
 					HashMap<StringName, HashMap<int, RID>>::ConstIterator W = p_default_textures.find(uniform_name);
-					for (int j = textures.size(); j < uniform_array_size; j++) {
+					for (int j = static_cast<int>(textures.size()); j < uniform_array_size; j++) {
 						if (W && W->value.has(j)) {
 							textures.push_back(W->value[j]);
 						} else {
@@ -1187,7 +1187,7 @@ bool MaterialStorage::MaterialData::update_parameters_uniform_set(const HashMap<
 
 		ubo_data[p_use_linear_color].resize(p_ubo_size);
 		if (ubo_data[p_use_linear_color].size()) {
-			uniform_buffer[p_use_linear_color] = RD::get_singleton()->uniform_buffer_create(ubo_data[p_use_linear_color].size());
+			uniform_buffer[p_use_linear_color] = RD::get_singleton()->uniform_buffer_create(static_cast<uint32_t>(ubo_data[p_use_linear_color].size()));
 			memset(ubo_data[p_use_linear_color].ptrw(), 0, ubo_data[p_use_linear_color].size()); //clear
 		}
 
@@ -1201,8 +1201,8 @@ bool MaterialStorage::MaterialData::update_parameters_uniform_set(const HashMap<
 
 	//check whether buffer changed
 	if (p_uniform_dirty && ubo_data[p_use_linear_color].size()) {
-		update_uniform_buffer(p_uniforms, p_uniform_offsets, p_parameters, ubo_data[p_use_linear_color].ptrw(), ubo_data[p_use_linear_color].size(), p_use_linear_color);
-		RD::get_singleton()->buffer_update(uniform_buffer[p_use_linear_color], 0, ubo_data[p_use_linear_color].size(), ubo_data[p_use_linear_color].ptrw());
+		update_uniform_buffer(p_uniforms, p_uniform_offsets, p_parameters, ubo_data[p_use_linear_color].ptrw(), static_cast<uint32_t>(ubo_data[p_use_linear_color].size()), p_use_linear_color);
+		RD::get_singleton()->buffer_update(uniform_buffer[p_use_linear_color], 0, static_cast<uint32_t>(ubo_data[p_use_linear_color].size()), ubo_data[p_use_linear_color].ptrw());
 	}
 
 	uint32_t tex_uniform_count = 0U;
@@ -1603,7 +1603,7 @@ void MaterialStorage::_global_shader_uniform_store_in_buffer(int32_t p_index, RS
 		case RSE::GLOBAL_VAR_TYPE_BOOL: {
 			GlobalShaderUniforms::Value &bv = global_shader_uniforms.buffer_values[p_index];
 			bool b = p_value;
-			bv.x = b ? 1.0 : 0.0;
+			bv.x = b ? 1.0f : 0.0f;
 			bv.y = 0.0;
 			bv.z = 0.0;
 			bv.w = 0.0;
@@ -1612,26 +1612,26 @@ void MaterialStorage::_global_shader_uniform_store_in_buffer(int32_t p_index, RS
 		case RSE::GLOBAL_VAR_TYPE_BVEC2: {
 			GlobalShaderUniforms::Value &bv = global_shader_uniforms.buffer_values[p_index];
 			uint32_t bvec = p_value;
-			bv.x = (bvec & 1) ? 1.0 : 0.0;
-			bv.y = (bvec & 2) ? 1.0 : 0.0;
+			bv.x = (bvec & 1) ? 1.0f : 0.0f;
+			bv.y = (bvec & 2) ? 1.0f : 0.0f;
 			bv.z = 0.0;
 			bv.w = 0.0;
 		} break;
 		case RSE::GLOBAL_VAR_TYPE_BVEC3: {
 			GlobalShaderUniforms::Value &bv = global_shader_uniforms.buffer_values[p_index];
 			uint32_t bvec = p_value;
-			bv.x = (bvec & 1) ? 1.0 : 0.0;
-			bv.y = (bvec & 2) ? 1.0 : 0.0;
-			bv.z = (bvec & 4) ? 1.0 : 0.0;
+			bv.x = (bvec & 1) ? 1.0f : 0.0f;
+			bv.y = (bvec & 2) ? 1.0f : 0.0f;
+			bv.z = (bvec & 4) ? 1.0f : 0.0f;
 			bv.w = 0.0;
 		} break;
 		case RSE::GLOBAL_VAR_TYPE_BVEC4: {
 			GlobalShaderUniforms::Value &bv = global_shader_uniforms.buffer_values[p_index];
 			uint32_t bvec = p_value;
-			bv.x = (bvec & 1) ? 1.0 : 0.0;
-			bv.y = (bvec & 2) ? 1.0 : 0.0;
-			bv.z = (bvec & 4) ? 1.0 : 0.0;
-			bv.w = (bvec & 8) ? 1.0 : 0.0;
+			bv.x = (bvec & 1) ? 1.0f : 0.0f;
+			bv.y = (bvec & 2) ? 1.0f : 0.0f;
+			bv.z = (bvec & 4) ? 1.0f : 0.0f;
+			bv.w = (bvec & 8) ? 1.0f : 0.0f;
 		} break;
 		case RSE::GLOBAL_VAR_TYPE_INT: {
 			GlobalShaderUniforms::ValueInt &bv = *(GlobalShaderUniforms::ValueInt *)&global_shader_uniforms.buffer_values[p_index];
