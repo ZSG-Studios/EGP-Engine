@@ -595,13 +595,13 @@ bool HTTPRequest::is_accepting_gzip() const {
 	return accept_gzip;
 }
 
-void HTTPRequest::set_body_size_limit(int p_bytes) {
+void HTTPRequest::set_body_size_limit(int64_t p_bytes) {
 	ERR_FAIL_COND(get_http_client_status() != HTTPClient::STATUS_DISCONNECTED);
 
 	body_size_limit = p_bytes;
 }
 
-int HTTPRequest::get_body_size_limit() const {
+int64_t HTTPRequest::get_body_size_limit() const {
 	return body_size_limit;
 }
 
@@ -653,14 +653,12 @@ int HTTPRequest::get_max_redirects() const {
 	return max_redirects;
 }
 
-int HTTPRequest::get_downloaded_bytes() const {
-	// The API returns int; a count past INT32_MAX reads as INT32_MAX.
-	return static_cast<int>(MIN(downloaded.get(), static_cast<int64_t>(INT32_MAX)));
+int64_t HTTPRequest::get_downloaded_bytes() const {
+	return downloaded.get();
 }
 
-int HTTPRequest::get_body_size() const {
-	// -1 when unknown; a length past INT32_MAX reads as INT32_MAX, as get_downloaded_bytes.
-	return static_cast<int>(MIN(body_len, static_cast<int64_t>(INT32_MAX)));
+int64_t HTTPRequest::get_body_size() const {
+	return body_len;
 }
 
 void HTTPRequest::set_http_proxy(const String &p_host, int p_port) {
@@ -737,7 +735,7 @@ void HTTPRequest::_bind_methods() {
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "append_to_download_file"), "set_append_to_download_file", "is_appending_to_download_file");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "use_threads"), "set_use_threads", "is_using_threads");
 	ADD_PROPERTY(PropertyInfo(Variant::BOOL, "accept_gzip"), "set_accept_gzip", "is_accepting_gzip");
-	ADD_PROPERTY(PropertyInfo(Variant::INT, "body_size_limit", PROPERTY_HINT_RANGE, "-1,2000000000,suffix:B"), "set_body_size_limit", "get_body_size_limit");
+	ADD_PROPERTY(PropertyInfo(Variant::INT, "body_size_limit", PROPERTY_HINT_RANGE, "-1,2000000000,or_greater,suffix:B"), "set_body_size_limit", "get_body_size_limit");
 	ADD_PROPERTY(PropertyInfo(Variant::INT, "max_redirects", PROPERTY_HINT_RANGE, "-1,64"), "set_max_redirects", "get_max_redirects");
 	ADD_PROPERTY(PropertyInfo(Variant::FLOAT, "timeout", PROPERTY_HINT_RANGE, "0,3600,0.1,or_greater,suffix:s"), "set_timeout", "get_timeout");
 

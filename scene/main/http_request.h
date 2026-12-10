@@ -93,7 +93,7 @@ private:
 	int64_t body_len = -1;
 	SafeNumeric<int64_t> downloaded;
 	SafeNumeric<int64_t> final_body_size;
-	int body_size_limit = -1;
+	int64_t body_size_limit = -1;
 
 	int redirections = 0;
 
@@ -155,8 +155,8 @@ public:
 	void set_download_chunk_size(int p_chunk_size);
 	int get_download_chunk_size() const;
 
-	void set_body_size_limit(int p_bytes);
-	int get_body_size_limit() const;
+	void set_body_size_limit(int64_t p_bytes);
+	int64_t get_body_size_limit() const;
 
 	void set_max_redirects(int p_max);
 	int get_max_redirects() const;
@@ -168,8 +168,8 @@ public:
 
 	void _timeout();
 
-	int get_downloaded_bytes() const;
-	int get_body_size() const;
+	int64_t get_downloaded_bytes() const;
+	int64_t get_body_size() const;
 
 	void set_http_proxy(const String &p_host, int p_port);
 	void set_https_proxy(const String &p_host, int p_port);

@@ -895,8 +895,8 @@ void EditorAssetLibraryItemDownload::_notification(int p_what) {
 			progress->show();
 
 			if (download->get_downloaded_bytes() > 0) {
-				progress->set_max(download->get_body_size());
-				progress->set_value(download->get_downloaded_bytes());
+				progress->set_max(static_cast<double>(download->get_body_size()));
+				progress->set_value(static_cast<double>(download->get_downloaded_bytes()));
 			}
 
 			int cstatus = download->get_http_client_status();

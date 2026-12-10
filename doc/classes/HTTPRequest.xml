@@ -104,13 +104,15 @@
 			<return type="int" />
 			<description>
 				Returns the response body length.
+				[b]Note:[/b] The length is a 64-bit integer, so bodies larger than 2 GiB report their full length. In C#, this method returns [code]long[/code].
 				[b]Note:[/b] Some Web servers may not send a body length. In this case, the value returned will be [code]-1[/code]. If using chunked transfer encoding, the body length will also be [code]-1[/code].
 			</description>
 		</method>
 		<method name="get_downloaded_bytes" qualifiers="const">
 			<return type="int" />
 			<description>
-				Returns the number of bytes this HTTPRequest downloaded.
+				Returns the number of bytes this HTTPRequest downloaded. For a compressed response, this counts the compressed bytes received.
+				[b]Note:[/b] The count is a 64-bit integer, so downloads larger than 2 GiB report their full size. In C#, this method returns [code]long[/code].
 			</description>
 		</method>
 		<method name="get_http_client_status" qualifiers="const">
@@ -181,7 +183,7 @@
 			This is useful for resuming interrupted downloads when used together with an HTTP [code skip-lint]Range[/code] header in the request. See also [member keep_partial_download].
 		</member>
 		<member name="body_size_limit" type="int" setter="set_body_size_limit" getter="get_body_size_limit" default="-1">
-			Maximum allowed size for response bodies. If the response body is compressed, this will be used as the maximum allowed size for the decompressed body.
+			Maximum allowed size for response bodies. If the response body is compressed, this will be used as the maximum allowed size for the decompressed body. [code]-1[/code] means no limit. The limit is a 64-bit integer and may exceed 2 GiB.
 		</member>
 		<member name="download_chunk_size" type="int" setter="set_download_chunk_size" getter="get_download_chunk_size" default="65536">
 			The size of the buffer used and maximum bytes to read per iteration. See [member HTTPClient.read_chunk_size].

@@ -11,7 +11,7 @@ Running the generator with `--verbose` prints one line per overload in the secon
 
 ## Intentional EGP API changes
 
-EGP 0.1.0 is unreleased, so these return and parameter types were widened without compatibility bindings; in C# they are `long` instead of `int`, so a process ID from `OS.CreateProcess` passes straight to `OS.Kill`. The engine values never fitted `int`: process IDs are `ProcessID` (`int64_t`; Windows process IDs are `DWORD`s) and the frame counter is `uint64_t`, so the old `int` types truncated them.
+EGP 0.1.0 is unreleased, so these return and parameter types were widened without compatibility bindings; in C# they are `long` instead of `int`, so a process ID from `OS.CreateProcess` passes straight to `OS.Kill`. The engine values never fitted `int`: process IDs are `ProcessID` (`int64_t`; Windows process IDs are `DWORD`s) and the frame counter is `uint64_t`, so the old `int` types truncated them. HTTPRequest's body sizes and downloaded byte count are `int64_t`, as `HTTPClient` reports them, so a download larger than 2 GiB reports its full size. These methods have no compatibility bindings because none is possible: an argument or return value's integer width is not part of a method's hash, and the GDExtension calling convention passes every integer as 64 bits, so GDExtension callers are unaffected.
 
 | Method | Godot type | EGP type |
 |---|---|---|
@@ -22,6 +22,10 @@ EGP 0.1.0 is unreleased, so these return and parameter types were widened withou
 | `OS.is_process_running` | `pid` is `int` (int32) | `pid` is `int64_t` (ProcessID) |
 | `OS.get_process_exit_code` | `pid` is `int` (int32) | `pid` is `int64_t` (ProcessID); the exit code stays `int` |
 | `Engine.get_frames_drawn` | returns `int` (int32) | returns `int64_t` |
+| `HTTPRequest.get_body_size` | returns `int` (int32) | returns `int64_t` |
+| `HTTPRequest.get_downloaded_bytes` | returns `int` (int32) | returns `int64_t` |
+| `HTTPRequest.get_body_size_limit` | returns `int` (int32) | returns `int64_t` |
+| `HTTPRequest.set_body_size_limit` | `bytes` is `int` (int32) | `bytes` is `int64_t` |
 
 ### Integer vector constructors reject out-of-range components
 
