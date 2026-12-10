@@ -89,8 +89,6 @@ std::string to_string(const T& val) {
 
 /* windows only pragma */
 #ifdef _MSC_VER
-    #pragma warning(disable : 4786) // Don't warn about too long identifiers
-    #pragma warning(disable : 4514) // unused inline method
     #pragma warning(disable : 4201) // nameless union
 #endif
 
