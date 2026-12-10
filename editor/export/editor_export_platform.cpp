@@ -1640,12 +1640,18 @@ Error EditorExportPlatform::export_project_files(const Ref<EditorExportPreset> &
 					if (remap == "path") {
 						save_info.path = config->get_value("remap", remap);
 						err = save_proxy.save_file(p_preset, p_udata, save_info, FileAccess::get_file_as_bytes(save_info.path));
+						if (err != OK) {
+							return err;
+						}
 					} else if (remap.begins_with("path.")) {
 						String feature = remap.get_slicec('.', 1);
 
 						if (remap_features.has(feature)) {
 							save_info.path = config->get_value("remap", remap);
 							err = save_proxy.save_file(p_preset, p_udata, save_info, FileAccess::get_file_as_bytes(save_info.path));
+							if (err != OK) {
+								return err;
+							}
 						} else {
 							// Remove paths if feature not enabled.
 							config->erase_section_key("remap", remap);
