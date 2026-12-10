@@ -93,7 +93,7 @@ void VideoStreamPlayer::_mix_audio() {
 	}
 
 	AudioFrame *buffer = mix_buffer.ptrw();
-	int buffer_size = mix_buffer.size();
+	int buffer_size = static_cast<int>(mix_buffer.size());
 
 	// Resample
 	if (!mix(buffer, buffer_size)) {
@@ -304,7 +304,7 @@ void VideoStreamPlayer::set_stream(const Ref<VideoStream> &p_stream) {
 
 		AudioServer::get_singleton()->lock();
 		if (channels > 0) {
-			resampler.setup(channels, playback->get_mix_rate(), AudioServer::get_singleton()->get_mix_rate(), buffering_ms, 0);
+			resampler.setup(channels, playback->get_mix_rate(), static_cast<int>(AudioServer::get_singleton()->get_mix_rate()), buffering_ms, 0);
 		} else {
 			resampler.clear();
 		}

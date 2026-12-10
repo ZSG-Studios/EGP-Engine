@@ -38,7 +38,7 @@
 bool ViewPanner::gui_input(const Ref<InputEvent> &p_event, Rect2 p_canvas_rect) {
 	Ref<InputEventMouseButton> mb = p_event;
 	if (mb.is_valid()) {
-		Vector2 scroll_vec = Vector2((mb->get_button_index() == MouseButton::WHEEL_RIGHT) - (mb->get_button_index() == MouseButton::WHEEL_LEFT), (mb->get_button_index() == MouseButton::WHEEL_DOWN) - (mb->get_button_index() == MouseButton::WHEEL_UP));
+		Vector2 scroll_vec = Vector2(static_cast<real_t>((mb->get_button_index() == MouseButton::WHEEL_RIGHT) - (mb->get_button_index() == MouseButton::WHEEL_LEFT)), static_cast<real_t>((mb->get_button_index() == MouseButton::WHEEL_DOWN) - (mb->get_button_index() == MouseButton::WHEEL_UP)));
 		// Moving the scroll wheel sends two events: one with pressed as true,
 		// and one with pressed as false. Make sure we only process one of them.
 		if (scroll_vec != Vector2() && mb->is_pressed()) {
@@ -46,9 +46,9 @@ bool ViewPanner::gui_input(const Ref<InputEvent> &p_event, Rect2 p_canvas_rect) 
 				if (mb->is_ctrl_pressed()) {
 					if (scroll_vec.y != 0) {
 						// Compute the zoom factor.
-						float zoom_factor = mb->get_factor() <= 0 ? 1.0 : mb->get_factor();
-						zoom_factor = ((scroll_zoom_factor - 1.0) * zoom_factor) + 1.0;
-						float zoom = scroll_vec.y > 0 ? 1.0 / scroll_zoom_factor : scroll_zoom_factor;
+						float zoom_factor = mb->get_factor() <= 0 ? 1.0f : mb->get_factor();
+						zoom_factor = static_cast<float>(((scroll_zoom_factor - 1.0) * zoom_factor) + 1.0);
+						float zoom = scroll_vec.y > 0 ? 1.0f / scroll_zoom_factor : scroll_zoom_factor;
 						zoom_callback.call(zoom, mb->get_position(), p_event);
 						return true;
 					}
@@ -61,7 +61,7 @@ bool ViewPanner::gui_input(const Ref<InputEvent> &p_event, Rect2 p_canvas_rect) 
 					} else if (mb->is_shift_pressed()) {
 						panning = Vector2(panning.y, panning.x);
 					}
-					pan_callback.call(-panning * scroll_speed, p_event);
+					pan_callback.call(-panning * static_cast<real_t>(scroll_speed), p_event);
 					return true;
 				}
 			} else {
@@ -74,13 +74,13 @@ bool ViewPanner::gui_input(const Ref<InputEvent> &p_event, Rect2 p_canvas_rect) 
 					} else if (mb->is_shift_pressed()) {
 						panning = Vector2(panning.y, panning.x);
 					}
-					pan_callback.call(-panning * scroll_speed, p_event);
+					pan_callback.call(-panning * static_cast<real_t>(scroll_speed), p_event);
 					return true;
 				} else if (!mb->is_shift_pressed() && scroll_vec.y != 0) {
 					// Compute the zoom factor.
-					float zoom_factor = mb->get_factor() <= 0 ? 1.0 : mb->get_factor();
-					zoom_factor = ((scroll_zoom_factor - 1.0) * zoom_factor) + 1.0;
-					float zoom = scroll_vec.y > 0 ? 1.0 / scroll_zoom_factor : scroll_zoom_factor;
+					float zoom_factor = mb->get_factor() <= 0 ? 1.0f : mb->get_factor();
+					zoom_factor = static_cast<float>(((scroll_zoom_factor - 1.0) * zoom_factor) + 1.0);
+					float zoom = scroll_vec.y > 0 ? 1.0f / scroll_zoom_factor : scroll_zoom_factor;
 					zoom_callback.call(zoom, mb->get_position(), p_event);
 					return true;
 				}
@@ -132,9 +132,9 @@ bool ViewPanner::gui_input(const Ref<InputEvent> &p_event, Rect2 p_canvas_rect) 
 			if (zoom_style == ZoomStyle::ZOOM_VERTICAL) {
 				drag_zoom_distance = mm->get_relative().y;
 			} else if (zoom_style == ZoomStyle::ZOOM_HORIZONTAL) {
-				drag_zoom_distance = mm->get_relative().x * -1.0; // Needs to be flipped to match the 3D horizontal zoom style.
+				drag_zoom_distance = mm->get_relative().x * -1.0f; // Needs to be flipped to match the 3D horizontal zoom style.
 			}
-			float drag_zoom_factor = 1.0 + (drag_zoom_distance * scroll_zoom_factor * drag_zoom_sensitivity_factor);
+			float drag_zoom_factor = static_cast<float>(1.0 + (drag_zoom_distance * scroll_zoom_factor * drag_zoom_sensitivity_factor));
 			zoom_callback.call(drag_zoom_factor, drag_zoom_position, p_event);
 			return true;
 		}
@@ -156,7 +156,7 @@ bool ViewPanner::gui_input(const Ref<InputEvent> &p_event, Rect2 p_canvas_rect) 
 			if (zoom_direction == 0.f) {
 				return true;
 			}
-			float zoom = zoom_direction < 0 ? 1.0 / pan_zoom_factor : pan_zoom_factor;
+			float zoom = zoom_direction < 0 ? 1.0f / pan_zoom_factor : pan_zoom_factor;
 			zoom_callback.call(zoom, pan_gesture->get_position(), p_event);
 			return true;
 		}

@@ -64,7 +64,7 @@ public:
 
 private:
 	int scroll_speed = 32;
-	float scroll_zoom_factor = 1.1;
+	float scroll_zoom_factor = 1.1f;
 	PanAxis pan_axis = PAN_AXIS_BOTH;
 
 	bool pan_key_pressed = false;
