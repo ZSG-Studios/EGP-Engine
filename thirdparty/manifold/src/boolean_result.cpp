@@ -487,7 +487,7 @@ struct DuplicateHalfedges {
   }
 };
 
-void AppendWholeEdges(Manifold::Impl& outR, Vec<int>& facePtrR,
+void AppendWholeEdges(Manifold::Impl&, Vec<int>& facePtrR,
                       Vec<Halfedge>& halfedgesR, Vec<TriRef>& halfedgeRef,
                       const Manifold::Impl& inP, const Vec<char> wholeHalfedgeP,
                       const Vec<int>& i03, const Vec<int>& vP2R,
@@ -755,7 +755,7 @@ Manifold::Impl Boolean3::Result(OpType op) const {
     return inP_;
   }
 
-  auto phase = [&](int line) -> std::optional<Manifold::Impl> {
+  auto phase = [&]([[maybe_unused]] int line) -> std::optional<Manifold::Impl> {
     if (ctx_) ctx_->donePhases.fetch_add(1, std::memory_order_relaxed);
     ++balance.published;
     if (IsCancelled(ctx_)) {

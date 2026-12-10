@@ -882,7 +882,7 @@ class EarClip {
     PRINT("Finished poly");
   }
 
-  void Dump(VertItrC start) const {
+  void Dump([[maybe_unused]] VertItrC start) const {
 #ifdef MANIFOLD_DEBUG
     if (ManifoldParams().verbose < TRIANGULATOR_VERBOSE_LEVEL) return;
     VertItrC v = start;

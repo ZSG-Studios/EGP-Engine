@@ -636,6 +636,7 @@ File extracted from upstream source:
 Patches:
 
 - `0001-missing-include.patch` ([GH-120018](https://github.com/godotengine/godot/pull/120018))
+- `0002-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 
 
 ## mbedtls

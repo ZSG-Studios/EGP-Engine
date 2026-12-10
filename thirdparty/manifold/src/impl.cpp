@@ -411,7 +411,7 @@ void Manifold::Impl::CreateHalfedges(const Vec<ivec3>& triProp,
       // This helps with memory locality, and is faster for larger meshes.
       Vec<HalfedgePairData> entries(numHalfedge);
       Vec<int> offsets(vertCount * 2, 0);
-      auto setOffset = [&offsets, vertCount](int _e, int v0, int v1) {
+      auto setOffset = [&offsets, vertCount](int, int v0, int v1) {
         const int offset = v0 > v1 ? 0 : vertCount;
         AtomicAdd(offsets[std::min(v0, v1) + offset], 1);
       };
