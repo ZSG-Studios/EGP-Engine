@@ -1069,6 +1069,7 @@ Patches:
 - `0010-warning-set-hidapi.patch` (EGP: GCC warning set, see the commit)
 - `0011-warning-set-joystick.patch` (EGP: GCC warning set, see the commit)
 - `0012-warning-set-joystick-hidapi.patch` (EGP: GCC warning set, see the commit)
+- `0013-msvc-warning-set.patch` (EGP: MSVC /W4 warning set, see the commit)
 
 
 ## smaa

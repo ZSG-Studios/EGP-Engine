@@ -74,17 +74,17 @@ static HRESULT STDMETHODCALLTYPE ISensorManagerEventsVtbl_QueryInterface(ISensor
     return E_NOINTERFACE;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_AddRef(ISensorManagerEvents *This)
+static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_AddRef(ISensorManagerEvents *)
 {
     return 1;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_Release(ISensorManagerEvents *This)
+static ULONG STDMETHODCALLTYPE ISensorManagerEventsVtbl_Release(ISensorManagerEvents *)
 {
     return 1;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorManagerEventsVtbl_OnSensorEnter(ISensorManagerEvents *This, ISensor *pSensor, SensorState state)
+static HRESULT STDMETHODCALLTYPE ISensorManagerEventsVtbl_OnSensorEnter(ISensorManagerEvents *, ISensor *pSensor, SensorState)
 {
     ConnectSensor(pSensor);
     return S_OK;
@@ -114,17 +114,17 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_QueryInterface(ISensorEvents 
     return E_NOINTERFACE;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_AddRef(ISensorEvents *This)
+static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_AddRef(ISensorEvents *)
 {
     return 1;
 }
 
-static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_Release(ISensorEvents *This)
+static ULONG STDMETHODCALLTYPE ISensorEventsVtbl_Release(ISensorEvents *)
 {
     return 1;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnStateChanged(ISensorEvents *This, ISensor *pSensor, SensorState state)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnStateChanged(ISensorEvents *, [[maybe_unused]] ISensor *pSensor, [[maybe_unused]] SensorState state)
 {
 #ifdef DEBUG_SENSORS
     int i;
@@ -140,7 +140,7 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnStateChanged(ISensorEvents 
     return S_OK;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnDataUpdated(ISensorEvents *This, ISensor *pSensor, ISensorDataReport *pNewData)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnDataUpdated(ISensorEvents *, ISensor *pSensor, ISensorDataReport *pNewData)
 {
     int i;
     Uint64 timestamp = SDL_GetTicksNS();
@@ -211,7 +211,7 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnDataUpdated(ISensorEvents *
     return S_OK;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnEvent(ISensorEvents *This, ISensor *pSensor, REFGUID eventID, IPortableDeviceValues *pEventData)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnEvent(ISensorEvents *, [[maybe_unused]] ISensor *pSensor, REFGUID, IPortableDeviceValues *)
 {
 #ifdef DEBUG_SENSORS
     int i;
@@ -227,7 +227,7 @@ static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnEvent(ISensorEvents *This, 
     return S_OK;
 }
 
-static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnLeave(ISensorEvents *This, REFSENSOR_ID ID)
+static HRESULT STDMETHODCALLTYPE ISensorEventsVtbl_OnLeave(ISensorEvents *, REFSENSOR_ID ID)
 {
     int i;
 
@@ -419,7 +419,7 @@ static SDL_SensorType SDL_WINDOWS_SensorGetDeviceType(int device_index)
     return SDL_sensors[device_index].type;
 }
 
-static int SDL_WINDOWS_SensorGetDeviceNonPortableType(int device_index)
+static int SDL_WINDOWS_SensorGetDeviceNonPortableType(int)
 {
     return -1;
 }
@@ -435,7 +435,7 @@ static bool SDL_WINDOWS_SensorOpen(SDL_Sensor *sensor, int device_index)
     return true;
 }
 
-static void SDL_WINDOWS_SensorUpdate(SDL_Sensor *sensor)
+static void SDL_WINDOWS_SensorUpdate(SDL_Sensor *)
 {
 }
 

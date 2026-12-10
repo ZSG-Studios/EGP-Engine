@@ -413,7 +413,7 @@ void SDL_XINPUT_JoystickUpdate(SDL_Joystick *joystick)
 #endif
 }
 
-void SDL_XINPUT_JoystickClose(SDL_Joystick *joystick)
+void SDL_XINPUT_JoystickClose(SDL_Joystick *)
 {
 }
 

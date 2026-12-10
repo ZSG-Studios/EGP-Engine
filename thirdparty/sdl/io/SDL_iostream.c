@@ -303,7 +303,7 @@ static size_t SDLCALL windows_file_write(void *userdata, const void *ptr, size_t
     return bytes;
 }
 
-static bool SDLCALL windows_file_flush(void *userdata, SDL_IOStatus *status)
+static bool SDLCALL windows_file_flush(void *userdata, SDL_IOStatus *)
 {
     IOStreamWindowsData *iodata = (IOStreamWindowsData *) userdata;
     if (!FlushFileBuffers(iodata->h)) {
@@ -845,8 +845,13 @@ static size_t SDLCALL mem_write(void *userdata, const void *ptr, size_t size, SD
 static bool SDLCALL mem_close(void *userdata)
 {
     IOStreamMemData *iodata = (IOStreamMemData *) userdata;
-    SDL_free_func free_func = SDL_GetPointerProperty(iodata->props, SDL_PROP_IOSTREAM_MEMORY_FREE_FUNC_POINTER, NULL);
-    if (free_func) {
+    void *free_func_pointer = SDL_GetPointerProperty(iodata->props, SDL_PROP_IOSTREAM_MEMORY_FREE_FUNC_POINTER, NULL);
+    if (free_func_pointer) {
+        // EGP: the property holds the function as a void *. ISO C has no conversion from a data
+        // pointer to a function pointer, so copy its representation (same size, checked below).
+        SDL_free_func free_func;
+        SDL_COMPILE_TIME_ASSERT(free_func_pointer_size, sizeof(free_func) == sizeof(free_func_pointer));
+        SDL_memcpy(&free_func, &free_func_pointer, sizeof(free_func));
         free_func(iodata->base);
     }
     SDL_free(userdata);

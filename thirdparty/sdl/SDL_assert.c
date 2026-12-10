@@ -129,7 +129,7 @@ static SDL_NORETURN void SDL_AbortAssertion(void)
 static SDL_AssertState SDLCALL SDL_PromptAssertion(const SDL_AssertData *data, void *userdata)
 {
     SDL_AssertState state = SDL_ASSERTION_ABORT;
-    SDL_Window *window;
+    SDL_Window *window = NULL; // EGP: SDL_GetToplevelForKeyboardFocus() is removed with the video subsystem, so no parent window.
     SDL_MessageBoxData messagebox;
     SDL_MessageBoxButtonData buttons[] = {
         { 0, SDL_ASSERTION_RETRY, "Retry" },

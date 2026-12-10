@@ -529,7 +529,7 @@ void WIN_UpdateDarkModeForHWND(HWND hwnd)
     if (AllowDarkModeForWindowFunc) {
         AllowDarkModeForWindowFunc(hwnd, true);
     }
-    BOOL value;
+    BOOL value = FALSE; // EGP: the SDL_GetSystemTheme() fallback is removed with the video subsystem; assume a light theme.
     // Check dark mode using ShouldAppsUseDarkMode, but use SDL_GetSystemTheme as a fallback
     if (ShouldAppsUseDarkModeFunc) {
         value = ShouldAppsUseDarkModeFunc() ? TRUE : FALSE;

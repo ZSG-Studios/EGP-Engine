@@ -220,7 +220,7 @@ static SDL_DeviceNotificationData s_notification_data;
 #endif
 
 // Function/thread to scan the system for joysticks.
-static int SDLCALL SDL_JoystickThread(void *_data)
+static int SDLCALL SDL_JoystickThread(void *)
 {
 #ifdef SDL_JOYSTICK_XINPUT
     bool bOpenedXInputDevices[XUSER_MAX_COUNT];
@@ -451,7 +451,7 @@ void WINDOWS_JoystickDetect(void)
     }
 }
 
-static bool WINDOWS_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, Uint16 version, const char *name)
+static bool WINDOWS_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, Uint16 version, const char *)
 {
     if (SDL_DINPUT_JoystickPresent(vendor_id, product_id, version)) {
         return true;
@@ -520,7 +520,7 @@ static int WINDOWS_JoystickGetDevicePlayerIndex(int device_index)
 #endif
 }
 
-static void WINDOWS_JoystickSetDevicePlayerIndex(int device_index, int player_index)
+static void WINDOWS_JoystickSetDevicePlayerIndex(int, int)
 {
 }
 
@@ -589,22 +589,22 @@ static bool WINDOWS_JoystickRumble(SDL_Joystick *joystick, Uint16 low_frequency_
     return SDL_DINPUT_JoystickRumble(joystick, low_frequency_rumble, high_frequency_rumble);
 }
 
-static bool WINDOWS_JoystickRumbleTriggers(SDL_Joystick *joystick, Uint16 left_rumble, Uint16 right_rumble)
+static bool WINDOWS_JoystickRumbleTriggers(SDL_Joystick *, Uint16, Uint16)
 {
     return SDL_Unsupported();
 }
 
-static bool WINDOWS_JoystickSetLED(SDL_Joystick *joystick, Uint8 red, Uint8 green, Uint8 blue)
+static bool WINDOWS_JoystickSetLED(SDL_Joystick *, Uint8, Uint8, Uint8)
 {
     return SDL_Unsupported();
 }
 
-static bool WINDOWS_JoystickSendEffect(SDL_Joystick *joystick, const void *data, int size)
+static bool WINDOWS_JoystickSendEffect(SDL_Joystick *, const void *, int)
 {
     return SDL_Unsupported();
 }
 
-static bool WINDOWS_JoystickSetSensorsEnabled(SDL_Joystick *joystick, bool enabled)
+static bool WINDOWS_JoystickSetSensorsEnabled(SDL_Joystick *, bool)
 {
     return SDL_Unsupported();
 }
@@ -673,7 +673,7 @@ void WINDOWS_JoystickQuit(void)
     WIN_QuitDeviceNotification();
 }
 
-static bool WINDOWS_JoystickGetGamepadMapping(int device_index, SDL_GamepadMapping *out)
+static bool WINDOWS_JoystickGetGamepadMapping(int, SDL_GamepadMapping *)
 {
     return false;
 }

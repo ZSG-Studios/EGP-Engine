@@ -966,7 +966,7 @@ err:
 #undef CHECK
 }
 
-static void RAWINPUT_DelDevice(SDL_RAWINPUT_Device *device, bool send_event)
+static void RAWINPUT_DelDevice(SDL_RAWINPUT_Device *device, bool)
 {
     SDL_RAWINPUT_Device *curr, *last;
     for (curr = SDL_RAWINPUT_devices, last = NULL; curr; last = curr, curr = curr->next) {
@@ -1135,7 +1135,7 @@ static void RAWINPUT_JoystickDetect(void)
     RAWINPUT_PostUpdate();
 }
 
-static bool RAWINPUT_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, Uint16 version, const char *name)
+static bool RAWINPUT_JoystickIsDevicePresent(Uint16 vendor_id, Uint16 product_id, Uint16, const char *name)
 {
     SDL_RAWINPUT_Device *device;
 
@@ -1199,12 +1199,12 @@ static int RAWINPUT_JoystickGetDeviceSteamVirtualGamepadSlot(int device_index)
     return RAWINPUT_GetDeviceByIndex(device_index)->steam_virtual_gamepad_slot;
 }
 
-static int RAWINPUT_JoystickGetDevicePlayerIndex(int device_index)
+static int RAWINPUT_JoystickGetDevicePlayerIndex(int)
 {
     return false;
 }
 
-static void RAWINPUT_JoystickSetDevicePlayerIndex(int device_index, int player_index)
+static void RAWINPUT_JoystickSetDevicePlayerIndex(int, int)
 {
 }
 
@@ -1495,7 +1495,7 @@ static bool RAWINPUT_JoystickRumble(SDL_Joystick *joystick, Uint16 low_frequency
     return true;
 }
 
-static bool RAWINPUT_JoystickRumbleTriggers(SDL_Joystick *joystick, Uint16 left_rumble, Uint16 right_rumble)
+static bool RAWINPUT_JoystickRumbleTriggers([[maybe_unused]] SDL_Joystick *joystick, [[maybe_unused]] Uint16 left_rumble, [[maybe_unused]] Uint16 right_rumble)
 {
 #ifdef SDL_JOYSTICK_RAWINPUT_WGI
     RAWINPUT_DeviceContext *ctx = joystick->hwdata;
@@ -1518,17 +1518,17 @@ static bool RAWINPUT_JoystickRumbleTriggers(SDL_Joystick *joystick, Uint16 left_
 #endif
 }
 
-static bool RAWINPUT_JoystickSetLED(SDL_Joystick *joystick, Uint8 red, Uint8 green, Uint8 blue)
+static bool RAWINPUT_JoystickSetLED(SDL_Joystick *, Uint8, Uint8, Uint8)
 {
     return SDL_Unsupported();
 }
 
-static bool RAWINPUT_JoystickSendEffect(SDL_Joystick *joystick, const void *data, int size)
+static bool RAWINPUT_JoystickSendEffect(SDL_Joystick *, const void *, int)
 {
     return SDL_Unsupported();
 }
 
-static bool RAWINPUT_JoystickSetSensorsEnabled(SDL_Joystick *joystick, bool enabled)
+static bool RAWINPUT_JoystickSetSensorsEnabled(SDL_Joystick *, bool)
 {
     return SDL_Unsupported();
 }
@@ -2206,7 +2206,7 @@ static void RAWINPUT_JoystickQuit(void)
     SDL_RAWINPUT_inited = false;
 }
 
-static bool RAWINPUT_JoystickGetGamepadMapping(int device_index, SDL_GamepadMapping *out)
+static bool RAWINPUT_JoystickGetGamepadMapping(int, SDL_GamepadMapping *)
 {
     return false;
 }
