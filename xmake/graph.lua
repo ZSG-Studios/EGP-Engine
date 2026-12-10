@@ -82,7 +82,8 @@ function firstparty(original, plat)
             add("modules/" .. name .. "/**.cpp")
         end
     end
-    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png"} or {"windows", "wasapi", "winmidi", "vulkan", "sdl", "png"}
+    -- drivers/accesskit compiles to nothing without ACCESSKIT_ENABLED (egp_accesskit=false).
+    local drivers = plat == "linux" and {"unix", "alsa", "alsamidi", "pulseaudio", "vulkan", "sdl", "png", "accesskit"} or {"windows", "wasapi", "winmidi", "vulkan", "sdl", "png", "accesskit"}
     add("drivers/*.cpp")
     for _, driver in ipairs(drivers) do
         add("drivers/" .. driver .. "/**.cpp")

@@ -43,6 +43,7 @@ private:
 	Point2i mouse_position = Point2i(-1, -1); // Outside of Window.
 	DisplayServerEnums::CursorShape cursor_shape = DisplayServerEnums::CursorShape::CURSOR_ARROW;
 	bool window_over = false;
+	bool accessibility_screen_reader_feature = false;
 	Callable event_callback;
 
 	String clipboard_text;
@@ -59,6 +60,9 @@ public:
 	bool has_feature(DisplayServerEnums::Feature p_feature) const override;
 
 	String get_name() const override { return "mock"; }
+
+	// Reports FEATURE_ACCESSIBILITY_SCREEN_READER, so the scene tree sends accessibility updates (off by default).
+	void set_accessibility_screen_reader_feature(bool p_enabled) { accessibility_screen_reader_feature = p_enabled; }
 
 	// You can simulate DisplayServer-events by calling this function.
 	// The events will be delivered to Godot's Input-system.
