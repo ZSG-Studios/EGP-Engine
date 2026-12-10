@@ -1,5 +1,5 @@
 diff --git a/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp b/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp
-index 4ebe59b10..936ed7136 100644
+index 4ebe59b10..b09113722 100644
 --- a/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp
 +++ b/thirdparty/basis_universal/encoder/basisu_astc_hdr_6x6_enc.cpp
 @@ -1701,7 +1701,8 @@ static bool estimate_partition3_6x6(
@@ -12,12 +12,11 @@ index 4ebe59b10..936ed7136 100644
  
  		for (uint32_t i = 0; i < BLOCK_T; i++)
  		{
-@@ -3539,7 +3540,7 @@ static void estimate_partitions_mode7_and_11(
+@@ -3539,7 +3540,6 @@ static void estimate_partitions_mode7_and_11(
  		for (uint32_t part_index = 0; part_index < num_parts; part_index++)
  			total_variance[part_index] = part_cov[part_index][0] + part_cov[part_index][3] + part_cov[part_index][5];
  
 -		vec3F part_axis[MAX_PARTS];
-+		[[maybe_unused]] vec3F part_axis[MAX_PARTS];
  		float mode11_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
  		float mode7_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
  

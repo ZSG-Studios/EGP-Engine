@@ -3540,7 +3540,6 @@ static void estimate_partitions_mode7_and_11(
 		for (uint32_t part_index = 0; part_index < num_parts; part_index++)
 			total_variance[part_index] = part_cov[part_index][0] + part_cov[part_index][3] + part_cov[part_index][5];
 
-		[[maybe_unused]] vec3F part_axis[MAX_PARTS];
 		float mode11_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
 		float mode7_eigenvalue_est[MAX_PARTS]; // For each partition, compute the variance along the principle axis
 
