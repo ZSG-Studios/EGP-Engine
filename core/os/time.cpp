@@ -84,12 +84,12 @@ static const uint8_t MONTH_DAYS_TABLE[2][12] = {
 	uint8_t hour, minute, second; \
 	{ \
 		/* The time of the day (in seconds since start of day). */ \
-		uint32_t day_clock = Math::posmod(p_unix_time_val, SECONDS_PER_DAY); \
+		uint32_t day_clock = static_cast<uint32_t>(Math::posmod(p_unix_time_val, SECONDS_PER_DAY)); \
 		/* On x86 these 4 lines can be optimized to only 2 divisions. */ \
-		second = day_clock % 60; \
+		second = static_cast<uint8_t>(day_clock % 60); \
 		day_clock /= 60; \
-		minute = day_clock % 60; \
-		hour = day_clock / 60; \
+		minute = static_cast<uint8_t>(day_clock % 60); \
+		hour = static_cast<uint8_t>(day_clock / 60); \
 	}
 
 #define UNIX_TIME_TO_YMD \
@@ -97,7 +97,7 @@ static const uint8_t MONTH_DAYS_TABLE[2][12] = {
 	Month month; \
 	uint8_t day; \
 	/* The day number since Unix epoch (0-index). Days before 1970 are negative. */ \
-	int64_t day_number = Math::floor(p_unix_time_val / (double)SECONDS_PER_DAY); \
+	int64_t day_number = static_cast<int64_t>(Math::floor(p_unix_time_val / static_cast<double>(SECONDS_PER_DAY))); \
 	{ \
 		int64_t day_number_copy = day_number; \
 		day_number_copy += year_to_days(UNIX_EPOCH_YEAR_AD); \
@@ -111,7 +111,7 @@ static const uint8_t MONTH_DAYS_TABLE[2][12] = {
 		} \
 		/* After the above, day_number now represents the day of the month (0-index). */ \
 		month = (Month)(month_zero_index + 1); \
-		day = day_number_copy + 1; \
+		day = static_cast<uint8_t>(day_number_copy + 1); \
 	}
 
 #define VALIDATE_YMDHMS(ret) \

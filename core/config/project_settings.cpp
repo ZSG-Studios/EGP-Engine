@@ -134,7 +134,7 @@ const PackedStringArray ProjectSettings::_trim_to_supported_features(const Packe
 	// Remove unsupported features if present.
 	PackedStringArray features = PackedStringArray(p_project_features);
 	PackedStringArray supported_features = _get_supported_features();
-	for (int i = p_project_features.size() - 1; i > -1; i--) {
+	for (int64_t i = p_project_features.size() - 1; i > -1; i--) {
 		if (!supported_features.has(p_project_features[i])) {
 			features.remove_at(i);
 		}
@@ -902,7 +902,8 @@ Error ProjectSettings::_load_settings_binary(const String &p_path) {
 		d.resize(vlen);
 		f->get_buffer(d.ptrw(), vlen);
 		Variant value;
-		err = decode_variant(value, d.ptr(), d.size(), nullptr, true);
+		ERR_CONTINUE_MSG(d.size() > INT32_MAX, vformat("Property value is too large to decode: '%s'.", key));
+		err = decode_variant(value, d.ptr(), static_cast<int>(d.size()), nullptr, true);
 		ERR_CONTINUE_MSG(err != OK, vformat("Error decoding property: '%s'.", key));
 		set(key, value);
 	}
@@ -981,8 +982,8 @@ Error ProjectSettings::_load_settings_text_or_binary(const String &p_text_path, 
 		const PackedStringArray features = get_setting("application/config/features");
 		for (const String &feat : features) {
 			if (feat.contains_char('.') && feat.get_slice_count(".") == 2) {
-				int major_version = feat.get_slicec('.', 0).to_int();
-				int minor_version = feat.get_slicec('.', 1).to_int();
+				int64_t major_version = feat.get_slicec('.', 0).to_int();
+				int64_t minor_version = feat.get_slicec('.', 1).to_int();
 				// Major version is irrelevant, but the extra check ensures that the feature is in fact a version string.
 				if (major_version == 4 && minor_version < 6) {
 					// Enable MeshInstance3D compat for projects created before 4.6.

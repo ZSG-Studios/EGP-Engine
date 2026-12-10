@@ -275,8 +275,8 @@ void Input::get_argument_options(const StringName &p_function, int p_idx, List<S
 
 void Input::VelocityTrack::update(const Vector2 &p_delta_p, const Vector2 &p_screen_delta_p) {
 	uint64_t tick = OS::get_singleton()->get_ticks_usec();
-	uint32_t tdiff = tick - last_tick;
-	float delta_t = tdiff / 1000000.0f;
+	uint64_t tdiff = tick - last_tick;
+	float delta_t = static_cast<float>(tdiff / 1000000.0);
 	last_tick = tick;
 
 	if (delta_t > max_ref_frame) {
@@ -667,7 +667,7 @@ float Input::get_joy_vibration_remaining_duration(int p_device) {
 	if (vibration_duration > 0xFFFF / 1000.f || vibration_duration == 0.f) {
 		vibration_duration = 0xFFFF / 1000.f; // SDL_MAX_RUMBLE_DURATION_MS / 1000.f
 	}
-	return MAX(vibration_duration - (OS::get_singleton()->get_ticks_usec() - vibration->timestamp) / 1e6, 0.f);
+	return static_cast<float>(MAX(vibration_duration - (OS::get_singleton()->get_ticks_usec() - vibration->timestamp) / 1e6, 0.0));
 }
 
 bool Input::is_joy_vibrating(int p_device) {
@@ -715,7 +715,7 @@ void Input::joy_connection_changed(int p_idx, bool p_connected, const String &p_
 		if (p_guid.is_empty()) {
 			int uidlen = MIN(p_name.length(), 16);
 			for (int i = 0; i < uidlen; i++) {
-				uidname = uidname + _hex_str(p_name[i]);
+				uidname = uidname + _hex_str(static_cast<uint8_t>(p_name[i]));
 			}
 		}
 		js.uid = uidname;
@@ -829,7 +829,9 @@ Vector2 Input::get_joy_touchpad_finger_position(int p_device, int p_finger, int 
 		return Vector2(-1, -1);
 	}
 
-	uint16_t index = p_finger | (p_touchpad << 8);
+	ERR_FAIL_INDEX_V(p_finger, UINT8_MAX + 1, Vector2(-1, -1));
+	ERR_FAIL_INDEX_V(p_touchpad, UINT8_MAX + 1, Vector2(-1, -1));
+	uint16_t index = static_cast<uint16_t>(p_finger | (p_touchpad << 8));
 	const TouchpadFingerInfo *finger_info = touch->finger_info.getptr(index);
 	if (finger_info == nullptr) {
 		return Vector2(-1, -1);
@@ -845,7 +847,9 @@ float Input::get_joy_touchpad_finger_pressure(int p_device, int p_finger, int p_
 		return -1.0f;
 	}
 
-	uint16_t index = p_finger | (p_touchpad << 8);
+	ERR_FAIL_INDEX_V(p_finger, UINT8_MAX + 1, -1.0f);
+	ERR_FAIL_INDEX_V(p_touchpad, UINT8_MAX + 1, -1.0f);
+	uint16_t index = static_cast<uint16_t>(p_finger | (p_touchpad << 8));
 	const TouchpadFingerInfo *finger_info = touch->finger_info.getptr(index);
 	if (finger_info == nullptr) {
 		return -1.0f;
@@ -1225,7 +1229,7 @@ Vector3 Input::get_joy_gyroscope(int p_device) const {
 	motion->gamepad_motion->GetCalibratedGyro(joy_gyro_data[0], joy_gyro_data[1], joy_gyro_data[2]);
 	Vector3 joy_gyro(joy_gyro_data[0], joy_gyro_data[1], joy_gyro_data[2]);
 
-	return joy_gyro * real_t(Math::PI / 180.0);
+	return joy_gyro * static_cast<real_t>(Math::PI) / real_t(180);
 }
 
 void Input::set_joy_motion_sensors_enabled(int p_device, bool p_enable) {
@@ -1324,7 +1328,7 @@ Dictionary Input::get_joy_motion_sensors_calibration(int p_device) const {
 	Vector3 joy_gyro_offset(joy_gyro_offset_data[0], joy_gyro_offset_data[1], joy_gyro_offset_data[2]);
 
 	Dictionary result;
-	result["gyroscope_offset"] = joy_gyro_offset * real_t(Math::PI / 180.0);
+	result["gyroscope_offset"] = joy_gyro_offset * static_cast<real_t>(Math::PI) / real_t(180);
 	return result;
 }
 
@@ -1337,7 +1341,7 @@ void Input::set_joy_motion_sensors_calibration(int p_device, const Dictionary &p
 
 	ERR_FAIL_COND_MSG(motion->calibrating, "Calibration is currently in progress.");
 
-	Vector3 gyro_offset = p_calibration_info.get("gyroscope_offset", Vector3()).operator Vector3() * real_t(180.0 / Math::PI);
+	Vector3 gyro_offset = p_calibration_info.get("gyroscope_offset", Vector3()).operator Vector3() * real_t(180) / static_cast<real_t>(Math::PI);
 
 	motion->gamepad_motion->SetCalibrationOffset(gyro_offset.x, gyro_offset.y, gyro_offset.z, 1);
 	motion->calibrating = false;
@@ -1498,7 +1502,7 @@ Point2 Input::warp_mouse_motion(const Ref<InputEventMouseMotion> &p_motion, cons
 	// detect the warp: if the relative distance is greater than the half of the size of the relevant rect
 	// (checked per each axis), it will be considered as the consequence of a former pointer warp.
 
-	const Point2 rel_sign(p_motion->get_relative().x >= 0.0f ? 1 : -1, p_motion->get_relative().y >= 0.0 ? 1 : -1);
+	const Point2 rel_sign(p_motion->get_relative().x >= 0.0f ? real_t(1) : real_t(-1), p_motion->get_relative().y >= 0.0 ? real_t(1) : real_t(-1));
 	const Size2 warp_margin = p_rect.size * 0.5f;
 	const Point2 rel_warped(
 			Math::fmod(p_motion->get_relative().x + rel_sign.x * warp_margin.x, p_rect.size.x) - rel_sign.x * warp_margin.x,
@@ -1785,7 +1789,7 @@ void Input::joy_button(int p_device, JoyButton p_button, bool p_pressed) {
 	}
 
 	if (map.type == TYPE_AXIS) {
-		_axis_event(p_device, (JoyAxis)map.index, p_pressed ? map.value : 0.0f);
+		_axis_event(p_device, static_cast<JoyAxis>(map.index), p_pressed ? map.value : 0.0f);
 	}
 	// no event?
 }
@@ -1903,7 +1907,7 @@ void Input::joy_hat(int p_device, BitField<HatMask> p_val) {
 				_button_event(p_device, (JoyButton)map[hat_direction].index, (int)p_val & hat_mask);
 			}
 			if (map[hat_direction].type == TYPE_AXIS) {
-				_axis_event(p_device, (JoyAxis)map[hat_direction].index, ((int)p_val & hat_mask) ? map[hat_direction].value : 0.0f);
+				_axis_event(p_device, static_cast<JoyAxis>(map[hat_direction].index), (static_cast<int>(p_val) & hat_mask) ? map[hat_direction].value : 0.0f);
 			}
 		}
 	}
@@ -1924,7 +1928,7 @@ void Input::joy_motion_sensors(int p_device, const Vector3 &p_accelerometer, con
 		return;
 	}
 
-	Vector3 gyro_degrees = p_gyroscope * real_t(180.0 / Math::PI);
+	Vector3 gyro_degrees = p_gyroscope * real_t(180) / static_cast<real_t>(Math::PI);
 	Vector3 accel_g = -p_accelerometer / STANDARD_GRAVITY;
 	uint64_t new_timestamp = OS::get_singleton()->get_ticks_msec();
 	float delta_time = (new_timestamp - motion->last_timestamp) / 1000.0f;
@@ -1944,7 +1948,9 @@ void Input::joy_touchpad(int p_device, int p_touchpad, int p_finger, const Vecto
 	}
 
 	TouchpadInfo &touch = joy_touch[p_device];
-	uint16_t index = p_finger | (p_touchpad << 8);
+	ERR_FAIL_INDEX(p_finger, UINT8_MAX + 1);
+	ERR_FAIL_INDEX(p_touchpad, UINT8_MAX + 1);
+	uint16_t index = static_cast<uint16_t>(p_finger | (p_touchpad << 8));
 	if (p_pressed) {
 		touch.finger_info[index] = TouchpadFingerInfo{ p_position, p_pressure };
 	} else {
@@ -2304,7 +2310,7 @@ void Input::add_joy_mapping(const String &p_mapping, bool p_update_existing) {
 		for (KeyValue<int, Joypad> &E : joy_names) {
 			Joypad &joy = E.value;
 			if (joy.uid == uid) {
-				_set_joypad_mapping(joy, map_db.size() - 1);
+				_set_joypad_mapping(joy, static_cast<int>(map_db.size() - 1));
 			}
 		}
 	}
@@ -2319,7 +2325,7 @@ void Input::remove_joy_mapping(const String &p_guid) {
 	int max_removed_idx = -1;
 	int fallback_mapping_offset = 0;
 
-	for (int i = map_db.size() - 1; i >= 0; i--) {
+	for (int i = static_cast<int>(map_db.size()) - 1; i >= 0; i--) {
 		if (p_guid == map_db[i].uid) {
 			map_db.remove_at(i);
 
@@ -2347,7 +2353,7 @@ void Input::remove_joy_mapping(const String &p_guid) {
 		fallback_mapping -= fallback_mapping_offset;
 	}
 
-	int removed_idx_size = removed_idx.size();
+	int removed_idx_size = static_cast<int>(removed_idx.size());
 
 	// Update joypad mapping references: some
 	// * should use the fallback_mapping (if set; if not, they get unmapped), or
@@ -2484,8 +2490,11 @@ Input::Input() {
 			}
 
 			print_verbose(vformat("Device Ignored -- Vendor: %s Product: %s", vid_pid[0], vid_pid[1]));
-			const uint16_t vid_unswapped = vid_pid[0].hex_to_int();
-			const uint16_t pid_unswapped = vid_pid[1].hex_to_int();
+			const int64_t vid_value = vid_pid[0].hex_to_int();
+			const int64_t pid_value = vid_pid[1].hex_to_int();
+			ERR_CONTINUE_MSG(vid_value < 0 || vid_value > UINT16_MAX || pid_value < 0 || pid_value > UINT16_MAX, vformat("Invalid vendor/product ID in SDL_GAMECONTROLLER_IGNORE_DEVICES: '%s'.", entries[i]));
+			const uint16_t vid_unswapped = static_cast<uint16_t>(vid_value);
+			const uint16_t pid_unswapped = static_cast<uint16_t>(pid_value);
 			const uint16_t vid = BSWAP16(vid_unswapped);
 			const uint16_t pid = BSWAP16(pid_unswapped);
 

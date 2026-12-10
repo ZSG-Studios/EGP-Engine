@@ -284,7 +284,7 @@ void OS::LoggerBind::log_error(const char *p_function, const char *p_file, int p
 	}
 
 	TypedArray<ScriptBacktrace> backtraces;
-	backtraces.resize(p_script_backtraces.size());
+	backtraces.resize(static_cast<int>(p_script_backtraces.size()));
 	for (int i = 0; i < p_script_backtraces.size(); i++) {
 		backtraces[i] = p_script_backtraces[i];
 	}
@@ -1114,7 +1114,8 @@ TypedArray<Point2i> Geometry2D::bresenham_line(const Point2i &p_from, const Poin
 	Vector<Point2i> points = ::Geometry2D::bresenham_line(p_from, p_to);
 
 	TypedArray<Point2i> result;
-	result.resize(points.size());
+	ERR_FAIL_COND_V_MSG(points.size() > INT32_MAX, result, "Line has too many points to return in an Array.");
+	result.resize(static_cast<int>(points.size()));
 
 	for (int i = 0; i < points.size(); i++) {
 		result[i] = points[i];
@@ -1275,7 +1276,7 @@ Vector<Vector3> Geometry3D::segment_intersects_convex(const Vector3 &p_from, con
 	Vector<Vector3> r;
 	Vector3 res, norm;
 	Vector<Plane> planes = Variant(p_planes);
-	if (!::Geometry3D::segment_intersects_convex(p_from, p_to, planes.ptr(), planes.size(), &res, &norm)) {
+	if (!::Geometry3D::segment_intersects_convex(p_from, p_to, planes.ptr(), static_cast<int>(planes.size()), &res, &norm)) {
 		return r;
 	}
 
@@ -1353,7 +1354,7 @@ Variant Marshalls::base64_to_variant(const String &p_str, bool p_allow_objects) 
 	ERR_FAIL_COND_V(CryptoCore::b64_decode(&w[0], buf.size(), &len, (unsigned char *)cstr.get_data(), strlen) != OK, Variant());
 
 	Variant v;
-	Error err = decode_variant(v, &w[0], len, nullptr, p_allow_objects);
+	Error err = decode_variant(v, &w[0], static_cast<int>(len), nullptr, p_allow_objects);
 	ERR_FAIL_COND_V_MSG(err != OK, Variant(), "Error when trying to decode Variant.");
 
 	return v;
@@ -2079,7 +2080,7 @@ ScriptLanguage *Engine::get_script_language(int p_index) const {
 TypedArray<ScriptBacktrace> Engine::capture_script_backtraces(bool p_include_variables) const {
 	Vector<Ref<ScriptBacktrace>> backtraces = ScriptServer::capture_script_backtraces(p_include_variables);
 	TypedArray<ScriptBacktrace> result;
-	result.resize(backtraces.size());
+	result.resize(static_cast<int>(backtraces.size()));
 	for (int i = 0; i < backtraces.size(); i++) {
 		result[i] = backtraces[i];
 	}

@@ -227,7 +227,7 @@ void _physics_interpolation_warning(const char *p_function, const char *p_file, 
 	}
 
 	if (!warn_count) {
-		time_now = OS::get_singleton()->get_ticks_msec() / 1000;
+		time_now = static_cast<uint32_t>(OS::get_singleton()->get_ticks_msec() / 1000);
 	}
 
 	if ((warn_count == 0) && (time_now >= warn_timeout)) {

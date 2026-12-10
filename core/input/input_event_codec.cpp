@@ -277,7 +277,9 @@ void decode_input_event_joypad_button(const PackedByteArray &p_data, Ref<InputEv
 	uint8_t bools = *data;
 	data++;
 	r_event->set_pressed(bools & (1 << BoolShift::PRESSED));
-	r_event->set_device(decode_uint64(data));
+	const int64_t device = static_cast<int64_t>(decode_uint64(data));
+	ERR_FAIL_COND_MSG(device < INT32_MIN || device > INT32_MAX, "Invalid joypad device ID in encoded input event.");
+	r_event->set_device(static_cast<int>(device));
 	data += sizeof(uint64_t);
 	r_event->set_button_index((JoyButton)*data);
 	data++;
@@ -307,7 +309,9 @@ void decode_input_event_joypad_motion(const PackedByteArray &p_data, Ref<InputEv
 	DEV_ASSERT(static_cast<InputEventType>(*data) == InputEventType::JOY_MOTION);
 	data++; // Skip event type.
 
-	r_event->set_device(decode_uint64(data));
+	const int64_t device = static_cast<int64_t>(decode_uint64(data));
+	ERR_FAIL_COND_MSG(device < INT32_MIN || device > INT32_MAX, "Invalid joypad device ID in encoded input event.");
+	r_event->set_device(static_cast<int>(device));
 	data += sizeof(uint64_t);
 	r_event->set_axis((JoyAxis)*data);
 	data++;

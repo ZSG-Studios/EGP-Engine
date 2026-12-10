@@ -157,7 +157,7 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 						return size_64_bits_real_double;
 #endif
 				}
-				return -1;
+				return UINT32_MAX;
 			}
 		} type_size_array[Variant::VARIANT_MAX + 1] = {
 			{ Variant::NIL, 0, 0, 0, 0 },
@@ -819,7 +819,7 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 						d3["type"] = get_builtin_or_variant_type_name(Variant::get_builtin_method_argument_type(type, method_name, j));
 
 						if (j >= (argcount - default_args.size())) {
-							int dargidx = j - (argcount - default_args.size());
+							int64_t dargidx = j - (argcount - default_args.size());
 							d3["default_value"] = default_args[dargidx].get_construct_string();
 						}
 						arguments.push_back(d3);
@@ -1071,8 +1071,8 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 
 							d3["type"] = get_property_info_type_name(pinfo);
 
-							if (mi.get_argument_meta(i) > 0) {
-								d3["meta"] = get_type_meta_name((GodotTypeInfo::Metadata)mi.get_argument_meta(i));
+							if (mi.get_argument_meta(static_cast<int>(i)) > 0) {
+								d3["meta"] = get_type_meta_name((GodotTypeInfo::Metadata)mi.get_argument_meta(static_cast<int>(i)));
 							}
 
 							arguments.push_back(d3);
@@ -1144,7 +1144,7 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 							}
 
 							if (i >= 0 && i >= (method->get_argument_count() - default_args.size())) {
-								int dargidx = i - (method->get_argument_count() - default_args.size());
+								int64_t dargidx = i - (method->get_argument_count() - default_args.size());
 								d3["default_value"] = default_args[dargidx].get_construct_string();
 							}
 
@@ -1197,8 +1197,8 @@ Dictionary GDExtensionAPIDump::generate_extension_api(bool p_include_docs) {
 						Dictionary d3;
 						d3["name"] = F.arguments[i].name;
 						d3["type"] = get_property_info_type_name(F.arguments[i]);
-						if (F.get_argument_meta(i) > 0) {
-							d3["meta"] = get_type_meta_name((GodotTypeInfo::Metadata)F.get_argument_meta(i));
+						if (F.get_argument_meta(static_cast<int>(i)) > 0) {
+							d3["meta"] = get_type_meta_name((GodotTypeInfo::Metadata)F.get_argument_meta(static_cast<int>(i)));
 						}
 						arguments.push_back(d3);
 					}

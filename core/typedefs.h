@@ -153,7 +153,7 @@ static_assert(__cplusplus >= 201703L, "Minimum of C++17 required.");
 
 template <typename T>
 constexpr const T SIGN(const T p_value) {
-	return p_value > 0 ? +1.0f : (p_value < 0 ? -1.0f : 0.0f);
+	return p_value > 0 ? static_cast<T>(1) : (p_value < 0 ? static_cast<T>(-1) : static_cast<T>(0));
 }
 
 template <typename T, typename T2>

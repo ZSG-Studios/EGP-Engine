@@ -80,9 +80,9 @@ struct LocalDebugger::ScriptsProfiler {
 		int ofs = 0;
 		for (int i = 0; i < ScriptServer::get_language_count(); i++) {
 			if (p_accumulated) {
-				ofs += ScriptServer::get_language(i)->profiling_get_accumulated_data(&pinfo.write[ofs], pinfo.size() - ofs);
+				ofs += ScriptServer::get_language(i)->profiling_get_accumulated_data(&pinfo.write[ofs], static_cast<int>(pinfo.size() - ofs));
 			} else {
-				ofs += ScriptServer::get_language(i)->profiling_get_frame_data(&pinfo.write[ofs], pinfo.size() - ofs);
+				ofs += ScriptServer::get_language(i)->profiling_get_frame_data(&pinfo.write[ofs], static_cast<int>(pinfo.size() - ofs));
 			}
 		}
 
@@ -98,7 +98,7 @@ struct LocalDebugger::ScriptsProfiler {
 		double total_time = p_accumulated ? script_time : frame_time;
 
 		if (!p_accumulated) {
-			print_line("FRAME: total: " + rtos(total_time) + " script: " + rtos(script_time) + "/" + itos(script_time * 100 / total_time) + " %");
+			print_line("FRAME: total: " + rtos(total_time) + " script: " + rtos(script_time) + "/" + itos(static_cast<int64_t>(script_time * 100 / total_time)) + " %");
 		} else {
 			print_line("ACCUMULATED: total: " + rtos(total_time));
 		}
@@ -107,7 +107,7 @@ struct LocalDebugger::ScriptsProfiler {
 			print_line(itos(i) + ":" + pinfo[i].signature);
 			double tt = USEC_TO_SEC(pinfo[i].total_time);
 			double st = USEC_TO_SEC(pinfo[i].self_time);
-			print_line("\ttotal: " + rtos(tt) + "/" + itos(tt * 100 / total_time) + " % \tself: " + rtos(st) + "/" + itos(st * 100 / total_time) + " % tcalls: " + itos(pinfo[i].call_count));
+			print_line("\ttotal: " + rtos(tt) + "/" + itos(static_cast<int64_t>(tt * 100 / total_time)) + " % \tself: " + rtos(st) + "/" + itos(static_cast<int64_t>(st * 100 / total_time)) + " % tcalls: " + itos(pinfo[i].call_count));
 		}
 	}
 
@@ -161,10 +161,11 @@ void LocalDebugger::debug(bool, bool p_is_error_breakpoint) {
 			if (line.get_slice_count(" ") == 1) {
 				print_line("*Frame " + itos(current_frame) + " - " + script_lang->debug_get_stack_level_source(current_frame) + ":" + itos(script_lang->debug_get_stack_level_line(current_frame)) + " in function '" + script_lang->debug_get_stack_level_function(current_frame) + "'");
 			} else {
-				int frame = line.get_slicec(' ', 1).to_int();
-				if (frame < 0 || frame >= total_frames) {
+				const int64_t frame_arg = line.get_slicec(' ', 1).to_int();
+				if (frame_arg < 0 || frame_arg >= total_frames) {
 					print_line("Error: Invalid frame.");
 				} else {
+					const int frame = static_cast<int>(frame_arg);
 					current_frame = frame;
 					print_line("*Frame " + itos(frame) + " - " + script_lang->debug_get_stack_level_source(frame) + ":" + itos(script_lang->debug_get_stack_level_line(frame)) + " in function '" + script_lang->debug_get_stack_level_function(frame) + "'");
 				}
@@ -361,8 +362,14 @@ Pair<String, int> LocalDebugger::to_breakpoint(const String &p_line) {
 		return breakpoint;
 	}
 
+	const int64_t line_number = breakpoint_part.substr(last_colon).strip_edges().to_int();
+	if (line_number < INT32_MIN || line_number > INT32_MAX) {
+		print_line("Error: Invalid breakpoint line.");
+		return breakpoint;
+	}
+
 	breakpoint.first = script_debugger->breakpoint_find_source(breakpoint_part.left(last_colon).strip_edges());
-	breakpoint.second = breakpoint_part.substr(last_colon).strip_edges().to_int();
+	breakpoint.second = static_cast<int>(line_number);
 
 	return breakpoint;
 }

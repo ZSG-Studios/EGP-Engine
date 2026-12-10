@@ -162,7 +162,9 @@ void EngineDebugger::initialize(const String &p_uri, bool p_skip_breakpoints, bo
 		int sp = bp.rfind_char(':');
 		ERR_CONTINUE_MSG(sp == -1, vformat("Invalid breakpoint: '%s', expected file:line format.", bp));
 
-		singleton_script_debugger->insert_breakpoint(bp.substr(sp + 1).to_int(), bp.substr(0, sp));
+		const int64_t line = bp.substr(sp + 1).to_int();
+		ERR_CONTINUE_MSG(line < INT32_MIN || line > INT32_MAX, vformat("Invalid breakpoint line: '%s'.", bp));
+		singleton_script_debugger->insert_breakpoint(static_cast<int>(line), bp.substr(0, sp));
 	}
 
 	allow_focus_steal_fn = p_allow_focus_steal_fn;

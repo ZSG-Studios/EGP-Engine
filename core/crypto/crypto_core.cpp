@@ -220,7 +220,8 @@ Error CryptoCore::AESContext::finish(uint8_t *r_dst, size_t p_dst_size) {
 Error CryptoCore::generate_random(uint8_t *r_buffer, size_t p_buffer_len) {
 	if (unlikely(!initialized)) {
 		// Fall back to raw get_entropy (might affect performance).
-		return OS::get_singleton()->get_entropy(r_buffer, p_buffer_len);
+		ERR_FAIL_COND_V(p_buffer_len > INT32_MAX, ERR_INVALID_PARAMETER);
+		return OS::get_singleton()->get_entropy(r_buffer, static_cast<int>(p_buffer_len));
 	}
 	int ret = psa_generate_random(r_buffer, p_buffer_len);
 	ERR_FAIL_COND_V(ret, FAILED);

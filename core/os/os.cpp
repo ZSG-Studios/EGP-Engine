@@ -699,7 +699,7 @@ void OS::add_frame_delay(bool p_can_draw, bool) {
 		uint64_t current_ticks = get_ticks_usec();
 
 		if (current_ticks < target_ticks) {
-			delay_usec(target_ticks - current_ticks);
+			delay_usec(static_cast<uint32_t>(target_ticks - current_ticks));
 		}
 
 		current_ticks = get_ticks_usec();
@@ -870,7 +870,8 @@ Vector<String> OS::_read_elf_debug_id(const Ref<FileAccess> &p_f) const {
 			p_f->seek(p_f->get_position() + name_size);
 			// 160-bit SHA-1.
 			PackedByteArray id = p_f->get_buffer(data_size);
-			ids.push_back(String::hex_encode_buffer(id.ptr(), id.size()));
+			ERR_FAIL_COND_V_MSG(id.size() > INT32_MAX, ids, "Debug build ID is too large.");
+			ids.push_back(String::hex_encode_buffer(id.ptr(), static_cast<int>(id.size())));
 			break;
 		}
 	}
@@ -926,7 +927,7 @@ Vector<String> OS::_read_pe_debug_id(const Ref<FileAccess> &p_f) const {
 	}
 
 	Vector<String> ids;
-	for (uint32_t pos = dbg_off; pos < dbg_off + dbg_size; pos += 28) {
+	for (int64_t pos = dbg_off; pos < dbg_off + dbg_size; pos += 28) {
 		p_f->seek(pos + 12);
 		uint32_t rec_type = p_f->get_32();
 		uint32_t rec_size = p_f->get_32();
@@ -951,11 +952,12 @@ Vector<String> OS::_read_pe_debug_id(const Ref<FileAccess> &p_f) const {
 				uint16_t uuid_4 = p_f->get_16();
 				PackedByteArray uuid_5 = p_f->get_buffer(6);
 				uint32_t uuid_6 = p_f->get_32();
-				ids.push_back(vformat("%08x-%04x-%04x-%04x-%s-%x", uuid_1, uuid_2, uuid_3, uuid_4, String::hex_encode_buffer(uuid_5.ptr(), uuid_5.size()), uuid_6));
+				ids.push_back(vformat("%08x-%04x-%04x-%04x-%s-%x", uuid_1, uuid_2, uuid_3, uuid_4, String::hex_encode_buffer(uuid_5.ptr(), static_cast<int>(uuid_5.size())), uuid_6));
 			} else {
 				// Unknown ID type, read as is.
 				PackedByteArray id = p_f->get_buffer(cv_size);
-				ids.push_back(String::hex_encode_buffer(id.ptr(), id.size()));
+				ERR_FAIL_COND_V_MSG(id.size() > INT32_MAX, ids, "Debug build ID is too large.");
+				ids.push_back(String::hex_encode_buffer(id.ptr(), static_cast<int>(id.size())));
 			}
 			break;
 		}
@@ -1040,11 +1042,12 @@ Vector<String> OS::_read_macho_debug_id(const Ref<FileAccess> &p_f) const {
 					uint16_t uuid_3 = BSWAP16(p_f->get_16());
 					uint16_t uuid_4 = BSWAP16(p_f->get_16());
 					PackedByteArray uuid_5 = p_f->get_buffer(6);
-					ids.push_back(vformat("%08x-%04x-%04x-%04x-%s", uuid_1, uuid_2, uuid_3, uuid_4, String::hex_encode_buffer(uuid_5.ptr(), uuid_5.size())));
+					ids.push_back(vformat("%08x-%04x-%04x-%04x-%s", uuid_1, uuid_2, uuid_3, uuid_4, String::hex_encode_buffer(uuid_5.ptr(), static_cast<int>(uuid_5.size()))));
 				} else {
 					// Unknown ID type, read as is.
 					PackedByteArray id = p_f->get_buffer(cmdsize - 8);
-					ids.push_back(String::hex_encode_buffer(id.ptr(), id.size()));
+					ERR_FAIL_COND_V_MSG(id.size() > INT32_MAX, ids, "Debug build ID is too large.");
+					ids.push_back(String::hex_encode_buffer(id.ptr(), static_cast<int>(id.size())));
 				}
 				break;
 			}

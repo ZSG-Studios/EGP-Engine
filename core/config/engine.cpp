@@ -44,8 +44,11 @@
 
 void Engine::_update_time_scale() {
 	_time_scale = _user_time_scale * _game_time_scale;
-	user_ips = MAX(1, ips * _user_time_scale);
-	max_user_physics_steps_per_frame = MAX(max_physics_steps_per_frame, max_physics_steps_per_frame * _user_time_scale);
+	const double scaled_ips = MAX(1.0, ips * _user_time_scale);
+	const double scaled_max_steps = MAX(static_cast<double>(max_physics_steps_per_frame), max_physics_steps_per_frame * _user_time_scale);
+	ERR_FAIL_COND_MSG(scaled_ips > INT32_MAX || scaled_max_steps > INT32_MAX, "User time scale is too large for the physics tick rate.");
+	user_ips = static_cast<int>(scaled_ips);
+	max_user_physics_steps_per_frame = static_cast<int>(scaled_max_steps);
 }
 
 void Engine::set_physics_ticks_per_second(int p_ips) {

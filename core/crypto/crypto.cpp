@@ -154,15 +154,15 @@ PackedByteArray Crypto::hmac_digest(HashingContext::HashType p_hash_type, const 
 bool Crypto::constant_time_compare(const PackedByteArray &p_trusted, const PackedByteArray &p_received) {
 	const uint8_t *t = p_trusted.ptr();
 	const uint8_t *r = p_received.ptr();
-	int tlen = p_trusted.size();
-	int rlen = p_received.size();
+	int64_t tlen = p_trusted.size();
+	int64_t rlen = p_received.size();
 	// If the lengths are different then nothing else matters.
 	if (tlen != rlen) {
 		return false;
 	}
 
 	uint8_t v = 0;
-	for (int i = 0; i < tlen; i++) {
+	for (int64_t i = 0; i < tlen; i++) {
 		v |= t[i] ^ r[i];
 	}
 	return v == 0;

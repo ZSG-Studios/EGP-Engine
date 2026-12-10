@@ -661,9 +661,10 @@ void GDExtension::_register_extension_class_property_indexed(GDExtensionClassLib
 	}
 #endif
 
+	ERR_FAIL_COND_MSG(p_index < INT32_MIN || p_index > INT32_MAX, vformat("Property index is out of range for class '%s'.", class_name));
 	PropertyInfo pinfo(*p_info);
 
-	ClassDB::add_property(class_name, pinfo, setter, getter, p_index);
+	ClassDB::add_property(class_name, pinfo, setter, getter, static_cast<int>(p_index));
 }
 
 void GDExtension::_register_extension_class_property_group(GDExtensionClassLibraryPtr p_library, GDExtensionConstStringNamePtr p_class_name, GDExtensionConstStringPtr p_group_name, GDExtensionConstStringPtr p_prefix) {

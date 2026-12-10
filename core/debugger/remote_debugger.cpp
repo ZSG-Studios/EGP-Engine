@@ -46,7 +46,7 @@
 
 class RemoteDebugger::PerformanceProfiler : public EngineProfiler {
 	Object *performance = nullptr;
-	int last_perf_time = 0;
+	uint64_t last_perf_time = 0;
 	uint64_t last_monitor_modification_time = 0;
 
 public:
@@ -181,7 +181,7 @@ RemoteDebugger::ErrorMessage RemoteDebugger::_create_overflow_error(const String
 	oe.error_descr = p_descr;
 	oe.warning = false;
 	uint64_t time = OS::get_singleton()->get_ticks_msec();
-	oe.hr = time / 3600000;
+	oe.hr = static_cast<int>(time / 3600000);
 	oe.min = (time / 60000) % 60;
 	oe.sec = (time / 1000) % 60;
 	oe.msec = time % 1000;
@@ -276,7 +276,7 @@ void RemoteDebugger::send_error(const String &p_func, const String &p_file, int 
 	oe.source_func = p_func;
 	oe.warning = p_type == ERR_HANDLER_WARNING;
 	uint64_t time = OS::get_singleton()->get_ticks_msec();
-	oe.hr = time / 3600000;
+	oe.hr = static_cast<int>(time / 3600000);
 	oe.min = (time / 60000) % 60;
 	oe.sec = (time / 1000) % 60;
 	oe.msec = time % 1000;

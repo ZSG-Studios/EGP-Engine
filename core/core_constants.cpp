@@ -82,7 +82,7 @@ _NO_INLINE_ static void bind_constant(const char *p_qualified_name, const char *
 		_global_enums[enum_name].push_back((_global_constants.ptr())[_global_constants.size() - 1]);
 	}
 
-	_global_constants_map[p_name] = _global_constants.size() - 1;
+	_global_constants_map[p_name] = static_cast<int>(_global_constants.size() - 1);
 }
 
 #define BIND_CORE_CONSTANT(m_constant) bind_constant(nullptr, #m_constant, m_constant, false, false)
@@ -687,7 +687,7 @@ void unregister_global_constants() {
 }
 
 int CoreConstants::get_global_constant_count() {
-	return _global_constants.size();
+	return static_cast<int>(_global_constants.size());
 }
 
 StringName CoreConstants::get_global_constant_enum(int p_idx) {

@@ -440,8 +440,8 @@ static const _BuiltinActionDisplayName _builtin_action_display_names[] = {
 
 String InputMap::get_builtin_display_name(const String &p_name) const {
 	const String name = p_name.get_slicec('.', 0);
-	constexpr int len = std_size(_builtin_action_display_names);
-	for (int i = 0; i < len; i++) {
+	constexpr size_t len = std_size(_builtin_action_display_names);
+	for (size_t i = 0; i < len; i++) {
 		if (_builtin_action_display_names[i].name == name) {
 			return _builtin_action_display_names[i].display_name;
 		}

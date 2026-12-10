@@ -151,8 +151,12 @@ public:
 			GDExtensionInt ret = get_argument_count_func(userdata, &is_valid);
 
 			if (is_valid) {
+				if (unlikely(ret < INT32_MIN || ret > INT32_MAX)) {
+					r_is_valid = false;
+					ERR_FAIL_V_MSG(0, "Callable argument count is out of range.");
+				}
 				r_is_valid = true;
-				return ret;
+				return static_cast<int>(ret);
 			}
 		}
 		r_is_valid = false;
@@ -333,7 +337,7 @@ static void gdextension_variant_call(GDExtensionVariantPtr p_self, GDExtensionCo
 	Callable::CallError error;
 	memnew_placement(r_return, Variant);
 	Variant *ret = reinterpret_cast<Variant *>(r_return);
-	self->callp(method, args, p_argcount, *ret, error);
+	self->callp(method, args, static_cast<int>(p_argcount), *ret, error);
 
 	if (r_error) {
 		r_error->error = (GDExtensionCallErrorType)(error.error);
@@ -349,7 +353,7 @@ static void gdextension_variant_call_static(GDExtensionVariantType p_type, GDExt
 	Callable::CallError error;
 	memnew_placement(r_return, Variant);
 	Variant *ret = reinterpret_cast<Variant *>(r_return);
-	Variant::call_static(type, method, args, p_argcount, *ret, error);
+	Variant::call_static(type, method, args, static_cast<int>(p_argcount), *ret, error);
 
 	if (r_error) {
 		r_error->error = (GDExtensionCallErrorType)error.error;
@@ -486,7 +490,8 @@ static GDExtensionInt gdextension_variant_hash(GDExtensionConstVariantPtr p_self
 
 static GDExtensionInt gdextension_variant_recursive_hash(GDExtensionConstVariantPtr p_self, GDExtensionInt p_recursion_count) {
 	const Variant *self = (const Variant *)p_self;
-	return self->recursive_hash(p_recursion_count);
+	ERR_FAIL_COND_V_MSG(p_recursion_count < INT32_MIN || p_recursion_count > INT32_MAX, 0, "Recursion count is out of range.");
+	return self->recursive_hash(static_cast<int>(p_recursion_count));
 }
 
 static GDExtensionBool gdextension_variant_hash_compare(GDExtensionConstVariantPtr p_self, GDExtensionConstVariantPtr p_other) {
@@ -822,7 +827,8 @@ static GDExtensionPtrOperatorEvaluator gdextension_variant_get_ptr_operator_eval
 }
 static GDExtensionPtrBuiltInMethod gdextension_variant_get_ptr_builtin_method(GDExtensionVariantType p_type, GDExtensionConstStringNamePtr p_method, GDExtensionInt p_hash) {
 	const StringName method = *reinterpret_cast<const StringName *>(p_method);
-	GDExtensionPtrBuiltInMethod ptr = (GDExtensionPtrBuiltInMethod)Variant::get_ptr_builtin_method_with_compatibility(Variant::Type(p_type), method, p_hash);
+	// Method hashes are 32-bit values carried in a GDExtensionInt; the lookup takes the hash itself.
+	GDExtensionPtrBuiltInMethod ptr = reinterpret_cast<GDExtensionPtrBuiltInMethod>(Variant::get_ptr_builtin_method_with_compatibility(Variant::Type(p_type), method, static_cast<uint32_t>(p_hash)));
 	if (!ptr) {
 		ERR_PRINT("Error getting method " + method + ", missing or hash mismatch.");
 	}
@@ -926,22 +932,26 @@ static void gdextension_string_new_with_latin1_chars_and_len(GDExtensionUninitia
 
 static void gdextension_string_new_with_utf8_chars_and_len(GDExtensionUninitializedStringPtr r_dest, const char *p_contents, GDExtensionInt p_size) {
 	String *dest = memnew_placement(r_dest, String);
-	dest->append_utf8(p_contents, p_size);
+	ERR_FAIL_COND_MSG(p_size < INT32_MIN || p_size > INT32_MAX, "String size is out of range.");
+	dest->append_utf8(p_contents, static_cast<int>(p_size));
 }
 
 static GDExtensionInt gdextension_string_new_with_utf8_chars_and_len2(GDExtensionUninitializedStringPtr r_dest, const char *p_contents, GDExtensionInt p_size) {
 	String *dest = memnew_placement(r_dest, String);
-	return (GDExtensionInt)dest->append_utf8(p_contents, p_size);
+	ERR_FAIL_COND_V_MSG(p_size < INT32_MIN || p_size > INT32_MAX, static_cast<GDExtensionInt>(ERR_INVALID_PARAMETER), "String size is out of range.");
+	return (GDExtensionInt)dest->append_utf8(p_contents, static_cast<int>(p_size));
 }
 
 static void gdextension_string_new_with_utf16_chars_and_len(GDExtensionUninitializedStringPtr r_dest, const char16_t *p_contents, GDExtensionInt p_char_count) {
 	String *dest = memnew_placement(r_dest, String);
-	dest->append_utf16(p_contents, p_char_count);
+	ERR_FAIL_COND_MSG(p_char_count < INT32_MIN || p_char_count > INT32_MAX, "String length is out of range.");
+	dest->append_utf16(p_contents, static_cast<int>(p_char_count));
 }
 
 static GDExtensionInt gdextension_string_new_with_utf16_chars_and_len2(GDExtensionUninitializedStringPtr r_dest, const char16_t *p_contents, GDExtensionInt p_char_count, GDExtensionBool p_default_little_endian) {
 	String *dest = memnew_placement(r_dest, String);
-	return (GDExtensionInt)dest->append_utf16(p_contents, p_char_count, p_default_little_endian);
+	ERR_FAIL_COND_V_MSG(p_char_count < INT32_MIN || p_char_count > INT32_MAX, static_cast<GDExtensionInt>(ERR_INVALID_PARAMETER), "String length is out of range.");
+	return (GDExtensionInt)dest->append_utf16(p_contents, static_cast<int>(p_char_count), p_default_little_endian);
 }
 
 static void gdextension_string_new_with_utf32_chars_and_len(GDExtensionUninitializedStringPtr r_dest, const char32_t *p_contents, GDExtensionInt p_char_count) {
@@ -954,7 +964,8 @@ static void gdextension_string_new_with_wide_chars_and_len(GDExtensionUninitiali
 	if constexpr (sizeof(wchar_t) == 2) {
 		// wchar_t is 16 bit (UTF-16).
 		String *dest = memnew_placement(r_dest, String);
-		dest->append_utf16((const char16_t *)p_contents, p_char_count);
+		ERR_FAIL_COND_MSG(p_char_count < INT32_MIN || p_char_count > INT32_MAX, "String length is out of range.");
+		dest->append_utf16((const char16_t *)p_contents, static_cast<int>(p_char_count));
 	} else {
 		// wchar_t is 32 bit (UTF-32).
 		const size_t string_length = p_contents ? (p_char_count < 0 ? strlen(p_contents) : strnlen((const char32_t *)p_contents, p_char_count)) : 0;
@@ -1075,7 +1086,11 @@ static void gdextension_string_name_new_with_utf8_chars(GDExtensionUninitialized
 }
 
 static void gdextension_string_name_new_with_utf8_chars_and_len(GDExtensionUninitializedStringNamePtr r_dest, const char *p_contents, GDExtensionInt p_size) {
-	String tmp = String::utf8(p_contents, p_size);
+	if (unlikely(p_size < INT32_MIN || p_size > INT32_MAX)) {
+		memnew_placement(r_dest, StringName);
+		ERR_FAIL_MSG("String size is out of range.");
+	}
+	String tmp = String::utf8(p_contents, static_cast<int>(p_size));
 	memnew_placement(r_dest, StringName(tmp));
 }
 
@@ -1283,7 +1298,7 @@ static GDExtensionVariantPtr gdextension_array_operator_index(GDExtensionTypePtr
 	if (unlikely(p_index < 0 || p_index >= self->size())) {
 		return nullptr;
 	}
-	return (GDExtensionVariantPtr)&self->operator[](p_index);
+	return (GDExtensionVariantPtr)&self->operator[](static_cast<int>(p_index));
 }
 
 static GDExtensionVariantPtr gdextension_array_operator_index_const(GDExtensionConstTypePtr p_self, GDExtensionInt p_index) {
@@ -1291,7 +1306,7 @@ static GDExtensionVariantPtr gdextension_array_operator_index_const(GDExtensionC
 	if (unlikely(p_index < 0 || p_index >= self->size())) {
 		return nullptr;
 	}
-	return (GDExtensionVariantPtr)&self->operator[](p_index);
+	return (GDExtensionVariantPtr)&self->operator[](static_cast<int>(p_index));
 }
 
 #ifndef DISABLE_DEPRECATED
@@ -1338,7 +1353,7 @@ static void gdextension_object_method_bind_call(GDExtensionMethodBindPtr p_metho
 	const Variant **args = (const Variant **)p_args;
 	Callable::CallError error;
 
-	memnew_placement(r_return, Variant(mb->call(o, args, p_arg_count, error)));
+	memnew_placement(r_return, Variant(mb->call(o, args, static_cast<int>(p_arg_count), error)));
 
 	if (r_error) {
 		r_error->error = (GDExtensionCallErrorType)(error.error);
@@ -1434,7 +1449,7 @@ static void gdextension_object_call_script_method(GDExtensionObjectPtr p_object,
 
 	Callable::CallError error; // TODO: Check `error`?
 	memnew_placement(r_return, Variant);
-	*(Variant *)r_return = o->callp(method, args, p_argument_count, error);
+	*(Variant *)r_return = o->callp(method, args, static_cast<int>(p_argument_count), error);
 
 	if (r_error) {
 		r_error->error = (GDExtensionCallErrorType)(error.error);
@@ -1640,7 +1655,7 @@ static GDExtensionMethodBindPtr gdextension_classdb_get_method_bind(GDExtensionC
 	// If lookup failed, see if this is one of the broken hashes from issue #81386.
 	if (!mb && exists) {
 		uint32_t mapped_hash;
-		if (GDExtensionSpecialCompatHashes::lookup_current_hash(classname, methodname, p_hash, &mapped_hash)) {
+		if (GDExtensionSpecialCompatHashes::lookup_current_hash(classname, methodname, static_cast<uint32_t>(p_hash), &mapped_hash)) {
 			mb = ClassDB::get_method_with_compatibility(classname, methodname, mapped_hash, &exists);
 		}
 	}
@@ -1695,7 +1710,8 @@ static void gdextension_editor_remove_plugin(GDExtensionConstStringNamePtr p_cla
 
 static void gdextension_editor_help_load_xml_from_utf8_chars_and_len(const char *p_data, GDExtensionInt p_size) {
 #ifdef TOOLS_ENABLED
-	GDExtensionEditorHelp::load_xml_buffer((const uint8_t *)p_data, p_size);
+	ERR_FAIL_COND_MSG(p_size < INT32_MIN || p_size > INT32_MAX, "XML buffer size is out of range.");
+	GDExtensionEditorHelp::load_xml_buffer(reinterpret_cast<const uint8_t *>(p_data), static_cast<int>(p_size));
 #endif
 }
 

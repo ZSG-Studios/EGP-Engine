@@ -198,7 +198,7 @@ void Memory::free_static(void *p_ptr, [[maybe_unused]] bool p_pad_align) {
 }
 
 uint64_t Memory::get_mem_available() {
-	return -1; // 0xFFFF...
+	return UINT64_MAX;
 }
 
 uint64_t Memory::get_mem_usage() {

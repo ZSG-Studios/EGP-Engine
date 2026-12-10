@@ -205,7 +205,7 @@ void RemoteDebuggerPeerTCP::_thread_func(void *p_ud) {
 		}
 		ticks_usec = OS::get_singleton()->get_ticks_usec() - ticks_usec;
 		if (ticks_usec < min_tick) {
-			OS::get_singleton()->delay_usec(min_tick - ticks_usec);
+			OS::get_singleton()->delay_usec(static_cast<uint32_t>(min_tick - ticks_usec));
 		}
 	}
 }
@@ -231,7 +231,9 @@ Ref<RemoteDebuggerPeer> RemoteDebuggerPeerTCP::create_tcp(const String &p_uri) {
 
 	if (debug_host.contains_char(':')) {
 		int sep_pos = debug_host.rfind_char(':');
-		debug_port = debug_host.substr(sep_pos + 1).to_int();
+		const int64_t port = debug_host.substr(sep_pos + 1).to_int();
+		ERR_FAIL_COND_V_MSG(port < 0 || port > UINT16_MAX, nullptr, vformat("Remote Debugger: Invalid port in '%s'.", p_uri));
+		debug_port = static_cast<uint16_t>(port);
 		debug_host = debug_host.substr(0, sep_pos);
 	}
 

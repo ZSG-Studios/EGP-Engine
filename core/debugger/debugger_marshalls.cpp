@@ -99,7 +99,7 @@ bool DebuggerMarshalls::ScriptStackVariable::deserialize(const Array &p_arr) {
 }
 
 Array DebuggerMarshalls::OutputError::serialize() {
-	unsigned int size = callstack.size();
+	int64_t size = callstack.size();
 	Array arr = {
 		hr,
 		min,
