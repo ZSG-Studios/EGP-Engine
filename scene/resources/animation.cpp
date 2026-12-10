@@ -4974,7 +4974,7 @@ Vector3i Animation::_compress_key(uint32_t p_track, const AABB &p_bounds, int32_
 				try_blend_shape_track_interpolate(p_track, p_time, &blend);
 			}
 
-			blend = (blend / float(Compression::BLEND_SHAPE_RANGE)) * 0.5f + 0.5f;
+			blend = static_cast<float>((blend / float(Compression::BLEND_SHAPE_RANGE)) * 0.5 + 0.5);
 			values[0] = CLAMP(int32_t(blend * 65535.0), 0, 65535);
 		} break;
 		default: {
@@ -5723,12 +5723,12 @@ int Animation::_get_compressed_key_count(uint32_t p_compressed_track) const {
 }
 
 Quaternion Animation::_uncompress_quaternion(const Vector3i &p_value) const {
-	Vector3 axis = Vector3::octahedron_decode(Vector2(float(p_value.x) / 65535.0f, float(p_value.y) / 65535.0f));
+	Vector3 axis = Vector3::octahedron_decode(Vector2(static_cast<real_t>(float(p_value.x) / 65535.0), static_cast<real_t>(float(p_value.y) / 65535.0)));
 	float angle = static_cast<float>((float(p_value.z) / 65535.0) * 2.0 * Math::PI);
 	return Quaternion(axis, angle);
 }
 Vector3 Animation::_uncompress_pos_scale(uint32_t p_compressed_track, const Vector3i &p_value) const {
-	Vector3 pos_norm(float(p_value.x) / 65535.0f, float(p_value.y) / 65535.0f, float(p_value.z) / 65535.0f);
+	Vector3 pos_norm(static_cast<real_t>(float(p_value.x) / 65535.0), static_cast<real_t>(float(p_value.y) / 65535.0), static_cast<real_t>(float(p_value.z) / 65535.0));
 	return compression.bounds[p_compressed_track].position + pos_norm * compression.bounds[p_compressed_track].size;
 }
 float Animation::_uncompress_blend_shape(const Vector3i &p_value) const {

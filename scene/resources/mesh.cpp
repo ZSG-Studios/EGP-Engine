@@ -744,7 +744,7 @@ Ref<Mesh> Mesh::create_outline(float p_margin) const {
 				} else {
 					float d = n.dot(E->value);
 					if (d < 1.0) {
-						E->value += n * (1.0f - d);
+						E->value += n * static_cast<real_t>(1.0 - d);
 					}
 					//E->get()+=n;
 				}

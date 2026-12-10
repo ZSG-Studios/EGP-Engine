@@ -314,8 +314,8 @@ void Curve::update_auto_tangents(int p_index) {
 	}
 }
 
-#define MIN_X_RANGE real_t(0.01)
-#define MIN_Y_RANGE real_t(0.01)
+#define MIN_X_RANGE 0.01
+#define MIN_Y_RANGE 0.01
 
 Array Curve::get_limits() const {
 	Array output;
@@ -347,7 +347,7 @@ void Curve::set_limits(const Array &p_input) {
 }
 
 void Curve::set_min_value(real_t p_min) {
-	_min_value = MIN(p_min, _max_value - MIN_Y_RANGE);
+	_min_value = static_cast<real_t>(MIN(p_min, _max_value - MIN_Y_RANGE));
 
 	for (const Point &p : _points) {
 		_min_value = MIN(_min_value, p.position.y);
@@ -357,7 +357,7 @@ void Curve::set_min_value(real_t p_min) {
 }
 
 void Curve::set_max_value(real_t p_max) {
-	_max_value = MAX(p_max, _min_value + MIN_Y_RANGE);
+	_max_value = static_cast<real_t>(MAX(p_max, _min_value + MIN_Y_RANGE));
 
 	for (const Point &p : _points) {
 		_max_value = MAX(_max_value, p.position.y);
@@ -367,7 +367,7 @@ void Curve::set_max_value(real_t p_max) {
 }
 
 void Curve::set_min_domain(real_t p_min) {
-	_min_domain = MIN(p_min, _max_domain - MIN_X_RANGE);
+	_min_domain = static_cast<real_t>(MIN(p_min, _max_domain - MIN_X_RANGE));
 
 	if (_points.size() > 0 && _min_domain > _points[0].position.x) {
 		_min_domain = _points[0].position.x;
@@ -378,7 +378,7 @@ void Curve::set_min_domain(real_t p_min) {
 }
 
 void Curve::set_max_domain(real_t p_max) {
-	_max_domain = MAX(p_max, _min_domain + MIN_X_RANGE);
+	_max_domain = static_cast<real_t>(MAX(p_max, _min_domain + MIN_X_RANGE));
 
 	if (_points.size() > 0 && _max_domain < _points[_points.size() - 1].position.x) {
 		_max_domain = _points[_points.size() - 1].position.x;
@@ -797,7 +797,7 @@ void Curve2D::mark_dirty() {
 }
 
 void Curve2D::_bake_segment2d(RBMap<real_t, Vector2> &r_bake, real_t p_begin, real_t p_end, const Vector2 &p_a, const Vector2 &p_out, const Vector2 &p_b, const Vector2 &p_in, int p_depth, int p_max_depth, real_t p_tol) const {
-	real_t mp = p_begin + (p_end - p_begin) * real_t(0.5);
+	real_t mp = static_cast<real_t>(p_begin + (p_end - p_begin) * 0.5);
 	Vector2 beg = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_begin);
 	Vector2 mid = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, mp);
 	Vector2 end = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_end);
@@ -1516,7 +1516,7 @@ void Curve3D::mark_dirty() {
 }
 
 void Curve3D::_bake_segment3d(RBMap<real_t, Vector3> &r_bake, real_t p_begin, real_t p_end, const Vector3 &p_a, const Vector3 &p_out, const Vector3 &p_b, const Vector3 &p_in, int p_depth, int p_max_depth, real_t p_tol) const {
-	real_t mp = p_begin + (p_end - p_begin) * real_t(0.5);
+	real_t mp = static_cast<real_t>(p_begin + (p_end - p_begin) * 0.5);
 	Vector3 beg = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_begin);
 	Vector3 mid = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, mp);
 	Vector3 end = p_a.bezier_interpolate(p_a + p_out, p_b + p_in, p_b, p_end);

@@ -377,7 +377,7 @@ static float perpendicular_distance(const Vector2 &i, const Vector2 &start, cons
 	} else {
 		slope = (end.y - start.y) / (end.x - start.x);
 		intercept = start.y - (slope * start.x);
-		res = Math::abs(slope * i.x - i.y + intercept) / Math::sqrt(Math::pow(slope, 2.0f) + 1.0f);
+		res = static_cast<float>(Math::abs(slope * i.x - i.y + intercept) / Math::sqrt(Math::pow(slope, 2.0f) + 1.0));
 	}
 	return res;
 }

@@ -251,8 +251,8 @@ void CameraAttributesPractical::_update_auto_exposure() {
 	RS::get_singleton()->camera_attributes_set_auto_exposure(
 			get_rid(),
 			auto_exposure_enabled,
-			auto_exposure_min * ((12.5f / 100.0f) / exposure_sensitivity), // Convert from Sensitivity to Luminance
-			auto_exposure_max * ((12.5f / 100.0f) / exposure_sensitivity), // Convert from Sensitivity to Luminance
+			static_cast<float>(auto_exposure_min * ((12.5 / 100.0) / exposure_sensitivity)), // Convert from Sensitivity to Luminance
+			static_cast<float>(auto_exposure_max * ((12.5 / 100.0) / exposure_sensitivity)), // Convert from Sensitivity to Luminance
 			auto_exposure_speed,
 			auto_exposure_scale);
 	emit_changed();
@@ -385,7 +385,7 @@ real_t CameraAttributesPhysical::get_fov() const {
 void CameraAttributesPhysical::_update_frustum() {
 	//https://en.wikipedia.org/wiki/Circle_of_confusion#Circle_of_confusion_diameter_limit_based_on_d/1500
 	Vector2i sensor_size = Vector2i(36, 24); // Matches high-end DSLR, could be made variable if there is demand.
-	float CoC = static_cast<float>(sensor_size.length()) / 1500.0f;
+	float CoC = static_cast<float>(sensor_size.length() / 1500.0);
 
 	frustum_fov = Math::rad_to_deg(2 * std::atan(sensor_size.height / (2 * frustum_focal_length)));
 
@@ -422,7 +422,7 @@ void CameraAttributesPhysical::_update_frustum() {
 }
 
 float CameraAttributesPhysical::calculate_exposure_normalization() const {
-	const float e = (exposure_aperture * exposure_aperture) * exposure_shutter_speed * (100.0f / exposure_sensitivity);
+	const float e = static_cast<float>((exposure_aperture * exposure_aperture) * exposure_shutter_speed * (100.0 / exposure_sensitivity));
 	return static_cast<float>(1.0 / (e * 1.2));
 }
 
@@ -448,8 +448,8 @@ void CameraAttributesPhysical::_update_auto_exposure() {
 	RS::get_singleton()->camera_attributes_set_auto_exposure(
 			get_rid(),
 			auto_exposure_enabled,
-			std::pow(2.0f, auto_exposure_min) * (12.5f / exposure_sensitivity), // Convert from EV100 to Luminance
-			std::pow(2.0f, auto_exposure_max) * (12.5f / exposure_sensitivity), // Convert from EV100 to Luminance
+			static_cast<float>(std::pow(2.0, auto_exposure_min) * (12.5 / exposure_sensitivity)), // Convert from EV100 to Luminance
+			static_cast<float>(std::pow(2.0, auto_exposure_max) * (12.5 / exposure_sensitivity)), // Convert from EV100 to Luminance
 			auto_exposure_speed,
 			auto_exposure_scale);
 	emit_changed();
