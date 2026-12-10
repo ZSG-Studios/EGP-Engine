@@ -477,6 +477,7 @@ Patches:
 - `0009-glyph-array-byte-size.patch` (EGP: real bug found in review, see the commit)
 - `0010-saturate-float-positions.patch` (EGP: real bug found in review, see the commit)
 - `0011-math-connector-overlap-unsigned.patch` (EGP: real bug found in review, see the commit)
+- `0012-instancing-16-bit-overflow.patch` (EGP: real bug found in review, see the commit)
 
 ## icu4c
 

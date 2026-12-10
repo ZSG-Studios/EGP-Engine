@@ -114,20 +114,22 @@ struct maxp_MAXP
 	drop_hint_fields (dest_v1);
 
       if (c->plan->normalized_coords)
-        instancing_update_fields (c->plan->head_maxp_info, dest_v1);
+        instancing_update_fields (c->serializer, c->plan->head_maxp_info, dest_v1);
     }
 
     return_trace (true);
   }
 
-  void instancing_update_fields (head_maxp_info_t& maxp_info, maxpV1Tail* dest_v1) const
+  /* An instanced maximum that does not fit its 16-bit field is an overflow
+   * error, not a wrapped value. */
+  void instancing_update_fields (hb_serialize_context_t *c, head_maxp_info_t& maxp_info, maxpV1Tail* dest_v1) const
   {
-    dest_v1->maxPoints = static_cast<uint16_t> (maxp_info.maxPoints);
-    dest_v1->maxContours = static_cast<uint16_t> (maxp_info.maxContours);
-    dest_v1->maxCompositePoints = static_cast<uint16_t> (maxp_info.maxCompositePoints);
-    dest_v1->maxCompositeContours = static_cast<uint16_t> (maxp_info.maxCompositeContours);
-    dest_v1->maxComponentElements = static_cast<uint16_t> (maxp_info.maxComponentElements);
-    dest_v1->maxComponentDepth = static_cast<uint16_t> (maxp_info.maxComponentDepth);
+    c->check_assign (dest_v1->maxPoints, maxp_info.maxPoints, HB_SERIALIZE_ERROR_INT_OVERFLOW);
+    c->check_assign (dest_v1->maxContours, maxp_info.maxContours, HB_SERIALIZE_ERROR_INT_OVERFLOW);
+    c->check_assign (dest_v1->maxCompositePoints, maxp_info.maxCompositePoints, HB_SERIALIZE_ERROR_INT_OVERFLOW);
+    c->check_assign (dest_v1->maxCompositeContours, maxp_info.maxCompositeContours, HB_SERIALIZE_ERROR_INT_OVERFLOW);
+    c->check_assign (dest_v1->maxComponentElements, maxp_info.maxComponentElements, HB_SERIALIZE_ERROR_INT_OVERFLOW);
+    c->check_assign (dest_v1->maxComponentDepth, maxp_info.maxComponentDepth, HB_SERIALIZE_ERROR_INT_OVERFLOW);
   }
 
   static void drop_hint_fields (maxpV1Tail* dest_v1)
