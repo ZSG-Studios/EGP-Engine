@@ -95,7 +95,7 @@ inline void record_integration(const Variant &p_state, const Variant &p_userdata
 	integration_userdata = p_userdata;
 
 	PhysicsDirectBodyState2D *state = Object::cast_to<PhysicsDirectBodyState2D>(p_state.get_validated_object());
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The callback got no direct body state.");
 	// A custom integrator: the callback decides the velocity, gravity is not applied.
 	state->set_linear_velocity(Vector2(50, 0));
 }
@@ -106,6 +106,7 @@ inline void record_state_sync(const Variant &) {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B1 A body falls ½gt² under the default area's gravity") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
@@ -134,6 +135,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B1 A body falls ½gt² under the default a
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B2 A pile of 50 boxes settles without drifting") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(400, 10)));
@@ -163,6 +165,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B2 A pile of 50 boxes settles without drif
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B3 A rigid-linear body never turns") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID body = add_rigid(scope, Transform2D(), real_t(1.0), real_t(10.0));
 	scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID_LINEAR);
@@ -181,6 +184,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B3 A rigid-linear body never turns") {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B4 A kinematic body moves to its target with the velocity of the move") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
 
@@ -213,6 +217,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B4 A kinematic body moves to its target wi
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B5 Impulses at an offset use Godot's origin-relative position and the custom centre of mass") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID body = add_rigid(scope, Transform2D(), real_t(2.0), real_t(50.0), scope.circle(real_t(10.0)));
 	scope.server->body_set_param(body, PS2DE::BODY_PARAM_CENTER_OF_MASS, Vector2(5, 0));
@@ -229,7 +234,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B5 Impulses at an offset use Godot's origi
 	CHECK(is_near(scope.get_angular_velocity(body), real_t(2.0), real_t(1.0e-3)));
 
 	const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
-	REQUIRE(state != nullptr);
+	REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 	CHECK(state->get_inverse_mass() == doctest::Approx(0.5));
 	CHECK(state->get_inverse_inertia() == doctest::Approx(1.0 / 50.0).epsilon(1e-3));
 
@@ -249,6 +254,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B5 Impulses at an offset use Godot's origi
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B6 Constant forces last, applied forces last one step") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID constant = add_rigid(scope, Transform2D(), real_t(2.0), real_t(10.0));
 	scope.server->body_add_constant_central_force(constant, Vector2(20, 0));
@@ -287,6 +293,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B6 Constant forces last, applied forces la
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B7 Damping combines with or replaces the area's, as v (1 - d dt) per step") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(1.0), real_t(1.0));
 
 	const RID combined = add_rigid(scope, Transform2D(), real_t(1.0), real_t(1.0));
@@ -316,6 +323,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B7 Damping combines with or replaces the a
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B8 A body at rest sleeps unless it may not, and wakes when told") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID circle = scope.circle(real_t(10.0));
 	const RID sleeper = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), circle);
@@ -362,6 +370,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps i
 	// GodotBody2D::set_active(false) leaves the velocities alone; Jolt's deactivation zeroes them, so the body keeps
 	// them aside, reports them while asleep and moves on with them when it wakes.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.circle(real_t(10.0)));
 	// Below the default linear sleep threshold (2 px/s), so it falls asleep after the default 0.5 s.
@@ -369,7 +378,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps i
 	scope.server->body_set_state(body, PS2DE::BODY_STATE_ANGULAR_VELOCITY, real_t(0.05));
 
 	scope.step(120);
-	REQUIRE(is_sleeping(scope, body));
+	REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
 	CHECK(is_near(scope.get_linear_velocity(body), Vector2(1, 0), real_t(1.0e-4)));
 	CHECK(is_near(scope.get_angular_velocity(body), real_t(0.05), real_t(1.0e-5)));
 
@@ -404,6 +413,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps i
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B9 Continuous collision stops a fast body at a thin wall") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(150, 0)), scope.rectangle(Vector2(2, 100)));
 
@@ -420,6 +430,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B9 Continuous collision stops a fast body 
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B10 A custom integrator replaces the integration, and the callbacks run in Godot's order") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	callback_order.clear();
@@ -436,7 +447,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B10 A custom integrator replaces the integ
 	scope.step(steps);
 
 	// Once per step each, the force integration callback first.
-	REQUIRE(callback_order.size() == static_cast<uint32_t>(2 * steps));
+	REQUIRE_OR_RETURN(callback_order.size() == static_cast<uint32_t>(2 * steps), "The callbacks did not run once per step each.");
 	for (uint32_t i = 0; i < callback_order.size(); i++) {
 		CHECK(callback_order[i] == (i % 2 == 0 ? 1 : 2));
 	}
@@ -454,6 +465,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B10 A custom integrator replaces the integ
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B11 Bodies with a collision exception pass through each other") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID circle = scope.circle(real_t(10.0));
 	const RID a = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), circle);
@@ -492,6 +504,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11 Bodies with a collision exception pass
 TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollisionSolver2D::solve decides") {
 	// Godot collides every pair except two world boundaries, two separation rays and two concave shapes.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	SUBCASE("A concave shape rests on a world boundary on its deepest vertex") {
@@ -513,12 +526,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 
 		Vector2 results[8];
 		int count = 0;
-		REQUIRE(scope.server->shape_collide(concave, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		REQUIRE_OR_RETURN(scope.server->shape_collide(concave, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count), "The shapes reported no collision.");
 		CHECK(count == 1);
 		CHECK(is_near(results[0], Vector2(0, 105), real_t(0.5)));
 
 		count = 0;
-		REQUIRE(scope.server->shape_collide(boundary, Transform2D(), Vector2(), concave, sunk, Vector2(), results, 4, count));
+		REQUIRE_OR_RETURN(scope.server->shape_collide(boundary, Transform2D(), Vector2(), concave, sunk, Vector2(), results, 4, count), "The shapes reported no collision.");
 		CHECK(count == 1);
 		CHECK(is_near(results[1], Vector2(0, 105), real_t(0.5)));
 
@@ -536,13 +549,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 
 		Vector2 results[8];
 		int count = 0;
-		REQUIRE(scope.server->shape_collide(left_first, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		REQUIRE_OR_RETURN(scope.server->shape_collide(left_first, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count), "The shapes reported no collision.");
 		CHECK(count == 1);
 		CHECK(is_near(results[0], Vector2(-20, 105)));
 		CHECK(is_near(results[1], Vector2(-20, 100)));
 
 		count = 0;
-		REQUIRE(scope.server->shape_collide(right_first, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		REQUIRE_OR_RETURN(scope.server->shape_collide(right_first, sunk, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count), "The shapes reported no collision.");
 		CHECK(count == 1);
 		CHECK(is_near(results[0], Vector2(20, 105)));
 
@@ -553,8 +566,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 		scope.step();
 
 		PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
-		REQUIRE(state != nullptr);
-		REQUIRE(state->get_contact_count() == 1);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
+		REQUIRE_OR_RETURN(state->get_contact_count() == 1, "The body does not have exactly one contact.");
 		CHECK(is_near(state->get_contact_local_position(0).x, real_t(20.0), real_t(1.0)));
 	}
 
@@ -572,7 +585,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 
 		Vector2 results[8];
 		int count = 0;
-		REQUIRE(scope.server->shape_collide(skewed, skewed_place * skew, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		REQUIRE_OR_RETURN(scope.server->shape_collide(skewed, skewed_place * skew, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count), "The shapes reported no collision.");
 		CHECK(count == 1);
 		CHECK(is_near(results[0], Vector2(3, 103)));
 		CHECK(is_near(results[1], Vector2(3, 100)));
@@ -589,7 +602,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 		const Transform2D scaled_place(real_t(Math::PI / 6.0), Vector2(200, 97));
 
 		count = 0;
-		REQUIRE(scope.server->shape_collide(scaled, scaled_place * scale, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count));
+		REQUIRE_OR_RETURN(scope.server->shape_collide(scaled, scaled_place * scale, Vector2(), boundary, Transform2D(), Vector2(), results, 4, count), "The shapes reported no collision.");
 		CHECK(count == 1);
 		CHECK(is_near(results[0], Vector2(real_t(197.5), real_t(97.0) + real_t(5.0) * Math::cos(real_t(Math::PI / 6.0))), real_t(0.01)));
 
@@ -600,13 +613,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 		scope.step();
 
 		PhysicsDirectBodyState2D *skewed_state = scope.server->body_get_direct_state(skewed_body);
-		REQUIRE(skewed_state != nullptr);
-		REQUIRE(skewed_state->get_contact_count() == 1);
+		REQUIRE_OR_RETURN(skewed_state != nullptr, "The body has no direct state.");
+		REQUIRE_OR_RETURN(skewed_state->get_contact_count() == 1, "The body does not have exactly one contact.");
 		CHECK(is_near(skewed_state->get_contact_local_position(0).x, real_t(3.0), real_t(1.0)));
 
 		PhysicsDirectBodyState2D *scaled_state = scope.server->body_get_direct_state(scaled_body);
-		REQUIRE(scaled_state != nullptr);
-		REQUIRE(scaled_state->get_contact_count() == 1);
+		REQUIRE_OR_RETURN(scaled_state != nullptr, "The body has no direct state.");
+		REQUIRE_OR_RETURN(scaled_state->get_contact_count() == 1, "The body does not have exactly one contact.");
 		CHECK(is_near(scaled_state->get_contact_local_position(0).x, real_t(197.5), real_t(1.0)));
 	}
 
@@ -664,6 +677,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B11b Shape pairs collide as GodotCollision
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B12 Mode changes keep the transform and drop the velocity Godot drops") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const Transform2D start(real_t(0.5), Vector2(30, 40));
 	const RID body = add_rigid(scope, start, real_t(1.0), real_t(10.0), scope.circle(real_t(10.0)));
@@ -702,6 +716,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B12 Mode changes keep the transform and dr
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B13 A static body's constant velocity carries what rests on it") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	const RID belt = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(1000, 10)));
@@ -733,6 +748,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B13 A static body's constant velocity carr
 
 TEST_CASE("[Modules][JoltPhysics2D] T-B14 A static body at scale (2, 2) keeps it; a rigid body's scale goes, as in Godot") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	// The floor's 10 px half height at scale 2 puts its top at y = -20; unscaled it would be at y = -10.
@@ -765,7 +781,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B14 A static body at scale (2, 2) keeps it
 		scope.step();
 
 		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 		CHECK(is_near(state->get_center_of_mass(), Vector2(5, 0), real_t(1.0e-3)));
 		CHECK(is_near(state->get_center_of_mass_local(), Vector2(5, 0), real_t(1.0e-3)));
 

@@ -45,6 +45,7 @@ using namespace TestJolt2D;
 
 inline uint32_t run_determinism_scene(int p_steps) {
 	ServerScope scope;
+	REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", 0);
 	const LocalVector<RID> bodies = build_determinism_scene(scope);
 
 	scope.step(p_steps);

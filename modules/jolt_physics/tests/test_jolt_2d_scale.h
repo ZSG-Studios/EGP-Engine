@@ -41,9 +41,10 @@ using namespace TestJolt2D;
 
 TEST_CASE("[Modules][JoltPhysics2D] A scaled area keeps its scale in every result; a rigid body's goes, as in Godot") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE_MESSAGE(jolt != nullptr, "No Jolt Physics 2D server exists.");
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 
 	const Vector2 scale(2, 2);
 
@@ -95,14 +96,14 @@ TEST_CASE("[Modules][JoltPhysics2D] A scaled area keeps its scale in every resul
 
 	SUBCASE("A shapeless rigid body's custom centre of mass is not scaled") {
 		PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(shapeless);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 		CHECK(is_near(state->get_center_of_mass(), Vector2(5, 0), real_t(1.0e-3)));
 		CHECK(is_near(state->get_center_of_mass_local(), Vector2(5, 0), real_t(1.0e-3)));
 	}
 
 	SUBCASE("Point gravity is centred with the area's scale") {
 		PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(pulled);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 		CHECK(is_near(state->get_total_gravity(), Vector2(100, 0), real_t(1.0e-2)));
 	}
 
@@ -114,6 +115,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A rotated rigid body set with non-uniform or
 
 	for (const Vector2 &scale : scales) {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 		// A rectangle 25 px off the origin, so the centre of mass is off it too.
 		const Transform2D transform = Transform2D(real_t(0.5), Vector2(40, -30)).scaled_local(scale);
@@ -129,7 +131,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A rotated rigid body set with non-uniform or
 		CHECK(scope.get_transform(body).is_equal_approx(integrated));
 
 		PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The body has no direct state.");
 		CHECK(is_near(state->get_center_of_mass(), integrated.basis_xform(Vector2(25, 0)), real_t(1.0e-2)));
 		CHECK(is_near(state->get_center_of_mass_local(), Vector2(25, 0), real_t(1.0e-2)));
 	}
@@ -143,6 +145,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A skewed body or shape collides as the paral
 	for (int skew_on_shape = 0; skew_on_shape < 2; skew_on_shape++) {
 		CAPTURE(skew_on_shape);
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 		const Transform2D body_transform = skew_on_shape ? Transform2D() : skew;
 		const Transform2D shape_transform = skew_on_shape ? skew : Transform2D();
@@ -154,20 +157,20 @@ TEST_CASE("[Modules][JoltPhysics2D] A skewed body or shape collides as the paral
 		CHECK(Transform2D(scope.server->body_get_shape_transform(body, 0)).is_equal_approx(shape_transform));
 
 		PhysicsDirectSpaceState2D *state = scope.server->space_get_direct_state(scope.space);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 
 		PS2DT::RayParameters parameters;
 		parameters.from = Vector2(15, -50);
 		parameters.to = Vector2(15, 50);
 		PS2DT::RayResult result;
-		REQUIRE(state->intersect_ray(parameters, result));
+		REQUIRE_OR_RETURN(state->intersect_ray(parameters, result), "The ray reported no hit.");
 		CHECK(is_near(result.position, Vector2(15, 5), real_t(1.0e-2)));
 		CHECK(is_near(result.normal, Vector2(1, -1).normalized(), real_t(1.0e-3)));
 
 		// At x = 5 the square's top edge would be hit at y = -10; the parallelogram's right edge comes first at y = -5.
 		parameters.from = Vector2(5, -50);
 		parameters.to = Vector2(5, 50);
-		REQUIRE(state->intersect_ray(parameters, result));
+		REQUIRE_OR_RETURN(state->intersect_ray(parameters, result), "The ray reported no hit.");
 		CHECK(is_near(result.position, Vector2(5, -5), real_t(1.0e-2)));
 	}
 }

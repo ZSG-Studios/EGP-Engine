@@ -46,6 +46,7 @@ using namespace TestJolt2D;
 
 TEST_CASE("[Modules][JoltPhysics2D] A new space takes Godot's 2D solver and sleep settings") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const struct {
 		PS2DE::SpaceParameter param;
@@ -72,6 +73,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A new space takes Godot's 2D solver and slee
 // bias * (depth - allowed penetration) in one step, whatever the bias.
 inline real_t depth_after_one_step(real_t p_bias) {
 	ServerScope scope;
+	REQUIRE_OR_RETURN_VALUE(scope.server != nullptr, "The Jolt Physics 2D server is not registered.", real_t(0.0));
 	scope.server->space_set_param(scope.space, PS2DE::SPACE_PARAM_CONTACT_DEFAULT_BIAS, p_bias);
 
 	// The floor's top edge is y = 0; the circle's bottom is 4 px below it.
@@ -111,6 +113,7 @@ inline bool is_sleeping(const ServerScope &p_scope, RID p_body) {
 
 TEST_CASE("[Modules][JoltPhysics2D] A slow body falls asleep on the step Godot's would") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	SUBCASE("At the default time before sleep") {
 	}
@@ -134,6 +137,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A slow body falls asleep on the step Godot's
 
 TEST_CASE("[Modules][JoltPhysics2D] A body above a sleep threshold stays awake") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const int steps = godot_steps_to_sleep(scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_BODY_TIME_TO_SLEEP));
 	const real_t angular_threshold = scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_BODY_ANGULAR_VELOCITY_SLEEP_THRESHOLD);
 
@@ -154,6 +158,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A body above a sleep threshold stays awake")
 
 TEST_CASE("[Modules][JoltPhysics2D] A still body sleeps only with its whole island") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const int steps = godot_steps_to_sleep(scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_BODY_TIME_TO_SLEEP));
 	const real_t angular_threshold = scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_BODY_ANGULAR_VELOCITY_SLEEP_THRESHOLD);
 
@@ -179,6 +184,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A still body sleeps only with its whole isla
 
 TEST_CASE("[Modules][JoltPhysics2D] Bodies share an island when Godot's broad-phase rects overlap") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const int steps = godot_steps_to_sleep(scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_BODY_TIME_TO_SLEEP));
 	const real_t angular_threshold = scope.server->space_get_param(scope.space, PS2DE::SPACE_PARAM_BODY_ANGULAR_VELOCITY_SLEEP_THRESHOLD);
 
@@ -246,6 +252,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Collision pairs keep Godot's widened broad-p
 	for (const Case &test_case : cases) {
 		CAPTURE(test_case.name);
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 		scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
 		const RID moving = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(test_case.x, 0)), scope.rectangle(Vector2(10, 10)));
@@ -266,6 +273,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A layer or mask change rechecks broad-phase 
 	// Intended difference from Godot (COMPAT_OVERLOADS.md): Godot kept a pair whose layers stopped interacting, and made
 	// none for layers that started to, until one of the shapes moved. Here the pairs follow the layers at once.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID shape = scope.rectangle(Vector2(10, 10));
 	const RID a = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), shape);
@@ -276,7 +284,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A layer or mask change rechecks broad-phase 
 	scope.server->body_set_collision_mask(b, 0);
 
 	scope.step();
-	REQUIRE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0);
+	REQUIRE_OR_RETURN(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0, "The collision pair count is not 0.");
 
 	scope.server->body_set_collision_mask(a, 2);
 	CHECK_MESSAGE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1, "The new mask pairs the overlapping boxes before any move.");
@@ -293,6 +301,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Only a monitorable area is in the broad phas
 	// GodotArea2D::set_monitorable: a monitorable area is dynamic in the broad phase, any other is static, and two
 	// static items never pair. So two overlapping areas pair only while one of them is monitorable.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID shape = scope.rectangle(Vector2(10, 10));
 	RID areas[2];
@@ -303,7 +312,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Only a monitorable area is in the broad phas
 	}
 
 	scope.step();
-	REQUIRE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0);
+	REQUIRE_OR_RETURN(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0, "The collision pair count is not 0.");
 
 	scope.server->area_set_monitorable(areas[0], true);
 	scope.step();
@@ -322,6 +331,7 @@ TEST_CASE("[Modules][JoltPhysics2D] An area's broad-phase rect covers its skewed
 	// A skew of 45 degrees maps (x, y) to (x + y, y), so the 10 px half-extent square becomes a parallelogram that
 	// reaches x = 18 at y = 8. A 1 px circle there is inside it; the unskewed square, even grown, ends at x = 11.1.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const Transform2D skew(Vector2(1, 0), Vector2(1, 1), Vector2());
 	for (int skewed = 0; skewed < 2; skewed++) {
@@ -346,8 +356,9 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore puts back an area's scale and skew
 	// The area's Jolt shape is built from its scale and skew, so a snapshot holds them: restoring one taken before a
 	// transform change brings back the old shape, and with it the old pairs.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE(jolt != nullptr);
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 
 	const Transform2D skew(Vector2(1, 0), Vector2(1, 1), Vector2());
 	const RID area = scope.server->area_create();
@@ -357,14 +368,14 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore puts back an area's scale and skew
 	scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(15, 8)), scope.circle(real_t(1.0)));
 
 	scope.step();
-	REQUIRE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
+	REQUIRE_OR_RETURN(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1, "The collision pair count is not 1.");
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
 	scope.server->area_set_transform(area, Transform2D());
 	scope.step();
-	REQUIRE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0);
+	REQUIRE_OR_RETURN(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 0, "The collision pair count is not 0.");
 
-	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 	CHECK(scope.server->area_get_transform(area).is_equal_approx(skew));
 	CHECK(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == 1);
 
@@ -376,8 +387,9 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 	// restore must put back a drop pending at the snapshot, and drop one requested after it; otherwise Jolt would replay
 	// cached pairs the original run tested again, or the reverse.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE(jolt != nullptr);
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 
 	const RID floor = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
 	const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, -40)), scope.rectangle(Vector2(20, 20)));
@@ -389,10 +401,10 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 
 	const JoltBody2D *box_object = jolt->get_body(box);
 	const JoltArea2D *area_object = jolt->get_area(area);
-	REQUIRE(box_object != nullptr);
-	REQUIRE(area_object != nullptr);
-	REQUIRE_FALSE(box_object->is_contact_cache_invalid());
-	REQUIRE_FALSE(area_object->is_contact_cache_invalid());
+	REQUIRE_OR_RETURN(box_object != nullptr, "The box has no Jolt object.");
+	REQUIRE_OR_RETURN(area_object != nullptr, "The area has no Jolt object.");
+	REQUIRE_OR_RETURN(!box_object->is_contact_cache_invalid(), "The box's contact cache starts invalid.");
+	REQUIRE_OR_RETURN(!area_object->is_contact_cache_invalid(), "The area's contact cache starts invalid.");
 
 	SUBCASE("A drop requested before the snapshot is pending again after the restore") {
 		scope.server->body_add_collision_exception(box, floor);
@@ -405,7 +417,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 		CHECK_FALSE(box_object->is_contact_cache_invalid());
 		CHECK_FALSE(area_object->is_contact_cache_invalid());
 
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		CHECK(box_object->is_contact_cache_invalid());
 		CHECK(area_object->is_contact_cache_invalid());
 
@@ -421,7 +433,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 		scope.server->body_add_collision_exception(box, floor);
 		CHECK(box_object->is_contact_cache_invalid());
 
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		CHECK_FALSE(box_object->is_contact_cache_invalid());
 	}
 
@@ -443,14 +455,14 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 	SUBCASE("A one-way change before the snapshot is pending again after the restore") {
 		scope.server->body_set_shape_as_one_way_collision(floor, 0, true, real_t(1.0));
 		const JoltBody2D *floor_object = jolt->get_body(floor);
-		REQUIRE(floor_object != nullptr);
+		REQUIRE_OR_RETURN(floor_object != nullptr, "The floor has no Jolt object.");
 		CHECK(floor_object->is_contact_cache_invalid());
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
 		// After a step the contact listener may ask again for the one-way pair, so only the restore is checked.
 		scope.step();
 
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		CHECK(floor_object->is_contact_cache_invalid());
 	}
 
@@ -460,11 +472,11 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 		const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(60, -40)), scope.rectangle(Vector2(10, 10)));
 		scope.step();
 		const JoltBody2D *plank_object = jolt->get_body(plank);
-		REQUIRE(plank_object != nullptr);
+		REQUIRE_OR_RETURN(plank_object != nullptr, "The plank has no Jolt object.");
 		const auto jolt_flag = [&]() {
 			return plank_object->get_jolt_body()->IsCollisionCacheInvalid();
 		};
-		REQUIRE_FALSE(jolt_flag());
+		REQUIRE_OR_RETURN(!jolt_flag(), "The plank's Jolt collision cache starts invalid.");
 		const Transform2D scaled = Transform2D(real_t(0.0), Vector2(60, -40)).scaled_local(Vector2(2, 1));
 
 		SUBCASE("Changed before the snapshot") {
@@ -477,7 +489,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 			CHECK_FALSE(jolt_flag());
 			CHECK_FALSE(plank_object->is_contact_cache_invalid());
 
-			REQUIRE(jolt->space_restore(scope.space, snapshot));
+			REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 			CHECK_FALSE(jolt_flag());
 			CHECK(plank_object->is_contact_cache_invalid());
 
@@ -493,7 +505,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A snapshot records a pending drop of an obje
 			scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, scaled);
 			CHECK(jolt_flag());
 
-			REQUIRE(jolt->space_restore(scope.space, snapshot));
+			REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 			CHECK_FALSE(jolt_flag());
 			CHECK_FALSE(plank_object->is_contact_cache_invalid());
 		}
@@ -507,8 +519,9 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 	// transform change rebuilds the neighbour's shape, which wakes the box; the restore rebuilds the shape back, and must
 	// not wake the box it has just put to sleep.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE(jolt != nullptr);
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 0)), scope.rectangle(Vector2(200, 20)));
@@ -528,11 +541,11 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 		scope.server->area_set_space(area, scope.space);
 
 		scope.step(120);
-		REQUIRE(is_sleeping());
+		REQUIRE_OR_RETURN(is_sleeping(), "The box did not fall asleep.");
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
 		scope.server->area_set_transform(area, plain);
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		CHECK(scope.server->area_get_transform(area).is_equal_approx(skewed));
 		CHECK(is_sleeping());
 
@@ -549,11 +562,11 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 		scope.server->body_set_collision_mask(plank, 0);
 
 		scope.step(120);
-		REQUIRE(is_sleeping());
+		REQUIRE_OR_RETURN(is_sleeping(), "The box did not fall asleep.");
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
 		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		CHECK(scope.server->body_get_state(plank, PS2DE::BODY_STATE_TRANSFORM).operator Transform2D().is_equal_approx(skewed));
 		CHECK(is_sleeping());
 
@@ -571,11 +584,11 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 		scope.server->joint_make_pin(joint, box_origin, box, plank);
 
 		scope.step(120);
-		REQUIRE(is_sleeping());
+		REQUIRE_OR_RETURN(is_sleeping(), "The box did not fall asleep.");
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
 		scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plain);
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		CHECK(is_sleeping());
 
 		scope.step();
@@ -619,13 +632,13 @@ TEST_CASE("[Modules][JoltPhysics2D] Rebuilding a shape for its saved scale and s
 				}
 
 				scope.step(120);
-				REQUIRE(is_sleeping());
+				REQUIRE_OR_RETURN(is_sleeping(), "The box did not fall asleep.");
 				const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 
 				scope.server->body_set_state(plank, PS2DE::BODY_STATE_TRANSFORM, plank_plain);
 				CHECK_FALSE(is_sleeping());
 
-				REQUIRE(jolt->space_restore(scope.space, snapshot));
+				REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 				CHECK(is_sleeping());
 
 				scope.step();
@@ -651,8 +664,9 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 	// plank is a box and a circle: Godot weights its centre of mass by bounding-box area and Jolt by area, so they differ
 	// and the plank's compound is wrapped in an OffsetCenterOfMassShape. An area's never is.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE(jolt != nullptr);
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 
 	const Vector2 plank_origin(real_t(0.1), real_t(7.3));
 	const RID plank = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), plank_origin), scope.rectangle(Vector2(10, 10)));
@@ -675,13 +689,13 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 	const JoltArea2D *area_object = jolt->get_area(area);
 	const JoltBody2D *shapeless_object = jolt->get_body(shapeless);
 	const JoltBody2D *mover_object = jolt->get_body(mover);
-	REQUIRE(mover_object != nullptr);
-	REQUIRE(plank_object != nullptr);
-	REQUIRE(area_object != nullptr);
-	REQUIRE(shapeless_object != nullptr);
-	REQUIRE(plank_object->get_jolt_shape()->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass);
-	REQUIRE_FALSE(plank_object->is_optimization_pending());
-	REQUIRE_FALSE(area_object->is_optimization_pending());
+	REQUIRE_OR_RETURN(mover_object != nullptr, "The mover has no Jolt object.");
+	REQUIRE_OR_RETURN(plank_object != nullptr, "The plank has no Jolt object.");
+	REQUIRE_OR_RETURN(area_object != nullptr, "The area has no Jolt object.");
+	REQUIRE_OR_RETURN(shapeless_object != nullptr, "The shapeless body has no Jolt object.");
+	REQUIRE_OR_RETURN(plank_object->get_jolt_shape()->GetSubType() == JPH::EShapeSubType::OffsetCenterOfMass, "The plank's shape is not an offset centre-of-mass shape.");
+	REQUIRE_OR_RETURN(!plank_object->is_optimization_pending(), "The plank's shape starts with an optimization pending.");
+	REQUIRE_OR_RETURN(!area_object->is_optimization_pending(), "The area's shape starts with an optimization pending.");
 
 	// The plank is off the origin, so putting its position back through its origin would not be exact; the restore must
 	// give back Jolt's saved position and rotation bit for bit.
@@ -720,7 +734,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 		check_pending(false);
 		const PackedByteArray stepped = jolt->space_snapshot(scope.space);
 
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		check_pending(true);
 		CHECK(plank_position() == saved_position);
 		CHECK(plank_rotation() == saved_rotation);
@@ -737,7 +751,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restore rebuilds a two-shape object as the
 		const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 		change_scale();
 
-		REQUIRE(jolt->space_restore(scope.space, snapshot));
+		REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 		check_pending(false);
 		CHECK(plank_position() == saved_position);
 		CHECK(plank_rotation() == saved_rotation);
@@ -757,8 +771,9 @@ TEST_CASE("[Modules][JoltPhysics2D] A restored space pairs as the original did")
 	// The broad phase is in the snapshot (tree, leaves, kept rects, pairs, aabb_cache), so a replay makes the same pairs
 	// and islands step by step.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	JoltPhysicsServer2D *jolt = JoltPhysicsServer2D::get_singleton();
-	REQUIRE(jolt != nullptr);
+	REQUIRE_OR_RETURN(jolt != nullptr, "No Jolt Physics 2D server exists.");
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 40)), scope.rectangle(Vector2(200, 10)));
 	const RID circle_shape = scope.circle(real_t(8.0));
@@ -775,7 +790,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restored space pairs as the original did")
 
 	scope.step(20);
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
-	REQUIRE_FALSE(snapshot.is_empty());
+	REQUIRE_OR_RETURN(!snapshot.is_empty(), "The snapshot was not taken.");
 
 	auto run = [&]() {
 		Vector<int> record;
@@ -790,7 +805,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restored space pairs as the original did")
 	};
 
 	const Vector<int> first_run = run();
-	REQUIRE(jolt->space_restore(scope.space, snapshot));
+	REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 	CHECK(jolt->space_snapshot(scope.space) == snapshot);
 	CHECK_MESSAGE(run() == first_run, "Pair counts and sleep states match step by step.");
 
@@ -803,6 +818,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A restored space pairs as the original did")
 
 TEST_CASE("[Modules][JoltPhysics2D] Body velocities are not clamped, as in Godot") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// 1e6 px/s is 10 km/s at 100 px/m and 1000 rad/s is far above any Jolt default limit.
 	const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.circle(real_t(10.0)));

@@ -46,7 +46,7 @@ class QueryScope : public ServerScope {
 public:
 	PhysicsDirectSpaceState2D *get_state() {
 		PhysicsDirectSpaceState2D *state = server->space_get_direct_state(space);
-		REQUIRE_MESSAGE(state != nullptr, "The Jolt Physics 2D space has no direct state.");
+		REQUIRE_OR_RETURN_VALUE(state != nullptr, "The Jolt Physics 2D space has no direct state.", nullptr);
 		return state;
 	}
 
@@ -127,6 +127,7 @@ inline bool cast_ray(PhysicsDirectSpaceState2D *p_state, const Vector2 &p_from, 
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q1 intersect_ray hits each shape type, and hit_from_inside reports the start") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// One shape per row, each with its left edge where the ray along the row enters it.
 	struct Row {
@@ -151,6 +152,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q1 intersect_ray hits each shape type, and
 	}
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 
 	row_index = 0;
 	for (const Row &row : rows) {
@@ -159,7 +161,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q1 intersect_ray hits each shape type, and
 
 		PS2DT::RayResult result;
 		INFO(row.name);
-		REQUIRE(cast_ray(state, Vector2(-300, y), Vector2(300, y), result));
+		REQUIRE_OR_RETURN(cast_ray(state, Vector2(-300, y), Vector2(300, y), result), "The ray reported no hit.");
 		CHECK(is_near(result.position, Vector2(row.left_edge, y)));
 		CHECK(is_near(result.normal, Vector2(-1, 0), NORMAL_TOLERANCE));
 		CHECK(result.rid == scope.bodies[row_index - 1]);
@@ -168,7 +170,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q1 intersect_ray hits each shape type, and
 
 	// From inside the rectangle: the start and a zero normal with hit_from_inside, and no hit without it.
 	PS2DT::RayResult inside;
-	REQUIRE(cast_ray(state, Vector2(0, 0), Vector2(150, 0), inside, true));
+	REQUIRE_OR_RETURN(cast_ray(state, Vector2(0, 0), Vector2(150, 0), inside, true), "The ray from inside reported no hit.");
 	CHECK(is_near(inside.position, Vector2(0, 0)));
 	CHECK(inside.normal == Vector2());
 	CHECK(inside.rid == scope.bodies[0]);
@@ -179,6 +181,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q1 intersect_ray hits each shape type, and
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q2 intersect_point filters by canvas instance and pickable") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID shape = scope.rectangle(Vector2(20, 20));
 	const RID on_canvas = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), shape);
@@ -189,16 +192,17 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q2 intersect_point filters by canvas insta
 	scope.server->body_attach_canvas_instance_id(on_canvas, canvas_instance);
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 	PS2DT::ShapeResult results[8];
 
 	// Godot compares the canvas instance ids always, an unset one included; segments contain no points.
 	PS2DT::PointParameters parameters;
 	parameters.position = Vector2(5, 0);
-	REQUIRE(state->intersect_point(parameters, results, 8) == 1);
+	REQUIRE_OR_RETURN(state->intersect_point(parameters, results, 8) == 1, "The point query did not find exactly one object.");
 	CHECK(results[0].rid == off_canvas);
 
 	parameters.canvas_instance_id = canvas_instance;
-	REQUIRE(state->intersect_point(parameters, results, 8) == 1);
+	REQUIRE_OR_RETURN(state->intersect_point(parameters, results, 8) == 1, "The point query did not find exactly one object.");
 	CHECK(results[0].rid == on_canvas);
 
 	scope.server->body_set_pickable(on_canvas, false);
@@ -215,11 +219,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q2 intersect_point filters by canvas insta
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q3 intersect_shape uses the margin and the motion") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
 	const RID query_shape = scope.circle(real_t(10.0));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 	PS2DT::ShapeResult results[4];
 
 	// The circle's edge is 40 px from the box.
@@ -229,12 +235,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q3 intersect_shape uses the margin and the
 	CHECK(state->intersect_shape(parameters, results, 4) == 0);
 
 	parameters.margin = real_t(45.0);
-	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	REQUIRE_OR_RETURN(state->intersect_shape(parameters, results, 4) == 1, "The shape query did not find exactly one object.");
 	CHECK(results[0].rid == box);
 
 	parameters.margin = real_t(0.0);
 	parameters.motion = Vector2(-50, 0);
-	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	REQUIRE_OR_RETURN(state->intersect_shape(parameters, results, 4) == 1, "The shape query did not find exactly one object.");
 	CHECK(results[0].rid == box);
 
 	parameters.motion = Vector2(0, 100);
@@ -243,10 +249,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q3 intersect_shape uses the margin and the
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q4 cast_motion finds the safe and unsafe fractions within 0.5 px in Godot's 8 steps") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 
 	// The circle touches the box after 40 of its 100 px; 8 steps resolve 100 px to 0.39 px.
 	PS2DT::ShapeParameters parameters;
@@ -256,24 +264,26 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4 cast_motion finds the safe and unsafe f
 
 	real_t safe = real_t(0.0);
 	real_t unsafe = real_t(0.0);
-	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	REQUIRE_OR_RETURN(state->cast_motion(parameters, safe, unsafe), "The motion cast failed.");
 	CHECK(is_near(safe * real_t(100.0), real_t(40.0), CAST_TOLERANCE));
 	CHECK(unsafe >= safe);
 	CHECK(is_near(unsafe * real_t(100.0), real_t(40.0), CAST_TOLERANCE));
 
 	// A motion that misses.
 	parameters.motion = Vector2(0, -100);
-	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	REQUIRE_OR_RETURN(state->cast_motion(parameters, safe, unsafe), "The motion cast failed.");
 	CHECK(safe == real_t(1.0));
 	CHECK(unsafe == real_t(1.0));
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q4b cast_motion does not sweep a concave shape and rejects a motion that is not finite") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 
 	// A concave square of half extent 20 would touch the box after 30 of its 100 px. Godot does not sweep concave
 	// shapes, so the cast goes all the way.
@@ -284,13 +294,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4b cast_motion does not sweep a concave s
 
 	real_t safe = real_t(0.0);
 	real_t unsafe = real_t(0.0);
-	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	REQUIRE_OR_RETURN(state->cast_motion(parameters, safe, unsafe), "The motion cast failed.");
 	CHECK(safe == real_t(1.0));
 	CHECK(unsafe == real_t(1.0));
 
 	// Starting inside the box (left edge at x = 20) changes nothing: what the shape starts inside is ignored.
 	parameters.transform = Transform2D(real_t(0.0), Vector2(40, 0));
-	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	REQUIRE_OR_RETURN(state->cast_motion(parameters, safe, unsafe), "The motion cast failed.");
 	CHECK(safe == real_t(1.0));
 	CHECK(unsafe == real_t(1.0));
 
@@ -302,12 +312,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4b cast_motion does not sweep a concave s
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only where it starts, and a body of one is stuck there") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The box's right face is at x = 50; the concave square's left edge moves from x = 80 to x = 20, into it.
 	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
 	const RID concave = scope.concave_polygon(square_segments(real_t(20.0)));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 
 	PS2DT::ShapeParameters parameters;
 	parameters.shape_rid = concave;
@@ -325,11 +337,11 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 
 	// Starting with its left edge at x = 40, inside the box, the overlap where it starts is found, as in Godot.
 	parameters.transform = Transform2D(real_t(0.0), Vector2(60, 0));
-	REQUIRE(state->rest_info(parameters, &rest));
+	REQUIRE_OR_RETURN(state->rest_info(parameters, &rest), "The rest query found nothing.");
 	CHECK(rest.rid == box);
 	CHECK(state->collide_shape(parameters, points, 8, count));
 	CHECK(count > 0);
-	REQUIRE(state->intersect_shape(parameters, shape_results, 4) == 1);
+	REQUIRE_OR_RETURN(state->intersect_shape(parameters, shape_results, 4) == 1, "The shape query did not find exactly one object.");
 	CHECK(shape_results[0].rid == box);
 
 	// A body made of the concave shape is not stopped either: it travels the whole motion.
@@ -341,7 +353,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 	// One that starts 30 px inside the box is still inside it after recovery: it is stuck, as in Godot, and moves
 	// only by the recovery, to the right.
 	const RID stuck_body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(40, 0)), concave);
-	REQUIRE(scope.test_motion(stuck_body, Vector2(-60, 0), result));
+	REQUIRE_OR_RETURN(scope.test_motion(stuck_body, Vector2(-60, 0), result), "The motion test reported no collision.");
 	CHECK(result.collider == box);
 	CHECK(result.travel.x >= real_t(0.0));
 	CHECK(is_near(result.travel.y, real_t(0.0), real_t(0.01)));
@@ -349,12 +361,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The box's top is at y = -50 and it moves right.
 	const RID box = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.rectangle(Vector2(50, 50)));
 	scope.server->body_set_state(box, PS2DE::BODY_STATE_LINEAR_VELOCITY, Vector2(30, 0));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 
 	// The circle sinks 5 px into the top.
 	PS2DT::ShapeParameters parameters;
@@ -363,8 +377,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info
 
 	Vector2 points[16];
 	int count = 0;
-	REQUIRE(state->collide_shape(parameters, points, 8, count));
-	REQUIRE(count >= 1);
+	REQUIRE_OR_RETURN(state->collide_shape(parameters, points, 8, count), "The shape query reported no collision.");
+	REQUIRE_OR_RETURN(count >= 1, "The collision reported no contact points.");
 	for (int i = 0; i < count; i++) {
 		CHECK(is_near(points[i * 2 + 1].y, real_t(-50.0), CAST_TOLERANCE));
 		CHECK(is_near(points[i * 2 + 0].distance_to(points[i * 2 + 1]), real_t(5.0), CAST_TOLERANCE));
@@ -375,7 +389,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info
 	parameters.margin = real_t(1.0);
 
 	PS2DT::ShapeRestInfo rest;
-	REQUIRE(state->rest_info(parameters, &rest));
+	REQUIRE_OR_RETURN(state->rest_info(parameters, &rest), "The rest query found nothing.");
 	CHECK(rest.rid == box);
 	CHECK(rest.shape == 0);
 	CHECK(is_near(rest.normal, Vector2(0, -1), NORMAL_TOLERANCE));
@@ -389,6 +403,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q6 body_test_motion with nothing in the way travels the whole motion") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(), scope.circle(real_t(10.0)));
 
@@ -401,13 +416,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q6 body_test_motion with nothing in the wa
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q7 recovery_as_collision reports a resting floor") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The floor's top is at y = 80; the body stands on it.
 	const RID floor_body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(500, 20)));
 	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 70)), scope.rectangle(Vector2(10, 10)));
 
 	PS2DT::MotionResult result;
-	REQUIRE(scope.test_motion(body, Vector2(10, 0), result, true));
+	REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(10, 0), result, true), "The motion test reported no collision.");
 	CHECK(result.collider == floor_body);
 	CHECK(is_near(result.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
 	CHECK(is_near(result.collision_point.y, real_t(80.0), CAST_TOLERANCE));
@@ -422,6 +438,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q7 recovery_as_collision reports a resting
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q7b body_test_motion scales the body's shapes once") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The floor's top is at y = 80. The body's 10 px box at scale 2 reaches y = 70; scaled twice it would overlap the
 	// floor, and unscaled it would travel the whole motion.
@@ -431,13 +448,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q7b body_test_motion scales the body's sha
 
 	PS2DT::MotionParameters parameters(scaled, Vector2(0, 20));
 	PS2DT::MotionResult result;
-	REQUIRE(scope.server->body_test_motion(body, parameters, &result));
+	REQUIRE_OR_RETURN(scope.server->body_test_motion(body, parameters, &result), "The motion test reported no collision.");
 	CHECK(is_near(result.travel.y, real_t(10.0), CAST_TOLERANCE));
 	CHECK(is_near(result.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q8 collide_separation_ray decides whether a separation ray stops the motion") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The floor's top is at y = 80; the ray reaches y = 70.
 	const RID floor_body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(500, 20)));
@@ -448,7 +466,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q8 collide_separation_ray decides whether 
 	CHECK(is_near(ignored.travel, Vector2(0, 20)));
 
 	PS2DT::MotionResult snapped;
-	REQUIRE(scope.test_motion(body, Vector2(0, 20), snapped, false, true));
+	REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(0, 20), snapped, false, true), "The motion test reported no collision.");
 	CHECK(snapped.collider == floor_body);
 	CHECK(is_near(snapped.travel.y, real_t(10.0), CAST_TOLERANCE));
 	CHECK(is_near(snapped.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
@@ -456,6 +474,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q8 collide_separation_ray decides whether 
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q9 sliding over a floor of tiles hits no tile seam") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// Tiles of 32 px with their tops at y = 84.
 	const RID tile = scope.rectangle(Vector2(16, 16));
@@ -481,6 +500,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q9 sliding over a floor of tiles hits no t
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The platform's top is at y = 95 and its bottom at y = 105; it collides from above.
 	const RID platform = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(50, 5)));
@@ -498,7 +518,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test")
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, 50)));
 
 		PS2DT::MotionResult result;
-		REQUIRE(scope.test_motion(body, Vector2(0, 80), result));
+		REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(0, 80), result), "The motion test reported no collision.");
 		CHECK(result.collider == platform);
 		CHECK(is_near(result.travel.y, real_t(35.0), CAST_TOLERANCE));
 		CHECK(is_near(result.collision_normal, Vector2(0, -1), NORMAL_TOLERANCE));
@@ -528,13 +548,14 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test")
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(0, top - real_t(7.0))));
 
 		PS2DT::MotionResult result;
-		REQUIRE(scope.test_motion(body, Vector2(0, 10), result));
+		REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(0, 10), result), "The motion test reported no collision.");
 		CHECK(result.collider == platform);
 	}
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q11 exclude_bodies, exclude_objects and collision exceptions") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// Two walls in the same place, 50 px to the right.
 	const RID wall_shape = scope.rectangle(Vector2(10, 50));
@@ -549,7 +570,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q11 exclude_bodies, exclude_objects and co
 	PS2DT::MotionResult result;
 
 	parameters.exclude_bodies.insert(wall_a);
-	REQUIRE(scope.server->body_test_motion(body, parameters, &result));
+	REQUIRE_OR_RETURN(scope.server->body_test_motion(body, parameters, &result), "The motion test reported no collision.");
 	CHECK(result.collider == wall_b);
 	CHECK(result.collider_id == wall_b_id);
 
@@ -565,6 +586,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q11 exclude_bodies, exclude_objects and co
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q12 collider_velocity is a kinematic platform's velocity") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The platform's top is at y = 80; the body stands on it.
 	const RID platform = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(100, 20)));
@@ -573,7 +595,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q12 collider_velocity is a kinematic platf
 	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 65)), scope.rectangle(Vector2(10, 10)));
 
 	PS2DT::MotionResult result;
-	REQUIRE(scope.test_motion(body, Vector2(0, 10), result));
+	REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(0, 10), result), "The motion test reported no collision.");
 	CHECK(result.collider == platform);
 	CHECK(is_near(result.collider_velocity, Vector2(40, 0)));
 	CHECK(is_near(result.travel.y, real_t(5.0), CAST_TOLERANCE));
@@ -588,6 +610,7 @@ inline constexpr real_t DEEP_TOLERANCE = real_t(1.0);
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q13a collide_shape keeps a deep overlap in the plane") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box = scope.rectangle(Vector2(DEEP_BOX_HALF_EXTENT, DEEP_BOX_HALF_EXTENT));
 	scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), box);
@@ -598,8 +621,10 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q13a collide_shape keeps a deep overlap in
 
 	Vector2 points[16];
 	int count = 0;
-	REQUIRE(scope.get_state()->collide_shape(parameters, points, 8, count));
-	REQUIRE(count > 0);
+	PhysicsDirectSpaceState2D *collide_state = scope.get_state();
+	REQUIRE_OR_RETURN(collide_state != nullptr, "The Jolt Physics 2D space has no direct state.");
+	REQUIRE_OR_RETURN(collide_state->collide_shape(parameters, points, 8, count), "The shape query reported no collision.");
+	REQUIRE_OR_RETURN(count > 0, "The collision reported no contact points.");
 	for (int i = 0; i < count; i++) {
 		const Vector2 separation = points[i * 2 + 1] - points[i * 2 + 0];
 		CHECK(is_near(Math::abs(separation.x), DEEP_OVERLAP, DEEP_TOLERANCE));
@@ -609,6 +634,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q13a collide_shape keeps a deep overlap in
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q13b rest_info keeps a deep overlap in the plane") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box = scope.rectangle(Vector2(DEEP_BOX_HALF_EXTENT, DEEP_BOX_HALF_EXTENT));
 	const RID body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), box);
@@ -620,7 +646,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q13b rest_info keeps a deep overlap in the
 	parameters.margin = real_t(1.0);
 
 	PS2DT::ShapeRestInfo rest;
-	REQUIRE(scope.get_state()->rest_info(parameters, &rest));
+	PhysicsDirectSpaceState2D *rest_state = scope.get_state();
+	REQUIRE_OR_RETURN(rest_state != nullptr, "The Jolt Physics 2D space has no direct state.");
+	REQUIRE_OR_RETURN(rest_state->rest_info(parameters, &rest), "The rest query found nothing.");
 	CHECK(rest.rid == body);
 	CHECK(is_near(rest.normal, Vector2(1, 0), real_t(0.01)));
 	CHECK(is_near(rest.point.x, DEEP_BOX_HALF_EXTENT, DEEP_TOLERANCE));
@@ -628,6 +656,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q13b rest_info keeps a deep overlap in the
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q13c body_test_motion recovers from a deep overlap in the plane") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box = scope.rectangle(Vector2(DEEP_BOX_HALF_EXTENT, DEEP_BOX_HALF_EXTENT));
 	const RID wall = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), box);
@@ -636,7 +665,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q13c body_test_motion recovers from a deep
 	// Four recovery passes push the body out by 0.4 of the remaining depth each, about 261 of the 300 px, along +X; it
 	// is still inside, so the motion is stuck and the collision is the wall's face.
 	PS2DT::MotionResult result;
-	REQUIRE(scope.test_motion(body, Vector2(10, 0), result, true));
+	REQUIRE_OR_RETURN(scope.test_motion(body, Vector2(10, 0), result, true), "The motion test reported no collision.");
 	CHECK(result.collider == wall);
 	CHECK(is_near(result.collision_normal, Vector2(1, 0), real_t(0.01)));
 	CHECK(result.travel.x > real_t(200.0));
@@ -646,11 +675,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q13c body_test_motion recovers from a deep
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q14 a skewed query shape is the parallelogram of its full transform") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// A small box whose top edge is at y = 9.5, between x = 14 and x = 16.
 	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), Vector2(15, real_t(10.5))), scope.rectangle(Vector2(1, 1)));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 	PS2DT::ShapeResult results[4];
 
 	// A rectangle of half extent 10 under a skew of 45 degrees (Y axis (1, 1)) has corners (-20, -10), (0, -10),
@@ -658,7 +689,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q14 a skewed query shape is the parallelog
 	PS2DT::ShapeParameters parameters;
 	parameters.shape_rid = scope.rectangle(Vector2(10, 10));
 	parameters.transform = Transform2D(Vector2(1, 0), Vector2(1, 1), Vector2());
-	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	REQUIRE_OR_RETURN(state->intersect_shape(parameters, results, 4) == 1, "The shape query did not find exactly one object.");
 	CHECK(results[0].rid == box);
 
 	// Skewed the other way (Y axis (-1, 1)) it spans x = -19.5 to 0.5 there and misses the box.
@@ -670,16 +701,18 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q14 a skewed query shape is the parallelog
 	parameters.motion = Vector2(0, 40);
 	real_t safe = real_t(0.0);
 	real_t unsafe = real_t(0.0);
-	REQUIRE(state->cast_motion(parameters, safe, unsafe));
+	REQUIRE_OR_RETURN(state->cast_motion(parameters, safe, unsafe), "The motion cast failed.");
 	CHECK(is_near(safe * real_t(40.0), real_t(19.5), CAST_TOLERANCE));
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q15 queries accept every transform Godot accepts") {
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(), scope.rectangle(Vector2(10, 10)));
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 	PS2DT::ShapeResult results[4];
 
 	// A uniform scale of 0.003 (determinant 9e-6, below CMP_EPSILON) turns a rectangle of half extent 1000 into one of
@@ -687,13 +720,13 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q15 queries accept every transform Godot a
 	PS2DT::ShapeParameters parameters;
 	parameters.shape_rid = scope.rectangle(Vector2(1000, 1000));
 	parameters.transform = Transform2D().scaled(Vector2(real_t(0.003), real_t(0.003)));
-	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	REQUIRE_OR_RETURN(state->intersect_shape(parameters, results, 4) == 1, "The shape query did not find exactly one object.");
 	CHECK(results[0].rid == box);
 
 	// A separation ray uses only its Y column: with a zero X column, the ray from y = -20, 30 px long, reaches the box.
 	parameters.shape_rid = scope.separation_ray(real_t(30.0), false);
 	parameters.transform = Transform2D(Vector2(), Vector2(0, 1), Vector2(0, -20));
-	REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+	REQUIRE_OR_RETURN(state->intersect_shape(parameters, results, 4) == 1, "The shape query did not find exactly one object.");
 	CHECK(results[0].rid == box);
 
 	// Only a transform that collapses the shape exactly is refused.
@@ -709,6 +742,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world bounda
 	// furthest down) is moved out by the polygon's margin along itself and by its motion. A world boundary query's
 	// margin and motion play no part. The boundary is y = 100, solid below.
 	QueryScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	Array boundary_data;
 	boundary_data.push_back(Vector2(0, -1));
@@ -723,6 +757,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world bounda
 	const RID concave = scope.concave_polygon(segments);
 
 	PhysicsDirectSpaceState2D *state = scope.get_state();
+	REQUIRE_OR_RETURN(state != nullptr, "The Jolt Physics 2D space has no direct state.");
 	PS2DT::ShapeResult results[4];
 	Vector2 points[8];
 	int count = 0;
@@ -739,9 +774,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world bounda
 
 		// A 2 px margin moves it along (10, 10) to (11.414, 101.414), below the boundary.
 		parameters.margin = real_t(2.0);
-		REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
+		REQUIRE_OR_RETURN(state->intersect_shape(parameters, results, 4) == 1, "The shape query did not find exactly one object.");
 		CHECK(results[0].rid == floor);
-		REQUIRE(state->collide_shape(parameters, points, 4, count));
+		REQUIRE_OR_RETURN(state->collide_shape(parameters, points, 4, count), "The shape query reported no collision.");
 		CHECK(count == 1);
 		const real_t offset = real_t(2.0) * static_cast<real_t>(Math::SQRT12);
 		CHECK(is_near(points[0], Vector2(real_t(10.0) + offset, real_t(100.0) + offset), real_t(0.01)));
@@ -751,8 +786,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world bounda
 		parameters.margin = real_t(0.0);
 		parameters.transform = Transform2D(real_t(0.0), Vector2(0, 85));
 		parameters.motion = Vector2(0, 10);
-		REQUIRE(state->intersect_shape(parameters, results, 4) == 1);
-		REQUIRE(state->collide_shape(parameters, points, 4, count));
+		REQUIRE_OR_RETURN(state->intersect_shape(parameters, results, 4) == 1, "The shape query did not find exactly one object.");
+		REQUIRE_OR_RETURN(state->collide_shape(parameters, points, 4, count), "The shape query reported no collision.");
 		CHECK(is_near(points[0], Vector2(10, 105), real_t(0.01)));
 		parameters.motion = Vector2(0, 4);
 		CHECK(state->intersect_shape(parameters, results, 4) == 0);
@@ -762,7 +797,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world bounda
 		parameters.motion = Vector2(0, 20);
 		real_t safe = real_t(1.0);
 		real_t unsafe = real_t(1.0);
-		REQUIRE(state->cast_motion(parameters, safe, unsafe));
+		REQUIRE_OR_RETURN(state->cast_motion(parameters, safe, unsafe), "The motion cast failed.");
 		CHECK(safe <= real_t(0.5));
 		CHECK(unsafe > real_t(0.5));
 		CHECK(is_near(safe * real_t(20.0), real_t(10.0), CAST_TOLERANCE));
@@ -770,7 +805,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world bounda
 
 		// Starting below the boundary, cast_motion ignores it, as Godot's does.
 		parameters.transform = Transform2D(real_t(0.0), Vector2(0, 95));
-		REQUIRE(state->cast_motion(parameters, safe, unsafe));
+		REQUIRE_OR_RETURN(state->cast_motion(parameters, safe, unsafe), "The motion cast failed.");
 		CHECK(safe == real_t(1.0));
 		CHECK(unsafe == real_t(1.0));
 	}
@@ -786,7 +821,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q16 a concave query against a world bounda
 		// Moved 17 px up, the boundary is y = 83, and the support (10, 95) is 12 px below it. The pair is the point on the
 		// boundary, then the support.
 		parameters.transform = Transform2D(real_t(0.0), Vector2(0, -17));
-		REQUIRE(state->collide_shape(parameters, points, 4, count));
+		REQUIRE_OR_RETURN(state->collide_shape(parameters, points, 4, count), "The shape query reported no collision.");
 		CHECK(count == 1);
 		CHECK(is_near(points[0], Vector2(10, 83), real_t(0.01)));
 		CHECK(is_near(points[1], Vector2(10, 95), real_t(0.01)));

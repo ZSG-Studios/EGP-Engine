@@ -81,6 +81,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-U1 Unit conversions round-trip") {
 
 	SUBCASE("A body keeps its pixel position through the server") {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 		const Transform2D transform(real_t(0.0), Vector2(1234.5, -678.25));
 		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, transform);
@@ -95,6 +96,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-U1 Unit conversions round-trip") {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-U2 Rotation sign and velocity directions") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const real_t angle = real_t(0.5);
 	const Vector2 origin(100, 200);
@@ -123,6 +125,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-U2 Rotation sign and velocity directions")
 
 TEST_CASE("[Modules][JoltPhysics2D] T-U3 An empty space steps and its settings apply") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	SUBCASE("Stepping an empty space is quiet and counts nothing") {
 		scope.step(10);

@@ -73,7 +73,7 @@ inline RID make_shape(ServerScope &p_scope, PS2DE::ShapeType p_type, const Varia
 			break;
 	}
 
-	REQUIRE(shape.is_valid());
+	REQUIRE_OR_RETURN_VALUE(shape.is_valid(), "The shape was not made.", RID());
 	p_scope.server->shape_set_data(shape, p_data);
 	p_scope.shapes.push_back(shape);
 	return shape;
@@ -115,6 +115,7 @@ inline PackedVector2Array make_points(std::initializer_list<Vector2> p_points) {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH1 Shape data round-trips exactly") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	Array capsule_array;
 	capsule_array.push_back(real_t(30.0));
@@ -163,6 +164,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH1 Shape data round-trips exactly") {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH2 A circle rests on a world boundary") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	// The boundary holds the points with (0, -1) · p = -500, that is y = 500; below it (y > 500) is solid.
@@ -181,8 +183,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH2 A circle rests on a world boundary") {
 
 	SUBCASE("The contact normal is the boundary normal") {
 		const Contact contact = collide(scope, circle_shape, Transform2D(real_t(0.0), Vector2(0, 495)), boundary_shape, Transform2D());
-		REQUIRE(contact.hit);
-		REQUIRE(contact.count > 0);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
+		REQUIRE_OR_RETURN(contact.count > 0, "The collision reported no contact points.");
 		CHECK(is_near(contact.point_a, Vector2(0, 505)));
 		CHECK(is_near(contact.point_b, Vector2(0, 500)));
 		CHECK(is_near((contact.point_b - contact.point_a).normalized(), Vector2(0, -1), real_t(1e-4)));
@@ -191,6 +193,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH2 A circle rests on a world boundary") {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH3 Rectangle corners are rounded by at most 1 px") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box = scope.rectangle(Vector2(50, 50));
 	const RID probe = scope.circle(real_t(2.0));
@@ -198,8 +201,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH3 Rectangle corners are rounded by at mo
 	// The probe overlaps the corner (50, 50) along the diagonal. The point it reports on the box is on the rounded
 	// corner; its distance from the sharp corner is the rounding.
 	const Contact contact = collide(scope, probe, Transform2D(real_t(0.0), Vector2(real_t(50.5), real_t(50.5))), box, Transform2D());
-	REQUIRE(contact.hit);
-	REQUIRE(contact.count > 0);
+	REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
+	REQUIRE_OR_RETURN(contact.count > 0, "The collision reported no contact points.");
 	CHECK(contact.point_b.distance_to(Vector2(50, 50)) <= real_t(1.0));
 
 	// A probe beyond the rounding misses.
@@ -208,21 +211,22 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH3 Rectangle corners are rounded by at mo
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH4 A concave polygon collides from both sides of a segment") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID floor = make_shape(scope, PS2DE::SHAPE_CONCAVE_POLYGON, make_points({ Vector2(-100, 0), Vector2(100, 0), Vector2(100, 0), Vector2(100, 100) }));
 	const RID box = scope.rectangle(Vector2(10, 10));
 
 	SUBCASE("From above") {
 		const Contact contact = collide(scope, box, Transform2D(real_t(0.0), Vector2(0, -8)), floor, Transform2D());
-		REQUIRE(contact.hit);
-		REQUIRE(contact.count > 0);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
+		REQUIRE_OR_RETURN(contact.count > 0, "The collision reported no contact points.");
 		CHECK(contact.point_b.y - contact.point_a.y < real_t(0.0));
 	}
 
 	SUBCASE("From below") {
 		const Contact contact = collide(scope, box, Transform2D(real_t(0.0), Vector2(0, 8)), floor, Transform2D());
-		REQUIRE(contact.hit);
-		REQUIRE(contact.count > 0);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
+		REQUIRE_OR_RETURN(contact.count > 0, "The collision reported no contact points.");
 		CHECK(contact.point_b.y - contact.point_a.y > real_t(0.0));
 	}
 
@@ -238,6 +242,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH4 A concave polygon collides from both s
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH5 A box slides over collinear segments without bumping") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 	PackedVector2Array segments;
@@ -269,6 +274,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH5 A box slides over collinear segments w
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH6 A segment collides like Godot's segment") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID segment = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0)));
 
@@ -296,6 +302,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH6 A segment collides like Godot's segmen
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH7 A separation ray stands on a slope") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// A 30-degree slope: a large box rotated so its top face rises to the right.
 	const RID slope_shape = scope.rectangle(Vector2(400, 20));
@@ -304,8 +311,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH7 A separation ray stands on a slope") {
 	SUBCASE("Without slide_on_slope the contact is along the ray") {
 		const RID ray = make_ray(scope, real_t(50.0), false);
 		const Contact contact = collide(scope, ray, Transform2D(real_t(0.0), Vector2(0, 40)), slope_shape, slope_transform);
-		REQUIRE(contact.hit);
-		REQUIRE(contact.count > 0);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
+		REQUIRE_OR_RETURN(contact.count > 0, "The collision reported no contact points.");
 		CHECK(is_near(contact.point_a, Vector2(0, 90)));
 		CHECK(is_near(contact.point_b.x, real_t(0.0)));
 		CHECK(contact.point_b.y < contact.point_a.y);
@@ -314,8 +321,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH7 A separation ray stands on a slope") {
 	SUBCASE("With slide_on_slope the contact is along the surface normal") {
 		const RID ray = make_ray(scope, real_t(50.0), true);
 		const Contact contact = collide(scope, ray, Transform2D(real_t(0.0), Vector2(0, 40)), slope_shape, slope_transform);
-		REQUIRE(contact.hit);
-		REQUIRE(contact.count > 0);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
+		REQUIRE_OR_RETURN(contact.count > 0, "The collision reported no contact points.");
 		const Vector2 surface_normal = slope_transform.basis_xform(Vector2(0, -1)).normalized();
 		CHECK(is_near((contact.point_b - contact.point_a).normalized(), surface_normal, real_t(1e-3)));
 	}
@@ -355,6 +362,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH7 A separation ray stands on a slope") {
 
 TEST_CASE("[Modules][JoltPhysics2D] T-SH8 Automatic inertia uses Godot's 2D formulas") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const auto inertia_of = [&scope](const LocalVector<RID> &p_shapes, const LocalVector<Vector2> &p_offsets) {
 		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D());
@@ -365,9 +373,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH8 Automatic inertia uses Godot's 2D form
 		scope.step();
 
 		const PhysicsDirectBodyState2D *state = scope.server->body_get_direct_state(body);
-		REQUIRE(state != nullptr);
+		REQUIRE_OR_RETURN_VALUE(state != nullptr, "The body has no direct state.", real_t(0.0));
 		const real_t inverse_inertia = state->get_inverse_inertia();
-		REQUIRE(inverse_inertia > real_t(0.0));
+		REQUIRE_OR_RETURN_VALUE(inverse_inertia > real_t(0.0), "The body has no inverse inertia.", real_t(0.0));
 		return real_t(1.0) / inverse_inertia;
 	};
 
@@ -390,6 +398,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-SH8 Automatic inertia uses Godot's 2D form
 
 TEST_CASE("[Modules][JoltPhysics2D] Shape scale and motion in shape_collide") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID circle = scope.circle(real_t(10.0));
 	const RID probe = scope.circle(real_t(0.5));
@@ -428,6 +437,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Shape scale and motion in shape_collide") {
 
 TEST_CASE("[Modules][JoltPhysics2D] Contacts stay in the plane when an overlap is deeper than the shapes are thick") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	// The prisms are 2 m (200 px) thick. These boxes overlap by 300 px along X and 1000 px along Y, so the shortest way
 	// out of the 3D overlap would be along Z, through the prism caps.
@@ -435,8 +445,8 @@ TEST_CASE("[Modules][JoltPhysics2D] Contacts stay in the plane when an overlap i
 
 	Vector2 results[16];
 	int count = 0;
-	REQUIRE(scope.server->shape_collide(box, Transform2D(), Vector2(), box, Transform2D(real_t(0.0), Vector2(700, 0)), Vector2(), results, 8, count));
-	REQUIRE(count > 0);
+	REQUIRE_OR_RETURN(scope.server->shape_collide(box, Transform2D(), Vector2(), box, Transform2D(real_t(0.0), Vector2(700, 0)), Vector2(), results, 8, count), "The shapes reported no collision.");
+	REQUIRE_OR_RETURN(count > 0, "The collision reported no contact points.");
 
 	for (int i = 0; i < count; i++) {
 		const Vector2 separation = results[i * 2 + 1] - results[i * 2 + 0];
@@ -455,6 +465,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Shapes collide under their full transform as
 	// part of the transform (an ellipse for a circle), polygons map their points, a segment maps its two points, and a
 	// world boundary goes through the mapped point normal * d.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID probe = scope.circle(real_t(0.5));
 
@@ -471,7 +482,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Shapes collide under their full transform as
 		// A wide box 2 px into the top of the ellipse: Godot's half width along Y is r * |A^T n| = 10.
 		const RID box = scope.rectangle(Vector2(100, 10));
 		const Contact contact = collide(scope, box, Transform2D(real_t(0.0), Vector2(0, 18)), circle, scaled);
-		REQUIRE(contact.hit);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
 		CHECK(is_near(contact_depth(contact), real_t(2.0), real_t(0.02)));
 	}
 
@@ -493,7 +504,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Shapes collide under their full transform as
 		// Corners (-20, -10), (0, -10), (20, 10) and (0, 10): the bottom edge (y = 10) runs from x = 0 to x = 20.
 		const RID box = scope.rectangle(Vector2(10, 10));
 		const Contact contact = collide(scope, probe, Transform2D(real_t(0.0), Vector2(15, real_t(10.3))), box, skewed);
-		REQUIRE(contact.hit);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
 		CHECK(is_near(contact_depth(contact), real_t(0.2), real_t(0.02)));
 		CHECK_FALSE(collide(scope, probe, Transform2D(real_t(0.0), Vector2(-15, real_t(10.3))), box, skewed).hit);
 	}
@@ -516,13 +527,13 @@ TEST_CASE("[Modules][JoltPhysics2D] Shapes collide under their full transform as
 		// Godot reports a circle of radius 5 whose centre is 4 px from the line as 1 px deep.
 		const RID segment = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0)));
 		const Contact contact = collide(scope, scope.circle(real_t(5.0)), Transform2D(real_t(0.0), Vector2(10, 4)), segment, Transform2D());
-		REQUIRE(contact.hit);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
 		CHECK(is_near(contact_depth(contact), real_t(1.0), real_t(0.01)));
 
 		// Under the skew the vertical segment (0, -50) to (0, 50) becomes the diagonal from (-50, -50) to (50, 50).
 		const RID vertical = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(0, -50), Vector2(0, 50)));
 		const Contact diagonal = collide(scope, scope.circle(real_t(5.0)), Transform2D(real_t(0.0), Vector2(0, real_t(4.0 * Math::SQRT2))), vertical, skewed);
-		REQUIRE(diagonal.hit);
+		REQUIRE_OR_RETURN(diagonal.hit, "The shapes reported no collision.");
 		CHECK(is_near(contact_depth(diagonal), real_t(1.0), real_t(0.01)));
 	}
 
@@ -548,11 +559,12 @@ TEST_CASE("[Modules][JoltPhysics2D] Shapes collide under their full transform as
 TEST_CASE("[Modules][JoltPhysics2D] Shape bounds are Godot's broad-phase bounds") {
 	// GodotCollisionObject2D::_update_shapes maps GodotShape2D::get_aabb() through body * shape transform.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	const JoltPhysicsServer2D *server = static_cast<const JoltPhysicsServer2D *>(scope.server);
 
 	SUBCASE("A rectangle under a rotation of 45 degrees") {
 		const JoltShape2D *box = server->get_shape(scope.rectangle(Vector2(10, 10)));
-		REQUIRE(box != nullptr);
+		REQUIRE_OR_RETURN(box != nullptr, "The rectangle has no Jolt shape.");
 		const Rect2 aabb = box->get_godot_aabb(Transform2D(real_t(Math::PI / 4.0), Vector2(100, 50)));
 		const real_t half = real_t(10.0 * Math::SQRT2);
 		CHECK(is_near(aabb.position, Vector2(100 - half, 50 - half), real_t(1.0e-3)));
@@ -561,19 +573,19 @@ TEST_CASE("[Modules][JoltPhysics2D] Shape bounds are Godot's broad-phase bounds"
 
 	SUBCASE("A capsule has no convex radius around it") {
 		const JoltShape2D *capsule = server->get_shape(make_shape(scope, PS2DE::SHAPE_CAPSULE, Vector2(5, 30)));
-		REQUIRE(capsule != nullptr);
+		REQUIRE_OR_RETURN(capsule != nullptr, "The capsule has no Jolt shape.");
 		CHECK(capsule->get_godot_aabb(Transform2D(real_t(0.0), Vector2(1, 2))) == Rect2(-4, -13, 10, 30));
 	}
 
 	SUBCASE("A horizontal segment is 0.001 px tall") {
 		const JoltShape2D *segment = server->get_shape(make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0))));
-		REQUIRE(segment != nullptr);
+		REQUIRE_OR_RETURN(segment != nullptr, "The segment has no Jolt shape.");
 		CHECK(segment->get_godot_aabb(Transform2D()) == Rect2(-50, 0, 100, real_t(0.001)));
 	}
 
 	SUBCASE("A scaled separation ray") {
 		const JoltShape2D *ray = server->get_shape(make_ray(scope, real_t(10.0), false));
-		REQUIRE(ray != nullptr);
+		REQUIRE_OR_RETURN(ray != nullptr, "The separation ray has no Jolt shape.");
 		CHECK(ray->get_godot_aabb(Transform2D().scaled(Vector2(1, 3))) == Rect2(0, 0, real_t(0.001), 30));
 	}
 }
@@ -584,6 +596,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Two segments give GodotPhysics2D's answer") 
 	// segments are apart along the line; both are upstream bugs (COMPAT_OVERLOADS). Here collinear segments collide
 	// only when they overlap or touch, with a point at each end of the overlap.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID segment = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(-50, 0), Vector2(50, 0)));
 
@@ -591,8 +604,8 @@ TEST_CASE("[Modules][JoltPhysics2D] Two segments give GodotPhysics2D's answer") 
 		// The overlap runs from x = -20 (B's start) to x = 50 (A's end).
 		Vector2 results[16];
 		int count = 0;
-		REQUIRE(scope.server->shape_collide(segment, Transform2D(), Vector2(), segment, Transform2D(real_t(0.0), Vector2(30, 0)), Vector2(), results, 8, count));
-		REQUIRE(count == 2);
+		REQUIRE_OR_RETURN(scope.server->shape_collide(segment, Transform2D(), Vector2(), segment, Transform2D(real_t(0.0), Vector2(30, 0)), Vector2(), results, 8, count), "The shapes reported no collision.");
+		REQUIRE_OR_RETURN(count == 2, "The segments did not report two contact points.");
 		CHECK(results[0] == Vector2(-20, 0));
 		CHECK(results[1] == Vector2(-20, 0));
 		CHECK(results[2] == Vector2(50, 0));
@@ -601,7 +614,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Two segments give GodotPhysics2D's answer") 
 
 	SUBCASE("Collinear segments that touch at their ends") {
 		const Contact contact = collide(scope, segment, Transform2D(), segment, Transform2D(real_t(0.0), Vector2(100, 0)));
-		REQUIRE(contact.hit);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
 		CHECK(contact.count == 1);
 		CHECK(contact.point_a == Vector2(50, 0));
 		CHECK(contact.point_b == Vector2(50, 0));
@@ -622,7 +635,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Two segments give GodotPhysics2D's answer") 
 		// The smaller overlap is along X, 40 px: Godot pairs A's end (50, 0) with its projection onto B, (10, 0).
 		const RID vertical = make_shape(scope, PS2DE::SHAPE_SEGMENT, Rect2(Vector2(0, -50), Vector2(0, 50)));
 		const Contact contact = collide(scope, segment, Transform2D(), vertical, Transform2D(real_t(0.0), Vector2(10, 0)));
-		REQUIRE(contact.hit);
+		REQUIRE_OR_RETURN(contact.hit, "The shapes reported no collision.");
 		CHECK(contact.count == 1);
 		CHECK(is_near(contact.point_a, Vector2(50, 0), real_t(1.0e-4)));
 		CHECK(is_near(contact.point_b, Vector2(10, 0), real_t(1.0e-4)));

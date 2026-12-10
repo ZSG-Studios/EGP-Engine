@@ -44,6 +44,7 @@ using namespace TestJolt2D;
 
 TEST_CASE("[Modules][JoltPhysics2D] Freeing a body removes it from other bodies' collision exceptions") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID box_shape = scope.rectangle(Vector2(10, 10));
 	const RID keeper = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, 0)), box_shape);
@@ -62,6 +63,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Freeing a body removes it from other bodies'
 
 TEST_CASE("[Modules][JoltPhysics2D] A collision exception added twice is one exception") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID keeper = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(), scope.rectangle(Vector2(10, 10)));
 	const RID freed = scope.server->body_create();
@@ -90,6 +92,7 @@ TEST_CASE("[Modules][JoltPhysics2D] A collision exception added twice is one exc
 
 TEST_CASE("[Modules][JoltPhysics2D] Freeing a space before its bodies and joints leaves them usable") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 
 	const RID other_space = scope.server->space_create();
 	scope.server->space_set_active(other_space, true);
@@ -162,9 +165,9 @@ TEST_CASE("[Modules][JoltPhysics2D] Each job system reclaims only its own jobs, 
 		run_jobs(*other, JOBS, ran);
 
 		// Every job other made stays its own until other reclaims it.
-		REQUIRE(reclaim_all(*system));
+		REQUIRE_OR_RETURN(reclaim_all(*system), "The job system did not reclaim its jobs.");
 		CHECK(other->get_live_job_count() > 0);
-		REQUIRE(reclaim_all(*other));
+		REQUIRE_OR_RETURN(reclaim_all(*other), "The other job system did not reclaim its jobs.");
 
 		// Deleted straight after its jobs ran: the destructor waits for the jobs whose last reference is still held.
 		run_jobs(*system, JOBS, ran);
@@ -179,6 +182,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Servers made one after another step without 
 	// The crash this guards against happened in a later test's step, after earlier servers were finished.
 	for (int server = 0; server < 20; server++) {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		for (int i = 0; i < 16; i++) {
 			scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(real_t(i * 30), real_t(0.0))), scope.circle(real_t(10.0)));
 		}

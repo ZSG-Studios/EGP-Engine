@@ -57,6 +57,7 @@ inline RID make_ball(ServerScope &p_scope, const Vector2 &p_position, const Vect
 
 TEST_CASE("[Modules][JoltPhysics2D] T-OW1 A body lands on a one-way platform from above and passes through from below") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 	make_platform(scope, Vector2(0, 0));
 
@@ -82,6 +83,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-OW1 A body lands on a one-way platform fro
 // pushed up and stays on top.
 TEST_CASE("[Modules][JoltPhysics2D] T-OW2 A body deeper than half the platform falls through, whatever the margin") {
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 	make_platform(scope, Vector2(0, 0), real_t(0.0), real_t(50.0));
 
@@ -101,6 +103,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-OW3 A body resting on a one-way platform s
 	// The body rests on the platform through WP3's gravity integration. This covers Jolt's body-pair contact
 	// cache (PLAN-B R4): the accepted decision must survive steps in which Jolt skips OnContactValidate.
 	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 	make_platform(scope, Vector2(0, 0));
 
@@ -117,6 +120,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-OW4 A rotated one-way platform uses its ro
 	// 45 degrees as in PLAN-B, and 90 degrees, where the unrotated direction (0, 1) would let both bodies through.
 	for (const real_t rotation : { real_t(Math::PI / 4.0), real_t(Math::PI / 2.0) }) {
 		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 		scope.set_default_area(Vector2(0, 1), real_t(0.0), real_t(0.0), real_t(0.0)); // No gravity or damping: velocities stay as set.
 		make_platform(scope, Vector2(0, 0), rotation);
 
