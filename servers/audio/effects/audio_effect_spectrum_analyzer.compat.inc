@@ -40,7 +40,7 @@ void AudioEffectSpectrumAnalyzer::_set_tap_back_pos_bind_compat_114355([[maybe_u
 
 float AudioEffectSpectrumAnalyzer::_get_tap_back_pos_bind_compat_114355() const {
 	WARN_PRINT_ONCE("AudioEffectSpectrumAnalyzer.get_tap_back_pos() is deprecated and will only return the original default value.");
-	return 0.01;
+	return 0.01f;
 }
 
 void AudioEffectSpectrumAnalyzer::_bind_compatibility_methods() {

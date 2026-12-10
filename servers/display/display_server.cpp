@@ -589,7 +589,7 @@ int DisplayServer::get_screen_from_rect(const Rect2 &p_rect) const {
 		r.position = screen_get_position(i);
 		r.size = screen_get_size(i);
 		Rect2 inters = r.intersection(p_rect);
-		int area = inters.size.width * inters.size.height;
+		int area = static_cast<int>(inters.size.width * inters.size.height);
 		if (area > nearest_area) {
 			pos_screen = i;
 			nearest_area = area;

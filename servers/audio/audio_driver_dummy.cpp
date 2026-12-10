@@ -56,7 +56,7 @@ Error AudioDriverDummy::init() {
 void AudioDriverDummy::thread_func(void *p_udata) {
 	AudioDriverDummy *ad = static_cast<AudioDriverDummy *>(p_udata);
 
-	uint64_t usdelay = (ad->buffer_frames / float(ad->mix_rate)) * 1000000;
+	uint64_t usdelay = static_cast<uint64_t>((ad->buffer_frames / static_cast<float>(ad->mix_rate)) * 1000000);
 
 	while (!ad->exit_thread.is_set()) {
 		if (ad->active.is_set()) {
@@ -69,7 +69,7 @@ void AudioDriverDummy::thread_func(void *p_udata) {
 			ad->unlock();
 		}
 
-		OS::get_singleton()->delay_usec(usdelay);
+		OS::get_singleton()->delay_usec(static_cast<uint32_t>(usdelay));
 	}
 }
 

@@ -94,7 +94,7 @@ Transform3D XRPose::get_adjusted_transform() const {
 	ERR_FAIL_NULL_V(xr_server, transform);
 
 	// apply world scale
-	adjusted_transform.origin *= xr_server->get_world_scale();
+	adjusted_transform.origin *= static_cast<real_t>(xr_server->get_world_scale());
 
 	// apply reference frame
 	adjusted_transform = xr_server->get_reference_frame() * adjusted_transform;

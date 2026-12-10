@@ -134,7 +134,7 @@ struct ShapeRestInfo {
 struct MotionParameters {
 	Transform3D from;
 	Vector3 motion;
-	real_t margin = 0.001;
+	real_t margin = real_t(0.001);
 	int max_collisions = 1;
 	bool collide_separation_ray = false;
 	HashSet<RID> exclude_bodies;

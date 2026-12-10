@@ -39,8 +39,8 @@ void AudioEffectCompressorInstance::process(const AudioFrame *p_src_frames, Audi
 
 	float ratatcoef = std::exp(-1 / (0.00001f * sample_rate));
 	float ratrelcoef = std::exp(-1 / (0.5f * sample_rate));
-	float attime = base->attack_us / 1000000.0;
-	float reltime = base->release_ms / 1000.0;
+	float attime = static_cast<float>(base->attack_us / 1000000.0);
+	float reltime = static_cast<float>(base->release_ms / 1000.0);
 	float atcoef = std::exp(-1 / (attime * sample_rate));
 	float relcoef = std::exp(-1 / (reltime * sample_rate));
 
@@ -110,7 +110,7 @@ void AudioEffectCompressorInstance::process(const AudioFrame *p_src_frames, Audi
 			}
 		}
 
-		p_dst_frames[i] = p_src_frames[i] * grv * makeup * mix + p_src_frames[i] * (1.0 - mix);
+		p_dst_frames[i] = p_src_frames[i] * grv * makeup * mix + p_src_frames[i] * static_cast<float>(1.0 - mix);
 	}
 }
 

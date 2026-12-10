@@ -103,7 +103,7 @@ void NavigationServer2DManager::set_default_server(const String &p_name, int p_p
 }
 
 int NavigationServer2DManager::find_server_id(const String &p_name) {
-	for (int i = navigation_servers.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(navigation_servers.size()) - 1; 0 <= i; --i) {
 		if (p_name == navigation_servers[i].name) {
 			return i;
 		}
@@ -112,7 +112,7 @@ int NavigationServer2DManager::find_server_id(const String &p_name) {
 }
 
 int NavigationServer2DManager::get_servers_count() {
-	return navigation_servers.size();
+	return static_cast<int>(navigation_servers.size());
 }
 
 String NavigationServer2DManager::get_server_name(int p_id) {

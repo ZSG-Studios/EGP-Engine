@@ -133,7 +133,7 @@ struct ShapeRestInfo {
 struct MotionParameters {
 	Transform2D from;
 	Vector2 motion;
-	real_t margin = 0.08;
+	real_t margin = real_t(0.08);
 	bool collide_separation_ray = false;
 	HashSet<RID> exclude_bodies;
 	HashSet<ObjectID> exclude_objects;

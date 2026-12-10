@@ -70,11 +70,11 @@ void AudioEffectChorusInstance::_process_chunk(const AudioFrame *p_src_frames, A
 		AudioFrame *rb_buff = audio_buffer.ptrw();
 
 		double delay_msec = v.delay;
-		unsigned int delay_frames = Math::fast_ftoi((delay_msec / 1000.0) * mix_rate);
-		float max_depth_frames = (v.depth / 1000.0) * mix_rate;
+		unsigned int delay_frames = Math::fast_ftoi(static_cast<float>((delay_msec / 1000.0) * mix_rate));
+		float max_depth_frames = static_cast<float>((v.depth / 1000.0) * mix_rate);
 
 		uint64_t local_cycles = cycles[vc];
-		uint64_t increment = std::rint(cycles_to_mix / (double)p_frame_count * (double)(1 << AudioEffectChorus::CYCLES_FRAC));
+		uint64_t increment = static_cast<uint64_t>(std::rint(cycles_to_mix / static_cast<double>(p_frame_count) * static_cast<double>(1 << AudioEffectChorus::CYCLES_FRAC)));
 
 		//check the LFO doesn't read ahead of the write pos
 		if ((((unsigned int)max_depth_frames) + 10) > delay_frames) { //10 as some threshold to avoid precision stuff
@@ -86,8 +86,8 @@ void AudioEffectChorusInstance::_process_chunk(const AudioFrame *p_src_frames, A
 		if (v.cutoff == 0) {
 			continue;
 		}
-		float auxlp = std::exp(-Math::TAU * v.cutoff / mix_rate);
-		float c1 = 1.0 - auxlp;
+		float auxlp = static_cast<float>(std::exp(-Math::TAU * v.cutoff / mix_rate));
+		float c1 = static_cast<float>(1.0 - auxlp);
 		float c2 = auxlp;
 		AudioFrame h = filter_h[vc];
 		if (v.cutoff >= AudioEffectChorus::MS_CUTOFF_MAX) {
@@ -98,17 +98,17 @@ void AudioEffectChorusInstance::_process_chunk(const AudioFrame *p_src_frames, A
 		//vol modifier
 
 		AudioFrame vol_modifier = AudioFrame(base->wet, base->wet) * Math::db_to_linear(v.level);
-		vol_modifier.left *= CLAMP(1.0 - v.pan, 0, 1);
-		vol_modifier.right *= CLAMP(1.0 + v.pan, 0, 1);
+		vol_modifier.left = static_cast<float>(vol_modifier.left * CLAMP(1.0 - v.pan, 0, 1));
+		vol_modifier.right = static_cast<float>(vol_modifier.right * CLAMP(1.0 + v.pan, 0, 1));
 
 		for (int i = 0; i < p_frame_count; i++) {
 			/** COMPUTE WAVEFORM **/
 
 			float phase = (float)(local_cycles & AudioEffectChorus::CYCLES_MASK) / (float)(1 << AudioEffectChorus::CYCLES_FRAC);
 
-			float wave_delay = std::sin(phase * Math::TAU) * max_depth_frames;
+			float wave_delay = static_cast<float>(std::sin(phase * Math::TAU) * max_depth_frames);
 
-			int wave_delay_frames = std::rint(std::floor(wave_delay));
+			int wave_delay_frames = static_cast<int>(std::rint(std::floor(wave_delay)));
 			float wave_delay_frac = wave_delay - (float)wave_delay_frames;
 
 			/** COMPUTE RINGBUFFER POS**/
@@ -137,7 +137,7 @@ void AudioEffectChorusInstance::_process_chunk(const AudioFrame *p_src_frames, A
 		}
 
 		filter_h[vc] = h;
-		cycles[vc] += Math::fast_ftoi(cycles_to_mix * (double)(1 << AudioEffectChorus::CYCLES_FRAC));
+		cycles[vc] += Math::fast_ftoi(static_cast<float>(cycles_to_mix * static_cast<double>(1 << AudioEffectChorus::CYCLES_FRAC)));
 	}
 
 	buffer_pos += p_frame_count;
@@ -158,7 +158,7 @@ Ref<AudioEffectInstance> AudioEffectChorus::instantiate() {
 	ring_buffer_max_size /= 1000.0; //convert to seconds
 	ring_buffer_max_size *= AudioServer::get_singleton()->get_mix_rate();
 
-	int ringbuff_size = ring_buffer_max_size;
+	int ringbuff_size = static_cast<int>(ring_buffer_max_size);
 
 	int bits = 0;
 
@@ -237,7 +237,7 @@ float AudioEffectChorus::get_voice_level_db(int p_voice) const {
 void AudioEffectChorus::set_voice_cutoff_hz(int p_voice, float p_cutoff_hz) {
 	ERR_FAIL_INDEX(p_voice, MAX_VOICES);
 
-	voice[p_voice].cutoff = MAX(p_cutoff_hz, 1.0);
+	voice[p_voice].cutoff = MAX(p_cutoff_hz, 1.0f);
 }
 
 float AudioEffectChorus::get_voice_cutoff_hz(int p_voice) const {
@@ -276,7 +276,7 @@ float AudioEffectChorus::get_dry() const {
 
 void AudioEffectChorus::_validate_property(PropertyInfo &p_property) const {
 	if (p_property.name.begins_with("voice/")) {
-		int voice_idx = p_property.name.get_slicec('/', 1).to_int();
+		int voice_idx = static_cast<int>(p_property.name.get_slicec('/', 1).to_int());
 		if (voice_idx > voice_count) {
 			p_property.usage = PROPERTY_USAGE_NONE;
 		}
@@ -348,8 +348,8 @@ AudioEffectChorus::AudioEffectChorus() {
 	voice_count = 2;
 	voice[0].delay = 15;
 	voice[1].delay = 20;
-	voice[0].rate = 0.8;
-	voice[1].rate = 1.2;
+	voice[0].rate = 0.8f;
+	voice[1].rate = 1.2f;
 	voice[0].depth = 2;
 	voice[1].depth = 3;
 	voice[0].cutoff = 8000;

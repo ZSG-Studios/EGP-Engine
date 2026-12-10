@@ -111,7 +111,7 @@ Ref<AudioEffectInstance> AudioEffectFilter::instantiate() {
 }
 
 void AudioEffectFilter::set_cutoff(float p_freq) {
-	cutoff = MAX(p_freq, 1.0);
+	cutoff = MAX(p_freq, 1.0f);
 }
 
 float AudioEffectFilter::get_cutoff() const {

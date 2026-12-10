@@ -54,7 +54,7 @@ String MovieWriterPNGWAV::zeros_str(uint32_t p_index) {
 	for (uint32_t i = 0; i < MAX_TRAILING_ZEROS; i++) {
 		uint32_t idx = MAX_TRAILING_ZEROS - i - 1;
 		uint32_t digit = (p_index / uint32_t(Math::pow(double(10), double(idx)))) % 10;
-		zeros[i] = '0' + digit;
+		zeros[i] = static_cast<char>('0' + digit);
 	}
 	zeros[MAX_TRAILING_ZEROS] = 0;
 	return zeros;
@@ -115,7 +115,7 @@ Error MovieWriterPNGWAV::write_begin(const Size2i &, uint32_t p_fps, const Strin
 
 	f_wav->store_32(16); //standard format, no extra fields
 	f_wav->store_16(1); // compression code, standard PCM
-	f_wav->store_16(channels); //CHANNELS: 2
+	f_wav->store_16(static_cast<uint16_t>(channels)); //CHANNELS: 2
 
 	f_wav->store_32(mix_rate);
 
@@ -128,15 +128,15 @@ Error MovieWriterPNGWAV::write_begin(const Size2i &, uint32_t p_fps, const Strin
 	audio_block_size = (mix_rate / fps) * blockalign;
 
 	f_wav->store_32(bytes_per_sec);
-	f_wav->store_16(blockalign); // block align (unused)
-	f_wav->store_16(bits_per_sample);
+	f_wav->store_16(static_cast<uint16_t>(blockalign)); // block align (unused)
+	f_wav->store_16(static_cast<uint16_t>(bits_per_sample));
 
 	/* DATA CHUNK */
 
 	f_wav->store_buffer((const uint8_t *)"data", 4);
 
 	f_wav->store_32(0); //data size... wooh
-	wav_data_size_pos = f_wav->get_position();
+	wav_data_size_pos = static_cast<uint32_t>(f_wav->get_position());
 
 	return OK;
 }

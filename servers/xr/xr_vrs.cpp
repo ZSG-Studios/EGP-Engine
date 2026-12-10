@@ -84,7 +84,7 @@ float XRVRS::get_vrs_strength() const {
 void XRVRS::set_vrs_strength(float p_vrs_strength) {
 	if (p_vrs_strength < 0.1) {
 		WARN_PRINT_ONCE("VRS strength can not be set below 0.1");
-		vrs_strength = 0.1;
+		vrs_strength = 0.1f;
 	} else if (p_vrs_strength > 10.0) {
 		WARN_PRINT_ONCE("VRS strength can not be set above 10.0");
 		vrs_strength = 10.0;
@@ -115,14 +115,14 @@ RID XRVRS::make_vrs_texture(const Size2 &p_target_size, const Vector<Vector2> &p
 	// Should return sensible data or graphics API does not support VRS.
 	ERR_FAIL_COND_V(texel_size.x < 1 || texel_size.y < 1, RID());
 
-	Size2 vrs_size = Size2(0.5 + p_target_size.x / texel_size.x, 0.5 + p_target_size.y / texel_size.y).floor();
+	Size2 vrs_size = Size2(real_t(0.5) + p_target_size.x / texel_size.x, real_t(0.5) + p_target_size.y / texel_size.y).floor();
 
 	// Make sure we have at least one pixel.
 	vrs_size = vrs_size.maxf(1.0);
 
-	float max_radius = 0.5 * MIN(vrs_size.x, vrs_size.y); // Maximum radius that fits inside of our image
-	float min_radius = vrs_min_radius * max_radius / 100.0; // Minimum radius as a percentage of our size
-	real_t outer_radius = MAX(1.0, (max_radius - min_radius) / vrs_strength);
+	float max_radius = static_cast<float>(0.5 * MIN(vrs_size.x, vrs_size.y)); // Maximum radius that fits inside of our image
+	float min_radius = static_cast<float>(vrs_min_radius * max_radius / 100.0); // Minimum radius as a percentage of our size
+	real_t outer_radius = MAX(1.0f, (max_radius - min_radius) / vrs_strength);
 	Size2 vrs_sizei = vrs_size;
 
 	// Our density map is now unified, with a value of (0.0, 0.0) meaning a 1x1 texel size and (1.0, 1.0) an max texel size.
@@ -150,7 +150,7 @@ RID XRVRS::make_vrs_texture(const Size2 &p_target_size, const Vector<Vector2> &p
 
 		for (int i = 0; i < eye_foci.size() && i < RendererSceneRender::MAX_RENDER_VIEWS; i++) {
 			PackedByteArray data;
-			data.resize(vrs_sizei.x * vrs_sizei.y * 2);
+			data.resize(static_cast<int64_t>(vrs_sizei.x * vrs_sizei.y * 2));
 			uint8_t *data_ptr = data.ptrw();
 
 			Vector2i view_center;
@@ -163,13 +163,13 @@ RID XRVRS::make_vrs_texture(const Size2 &p_target_size, const Vector<Vector2> &p
 					// Generate a density map that represents the distance to the view focus point. While this leaves the opportunities
 					// offered by the density map being different in each direction currently unused, it was found to give better tile
 					// distribution on hardware that supports the feature natively. This area is open to improvements in the future.
-					Vector2 offset = Vector2(x - view_center.x, y - view_center.y) / region_ratio;
-					real_t density = MAX(offset.length() - min_radius, 0.0) / outer_radius;
-					data_ptr[d++] = CLAMP(255.0 * density, 0, 255);
-					data_ptr[d++] = CLAMP(255.0 * density, 0, 255);
+					Vector2 offset = Vector2(static_cast<real_t>(x - view_center.x), static_cast<real_t>(y - view_center.y)) / region_ratio;
+					real_t density = MAX(offset.length() - min_radius, real_t(0.0)) / outer_radius;
+					data_ptr[d++] = static_cast<uint8_t>(CLAMP(255.0 * density, 0, 255));
+					data_ptr[d++] = static_cast<uint8_t>(CLAMP(255.0 * density, 0, 255));
 				}
 			}
-			images.push_back(Image::create_from_data(vrs_sizei.x, vrs_sizei.y, false, Image::FORMAT_RG8, data));
+			images.push_back(Image::create_from_data(static_cast<int>(vrs_sizei.x), static_cast<int>(vrs_sizei.y), false, Image::FORMAT_RG8, data));
 		}
 
 		if (images.size() == 1) {

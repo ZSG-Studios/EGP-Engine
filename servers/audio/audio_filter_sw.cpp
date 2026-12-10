@@ -53,7 +53,7 @@ void AudioFilterSW::set_sampling_rate(float p_srate) {
 }
 
 void AudioFilterSW::prepare_coefficients(Coeffs *p_coeffs) {
-	int sr_limit = (sampling_rate / 2) + 512;
+	int sr_limit = static_cast<int>((sampling_rate / 2) + 512);
 
 	double final_cutoff = (cutoff > sr_limit) ? sr_limit : cutoff;
 	if (final_cutoff < 1) {
@@ -191,23 +191,23 @@ void AudioFilterSW::set_stages(int p_stages) {
 /* Fourier transform kernel to obtain response */
 
 float AudioFilterSW::get_response(float p_freq, Coeffs *p_coeffs) {
-	float freq = p_freq / sampling_rate * Math::TAU;
+	float freq = static_cast<float>(p_freq / sampling_rate * Math::TAU);
 
-	float cx = p_coeffs->b0, cy = 0.0;
+	float cx = p_coeffs->b0, cy = 0.0f;
 
-	cx += std::cos(freq) * p_coeffs->b1;
-	cy -= std::sin(freq) * p_coeffs->b1;
-	cx += std::cos(2 * freq) * p_coeffs->b2;
-	cy -= std::sin(2 * freq) * p_coeffs->b2;
+	cx = static_cast<float>(cx + std::cos(freq) * p_coeffs->b1);
+	cy = static_cast<float>(cy - std::sin(freq) * p_coeffs->b1);
+	cx = static_cast<float>(cx + std::cos(2 * freq) * p_coeffs->b2);
+	cy = static_cast<float>(cy - std::sin(2 * freq) * p_coeffs->b2);
 
 	float H = cx * cx + cy * cy;
 	cx = 1.0;
 	cy = 0.0;
 
-	cx -= std::cos(freq) * p_coeffs->a1;
-	cy += std::sin(freq) * p_coeffs->a1;
-	cx -= std::cos(2 * freq) * p_coeffs->a2;
-	cy += std::sin(2 * freq) * p_coeffs->a2;
+	cx = static_cast<float>(cx - std::cos(freq) * p_coeffs->a1);
+	cy = static_cast<float>(cy + std::sin(freq) * p_coeffs->a1);
+	cx = static_cast<float>(cx - std::cos(2 * freq) * p_coeffs->a2);
+	cy = static_cast<float>(cy + std::sin(2 * freq) * p_coeffs->a2);
 
 	H = H / (cx * cx + cy * cy);
 	return H;

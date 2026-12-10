@@ -75,7 +75,7 @@ static void smbFft(float *fftBuffer, long fftFrameSize, long sign)
 		le2 = le >> 1;
 		ur = 1.0;
 		ui = 0.0;
-		arg = Math::PI / (le2 >> 1);
+		arg = static_cast<float>(Math::PI / (le2 >> 1));
 		wr = std::cos(arg);
 		wi = sign * std::sin(arg);
 		for (j = 0; j < le2; j += 2) {
@@ -116,7 +116,7 @@ void AudioEffectSpectrumAnalyzerInstance::process(const AudioFrame *p_src_frames
 
 		float *fftw = temporal_fft.ptrw();
 		for (int i = 0; i < to_fill; i++) { //left and right buffers
-			float window = -0.5 * Math::cos(to_fill_step * (double)temporal_fft_pos) + 0.5;
+			float window = static_cast<float>(-0.5 * Math::cos(to_fill_step * static_cast<double>(temporal_fft_pos)) + 0.5);
 			fftw[temporal_fft_pos * 2] = window * p_src_frames->left;
 			fftw[temporal_fft_pos * 2 + 1] = 0;
 			fftw[(temporal_fft_pos + fft_size * 2) * 2] = window * p_src_frames->right;
@@ -156,8 +156,8 @@ void AudioEffectSpectrumAnalyzerInstance::_bind_methods() {
 Vector2 AudioEffectSpectrumAnalyzerInstance::get_magnitude_for_frequency_range(float p_begin, float p_end, MagnitudeMode p_mode) const {
 	int fft_index = fft_pos;
 
-	int begin_pos = p_begin * fft_size / (mix_rate * 0.5);
-	int end_pos = p_end * fft_size / (mix_rate * 0.5);
+	int begin_pos = static_cast<int>(p_begin * fft_size / (mix_rate * 0.5));
+	int end_pos = static_cast<int>(p_end * fft_size / (mix_rate * 0.5));
 
 	begin_pos = CLAMP(begin_pos, 0, fft_size - 1);
 	end_pos = CLAMP(end_pos, 0, fft_size - 1);
@@ -196,7 +196,7 @@ Ref<AudioEffectInstance> AudioEffectSpectrumAnalyzer::instantiate() {
 	static const int fft_sizes[FFT_SIZE_MAX] = { 256, 512, 1024, 2048, 4096 };
 	ins->fft_size = fft_sizes[fft_size];
 	ins->mix_rate = AudioServer::get_singleton()->get_mix_rate();
-	ins->fft_count = (buffer_length / (float(ins->fft_size) / ins->mix_rate)) + 1;
+	ins->fft_count = static_cast<int>((buffer_length / (static_cast<float>(ins->fft_size) / ins->mix_rate)) + 1);
 	ins->fft_pos = 0;
 	ins->fft_history.resize(ins->fft_count);
 	ins->temporal_fft.resize(ins->fft_size * 8); //x2 stereo, x2 amount of samples for freqs, x2 for input

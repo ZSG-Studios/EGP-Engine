@@ -98,7 +98,7 @@ bool NavigationPathQueryParameters2D::get_simplify_path() const {
 }
 
 void NavigationPathQueryParameters2D::set_simplify_epsilon(real_t p_epsilon) {
-	simplify_epsilon = MAX(0.0, p_epsilon);
+	simplify_epsilon = MAX(real_t(0.0), p_epsilon);
 }
 
 real_t NavigationPathQueryParameters2D::get_simplify_epsilon() const {
@@ -138,7 +138,7 @@ TypedArray<RID> NavigationPathQueryParameters2D::get_excluded_regions() const {
 }
 
 void NavigationPathQueryParameters2D::set_path_return_max_length(float p_length) {
-	path_return_max_length = MAX(0.0, p_length);
+	path_return_max_length = MAX(0.0f, p_length);
 }
 
 float NavigationPathQueryParameters2D::get_path_return_max_length() const {
@@ -146,7 +146,7 @@ float NavigationPathQueryParameters2D::get_path_return_max_length() const {
 }
 
 void NavigationPathQueryParameters2D::set_path_return_max_radius(float p_radius) {
-	path_return_max_radius = MAX(0.0, p_radius);
+	path_return_max_radius = MAX(0.0f, p_radius);
 }
 
 float NavigationPathQueryParameters2D::get_path_return_max_radius() const {
@@ -162,7 +162,7 @@ int NavigationPathQueryParameters2D::get_path_search_max_polygons() const {
 }
 
 void NavigationPathQueryParameters2D::set_path_search_max_distance(float p_distance) {
-	path_search_max_distance = MAX(0.0, p_distance);
+	path_search_max_distance = MAX(0.0f, p_distance);
 }
 
 float NavigationPathQueryParameters2D::get_path_search_max_distance() const {

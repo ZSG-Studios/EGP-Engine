@@ -39,13 +39,13 @@ void PhysicsDirectBodyState3D::integrate_forces() {
 
 	Vector3 av = get_angular_velocity();
 
-	real_t linear_damp = 1.0 - step * get_total_linear_damp();
+	real_t linear_damp = real_t(1.0) - step * get_total_linear_damp();
 
 	if (linear_damp < 0) { // reached zero in the given time
 		linear_damp = 0;
 	}
 
-	real_t angular_damp = 1.0 - step * get_total_angular_damp();
+	real_t angular_damp = real_t(1.0) - step * get_total_angular_damp();
 
 	if (angular_damp < 0) { // reached zero in the given time
 		angular_damp = 0;

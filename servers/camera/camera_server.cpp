@@ -159,7 +159,7 @@ Ref<CameraFeed> CameraServer::get_feed(int p_index) {
 int CameraServer::get_feed_count() {
 	ERR_FAIL_COND_V_MSG(!monitoring_feeds, 0, "CameraServer is not actively monitoring feeds; call set_monitoring_feeds(true) first.");
 	MutexLock lock(feeds_mutex);
-	return feeds.size();
+	return static_cast<int>(feeds.size());
 }
 
 TypedArray<CameraFeed> CameraServer::get_feeds() {

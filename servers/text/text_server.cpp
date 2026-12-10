@@ -93,7 +93,7 @@ void TextServerManager::remove_interface(const Ref<TextServer> &p_interface) {
 }
 
 int TextServerManager::get_interface_count() const {
-	return interfaces.size();
+	return static_cast<int>(interfaces.size());
 }
 
 Ref<TextServer> TextServerManager::get_interface(int p_index) const {
@@ -742,41 +742,42 @@ String TextServer::tag_to_name(int64_t p_tag) const {
 	// No readable name, use tag string.
 	char name[5];
 	memset(name, 0, 5);
-	ot_tag_to_string(p_tag, name);
+	ot_tag_to_string(static_cast<int32_t>(p_tag), name);
 	return String("custom_") + String(name);
 }
 
 Vector2 TextServer::get_hex_code_box_size(int64_t p_size, int64_t p_index) const {
 	int w = ((p_index <= 0xFF) ? 1 : ((p_index <= 0xFFFF) ? 2 : 3));
 	int sp = MAX(0, w - 1);
-	int sz = MAX(1, Math::round(p_size / 15.f));
+	int sz = static_cast<int>(MAX(1, Math::round(p_size / 15.f)));
 
-	return Vector2(4 + 3 * w + sp + 1, 15) * sz;
+	return Vector2(static_cast<real_t>(4 + 3 * w + sp + 1), 15) * static_cast<real_t>(sz);
 }
 
 void TextServer::_draw_hex_code_box_number(const RID &p_canvas, int64_t p_size, const Vector2 &p_pos, uint8_t p_index, const Color &p_color) const {
 	static uint8_t chars[] = { 0x7E, 0x30, 0x6D, 0x79, 0x33, 0x5B, 0x5F, 0x70, 0x7F, 0x7B, 0x77, 0x1F, 0x4E, 0x3D, 0x4F, 0x47, 0x00 };
 	uint8_t x = chars[p_index];
+	const real_t sz = static_cast<real_t>(p_size);
 	if (x & (1 << 6)) {
-		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos, Size2(3, 1) * p_size), p_color);
+		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos, Size2(3, 1) * sz), p_color);
 	}
 	if (x & (1 << 5)) {
-		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(2, 0) * p_size, Size2(1, 3) * p_size), p_color);
+		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(2, 0) * sz, Size2(1, 3) * sz), p_color);
 	}
 	if (x & (1 << 4)) {
-		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(2, 2) * p_size, Size2(1, 3) * p_size), p_color);
+		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(2, 2) * sz, Size2(1, 3) * sz), p_color);
 	}
 	if (x & (1 << 3)) {
-		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(0, 4) * p_size, Size2(3, 1) * p_size), p_color);
+		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(0, 4) * sz, Size2(3, 1) * sz), p_color);
 	}
 	if (x & (1 << 2)) {
-		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(0, 2) * p_size, Size2(1, 3) * p_size), p_color);
+		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(0, 2) * sz, Size2(1, 3) * sz), p_color);
 	}
 	if (x & (1 << 1)) {
-		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos, Size2(1, 3) * p_size), p_color);
+		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos, Size2(1, 3) * sz), p_color);
 	}
 	if (x & (1 << 0)) {
-		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(0, 2) * p_size, Size2(3, 1) * p_size), p_color);
+		RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(p_pos + Point2(0, 2) * sz, Size2(3, 1) * sz), p_color);
 	}
 }
 
@@ -787,16 +788,17 @@ void TextServer::draw_hex_code_box(const RID &p_canvas, int64_t p_size, const Ve
 
 	int w = ((p_index <= 0xFF) ? 1 : ((p_index <= 0xFFFF) ? 2 : 3));
 	int sp = MAX(0, w - 1);
-	int sz = MAX(1, Math::round(p_size / 15.f));
+	int sz = static_cast<int>(MAX(1, Math::round(p_size / 15.f)));
+	const real_t szf = static_cast<real_t>(sz);
 
-	Size2 size = Vector2(4 + 3 * w + sp, 15) * sz;
-	Point2 pos = p_pos - Point2i(0, size.y * 0.85);
+	Size2 size = Vector2(static_cast<real_t>(4 + 3 * w + sp), 15) * szf;
+	Point2 pos = p_pos - Point2i(0, static_cast<int32_t>(size.y * 0.85));
 
 	// Draw frame.
-	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(0, 0), Size2(sz, size.y)), p_color);
-	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(size.x - sz, 0), Size2(sz, size.y)), p_color);
-	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(0, 0), Size2(size.x, sz)), p_color);
-	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(0, size.y - sz), Size2(size.x, sz)), p_color);
+	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(0, 0), Size2(szf, size.y)), p_color);
+	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(size.x - szf, 0), Size2(szf, size.y)), p_color);
+	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(0, 0), Size2(size.x, szf)), p_color);
+	RenderingServer::get_singleton()->canvas_item_add_rect(p_canvas, Rect2(pos + Point2(0, size.y - szf), Size2(size.x, szf)), p_color);
 
 	uint8_t a = p_index & 0x0F;
 	uint8_t b = (p_index >> 4) & 0x0F;
@@ -807,25 +809,25 @@ void TextServer::draw_hex_code_box(const RID &p_canvas, int64_t p_size, const Ve
 
 	// Draw hex code.
 	if (p_index <= 0xFF) {
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 2) * sz, b, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 8) * sz, a, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 2) * szf, b, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 8) * szf, a, p_color);
 	} else if (p_index <= 0xFFFF) {
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 2) * sz, d, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 2) * sz, c, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 8) * sz, b, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 8) * sz, a, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 2) * szf, d, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 2) * szf, c, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 8) * szf, b, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 8) * szf, a, p_color);
 	} else {
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 2) * sz, f, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 2) * sz, e, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(10, 2) * sz, d, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 8) * sz, c, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 8) * sz, b, p_color);
-		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(10, 8) * sz, a, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 2) * szf, f, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 2) * szf, e, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(10, 2) * szf, d, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(2, 8) * szf, c, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(6, 8) * szf, b, p_color);
+		_draw_hex_code_box_number(p_canvas, sz, pos + Point2(10, 8) * szf, a, p_color);
 	}
 }
 
 bool TextServer::shaped_text_has_visible_chars(const RID &p_shaped) const {
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	if (v_size == 0) {
 		return false;
 	}
@@ -849,7 +851,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped
 	const Vector2i &range = shaped_text_get_range(p_shaped);
 
 	real_t width = 0.f;
-	int line_start = MAX(p_start, range.x);
+	int line_start = static_cast<int>(MAX(p_start, range.x));
 	int last_end = line_start;
 	int prev_safe_break = 0;
 	int last_safe_break = -1;
@@ -864,7 +866,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped
 	}
 #endif
 
-	int l_size = shaped_text_get_glyph_count(p_shaped);
+	int l_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *l_gl = const_cast<TextServer *>(this)->shaped_text_sort_logical(p_shaped);
 
 	int indent_end = 0;
@@ -988,7 +990,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped
 			if (p_break_flags.has_flag(BREAK_WORD_BOUND)) {
 				if ((l_gl[i].flags & GRAPHEME_IS_BREAK_SOFT) == GRAPHEME_IS_BREAK_SOFT) {
 					if ((l_gl[i].flags & GRAPHEME_IS_SOFT_HYPHEN) == GRAPHEME_IS_SOFT_HYPHEN) {
-						uint32_t gl = font_get_glyph_index(l_gl[i].font_rid, l_gl[i].font_size, 0x00ad, 0);
+						uint32_t gl = static_cast<uint32_t>(font_get_glyph_index(l_gl[i].font_rid, l_gl[i].font_size, 0x00ad, 0));
 						float w = font_get_glyph_advance(l_gl[i].font_rid, l_gl[i].font_size, gl)[(orientation == ORIENTATION_HORIZONTAL) ? 0 : 1];
 						if (width + adv + w <= p_width[chunk] || w >= p_width[chunk]) {
 							last_safe_break = i;
@@ -1040,7 +1042,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks(const RID &p_shaped, do
 	const Vector2i &range = shaped_text_get_range(p_shaped);
 
 	double width = 0.f;
-	int line_start = MAX(p_start, range.x);
+	int line_start = static_cast<int>(MAX(p_start, range.x));
 	int last_end = line_start;
 	int prev_safe_break = 0;
 	int last_safe_break = -1;
@@ -1054,7 +1056,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks(const RID &p_shaped, do
 #endif
 
 	TextServer::Orientation orientation = shaped_text_get_orientation(p_shaped);
-	int l_size = shaped_text_get_glyph_count(p_shaped);
+	int l_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *l_gl = const_cast<TextServer *>(this)->shaped_text_sort_logical(p_shaped);
 
 	int indent_end = 0;
@@ -1172,7 +1174,7 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks(const RID &p_shaped, do
 			if (p_break_flags.has_flag(BREAK_WORD_BOUND)) {
 				if ((l_gl[i].flags & GRAPHEME_IS_BREAK_SOFT) == GRAPHEME_IS_BREAK_SOFT) {
 					if ((l_gl[i].flags & GRAPHEME_IS_SOFT_HYPHEN) == GRAPHEME_IS_SOFT_HYPHEN) {
-						uint32_t gl = font_get_glyph_index(l_gl[i].font_rid, l_gl[i].font_size, 0x00AD, 0);
+						uint32_t gl = static_cast<uint32_t>(font_get_glyph_index(l_gl[i].font_rid, l_gl[i].font_size, 0x00AD, 0));
 						float w = font_get_glyph_advance(l_gl[i].font_rid, l_gl[i].font_size, gl)[(orientation == ORIENTATION_HORIZONTAL) ? 0 : 1];
 						if (width + adv + w <= p_width || w >= p_width) {
 							last_safe_break = i;
@@ -1228,7 +1230,7 @@ PackedInt32Array TextServer::shaped_text_get_word_breaks(const RID &p_shaped, Bi
 
 	int word_start = range.x;
 
-	const int l_size = shaped_text_get_glyph_count(p_shaped);
+	const int l_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *l_gl = const_cast<TextServer *>(this)->shaped_text_sort_logical(p_shaped);
 
 	for (int i = 0; i < l_size; i++) {
@@ -1256,8 +1258,8 @@ PackedInt32Array TextServer::shaped_text_get_word_breaks(const RID &p_shaped, Bi
 CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_position) const {
 	TextServer::Orientation orientation = shaped_text_get_orientation(p_shaped);
 	const Vector2 &range = shaped_text_get_range(p_shaped);
-	real_t ascent = shaped_text_get_ascent(p_shaped);
-	real_t descent = shaped_text_get_descent(p_shaped);
+	real_t ascent = static_cast<real_t>(shaped_text_get_ascent(p_shaped));
+	real_t descent = static_cast<real_t>(shaped_text_get_descent(p_shaped));
 	real_t height = (ascent + descent) / 2;
 
 	real_t off = 0.0f;
@@ -1266,7 +1268,7 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 	caret.l_dir = DIRECTION_AUTO;
 	caret.t_dir = DIRECTION_AUTO;
 
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	for (int i = 0; i < v_size; i++) {
@@ -1364,7 +1366,7 @@ CaretInfo TextServer::shaped_text_get_carets(const RID &p_shaped, int64_t p_posi
 						cr.size.y = char_adv;
 					}
 				}
-				cr.position.x += MAX(0.0, obj_off); // Prevent split caret when on an inline object.
+				cr.position.x += MAX(real_t(0.0), obj_off); // Prevent split caret when on an inline object.
 				caret.l_caret = cr;
 			}
 			// Caret inside grapheme (middle).
@@ -1427,13 +1429,13 @@ TextServer::Direction TextServer::shaped_text_get_dominant_direction_in_range(co
 		return DIRECTION_AUTO;
 	}
 
-	int start = MIN(p_start, p_end);
-	int end = MAX(p_start, p_end);
+	int start = static_cast<int>(MIN(p_start, p_end));
+	int end = static_cast<int>(MAX(p_start, p_end));
 
 	int rtl = 0;
 	int ltr = 0;
 
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	for (int i = 0; i < v_size; i++) {
@@ -1471,10 +1473,10 @@ Vector<Vector2> TextServer::shaped_text_get_selection(const RID &p_shaped, int64
 		return ranges;
 	}
 
-	int start = MIN(p_start, p_end);
-	int end = MAX(p_start, p_end);
+	int start = static_cast<int>(MIN(p_start, p_end));
+	int end = static_cast<int>(MAX(p_start, p_end));
 
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	real_t off = 0.0f;
@@ -1542,7 +1544,7 @@ int64_t TextServer::shaped_text_hit_test_grapheme(const RID &p_shaped, double p_
 	// Exact grapheme hit test, return -1 if missed.
 	double off = 0.0f;
 
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	for (int i = 0; i < v_size; i++) {
@@ -1557,7 +1559,7 @@ int64_t TextServer::shaped_text_hit_test_grapheme(const RID &p_shaped, double p_
 }
 
 int64_t TextServer::shaped_text_hit_test_position(const RID &p_shaped, double p_coords) const {
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	// Cursor placement hit test.
@@ -1651,7 +1653,7 @@ int64_t TextServer::shaped_text_hit_test_position(const RID &p_shaped, double p_
 }
 
 Vector2 TextServer::shaped_text_get_grapheme_bounds(const RID &p_shaped, int64_t p_pos) const {
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	real_t off = 0.0f;
@@ -1672,7 +1674,7 @@ Vector2 TextServer::shaped_text_get_grapheme_bounds(const RID &p_shaped, int64_t
 }
 
 int64_t TextServer::shaped_text_next_grapheme_pos(const RID &p_shaped, int64_t p_pos) const {
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 	for (int i = 0; i < v_size; i++) {
 		if (p_pos >= glyphs[i].start && p_pos < glyphs[i].end) {
@@ -1683,7 +1685,7 @@ int64_t TextServer::shaped_text_next_grapheme_pos(const RID &p_shaped, int64_t p
 }
 
 int64_t TextServer::shaped_text_prev_grapheme_pos(const RID &p_shaped, int64_t p_pos) const {
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 	for (int i = 0; i < v_size; i++) {
 		if (p_pos > glyphs[i].start && p_pos <= glyphs[i].end) {
@@ -1753,13 +1755,13 @@ void TextServer::shaped_text_draw(const RID &p_shaped, const RID &p_canvas, cons
 
 	bool rtl = shaped_text_get_direction(p_shaped) == DIRECTION_RTL;
 
-	int ellipsis_pos = shaped_text_get_ellipsis_pos(p_shaped);
-	int trim_pos = shaped_text_get_trim_pos(p_shaped);
+	int ellipsis_pos = static_cast<int>(shaped_text_get_ellipsis_pos(p_shaped));
+	int trim_pos = static_cast<int>(shaped_text_get_trim_pos(p_shaped));
 
 	const Glyph *ellipsis_glyphs = shaped_text_get_ellipsis_glyphs(p_shaped);
-	int ellipsis_gl_size = shaped_text_get_ellipsis_glyph_count(p_shaped);
+	int ellipsis_gl_size = static_cast<int>(shaped_text_get_ellipsis_glyph_count(p_shaped));
 
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	Vector2 ofs;
@@ -1849,13 +1851,13 @@ void TextServer::shaped_text_draw_outline(const RID &p_shaped, const RID &p_canv
 
 	bool rtl = (shaped_text_get_inferred_direction(p_shaped) == DIRECTION_RTL);
 
-	int ellipsis_pos = shaped_text_get_ellipsis_pos(p_shaped);
-	int trim_pos = shaped_text_get_trim_pos(p_shaped);
+	int ellipsis_pos = static_cast<int>(shaped_text_get_ellipsis_pos(p_shaped));
+	int trim_pos = static_cast<int>(shaped_text_get_trim_pos(p_shaped));
 
 	const Glyph *ellipsis_glyphs = shaped_text_get_ellipsis_glyphs(p_shaped);
-	int ellipsis_gl_size = shaped_text_get_ellipsis_glyph_count(p_shaped);
+	int ellipsis_gl_size = static_cast<int>(shaped_text_get_ellipsis_glyph_count(p_shaped));
 
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	Vector2 ofs;
@@ -1987,10 +1989,10 @@ void TextServer::debug_print_glyph(int p_idx, const Glyph &p_glyph) const {
 }
 
 void TextServer::shaped_text_debug_print(const RID &p_shaped) const {
-	int ellipsis_pos = shaped_text_get_ellipsis_pos(p_shaped);
-	int trim_pos = shaped_text_get_trim_pos(p_shaped);
+	int ellipsis_pos = static_cast<int>(shaped_text_get_ellipsis_pos(p_shaped));
+	int trim_pos = static_cast<int>(shaped_text_get_trim_pos(p_shaped));
 	const Vector2i &range = shaped_text_get_range(p_shaped);
-	int v_size = shaped_text_get_glyph_count(p_shaped);
+	int v_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
 
 	print_line(vformat("%x: range: %d-%d glyps: %d trim: %d ellipsis: %d", p_shaped.get_id(), range.x, range.y, v_size, trim_pos, ellipsis_pos));
@@ -2307,7 +2309,7 @@ TypedArray<Dictionary> TextServer::_shaped_text_get_glyphs_wrapper(const RID &p_
 	TypedArray<Dictionary> ret;
 
 	const Glyph *glyphs = shaped_text_get_glyphs(p_shaped);
-	int gl_size = shaped_text_get_glyph_count(p_shaped);
+	int gl_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	for (int i = 0; i < gl_size; i++) {
 		Dictionary glyph;
 
@@ -2333,7 +2335,7 @@ TypedArray<Dictionary> TextServer::_shaped_text_sort_logical_wrapper(const RID &
 	Array ret;
 
 	const Glyph *glyphs = shaped_text_sort_logical(p_shaped);
-	int gl_size = shaped_text_get_glyph_count(p_shaped);
+	int gl_size = static_cast<int>(shaped_text_get_glyph_count(p_shaped));
 	for (int i = 0; i < gl_size; i++) {
 		Dictionary glyph;
 
@@ -2359,7 +2361,7 @@ TypedArray<Dictionary> TextServer::_shaped_text_get_ellipsis_glyphs_wrapper(cons
 	TypedArray<Dictionary> ret;
 
 	const Glyph *glyphs = shaped_text_get_ellipsis_glyphs(p_shaped);
-	int gl_size = shaped_text_get_ellipsis_glyph_count(p_shaped);
+	int gl_size = static_cast<int>(shaped_text_get_ellipsis_glyph_count(p_shaped));
 	for (int i = 0; i < gl_size; i++) {
 		Dictionary glyph;
 
@@ -2386,7 +2388,10 @@ bool TextServer::is_valid_identifier(const String &p_string) const {
 }
 
 bool TextServer::is_valid_letter(uint64_t p_unicode) const {
-	return is_unicode_letter(p_unicode);
+	if (p_unicode > UINT32_MAX) {
+		return false; // Not a code point; truncating it could alias a real letter.
+	}
+	return is_unicode_letter(static_cast<char32_t>(p_unicode));
 }
 
 TextServer::TextServer() {

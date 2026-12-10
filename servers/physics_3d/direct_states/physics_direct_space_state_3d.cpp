@@ -61,7 +61,7 @@ TypedArray<Dictionary> PhysicsDirectSpaceState3D::_intersect_point(RequiredParam
 	Vector<PS3DT::ShapeResult> ret;
 	ret.resize(p_max_results);
 
-	int rc = intersect_point(point_query->get_parameters(), ret.ptrw(), ret.size());
+	int rc = intersect_point(point_query->get_parameters(), ret.ptrw(), static_cast<int>(ret.size()));
 
 	if (rc == 0) {
 		return TypedArray<Dictionary>();
@@ -85,7 +85,7 @@ TypedArray<Dictionary> PhysicsDirectSpaceState3D::_intersect_shape(RequiredParam
 
 	Vector<PS3DT::ShapeResult> sr;
 	sr.resize(p_max_results);
-	int rc = intersect_shape(shape_query->get_parameters(), sr.ptrw(), sr.size());
+	int rc = intersect_shape(shape_query->get_parameters(), sr.ptrw(), static_cast<int>(sr.size()));
 	TypedArray<Dictionary> ret;
 	ret.resize(rc);
 	for (int i = 0; i < rc; i++) {

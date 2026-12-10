@@ -220,9 +220,9 @@ public:
 		int ofs = 0;
 		for (int i = 0; i < ScriptServer::get_language_count(); i++) {
 			if (p_accumulated) {
-				ofs += ScriptServer::get_language(i)->profiling_get_accumulated_data(&info.write[ofs], info.size() - ofs);
+				ofs += ScriptServer::get_language(i)->profiling_get_accumulated_data(&info.write[ofs], static_cast<int>(info.size() - ofs));
 			} else {
-				ofs += ScriptServer::get_language(i)->profiling_get_frame_data(&info.write[ofs], info.size() - ofs);
+				ofs += ScriptServer::get_language(i)->profiling_get_frame_data(&info.write[ofs], static_cast<int>(info.size() - ofs));
 			}
 		}
 
@@ -409,7 +409,7 @@ Error ServersDebugger::_capture(void *, const String &p_cmd, const Array &, bool
 		if (singleton->last_draw_time) {
 			delta = (OS::get_singleton()->get_ticks_usec() - singleton->last_draw_time) / 1000000.0;
 		}
-		singleton->last_draw_time = OS::get_singleton()->get_ticks_usec();
+		singleton->last_draw_time = static_cast<double>(OS::get_singleton()->get_ticks_usec());
 		RenderingServer::get_singleton()->sync();
 		if (RenderingServer::get_singleton()->has_changed()) {
 			RenderingServer::get_singleton()->draw(true, delta);

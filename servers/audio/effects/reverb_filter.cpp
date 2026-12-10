@@ -58,7 +58,7 @@ void Reverb::process(float *p_src, float *p_dst, int p_frames) {
 		p_frames = INPUT_BUFFER_MAX_SIZE;
 	}
 
-	int predelay_frames = std::rint((params.predelay / 1000.0) * params.mix_rate);
+	int predelay_frames = static_cast<int>(std::rint((params.predelay / 1000.0) * params.mix_rate));
 	if (predelay_frames < 10) {
 		predelay_frames = 10;
 	}
@@ -88,9 +88,9 @@ void Reverb::process(float *p_src, float *p_dst, int p_frames) {
 	}
 
 	if (params.hpf > 0) {
-		float hpaux = std::exp(-Math::TAU * params.hpf * 6000 / params.mix_rate);
-		float hp_a1 = (1.0 + hpaux) / 2.0;
-		float hp_a2 = -(1.0 + hpaux) / 2.0;
+		float hpaux = static_cast<float>(std::exp(-Math::TAU * params.hpf * 6000 / params.mix_rate));
+		float hp_a1 = static_cast<float>((1.0 + hpaux) / 2.0);
+		float hp_a2 = static_cast<float>(-(1.0 + hpaux) / 2.0);
 		float hp_b1 = hpaux;
 
 		for (int i = 0; i < p_frames; i++) {
@@ -104,14 +104,14 @@ void Reverb::process(float *p_src, float *p_dst, int p_frames) {
 	for (int i = 0; i < MAX_COMBS; i++) {
 		Comb &c = comb[i];
 
-		int size_limit = c.size - std::rint((float)c.extra_spread_frames * (1.0 - params.extra_spread));
+		int size_limit = static_cast<int>(c.size - std::rint(static_cast<float>(c.extra_spread_frames) * (1.0 - params.extra_spread)));
 		for (int j = 0; j < p_frames; j++) {
 			if (c.pos >= size_limit) { //reset this now just in case
 				c.pos = 0;
 			}
 
 			float out = undenormalize(c.buffer[c.pos] * c.feedback);
-			out = out * (1.0 - c.damp) + c.damp_h * c.damp; //lowpass
+			out = static_cast<float>(out * (1.0 - c.damp) + c.damp_h * c.damp); //lowpass
 			c.damp_h = out;
 			c.buffer[c.pos] = input_buffer[j] + out;
 			p_dst[j] += out;
@@ -119,7 +119,7 @@ void Reverb::process(float *p_src, float *p_dst, int p_frames) {
 		}
 	}
 
-	static const float allpass_feedback = 0.7;
+	static const float allpass_feedback = 0.7f;
 	/* this one works, but the other version is just nicer....
 	int ap_size_limit[MAX_ALLPASS];
 
@@ -154,7 +154,7 @@ void Reverb::process(float *p_src, float *p_dst, int p_frames) {
 
 	for (int i = 0; i < MAX_ALLPASS; i++) {
 		AllPass &a = allpass[i];
-		int size_limit = a.size - std::rint((float)a.extra_spread_frames * (1.0 - params.extra_spread));
+		int size_limit = static_cast<int>(a.size - std::rint(static_cast<float>(a.extra_spread_frames) * (1.0 - params.extra_spread)));
 
 		for (int j = 0; j < p_frames; j++) {
 			if (a.pos >= size_limit) {
@@ -168,7 +168,7 @@ void Reverb::process(float *p_src, float *p_dst, int p_frames) {
 		}
 	}
 
-	static const float wet_scale = 0.6;
+	static const float wet_scale = 0.6f;
 
 	for (int i = 0; i < p_frames; i++) {
 		p_dst[i] = p_dst[i] * params.wet * wet_scale + p_src[i] * params.dry;
@@ -231,9 +231,9 @@ void Reverb::configure_buffers() {
 	for (int i = 0; i < MAX_COMBS; i++) {
 		Comb &c = comb[i];
 
-		c.extra_spread_frames = std::rint(params.extra_spread_base * params.mix_rate);
+		c.extra_spread_frames = static_cast<int>(std::rint(params.extra_spread_base * params.mix_rate));
 
-		int len = std::rint(comb_tunings[i] * params.mix_rate) + c.extra_spread_frames;
+		int len = static_cast<int>(std::rint(comb_tunings[i] * params.mix_rate) + c.extra_spread_frames);
 		if (len < 5) {
 			len = 5; //may this happen?
 		}
@@ -249,9 +249,9 @@ void Reverb::configure_buffers() {
 	for (int i = 0; i < MAX_ALLPASS; i++) {
 		AllPass &a = allpass[i];
 
-		a.extra_spread_frames = std::rint(params.extra_spread_base * params.mix_rate);
+		a.extra_spread_frames = static_cast<int>(std::rint(params.extra_spread_base * params.mix_rate));
 
-		int len = std::rint(allpass_tunings[i] * params.mix_rate) + a.extra_spread_frames;
+		int len = static_cast<int>(std::rint(allpass_tunings[i] * params.mix_rate) + a.extra_spread_frames);
 		if (len < 5) {
 			len = 5; //may this happen?
 		}
@@ -287,10 +287,10 @@ void Reverb::update_parameters() {
 			c.feedback = (room_offset + room_scale);
 		}
 
-		float auxdmp = params.damp / 2.0 + 0.5; //only half the range (0.5 .. 1.0 is enough)
+		float auxdmp = static_cast<float>(params.damp / 2.0 + 0.5); //only half the range (0.5 .. 1.0 is enough)
 		auxdmp *= auxdmp;
 
-		c.damp = std::exp(-Math::TAU * auxdmp * 10000 / params.mix_rate); // 0 .. 10khz
+		c.damp = static_cast<float>(std::exp(-Math::TAU * auxdmp * 10000 / params.mix_rate)); // 0 .. 10khz
 	}
 }
 
@@ -317,7 +317,7 @@ void Reverb::clear_buffers() {
 }
 
 Reverb::Reverb() {
-	params.room_size = 0.8;
+	params.room_size = 0.8f;
 	params.damp = 0.5;
 	params.dry = 1.0;
 	params.wet = 0.0;
@@ -325,7 +325,7 @@ Reverb::Reverb() {
 	params.extra_spread_base = 0;
 	params.extra_spread = 1.0;
 	params.predelay = 150;
-	params.predelay_fb = 0.4;
+	params.predelay_fb = 0.4f;
 	params.hpf = 0;
 
 	input_buffer = memnew_arr(float, INPUT_BUFFER_MAX_SIZE);

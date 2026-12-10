@@ -125,7 +125,7 @@ void PhysicsServer3DManager::set_default_server(const String &p_name, int p_prio
 }
 
 int PhysicsServer3DManager::find_server_id(const String &p_name) {
-	for (int i = physics_servers.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(physics_servers.size()) - 1; 0 <= i; --i) {
 		if (p_name == physics_servers[i].name) {
 			return i;
 		}
@@ -134,7 +134,7 @@ int PhysicsServer3DManager::find_server_id(const String &p_name) {
 }
 
 int PhysicsServer3DManager::get_servers_count() {
-	return physics_servers.size();
+	return static_cast<int>(physics_servers.size());
 }
 
 String PhysicsServer3DManager::get_server_name(int p_id) {

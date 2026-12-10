@@ -39,7 +39,7 @@ void PhysicsDirectBodyState2D::integrate_forces() {
 
 	real_t av = get_angular_velocity();
 
-	real_t damp = 1.0 - step * get_total_linear_damp();
+	real_t damp = real_t(1.0) - step * get_total_linear_damp();
 
 	if (damp < 0) { // reached zero in the given time
 		damp = 0;
@@ -47,7 +47,7 @@ void PhysicsDirectBodyState2D::integrate_forces() {
 
 	lv *= damp;
 
-	damp = 1.0 - step * get_total_angular_damp();
+	damp = real_t(1.0) - step * get_total_angular_damp();
 
 	if (damp < 0) { // reached zero in the given time
 		damp = 0;

@@ -255,7 +255,7 @@ Projection XRInterfaceExtension::get_projection_for_view(uint32_t p_view, double
 		ERR_FAIL_COND_V_MSG(arr.size() != 16, Projection(), "Projection matrix must contain 16 floats");
 		real_t *m = (real_t *)cm.columns;
 		for (int i = 0; i < 16; i++) {
-			m[i] = arr[i];
+			m[i] = static_cast<real_t>(arr[i]);
 		}
 		return cm;
 	}
@@ -313,10 +313,10 @@ void XRInterfaceExtension::add_blit(RID p_render_target, Rect2 p_src_rect, Rect2
 
 	blit.lens_distortion.apply = p_apply_lens_distortion;
 	blit.lens_distortion.eye_center = p_eye_center;
-	blit.lens_distortion.k1 = p_k1;
-	blit.lens_distortion.k2 = p_k2;
-	blit.lens_distortion.upscale = p_upscale;
-	blit.lens_distortion.aspect_ratio = p_aspect_ratio;
+	blit.lens_distortion.k1 = static_cast<float>(p_k1);
+	blit.lens_distortion.k2 = static_cast<float>(p_k2);
+	blit.lens_distortion.upscale = static_cast<float>(p_upscale);
+	blit.lens_distortion.aspect_ratio = static_cast<float>(p_aspect_ratio);
 
 	blits.push_back(blit);
 }

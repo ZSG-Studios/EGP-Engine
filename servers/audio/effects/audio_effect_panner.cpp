@@ -39,10 +39,10 @@ void AudioEffectPannerInstance::process(const AudioFrame *p_src_frames, AudioFra
 	float pan_inc = (pan - mix_pan) / float(p_frame_count);
 
 	for (int i = 0; i < p_frame_count; i++) {
-		float lvol = CLAMP(1.0 - p, 0, 1);
-		float rvol = CLAMP(1.0 + p, 0, 1);
-		p_dst_frames[i].left = p_src_frames[i].left * lvol + p_src_frames[i].right * (1.0 - rvol);
-		p_dst_frames[i].right = p_src_frames[i].right * rvol + p_src_frames[i].left * (1.0 - lvol);
+		float lvol = static_cast<float>(CLAMP(1.0 - p, 0, 1));
+		float rvol = static_cast<float>(CLAMP(1.0 + p, 0, 1));
+		p_dst_frames[i].left = static_cast<float>(p_src_frames[i].left * lvol + p_src_frames[i].right * (1.0 - rvol));
+		p_dst_frames[i].right = static_cast<float>(p_src_frames[i].right * rvol + p_src_frames[i].left * (1.0 - lvol));
 		p += pan_inc;
 	}
 	// Set pan for next mix.

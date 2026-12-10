@@ -54,28 +54,28 @@ void AudioEffectDelayInstance::_process_chunk(const AudioFrame *p_src_frames, Au
 
 	float mix_rate = AudioServer::get_singleton()->get_mix_rate();
 
-	float tap_1_level_f = base->tap_1_active ? Math::db_to_linear(base->tap_1_level) : 0.0;
+	float tap_1_level_f = base->tap_1_active ? Math::db_to_linear(base->tap_1_level) : 0.0f;
 	int tap_1_delay_frames = int((base->tap_1_delay_ms / 1000.0) * mix_rate);
 
-	float tap_2_level_f = base->tap_2_active ? Math::db_to_linear(base->tap_2_level) : 0.0;
+	float tap_2_level_f = base->tap_2_active ? Math::db_to_linear(base->tap_2_level) : 0.0f;
 	int tap_2_delay_frames = int((base->tap_2_delay_ms / 1000.0) * mix_rate);
 
-	float feedback_level_f = base->feedback_active ? Math::db_to_linear(base->feedback_level) : 0.0;
+	float feedback_level_f = base->feedback_active ? Math::db_to_linear(base->feedback_level) : 0.0f;
 	unsigned int feedback_delay_frames = int((base->feedback_delay_ms / 1000.0) * mix_rate);
 
 	AudioFrame tap1_vol = AudioFrame(tap_1_level_f, tap_1_level_f);
 
-	tap1_vol.left *= CLAMP(1.0 - base->tap_1_pan, 0, 1);
-	tap1_vol.right *= CLAMP(1.0 + base->tap_1_pan, 0, 1);
+	tap1_vol.left = static_cast<float>(tap1_vol.left * CLAMP(1.0 - base->tap_1_pan, 0, 1));
+	tap1_vol.right = static_cast<float>(tap1_vol.right * CLAMP(1.0 + base->tap_1_pan, 0, 1));
 
 	AudioFrame tap2_vol = AudioFrame(tap_2_level_f, tap_2_level_f);
 
-	tap2_vol.left *= CLAMP(1.0 - base->tap_2_pan, 0, 1);
-	tap2_vol.right *= CLAMP(1.0 + base->tap_2_pan, 0, 1);
+	tap2_vol.left = static_cast<float>(tap2_vol.left * CLAMP(1.0 - base->tap_2_pan, 0, 1));
+	tap2_vol.right = static_cast<float>(tap2_vol.right * CLAMP(1.0 + base->tap_2_pan, 0, 1));
 
 	// feedback lowpass here
-	float lpf_c = std::exp(-Math::TAU * base->feedback_lowpass / mix_rate); // 0 .. 10khz
-	float lpf_ic = 1.0 - lpf_c;
+	float lpf_c = static_cast<float>(std::exp(-Math::TAU * base->feedback_lowpass / mix_rate)); // 0 .. 10khz
+	float lpf_ic = static_cast<float>(1.0 - lpf_c);
 
 	const AudioFrame *src = p_src_frames;
 	AudioFrame *dst = p_dst_frames;
@@ -119,7 +119,7 @@ Ref<AudioEffectInstance> AudioEffectDelay::instantiate() {
 	ring_buffer_max_size /= 1000.0; //convert to seconds
 	ring_buffer_max_size *= AudioServer::get_singleton()->get_mix_rate();
 
-	int ringbuff_size = ring_buffer_max_size;
+	int ringbuff_size = static_cast<int>(ring_buffer_max_size);
 
 	int bits = 0;
 
@@ -239,7 +239,7 @@ float AudioEffectDelay::get_feedback_level_db() const {
 }
 
 void AudioEffectDelay::set_feedback_lowpass(float p_lowpass) {
-	feedback_lowpass = MAX(p_lowpass, 1.0);
+	feedback_lowpass = MAX(p_lowpass, 1.0f);
 }
 
 float AudioEffectDelay::get_feedback_lowpass() const {

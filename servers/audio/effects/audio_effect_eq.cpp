@@ -34,7 +34,7 @@
 #include "servers/audio/audio_server.h"
 
 void AudioEffectEQInstance::process(const AudioFrame *p_src_frames, AudioFrame *p_dst_frames, int p_frame_count) {
-	int band_count = bands[0].size();
+	int band_count = static_cast<int>(bands[0].size());
 	EQ::BandProcess *proc_l = bands[0].ptrw();
 	EQ::BandProcess *proc_r = bands[1].ptrw();
 	float *bgain = gains.ptrw();
@@ -88,7 +88,7 @@ float AudioEffectEQ::get_band_gain_db(int p_band) const {
 }
 
 int AudioEffectEQ::get_band_count() const {
-	return gain.size();
+	return static_cast<int>(gain.size());
 }
 
 bool AudioEffectEQ::_set(const StringName &p_name, const Variant &p_value) {
@@ -129,7 +129,7 @@ AudioEffectEQ::AudioEffectEQ(EQ::Preset p_preset) {
 	gain.resize(eq.get_band_count());
 	for (int i = 0; i < gain.size(); i++) {
 		gain.write[i] = 0.0;
-		String band_name = "band_db/" + itos(eq.get_band_frequency(i)) + "_hz";
+		String band_name = "band_db/" + itos(static_cast<int64_t>(eq.get_band_frequency(i))) + "_hz";
 		prop_band_map[band_name] = i;
 		band_names.push_back(band_name);
 	}

@@ -37,7 +37,7 @@ void AudioEffectStereoEnhanceInstance::process(const AudioFrame *p_src_frames, A
 	float intensity = base->pan_pullout;
 	bool surround_mode = base->surround > 0;
 	float surround_amount = base->surround;
-	unsigned int delay_frames = (base->time_pullout / 1000.0) * AudioServer::get_singleton()->get_mix_rate();
+	unsigned int delay_frames = static_cast<unsigned int>((base->time_pullout / 1000.0) * AudioServer::get_singleton()->get_mix_rate());
 
 	for (int i = 0; i < p_frame_count; i++) {
 		float left = p_src_frames[i].left;
@@ -49,7 +49,7 @@ void AudioEffectStereoEnhanceInstance::process(const AudioFrame *p_src_frames, A
 		right = (center + (right - center) * intensity);
 
 		if (surround_mode) {
-			float val = (left + right) / 2.0;
+			float val = static_cast<float>((left + right) / 2.0);
 
 			delay_ringbuff[ringbuff_pos & ringbuff_mask] = val;
 

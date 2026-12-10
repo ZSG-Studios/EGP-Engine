@@ -114,7 +114,7 @@ void SMBPitchShift::PitchShift(float pitchShift, long numSampsToProcess, long ff
 			/* do windowing and re,im interleave */
 			for (k = 0; k < fftFrameSize;k++) {
 				window = -.5*std::cos(2.*Math::PI*(double)k/(double)fftFrameSize)+.5;
-				gFFTworksp[2*k] = gInFIFO[k] * window;
+				gFFTworksp[2*k] = static_cast<float>(gInFIFO[k] * window);
 				gFFTworksp[2*k+1] = 0.;
 			}
 
@@ -135,13 +135,13 @@ void SMBPitchShift::PitchShift(float pitchShift, long numSampsToProcess, long ff
 
 				/* compute phase difference */
 				tmp = phase - gLastPhase[k];
-				gLastPhase[k] = phase;
+				gLastPhase[k] = static_cast<float>(phase);
 
 				/* subtract expected phase difference */
 				tmp -= (double)k*expct;
 
 				/* map delta phase into +/- Pi interval */
-				qpd = tmp/Math::PI;
+				qpd = static_cast<long>(tmp/Math::PI);
 				if (qpd >= 0) { qpd += qpd&1;
 				} else { qpd -= qpd&1;
 }
@@ -154,8 +154,8 @@ void SMBPitchShift::PitchShift(float pitchShift, long numSampsToProcess, long ff
 				tmp = (double)k*freqPerBin + tmp*freqPerBin;
 
 				/* store magnitude and true frequency in analysis arrays */
-				gAnaMagn[k] = magn;
-				gAnaFreq[k] = tmp;
+				gAnaMagn[k] = static_cast<float>(magn);
+				gAnaFreq[k] = static_cast<float>(tmp);
 
 			}
 
@@ -169,7 +169,7 @@ void SMBPitchShift::PitchShift(float pitchShift, long numSampsToProcess, long ff
 			memset(gSynMagn, 0, fftBufferSize);
 			memset(gSynFreq, 0, fftBufferSize);
 			for (k = 0; k <= fftFrameSize2; k++) {
-				index = k*pitchShift;
+				index = static_cast<long>(k*pitchShift);
 				if (index <= fftFrameSize2) {
 					gSynMagn[index] += gAnaMagn[k];
 					gSynFreq[index] = gAnaFreq[k] * pitchShift;
@@ -196,12 +196,12 @@ void SMBPitchShift::PitchShift(float pitchShift, long numSampsToProcess, long ff
 				tmp += (double)k*expct;
 
 				/* accumulate delta phase to get bin phase */
-				gSumPhase[k] += tmp;
+				gSumPhase[k] = static_cast<float>(gSumPhase[k] + tmp);
 				phase = gSumPhase[k];
 
 				/* get real and imag part and re-interleave */
-				gFFTworksp[2*k] = magn*std::cos(phase);
-				gFFTworksp[2*k+1] = magn*std::sin(phase);
+				gFFTworksp[2*k] = static_cast<float>(magn*std::cos(phase));
+				gFFTworksp[2*k+1] = static_cast<float>(magn*std::sin(phase));
 			}
 
 			/* zero negative frequencies */
@@ -214,7 +214,7 @@ void SMBPitchShift::PitchShift(float pitchShift, long numSampsToProcess, long ff
 			/* do windowing and add to output accumulator */
 			for(k=0; k < fftFrameSize; k++) {
 				window = -.5*std::cos(2.*Math::PI*(double)k/(double)fftFrameSize)+.5;
-				gOutputAccum[k] += 2.*window*gFFTworksp[2*k]/(fftFrameSize2*osamp);
+				gOutputAccum[k] = static_cast<float>(gOutputAccum[k] + 2.*window*gFFTworksp[2*k]/(fftFrameSize2*osamp));
 			}
 			for (k = 0; k < stepSize; k++) { gOutFIFO[k] = gOutputAccum[k];
 }
@@ -266,7 +266,7 @@ void SMBPitchShift::smbFft(float *fftBuffer, long fftFrameSize, long sign)
 		le2 = le>>1;
 		ur = 1.0;
 		ui = 0.0;
-		arg = Math::PI / (le2>>1);
+		arg = static_cast<float>(Math::PI / (le2>>1));
 		wr = std::cos(arg);
 		wi = sign*std::sin(arg);
 		for (j = 0; j < le2; j += 2) {

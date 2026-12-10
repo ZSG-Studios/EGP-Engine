@@ -36,16 +36,16 @@
 void AudioEffectPhaserInstance::process(const AudioFrame *p_src_frames, AudioFrame *p_dst_frames, int p_frame_count) {
 	float sampling_rate = AudioServer::get_singleton()->get_mix_rate();
 
-	float dmin = base->range_min / (sampling_rate / 2.0);
-	float dmax = base->range_max / (sampling_rate / 2.0);
+	float dmin = static_cast<float>(base->range_min / (sampling_rate / 2.0));
+	float dmax = static_cast<float>(base->range_max / (sampling_rate / 2.0));
 
-	float increment = Math::TAU * (base->rate / sampling_rate);
+	float increment = static_cast<float>(Math::TAU * (base->rate / sampling_rate));
 
 	for (int i = 0; i < p_frame_count; i++) {
 		phase += increment;
 
 		while (phase >= Math::TAU) {
-			phase -= Math::TAU;
+			phase = static_cast<float>(phase - Math::TAU);
 		}
 
 		float d = dmin + (dmax - dmin) * ((std::sin(phase) + 1.f) / 2.f);
@@ -156,6 +156,6 @@ AudioEffectPhaser::AudioEffectPhaser() {
 	range_min = 440;
 	range_max = 1600;
 	rate = 0.5;
-	feedback = 0.7;
+	feedback = 0.7f;
 	depth = 1;
 }

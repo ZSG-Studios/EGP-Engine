@@ -116,7 +116,7 @@ void PhysicsServer2DManager::set_default_server(const String &p_name, int p_prio
 }
 
 int PhysicsServer2DManager::find_server_id(const String &p_name) {
-	for (int i = physics_2d_servers.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(physics_2d_servers.size()) - 1; 0 <= i; --i) {
 		if (p_name == physics_2d_servers[i].name) {
 			return i;
 		}
@@ -125,7 +125,7 @@ int PhysicsServer2DManager::find_server_id(const String &p_name) {
 }
 
 int PhysicsServer2DManager::get_servers_count() {
-	return physics_2d_servers.size();
+	return static_cast<int>(physics_2d_servers.size());
 }
 
 String PhysicsServer2DManager::get_server_name(int p_id) {

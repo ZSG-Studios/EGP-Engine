@@ -103,7 +103,7 @@ void NavigationServer3DManager::set_default_server(const String &p_name, int p_p
 }
 
 int NavigationServer3DManager::find_server_id(const String &p_name) {
-	for (int i = navigation_servers.size() - 1; 0 <= i; --i) {
+	for (int i = static_cast<int>(navigation_servers.size()) - 1; 0 <= i; --i) {
 		if (p_name == navigation_servers[i].name) {
 			return i;
 		}
@@ -112,7 +112,7 @@ int NavigationServer3DManager::find_server_id(const String &p_name) {
 }
 
 int NavigationServer3DManager::get_servers_count() {
-	return navigation_servers.size();
+	return static_cast<int>(navigation_servers.size());
 }
 
 String NavigationServer3DManager::get_server_name(int p_id) {

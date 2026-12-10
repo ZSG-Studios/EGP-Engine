@@ -105,9 +105,9 @@ void EQ::recalculate_band_coefficients() {
 
 		ERR_CONTINUE(roots == 0);
 
-		band.write[i].c1 = 2.0 * ((0.5 - r1) / 2.0);
-		band.write[i].c2 = 2.0 * r1;
-		band.write[i].c3 = 2.0 * (0.5 + r1) * Math::cos(th);
+		band.write[i].c1 = static_cast<float>(2.0 * ((0.5 - r1) / 2.0));
+		band.write[i].c2 = static_cast<float>(2.0 * r1);
+		band.write[i].c3 = static_cast<float>(2.0 * (0.5 + r1) * Math::cos(th));
 		//printf("band %i, coefs = %f,%f,%f\n",i,(float)bands[i].c1,(float)bands[i].c2,(float)bands[i].c3);
 	}
 }
@@ -118,7 +118,7 @@ void EQ::set_preset_band_mode(Preset p_preset) {
 #define PUSH_BANDS(m_bands) \
 	for (int i = 0; i < m_bands; i++) { \
 		Band b; \
-		b.freq = bands[i]; \
+		b.freq = static_cast<float>(bands[i]); \
 		b.c1 = b.c2 = b.c3 = 0; \
 		band.push_back(b); \
 	}
@@ -159,7 +159,7 @@ void EQ::set_preset_band_mode(Preset p_preset) {
 }
 
 int EQ::get_band_count() const {
-	return band.size();
+	return static_cast<int>(band.size());
 }
 
 float EQ::get_band_frequency(int p_band) {

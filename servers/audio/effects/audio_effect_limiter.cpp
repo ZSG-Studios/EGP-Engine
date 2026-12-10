@@ -47,8 +47,8 @@ void AudioEffectLimiterInstance::process(const AudioFrame *p_src_frames, AudioFr
 		float spl1 = p_src_frames[i].right;
 		spl0 = spl0 * makeup;
 		spl1 = spl1 * makeup;
-		float sign0 = (spl0 < 0.0 ? -1.0 : 1.0);
-		float sign1 = (spl1 < 0.0 ? -1.0 : 1.0);
+		float sign0 = (spl0 < 0.0 ? -1.0f : 1.0f);
+		float sign1 = (spl1 < 0.0 ? -1.0f : 1.0f);
 		float abs0 = Math::abs(spl0);
 		float abs1 = Math::abs(spl1);
 		float overdb0 = Math::linear_to_db(abs0) - ceildb;
@@ -61,8 +61,8 @@ void AudioEffectLimiterInstance::process(const AudioFrame *p_src_frames, AudioFr
 			spl1 = sign1 * (scv + Math::db_to_linear(overdb1 * scmult));
 		}
 
-		spl0 = MIN(ceiling, Math::abs(spl0)) * (spl0 < 0.0 ? -1.0 : 1.0);
-		spl1 = MIN(ceiling, Math::abs(spl1)) * (spl1 < 0.0 ? -1.0 : 1.0);
+		spl0 = MIN(ceiling, Math::abs(spl0)) * (spl0 < 0.0 ? -1.0f : 1.0f);
+		spl1 = MIN(ceiling, Math::abs(spl1)) * (spl1 < 0.0 ? -1.0f : 1.0f);
 
 		p_dst_frames[i].left = spl0;
 		p_dst_frames[i].right = spl1;
@@ -130,7 +130,7 @@ void AudioEffectLimiter::_bind_methods() {
 
 AudioEffectLimiter::AudioEffectLimiter() {
 	threshold = 0;
-	ceiling = -0.1;
+	ceiling = -0.1f;
 	soft_clip = 2;
 	soft_clip_ratio = 10;
 }

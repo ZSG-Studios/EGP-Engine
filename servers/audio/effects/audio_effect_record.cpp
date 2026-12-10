@@ -130,7 +130,7 @@ Ref<AudioEffectInstance> AudioEffectRecord::instantiate() {
 	ring_buffer_max_size /= 1000.0; //convert to seconds
 	ring_buffer_max_size *= AudioServer::get_singleton()->get_mix_rate();
 
-	int ringbuff_size = ring_buffer_max_size;
+	int ringbuff_size = static_cast<int>(ring_buffer_max_size);
 
 	int bits = 0;
 
@@ -207,21 +207,21 @@ Ref<AudioStreamWAV> AudioEffectRecord::get_recording() const {
 	ERR_FAIL_COND_V(current_instance->recording_data.is_empty(), nullptr);
 
 	if (dst_format == AudioStreamWAV::FORMAT_8_BITS) {
-		int data_size = current_instance->recording_data.size();
+		int64_t data_size = current_instance->recording_data.size();
 		dst_data.resize(data_size);
 		uint8_t *w = dst_data.ptrw();
 
-		for (int i = 0; i < data_size; i++) {
-			int8_t v = CLAMP(current_instance->recording_data[i] * 128, -128, 127);
+		for (int64_t i = 0; i < data_size; i++) {
+			int8_t v = static_cast<int8_t>(CLAMP(current_instance->recording_data[i] * 128, -128, 127));
 			w[i] = v;
 		}
 	} else if (dst_format == AudioStreamWAV::FORMAT_16_BITS) {
-		int data_size = current_instance->recording_data.size();
+		int64_t data_size = current_instance->recording_data.size();
 		dst_data.resize(data_size * 2);
 		uint8_t *w = dst_data.ptrw();
 
-		for (int i = 0; i < data_size; i++) {
-			int16_t v = CLAMP(current_instance->recording_data[i] * 32768, -32768, 32767);
+		for (int64_t i = 0; i < data_size; i++) {
+			int16_t v = static_cast<int16_t>(CLAMP(current_instance->recording_data[i] * 32768, -32768, 32767));
 			encode_uint16(v, &w[i * 2]);
 		}
 	} else if (dst_format == AudioStreamWAV::FORMAT_IMA_ADPCM) {
@@ -229,11 +229,11 @@ Ref<AudioStreamWAV> AudioEffectRecord::get_recording() const {
 		Vector<float> left;
 		Vector<float> right;
 
-		int tframes = current_instance->recording_data.size() / 2;
+		int64_t tframes = current_instance->recording_data.size() / 2;
 		left.resize(tframes);
 		right.resize(tframes);
 
-		for (int i = 0; i < tframes; i++) {
+		for (int64_t i = 0; i < tframes; i++) {
 			left.set(i, current_instance->recording_data[i * 2 + 0]);
 			right.set(i, current_instance->recording_data[i * 2 + 1]);
 		}
@@ -244,21 +244,22 @@ Ref<AudioStreamWAV> AudioEffectRecord::get_recording() const {
 		AudioStreamWAV::_compress_ima_adpcm(left, bleft);
 		AudioStreamWAV::_compress_ima_adpcm(right, bright);
 
-		int dl = bleft.size();
+		int64_t dl = bleft.size();
 		dst_data.resize(dl * 2);
 
 		uint8_t *w = dst_data.ptrw();
 		const uint8_t *rl = bleft.ptr();
 		const uint8_t *rr = bright.ptr();
 
-		for (int i = 0; i < dl; i++) {
+		for (int64_t i = 0; i < dl; i++) {
 			w[i * 2 + 0] = rl[i];
 			w[i * 2 + 1] = rr[i];
 		}
 	} else if (dst_format == AudioStreamWAV::FORMAT_QOA) {
 		qoa_desc desc = {};
-		desc.samples = current_instance->recording_data.size() / 2;
-		desc.samplerate = AudioServer::get_singleton()->get_mix_rate();
+		ERR_FAIL_COND_V(current_instance->recording_data.size() / 2 > UINT32_MAX, nullptr);
+		desc.samples = static_cast<unsigned int>(current_instance->recording_data.size() / 2);
+		desc.samplerate = static_cast<unsigned int>(AudioServer::get_singleton()->get_mix_rate());
 		desc.channels = 2;
 		AudioStreamWAV::_compress_qoa(current_instance->recording_data, dst_data, &desc);
 	} else {
@@ -269,7 +270,7 @@ Ref<AudioStreamWAV> AudioEffectRecord::get_recording() const {
 	sample.instantiate();
 	sample->set_data(dst_data);
 	sample->set_format(dst_format);
-	sample->set_mix_rate(AudioServer::get_singleton()->get_mix_rate());
+	sample->set_mix_rate(static_cast<int>(AudioServer::get_singleton()->get_mix_rate()));
 	sample->set_loop_mode(AudioStreamWAV::LOOP_DISABLED);
 	sample->set_loop_begin(0);
 	sample->set_loop_end(0);

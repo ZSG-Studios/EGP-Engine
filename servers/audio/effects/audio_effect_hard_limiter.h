@@ -67,7 +67,7 @@ class AudioEffectHardLimiter : public AudioEffect {
 	float ceiling = -0.3f;
 	float sustain = 0.02f;
 	float release = 0.1f;
-	const float attack = 0.002;
+	const float attack = 0.002f;
 
 protected:
 	static void _bind_methods();

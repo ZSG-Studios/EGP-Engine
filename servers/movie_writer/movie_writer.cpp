@@ -122,7 +122,7 @@ void MovieWriter::begin(const Size2i &p_movie_size, uint32_t p_fps, const String
 	encoding_time_usec = 0;
 
 	mix_rate = get_audio_mix_rate();
-	AudioDriverDummy::get_dummy_singleton()->set_mix_rate(mix_rate);
+	AudioDriverDummy::get_dummy_singleton()->set_mix_rate(static_cast<int>(mix_rate));
 	AudioDriverDummy::get_dummy_singleton()->set_speaker_mode(AudioDriver::SpeakerMode(get_audio_speaker_mode()));
 	fps = p_fps;
 	if ((mix_rate % fps) != 0) {
@@ -130,7 +130,7 @@ void MovieWriter::begin(const Size2i &p_movie_size, uint32_t p_fps, const String
 	}
 
 	audio_channels = AudioDriverDummy::get_dummy_singleton()->get_channels();
-	audio_mix_buffer.resize(mix_rate * audio_channels / fps);
+	audio_mix_buffer.resize(static_cast<uint32_t>(mix_rate * audio_channels / fps));
 
 	write_begin(movie_size, p_fps, p_base_path);
 }
@@ -184,8 +184,8 @@ void MovieWriter::set_extensions_hint() {
 }
 
 void MovieWriter::add_frame() {
-	const int movie_time_seconds = Engine::get_singleton()->get_frames_drawn() / fps;
-	const int frame_remainder = Engine::get_singleton()->get_frames_drawn() % fps;
+	const int movie_time_seconds = static_cast<int>(Engine::get_singleton()->get_frames_drawn() / fps);
+	const int frame_remainder = static_cast<int>(Engine::get_singleton()->get_frames_drawn() % fps);
 	const String movie_time = vformat("%s:%s:%s:%s",
 			String::num(movie_time_seconds / 3600, 0).pad_zeros(2),
 			String::num((movie_time_seconds % 3600) / 60, 0).pad_zeros(2),
@@ -239,11 +239,11 @@ void MovieWriter::add_frame() {
 	}
 
 	RenderingServer::get_singleton()->viewport_set_measure_render_time(main_vp_rid, true);
-	cpu_time += RenderingServer::get_singleton()->viewport_get_measured_render_time_cpu(main_vp_rid);
-	cpu_time += RenderingServer::get_singleton()->get_frame_setup_time_cpu();
-	gpu_time += RenderingServer::get_singleton()->viewport_get_measured_render_time_gpu(main_vp_rid);
+	cpu_time = static_cast<float>(cpu_time + RenderingServer::get_singleton()->viewport_get_measured_render_time_cpu(main_vp_rid));
+	cpu_time = static_cast<float>(cpu_time + RenderingServer::get_singleton()->get_frame_setup_time_cpu());
+	gpu_time = static_cast<float>(gpu_time + RenderingServer::get_singleton()->viewport_get_measured_render_time_gpu(main_vp_rid));
 
-	AudioDriverDummy::get_dummy_singleton()->mix_audio(mix_rate / fps, audio_mix_buffer.ptr());
+	AudioDriverDummy::get_dummy_singleton()->mix_audio(static_cast<int>(mix_rate / fps), audio_mix_buffer.ptr());
 
 	uint64_t encoding_start_usec = Time::get_singleton()->get_ticks_usec();
 	write_frame(vp_tex, audio_mix_buffer.ptr());
@@ -267,15 +267,15 @@ void MovieWriter::end() {
 	}
 	print_line(vformat("Done recording movie at path: %s", movie_path));
 
-	const int movie_time_seconds = Engine::get_singleton()->get_frames_drawn() / fps;
-	const int frame_remainder = Engine::get_singleton()->get_frames_drawn() % fps;
+	const int movie_time_seconds = static_cast<int>(Engine::get_singleton()->get_frames_drawn() / fps);
+	const int frame_remainder = static_cast<int>(Engine::get_singleton()->get_frames_drawn() % fps);
 	const String movie_time = vformat("%s:%s:%s:%s",
 			String::num(movie_time_seconds / 3600, 0).pad_zeros(2),
 			String::num((movie_time_seconds % 3600) / 60, 0).pad_zeros(2),
 			String::num(movie_time_seconds % 60, 0).pad_zeros(2),
 			String::num(frame_remainder, 0).pad_zeros(2));
 
-	const int real_time_seconds = Time::get_singleton()->get_ticks_msec() / 1000;
+	const int real_time_seconds = static_cast<int>(Time::get_singleton()->get_ticks_msec() / 1000);
 	const String real_time = vformat("%s:%s:%s",
 			String::num(real_time_seconds / 3600, 0).pad_zeros(2),
 			String::num((real_time_seconds % 3600) / 60, 0).pad_zeros(2),

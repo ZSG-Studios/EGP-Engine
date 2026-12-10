@@ -76,7 +76,7 @@ void AudioServer::_driver_process(int p_frames, int32_t *p_buffer) {
 		int from_buf = p_frames - todo;
 
 		//master master, send to output
-		int cs = master->channels.size();
+		int cs = static_cast<int>(master->channels.size());
 
 		// Take away 1 from the stride, as we are manually incrementing by 1 for stereo.
 		uintptr_t stride_minus_one = (cs * 2) - 1;
@@ -93,14 +93,14 @@ void AudioServer::_driver_process(int p_frames, int32_t *p_buffer) {
 				const AudioFrame *buf = master->channels[k].buffer.ptr();
 
 				for (int j = 0; j < to_copy; j++) {
-					float l = CLAMP(buf[from + j].left, -1.0, 1.0);
-					int32_t vl = l * ((1 << 20) - 1);
+					float l = CLAMP(buf[from + j].left, -1.0f, 1.0f);
+					int32_t vl = static_cast<int32_t>(l * ((1 << 20) - 1));
 					int32_t vl2 = (vl < 0 ? -1 : 1) * (Math::abs(vl) << 11);
 					*dest = vl2;
 					dest++;
 
-					float r = CLAMP(buf[from + j].right, -1.0, 1.0);
-					int32_t vr = r * ((1 << 20) - 1);
+					float r = CLAMP(buf[from + j].right, -1.0f, 1.0f);
+					int32_t vr = static_cast<int32_t>(r * ((1 << 20) - 1));
 					int32_t vr2 = (vr < 0 ? -1 : 1) * (Math::abs(vr) << 11);
 					*dest = vr2;
 					dest += stride_minus_one;
@@ -206,7 +206,7 @@ void AudioServer::_mix_step() {
 		if (mixed_frames != buffer_size) {
 			// We know we have at least the size of our lookahead buffer for fade-out purposes.
 
-			float fadeout_base = 0.94;
+			float fadeout_base = 0.94f;
 			float fadeout_coefficient = 1;
 			static_assert(AuSC::LOOKAHEAD_BUFFER_SIZE == 64, "Update fadeout_base and comment here if you change AuSC::LOOKAHEAD_BUFFER_SIZE.");
 			// 0.94 ^ 64 = 0.01906. There might still be a pop but it'll be way better than if we didn't do this.
@@ -328,7 +328,7 @@ void AudioServer::_mix_step() {
 	}
 
 	// Now that all of the buses have their audio sources mixed into them, we can process the effects and bus sends.
-	for (int i = buses.size() - 1; i >= 0; i--) {
+	for (int64_t i = buses.size() - 1; i >= 0; i--) {
 		Bus *bus = buses[i];
 
 		for (int k = 0; k < bus->channels.size(); k++) {
@@ -602,7 +602,7 @@ void AudioServer::set_bus_count(int p_count) {
 	MARK_EDITED
 
 	lock();
-	int cb = buses.size();
+	int cb = static_cast<int>(buses.size());
 
 	if (p_count < buses.size()) {
 		for (int i = p_count; i < buses.size(); i++) {
@@ -720,7 +720,7 @@ void AudioServer::add_bus(int p_at_pos) {
 	bus_map[attempt] = bus;
 
 	if (p_at_pos == -1) {
-		p_at_pos = buses.size();
+		p_at_pos = static_cast<int>(buses.size());
 		buses.push_back(bus);
 	} else {
 		buses.insert(p_at_pos, bus);
@@ -758,7 +758,7 @@ void AudioServer::move_bus(int p_bus, int p_to_pos) {
 }
 
 int AudioServer::get_bus_count() const {
-	return buses.size();
+	return static_cast<int>(buses.size());
 }
 
 void AudioServer::set_bus_name(int p_bus, const String &p_name) {
@@ -844,7 +844,7 @@ float AudioServer::get_bus_volume_linear(int p_bus) const {
 
 int AudioServer::get_bus_channels(int p_bus) const {
 	ERR_FAIL_INDEX_V(p_bus, buses.size(), 0);
-	return buses[p_bus]->channels.size();
+	return static_cast<int>(buses[p_bus]->channels.size());
 }
 
 void AudioServer::set_bus_send(int p_bus, const StringName &p_send) {
@@ -964,7 +964,7 @@ void AudioServer::remove_bus_effect(int p_bus, int p_effect) {
 int AudioServer::get_bus_effect_count(int p_bus) {
 	ERR_FAIL_INDEX_V(p_bus, buses.size(), 0);
 
-	return buses[p_bus]->effects.size();
+	return static_cast<int>(buses[p_bus]->effects.size());
 }
 
 Ref<AudioEffectInstance> AudioServer::get_bus_effect_instance(int p_bus, int p_effect, int p_channel) {
@@ -1273,7 +1273,7 @@ float AudioServer::get_playback_position(Ref<AudioStreamPlayback> p_playback) {
 	// Samples.
 	if (p_playback->get_is_sample() && p_playback->get_sample_playback().is_valid()) {
 		Ref<AudioSamplePlayback> sample_playback = p_playback->get_sample_playback();
-		return AudioServer::get_singleton()->get_sample_playback_position(sample_playback);
+		return static_cast<float>(AudioServer::get_singleton()->get_sample_playback_position(sample_playback));
 	}
 
 	AudioStreamPlaybackListNode *playback_node = _find_playback_list_node(p_playback);
@@ -1281,7 +1281,7 @@ float AudioServer::get_playback_position(Ref<AudioStreamPlayback> p_playback) {
 		return 0;
 	}
 
-	return playback_node->stream_playback->get_playback_position();
+	return static_cast<float>(playback_node->stream_playback->get_playback_position());
 }
 
 bool AudioServer::is_playback_paused(Ref<AudioStreamPlayback> p_playback) {
@@ -1333,7 +1333,7 @@ void AudioServer::init_channels_and_buffers() {
 
 void AudioServer::init() {
 	channel_disable_threshold_db = GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, "audio/buses/channel_disable_threshold_db", PROPERTY_HINT_RANGE, "-80,0,0.1,suffix:dB"), -60.0);
-	channel_disable_frames = float(GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, "audio/buses/channel_disable_time", PROPERTY_HINT_RANGE, "0,5,0.01,or_greater"), 2.0)) * get_mix_rate();
+	channel_disable_frames = static_cast<uint32_t>(static_cast<float>(GLOBAL_DEF_RST(PropertyInfo(Variant::FLOAT, "audio/buses/channel_disable_time", PROPERTY_HINT_RANGE, "0,5,0.01,or_greater"), 2.0)) * get_mix_rate());
 	// TODO: Buffer size is hardcoded for now. This would be really nice to have as a project setting because currently it limits audio latency to an absolute minimum of 11ms with default mix rate, but there's some additional work required to make that happen. See TODOs in `_mix_step_for_channel`.
 	// When this becomes a project setting, it should be specified in milliseconds rather than raw sample count, because 512 samples at 192khz is shorter than it is at 48khz, for example.
 	buffer_size = 512;
@@ -1371,7 +1371,7 @@ void AudioServer::update() {
 
 		Array values;
 
-		for (int i = buses.size() - 1; i >= 0; i--) {
+		for (int64_t i = buses.size() - 1; i >= 0; i--) {
 			Bus *bus = buses[i];
 			if (bus->bypass) {
 				continue;
@@ -1405,7 +1405,7 @@ void AudioServer::update() {
 	}
 
 	// Reset profiling times
-	for (int i = buses.size() - 1; i >= 0; i--) {
+	for (int64_t i = buses.size() - 1; i >= 0; i--) {
 		Bus *bus = buses[i];
 		if (bus->bypass) {
 			continue;
@@ -1506,11 +1506,11 @@ AuSE::SpeakerMode AudioServer::get_speaker_mode() const {
 }
 
 float AudioServer::get_mix_rate() const {
-	return AudioDriver::get_singleton()->get_mix_rate();
+	return static_cast<float>(AudioDriver::get_singleton()->get_mix_rate());
 }
 
 float AudioServer::get_input_mix_rate() const {
-	return AudioDriver::get_singleton()->get_input_mix_rate();
+	return static_cast<float>(AudioDriver::get_singleton()->get_input_mix_rate());
 }
 
 float AudioServer::read_output_peak_db() const {
@@ -1598,7 +1598,7 @@ void AudioServer::set_bus_layout(const Ref<AudioBusLayout> &p_bus_layout) {
 	buses.resize(p_bus_layout->buses.size());
 	bus_map.clear();
 
-	AudioDriver::get_singleton()->set_sample_bus_count(buses.size());
+	AudioDriver::get_singleton()->set_sample_bus_count(static_cast<int>(buses.size()));
 
 	for (int i = 0; i < p_bus_layout->buses.size(); i++) {
 		Bus *bus = memnew(Bus);
@@ -1732,7 +1732,7 @@ int AudioServer::get_input_frames_available() {
 int AudioServer::get_input_buffer_length_frames() {
 	AudioDriver *ad = AudioDriver::get_singleton();
 	ad->lock();
-	int buffsize = ad->get_input_buffer().size();
+	int buffsize = static_cast<int>(ad->get_input_buffer().size());
 	ad->unlock();
 	return buffsize / 2;
 }
@@ -1744,7 +1744,7 @@ PackedVector2Array AudioServer::get_input_frames(int p_frames) {
 	int input_position = ad->get_input_position();
 	Vector<int32_t> buf = ad->get_input_buffer();
 	if (input_position < input_buffer_ofs) {
-		input_position += buf.size();
+		input_position += static_cast<int>(buf.size());
 	}
 	if ((input_buffer_ofs + p_frames * 2 <= input_position) && (p_frames >= 0)) {
 		ret.resize(p_frames);
