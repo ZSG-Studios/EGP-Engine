@@ -657,18 +657,19 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 
 			//should be OK, given this was pre-checked.
 
-			int index_ofs = 0;
+			int64_t index_ofs = 0;
 			int wstride = p_skin_controller->weights.sources.size();
 			for (int w_i = 0; w_i < p_skin_controller->weights.sets.size(); w_i++) {
 				ERR_FAIL_COND_V(!_collada_float_fits_int(p_skin_controller->weights.sets[w_i]), ERR_INVALID_DATA);
 				int amount = static_cast<int>(p_skin_controller->weights.sets[w_i]);
+				ERR_FAIL_COND_V(amount < 0, ERR_INVALID_DATA); // A vertex has no negative number of weights.
 
 				Vector<Collada::Vertex::Weight> weights;
 
 				for (int a_i = 0; a_i < amount; a_i++) {
 					Collada::Vertex::Weight w;
 
-					int read_from = index_ofs + a_i * wstride;
+					const int64_t read_from = index_ofs + static_cast<int64_t>(a_i) * wstride;
 					ERR_FAIL_INDEX_V(read_from + wstride - 1, p_skin_controller->weights.indices.size(), ERR_INVALID_DATA);
 					ERR_FAIL_COND_V(!_collada_float_fits_int(p_skin_controller->weights.indices[read_from + weight_ofs]), ERR_INVALID_DATA);
 					int weight_index = static_cast<int>(p_skin_controller->weights.indices[read_from + weight_ofs]);
@@ -719,7 +720,7 @@ Error ColladaImport::_create_mesh_surfaces(bool p_optimize, Ref<ImporterMesh> &p
 
 				pre_weights[w_i] = weights;
 
-				index_ofs += wstride * amount;
+				index_ofs += static_cast<int64_t>(wstride) * amount;
 			}
 
 			//vertices need to be localized
