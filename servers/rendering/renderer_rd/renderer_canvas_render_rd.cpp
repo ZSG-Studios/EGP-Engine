@@ -1289,8 +1289,10 @@ RID RendererCanvasRenderRD::occluder_polygon_create() {
 void RendererCanvasRenderRD::occluder_polygon_set_shape(RID p_occluder, const Vector<Vector2> &p_points, bool p_closed) {
 	OccluderPolygon *oc = occluder_polygon_owner.get_or_null(p_occluder);
 	ERR_FAIL_NULL(oc);
-	// Each point makes 4 shadow vertices addressed by 16-bit indices.
-	ERR_FAIL_COND_MSG(p_points.size() > (UINT16_MAX + 1) / 4, "Occluder polygons are limited to 16384 points.");
+	// Each edge makes 4 shadow vertices addressed by 16-bit indices. A closed polygon has as many edges as points, an
+	// open one has one fewer.
+	const int64_t edge_count = p_closed ? p_points.size() : MAX(p_points.size() - 1, 0);
+	ERR_FAIL_COND_MSG(edge_count > (UINT16_MAX + 1) / 4, "Occluder polygons are limited to 16384 edges (16384 points closed, 16385 open).");
 
 	Vector<Vector2> lines;
 
