@@ -525,7 +525,7 @@ DisplayServerEnums::NotificationID WinRTUtils::send_toast_notification(const Str
 		const String TEMP_DIR = OS::get_singleton()->get_temp_path();
 		uint32_t suffix_i = 0;
 		String img_path;
-		int pid = OS::get_singleton()->get_process_id();
+		const ProcessID pid = OS::get_singleton()->get_process_id();
 		while (true) {
 			String datetime = Time::get_singleton()->get_datetime_string_from_system().remove_chars("-T:");
 			datetime += itos(Time::get_singleton()->get_ticks_usec());

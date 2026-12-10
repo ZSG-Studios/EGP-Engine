@@ -174,7 +174,7 @@ String OS::get_executable_path() const {
 	return _execpath;
 }
 
-int OS::get_process_id() const {
+ProcessID OS::get_process_id() const {
 	return -1;
 }
 
