@@ -30,42 +30,36 @@
 
 #include "jolt_shape_2d.h"
 
-// WP1 version of the shape factory: every type gets a placeholder that keeps its data and builds no Jolt shape, so
-// bodies stay shapeless. WP2 owns this file and replaces the placeholder with the shape classes (PLAN-B 5.1).
-
-namespace {
-
-class JoltPlaceholderShape2D final : public JoltShape2D {
-	Variant data;
-	PS2DE::ShapeType type = PS2DE::SHAPE_CUSTOM;
-
-	virtual JPH::ShapeRefC _build() const override { return nullptr; }
-
-public:
-	explicit JoltPlaceholderShape2D(PS2DE::ShapeType p_type) :
-			type(p_type) {}
-
-	virtual PS2DE::ShapeType get_type() const override { return type; }
-	virtual bool is_convex() const override { return type != PS2DE::SHAPE_CONCAVE_POLYGON && type != PS2DE::SHAPE_WORLD_BOUNDARY; }
-
-	virtual bool allows_one_way_collision() const override { return type != PS2DE::SHAPE_SEPARATION_RAY; }
-
-	virtual Variant get_data() const override { return data; }
-	virtual void set_data(const Variant &p_data) override {
-		data = p_data;
-		destroy();
-	}
-
-	virtual Rect2 get_rect() const override { return Rect2(); }
-
-	virtual real_t get_area() const override { return real_t(0.0); }
-	virtual real_t get_moment_of_inertia(real_t, const Size2 &) const override { return real_t(0.0); }
-};
-
-} // namespace
+#include "jolt_capsule_shape_2d.h"
+#include "jolt_circle_shape_2d.h"
+#include "jolt_concave_polygon_shape_2d.h"
+#include "jolt_convex_polygon_shape_2d.h"
+#include "jolt_rectangle_shape_2d.h"
+#include "jolt_segment_shape_2d.h"
+#include "jolt_separation_ray_shape_2d.h"
+#include "jolt_world_boundary_shape_2d.h"
 
 JoltShape2D *JoltShape2D::create(PS2DE::ShapeType p_type) {
-	ERR_FAIL_COND_V_MSG(p_type == PS2DE::SHAPE_CUSTOM, nullptr, "Custom shapes are not supported by Jolt Physics 2D.");
+	switch (p_type) {
+		case PS2DE::SHAPE_WORLD_BOUNDARY:
+			return memnew(JoltWorldBoundaryShape2D);
+		case PS2DE::SHAPE_SEPARATION_RAY:
+			return memnew(JoltSeparationRayShape2D);
+		case PS2DE::SHAPE_SEGMENT:
+			return memnew(JoltSegmentShape2D);
+		case PS2DE::SHAPE_CIRCLE:
+			return memnew(JoltCircleShape2D);
+		case PS2DE::SHAPE_RECTANGLE:
+			return memnew(JoltRectangleShape2D);
+		case PS2DE::SHAPE_CAPSULE:
+			return memnew(JoltCapsuleShape2D);
+		case PS2DE::SHAPE_CONVEX_POLYGON:
+			return memnew(JoltConvexPolygonShape2D);
+		case PS2DE::SHAPE_CONCAVE_POLYGON:
+			return memnew(JoltConcavePolygonShape2D);
+		case PS2DE::SHAPE_CUSTOM:
+			break;
+	}
 
-	return memnew(JoltPlaceholderShape2D(p_type));
+	ERR_FAIL_V_MSG(nullptr, vformat("Shape type %d is not supported by Jolt Physics 2D.", static_cast<int>(p_type)));
 }

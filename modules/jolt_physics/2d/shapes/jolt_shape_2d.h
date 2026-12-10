@@ -50,15 +50,23 @@ class JoltShapedObject2D;
 class JoltShape2D {
 protected:
 	HashMap<JoltShapedObject2D *, int> ref_counts_by_owner;
-	Mutex jolt_ref_mutex;
+	// The built shape is a cache of the data, so building it is a const operation (shape_collide takes const shapes).
+	mutable Mutex jolt_ref_mutex;
 	RID rid;
-	JPH::ShapeRefC jolt_ref;
+	mutable JPH::ShapeRefC jolt_ref;
 	real_t custom_solver_bias = real_t(0.0);
 
 	// Builds the Jolt shape from the current data, or returns nullptr when the data cannot form a shape.
 	virtual JPH::ShapeRefC _build() const = 0;
 
 	String _owners_to_string() const;
+
+	// Half depth of every prism in metres (PLAN-B D6).
+	static float _get_half_depth();
+
+	// Convex radius of a box or hull whose smallest half extent is `p_min_half_extent` metres: a fraction of it, as in 3D,
+	// and never more than 1 px, so corners are rounded by less than half a pixel (PLAN-B 5.1, R2).
+	static float _get_convex_radius(float p_min_half_extent);
 
 public:
 	virtual ~JoltShape2D() = 0;
@@ -85,16 +93,17 @@ public:
 	// Local bounds in pixels, before the instance transform.
 	virtual Rect2 get_rect() const = 0;
 
-	// Area in square pixels (0 for shapes without area) and moment of inertia about the shape origin in kg·px², with
-	// Godot's 2D formulas (GodotShape2D::get_moment_of_inertia), PLAN-B D7.
-	virtual real_t get_area() const = 0;
+	// The area that splits a body's mass between its shapes, in square pixels. Godot 2D uses the area of the shape's
+	// bounding rectangle (GodotBody2D::update_mass_properties), not its exact area, so this does too. The moment of
+	// inertia about the shape origin is in kg·px², with Godot's 2D formulas (GodotShape2D::get_moment_of_inertia), PLAN-B D7.
+	virtual real_t get_area() const { return get_rect().get_area(); }
 	virtual real_t get_moment_of_inertia(real_t p_mass, const Size2 &p_scale) const = 0;
 
 	// Stored and returned; Jolt has no per-shape solver bias (PLAN-B 5.1), so a non-zero value warns once.
 	real_t get_custom_solver_bias() const { return custom_solver_bias; }
 	void set_custom_solver_bias(real_t p_bias);
 
-	JPH::ShapeRefC try_build();
+	JPH::ShapeRefC try_build() const;
 
 	// Drops the built shape after a data change and tells every owner to rebuild.
 	void destroy();
@@ -107,5 +116,8 @@ public:
 	static JPH::ShapeRefC with_center_of_mass(const JPH::Shape *p_shape, const Vector2 &p_center_of_mass);
 	static JPH::ShapeRefC with_instance_overrides(const JPH::Shape *p_shape, uint64_t p_user_data);
 
+	// The 3D scale for a 2D scale: (sx, sy, 1) keeps the prism depth. Spheres and capsules take only a uniform scale, so
+	// they get the larger of |sx| and |sy| on every axis, signs kept (PLAN-B 5.1; Godot 2D has the same limit).
+	static JPH::Vec3 scale_to_jolt(const JPH::Shape *p_shape, const Vector2 &p_scale);
 	static Vector2 make_scale_valid(const JPH::Shape *p_shape, const Vector2 &p_scale);
 };
