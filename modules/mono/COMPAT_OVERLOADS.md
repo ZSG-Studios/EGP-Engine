@@ -54,6 +54,10 @@ The typed collections now implement `IDisposable`. `Dispose()` disposes the unty
 
 The public methods of `Godot.NativeInterop` (`NativeFuncs`, `VariantUtils`, `Marshaling`) took the engine's `p_`/`r_` parameter names, such as `p_var` and `r_dest`. They are now camelCase (`variant`, `dest`), with `nativeArray`, `nativeCallable`, `nativeString`, `managedString` and `godotObject` where the plain name would clash with a local or a type name. Only calls that name these arguments (`p_var: x`) need changing.
 
+### C#: interop types and functions have .NET names (breaking change from Godot)
+
+The types of `Godot.NativeInterop` named after the engine's C structs now have .NET names: `godot_variant` is `GodotVariant`, `godot_string` is `GodotString`, `godot_bool` is `GodotBool`, and likewise for every other `godot_*` type, except that `godot_variant_call_error_error` is `GodotVariantCallErrorCode`. Their enum members are PascalCase (`GODOT_CALL_ERROR_CALL_OK` is `CallOk`, `ERR_HANDLER_WARNING` is `ErrHandlerWarning`). The `GodotVariant` members `Int`, `Float`, `String` and `Object` are `IntValue`, `FloatValue`, `StringValue` and `ObjectPointer`. The `NativeFuncs` functions drop their `godotsharp_` prefix and are PascalCase (`godotsharp_string_new_with_utf16_chars` is `StringNewWithUtf16Chars`). Only the names change: every type keeps its memory layout, and the native function table keeps its order. Code that uses `Godot.NativeInterop` directly, including a source generator that emits these names, must use the new names; the generated Godot API and the source generators shipped with EGP already do.
+
 ### PinJoint2D's motor and angular limits follow Chipmunk
 
 Godot's 2D pin joint takes its motor and angular limits from Chipmunk's simple motor and rotary limit joints, and upstream `GodotPinJoint2D` (`modules/godot_physics_2d/godot_joints_2d.cpp` at 1cf49f46f, `pre_solve` and `solve`) solves them with four bugs, which EGP's Jolt Physics 2D server does not copy:
@@ -125,16 +129,16 @@ The PNG-and-WAV movie writer stores the audio size in 32-bit WAV header fields. 
 
 ## C# names kept from Godot
 
-These .NET naming rules are not applied to the names below, because renaming them would break every Godot C# project. Everywhere else in the glue the rules are on. The generated Godot API (`**/Generated/**.cs`) is exempted in `glue/GodotSharp/.editorconfig`. Hand-written types are exempted by a `[SuppressMessage]` on the type itself, which also covers its members and nested types.
+These .NET naming rules are not applied to the names below, because renaming them would break every Godot C# project. Everywhere else in the glue the rules are on. The generated Godot API (`**/Generated/**.cs`) is exempted in `glue/GodotSharp/.editorconfig`. `Godot.Collections.Array` and `Array<T>` are exempted by a `[SuppressMessage]` on each type.
 
 - **CA1069 (enums should not have duplicate values):** generated Godot enums. The engine gives some values two names, an alias kept for compatibility or a combination of flags.
-- **CA1707 (identifiers should not contain underscores):** generated Godot API, such as the `_Ready` and `_Process` virtuals. Also the interop types named after the engine's C structs (`godot_bool`, `godot_variant`, `godot_string` and the other `godot_*` types in `InteropStructs.cs`) and the `godotsharp_*` functions of `NativeFuncs`, which generated code calls.
+- **CA1707 (identifiers should not contain underscores):** generated Godot API, such as the `_Ready` and `_Process` virtuals.
 - **CA1708 (identifiers should differ by more than case):** generated Godot API, where two engine names differ only by case once converted to PascalCase.
 - **CA1710 (identifiers should have correct suffix):** `Godot.Collections.Array` and `Array<T>`, Godot's name for its array type.
 - **CA1711 (identifiers should not have incorrect suffix):** generated Godot API, such as flag enums named `…Flags` and signal delegates named `…EventHandler`.
 - **CA1716 (identifiers should not match keywords):** generated Godot API whose names are keywords in other .NET languages.
-- **CA1720 (identifiers should not contain type names):** generated Godot API, such as `Variant.Type.Int`, `Float`, `String` and `Object`. Also the `godot_variant` members of the same names, which mirror the engine's Variant union.
-- **IDE1006 (naming rule violation):** the same generated and interop names, under the glue's own naming style. IDE1006 runs in the IDE only; the build does not enforce code style.
+- **CA1720 (identifiers should not contain type names):** generated Godot API, such as `Variant.Type.Int`, `Float`, `String` and `Object`.
+- **IDE1006 (naming rule violation):** the same generated names, under the glue's own naming style. IDE1006 runs in the IDE only; the build does not enforce code style.
 
 ## Not offered: return type differs
 
