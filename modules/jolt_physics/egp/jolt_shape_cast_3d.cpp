@@ -142,8 +142,8 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState3D &p_state, const PS3DT::Sha
 		result["normal"] = rest_info.normal;
 		result["shape"] = rest_info.shape;
 	} else {
-		// Within the query margin, but not touching: the point is the shape's origin where it stops, and the normal faces
-		// back along the motion.
+		// Within the query margin, but not touching: the point is the shape's origin at the unsafe fraction (the first
+		// overlap), not at the safe stop the destination uses, and the normal faces back along the motion.
 		result["point"] = touching.transform.origin;
 		result["normal"] = -p_parameters.motion.normalized();
 	}
