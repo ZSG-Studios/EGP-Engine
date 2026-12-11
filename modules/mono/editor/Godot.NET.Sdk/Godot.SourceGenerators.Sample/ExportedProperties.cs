@@ -1,12 +1,7 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Godot.SourceGenerators.Sample
 {
-    [SuppressMessage("ReSharper", "BuiltInTypeReferenceStyle")]
-    [SuppressMessage("ReSharper", "RedundantNameQualifier")]
-    [SuppressMessage("ReSharper", "ArrangeObjectCreationWhenTypeEvident")]
-    [SuppressMessage("ReSharper", "InconsistentNaming")]
     public partial class ExportedProperties : GodotObject
     {
         // Do not generate default value
@@ -133,7 +128,6 @@ namespace Godot.SourceGenerators.Sample
         [Export] private Signal PropertySignal { get; set; } = new Signal(Engine.GetMainLoop(), "Propertylist_changed");
 
         // Enums
-        [SuppressMessage("ReSharper", "UnusedMember.Local")]
         public enum MyEnum
         {
             A,
@@ -144,7 +138,6 @@ namespace Godot.SourceGenerators.Sample
         [Export] private MyEnum PropertyEnum { get; set; } = MyEnum.C;
 
         [Flags]
-        [SuppressMessage("ReSharper", "UnusedMember.Local")]
         public enum MyFlagsEnum
         {
             A,

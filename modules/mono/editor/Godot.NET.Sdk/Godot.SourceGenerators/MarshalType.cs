@@ -1,8 +1,6 @@
-using System.Diagnostics.CodeAnalysis;
 
 namespace Godot.SourceGenerators
 {
-    [SuppressMessage("ReSharper", "InconsistentNaming")]
     public enum MarshalType
     {
         Boolean,

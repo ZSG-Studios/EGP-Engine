@@ -1,12 +1,7 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Godot.SourceGenerators.Sample
 {
-    [SuppressMessage("ReSharper", "BuiltInTypeReferenceStyle")]
-    [SuppressMessage("ReSharper", "RedundantNameQualifier")]
-    [SuppressMessage("ReSharper", "ArrangeObjectCreationWhenTypeEvident")]
-    [SuppressMessage("ReSharper", "InconsistentNaming")]
     // We split the definition of ExportedFields to verify properties work across multiple files.
     public partial class ExportedFields : GodotObject
     {

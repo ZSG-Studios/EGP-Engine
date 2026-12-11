@@ -1,13 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics.CodeAnalysis;
 
 namespace Godot.SourceGenerators.Sample
 {
-    [SuppressMessage("ReSharper", "BuiltInTypeReferenceStyle")]
-    [SuppressMessage("ReSharper", "RedundantNameQualifier")]
-    [SuppressMessage("ReSharper", "ArrangeObjectCreationWhenTypeEvident")]
-    [SuppressMessage("ReSharper", "InconsistentNaming")]
     public partial class ExportedFields : GodotObject
     {
         [Export] private Boolean _fieldBoolean = true;
@@ -45,7 +40,6 @@ namespace Godot.SourceGenerators.Sample
         [Export] private Signal _fieldSignal = new Signal(Engine.GetMainLoop(), "property_list_changed");
 
         // Enums
-        [SuppressMessage("ReSharper", "UnusedMember.Local")]
         public enum MyEnum
         {
             A,
@@ -56,7 +50,6 @@ namespace Godot.SourceGenerators.Sample
         [Export] private MyEnum _fieldEnum = MyEnum.C;
 
         [Flags]
-        [SuppressMessage("ReSharper", "UnusedMember.Local")]
         public enum MyFlagsEnum
         {
             A,

@@ -21,7 +21,6 @@ namespace Godot.SourceGenerators
                 return;
 
             // NOTE: NotNullWhen diagnostics don't work on projects targeting .NET Standard 2.0
-            // ReSharper disable once ReplaceWithStringIsNullOrEmpty
             if (!context.TryGetGlobalAnalyzerProperty("GodotProjectDirBase64", out string? godotProjectDir) || godotProjectDir!.Length == 0)
             {
                 if (!context.TryGetGlobalAnalyzerProperty("GodotProjectDir", out godotProjectDir) || godotProjectDir!.Length == 0)
