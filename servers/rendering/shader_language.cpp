@@ -2177,6 +2177,13 @@ bool ShaderLanguage::_eval_operator(const BlockNode *p_block, const FunctionInfo
 	return is_valid;
 }
 
+// EGP: GLSL int arithmetic wraps modulo 2^32, so -(-2147483648) is -2147483648. The value is computed in 64 bits and
+// wrapped here, instead of overflowing a 32-bit int, which is undefined behaviour in C++.
+static int32_t wrap_glsl_int(int64_t p_value) {
+	const uint32_t bits = static_cast<uint32_t>(p_value);
+	return bits > static_cast<uint32_t>(INT32_MAX) ? static_cast<int32_t>(static_cast<int64_t>(bits) - (static_cast<int64_t>(1) << 32)) : static_cast<int32_t>(bits);
+}
+
 ShaderLanguage::Scalar ShaderLanguage::_eval_unary_scalar(const Scalar &p_a, Operator p_op, DataType p_ret_type) {
 	Scalar scalar;
 
@@ -2186,7 +2193,7 @@ ShaderLanguage::Scalar ShaderLanguage::_eval_unary_scalar(const Scalar &p_a, Ope
 		} break;
 		case OP_NEGATE: {
 			if (p_ret_type >= TYPE_INT && p_ret_type <= TYPE_IVEC4) {
-				scalar.sint = -p_a.sint;
+				scalar.sint = wrap_glsl_int(-static_cast<int64_t>(p_a.sint));
 			} else if (p_ret_type >= TYPE_UINT && p_ret_type <= TYPE_UVEC4) {
 				// Intentionally wrap the unsigned int value, because GLSL does.
 				scalar.uint = 0 - p_a.uint;
@@ -8120,7 +8127,7 @@ ShaderLanguage::Node *ShaderLanguage::_reduce_expression(BlockNode *p_block, Sha
 						nv.boolean = !cn->values[i].boolean;
 					} break;
 					case TYPE_INT: {
-						nv.sint = -cn->values[i].sint;
+						nv.sint = wrap_glsl_int(-static_cast<int64_t>(cn->values[i].sint));
 					} break;
 					case TYPE_UINT: {
 						// Intentionally wrap the unsigned int value, because GLSL does.
@@ -8821,7 +8828,12 @@ Error ShaderLanguage::_parse_block(BlockNode *p_block, const FunctionInfo &p_fun
 						_set_error(RTR("Expected an unsigned integer constant."));
 						return ERR_PARSE_ERROR;
 					}
-					v.uint = (uint32_t)tk.constant;
+					if (tk.constant > static_cast<double>(UINT32_MAX)) {
+						_set_error(RTR("Unsigned integer constant is too large for 32 bits."));
+						return ERR_PARSE_ERROR;
+					}
+					// A minus sign wraps the value, as for any uint in GLSL (-1u is 4294967295u).
+					v.uint = sign < 0 ? 0u - static_cast<uint32_t>(tk.constant) : static_cast<uint32_t>(tk.constant);
 					if (p_block->constants.has(v.uint)) {
 						_set_error(vformat(RTR("Duplicated case label: %d."), v.uint));
 						return ERR_PARSE_ERROR;
@@ -8833,7 +8845,14 @@ Error ShaderLanguage::_parse_block(BlockNode *p_block, const FunctionInfo &p_fun
 						_set_error(RTR("Expected an integer constant."));
 						return ERR_PARSE_ERROR;
 					}
-					v.sint = (int32_t)tk.constant * sign;
+					// As for an int literal elsewhere: 32 bits, one from 2^31 up is the bit pattern of a negative int, and a minus
+					// sign wraps as GLSL negation does.
+					if (tk.constant > static_cast<double>(UINT32_MAX)) {
+						_set_error(RTR("Integer constant is too large for 32 bits."));
+						return ERR_PARSE_ERROR;
+					}
+					const int32_t literal = wrap_glsl_int(static_cast<int64_t>(static_cast<uint32_t>(tk.constant)));
+					v.sint = sign < 0 ? wrap_glsl_int(-static_cast<int64_t>(literal)) : literal;
 					if (p_block->constants.has(v.sint)) {
 						_set_error(vformat(RTR("Duplicated case label: %d."), v.sint));
 						return ERR_PARSE_ERROR;
