@@ -483,9 +483,6 @@
 		<theme_item name="menu_new_folder" data_type="icon" type="Texture2D">
 			Icon for the "New Folder..." context menu option. Usually it should be the same as [theme_item create_folder]; leave it empty if you want the context menu to show no icons.
 		</theme_item>
-		<theme_item name="menu_open_bundle" data_type="icon" type="Texture2D">
-			Icon for the "Show Package Contents" context menu option. The option only appears for directories that [method DirAccess.is_bundle] reports as bundles, so it never appears on Windows and Linux.
-		</theme_item>
 		<theme_item name="menu_refresh" data_type="icon" type="Texture2D">
 			Icon for the "Refresh" context menu option. Usually it should be the same as [theme_item reload]; leave it empty if you want the context menu to show no icons.
 		</theme_item>

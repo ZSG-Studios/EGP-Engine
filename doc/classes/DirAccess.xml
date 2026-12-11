@@ -231,8 +231,7 @@
 			<return type="bool" />
 			<param index="0" name="path" type="String" />
 			<description>
-				Returns [code]true[/code] if the directory is an application bundle.
-				[b]Note:[/b] Always returns [code]false[/code] on Windows and Linux.
+				Always returns [code]false[/code]. Application bundles exist only on macOS, which EGP does not support; the method is kept so that code calling it still works.
 			</description>
 		</method>
 		<method name="is_case_sensitive" qualifiers="const">

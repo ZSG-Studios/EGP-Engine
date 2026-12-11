@@ -477,7 +477,7 @@ void FileDialog::_action_pressed() {
 
 	String f = file_text.is_absolute_path() ? file_text : dir_access->get_current_dir().path_join(file_text);
 
-	if ((mode == FILE_MODE_OPEN_ANY || mode == FILE_MODE_OPEN_FILE) && (dir_access->file_exists(f) || dir_access->is_bundle(f))) {
+	if ((mode == FILE_MODE_OPEN_ANY || mode == FILE_MODE_OPEN_FILE) && dir_access->file_exists(f)) {
 		_save_to_recent();
 		hide();
 		emit_signal(SNAME("file_selected"), f);
@@ -551,7 +551,7 @@ void FileDialog::_action_pressed() {
 			return;
 		}
 
-		if (customization_flags[CUSTOMIZATION_OVERWRITE_WARNING] && (dir_access->file_exists(f) || dir_access->is_bundle(f))) {
+		if (customization_flags[CUSTOMIZATION_OVERWRITE_WARNING] && dir_access->file_exists(f)) {
 			confirm_save->set_text(vformat(atr(ETR("File \"%s\" already exists.\nDo you want to overwrite it?")), f));
 			confirm_save->popup_centered(Size2(250, 80));
 		} else {
@@ -745,18 +745,6 @@ void FileDialog::_item_menu_id_pressed(int p_option) {
 			OS::get_singleton()->shell_show_in_file_manager(path, true);
 		} break;
 
-		case ITEM_MENU_SHOW_BUNDLE_CONTENT: {
-			if (selected == -1) {
-				return;
-			}
-			Dictionary meta = file_list->get_item_metadata(selected);
-			_change_dir(meta["name"]);
-			if (mode == FILE_MODE_OPEN_FILE || mode == FILE_MODE_OPEN_FILES || mode == FILE_MODE_OPEN_DIR || mode == FILE_MODE_OPEN_ANY) {
-				filename_edit->set_text("");
-			}
-			_push_history();
-		} break;
-
 		case ITEM_MENU_GO_UP: {
 			_dir_submitted("..");
 		} break;
@@ -820,10 +808,6 @@ void FileDialog::_popup_menu(const Vector2 &p_pos, int p_for_item) {
 
 	item_menu->add_item((p_for_item == -1 || meta["dir"]) ? OS::get_singleton()->get_platform_string(OS::PLATFORM_STRING_FILE_MANAGER_OPEN) : OS::get_singleton()->get_platform_string(OS::PLATFORM_STRING_FILE_MANAGER_SHOW), ITEM_MENU_SHOW_IN_EXPLORER);
 	item_menu->set_item_icon(-1, theme_cache.menu_show_in_file_manager);
-	if (meta["bundle"]) {
-		item_menu->add_item(ETR("Show Package Contents"), ITEM_MENU_SHOW_BUNDLE_CONTENT);
-		item_menu->set_item_icon(-1, theme_cache.menu_open_bundle);
-	}
 
 	if (item_menu->get_item_count() == 0) {
 		return;
@@ -919,23 +903,9 @@ void FileDialog::update_file_list() {
 	const String base_dir = dir_access->get_current_dir();
 
 	for (const String &dir_name : dirs) {
-		bool bundle = dir_access->is_bundle(dir_name);
-		bool found = true;
-		if (bundle) {
-			bool match = patterns.is_empty();
-			for (const String &E : patterns) {
-				if (dir_name.matchn(E)) {
-					match = true;
-					break;
-				}
-			}
-			found = match;
-		}
-
-		if (found && (filename_filter_lower.is_empty() || dir_name.to_lower().contains(filename_filter_lower))) {
+		if (filename_filter_lower.is_empty() || dir_name.to_lower().contains(filename_filter_lower)) {
 			DirInfo di;
 			di.name = dir_name;
-			di.bundle = bundle;
 			if (file_sort == FileSortOption::MODIFIED_TIME || file_sort == FileSortOption::MODIFIED_TIME_REVERSE) {
 				di.modified_time = FileAccess::get_modified_time(base_dir.path_join(dir_name));
 			}
@@ -955,16 +925,15 @@ void FileDialog::update_file_list() {
 
 	for (const DirInfo &info : filtered_dirs) {
 		if (display_mode == DISPLAY_THUMBNAILS) {
-			file_list->add_item(info.name, info.bundle ? theme_cache.file_thumbnail : theme_cache.folder_thumbnail);
+			file_list->add_item(info.name, theme_cache.folder_thumbnail);
 		} else {
-			file_list->add_item(info.name, info.bundle ? theme_cache.file : theme_cache.folder);
+			file_list->add_item(info.name, theme_cache.folder);
 		}
 		file_list->set_item_icon_modulate(-1, _get_folder_color(base_dir.path_join(info.name)));
 
 		Dictionary d;
 		d["name"] = info.name;
-		d["dir"] = !info.bundle;
-		d["bundle"] = info.bundle;
+		d["dir"] = true;
 		file_list->set_item_metadata(-1, d);
 	}
 
@@ -1072,7 +1041,6 @@ void FileDialog::update_file_list() {
 		Dictionary d;
 		d["name"] = info.name;
 		d["dir"] = false;
-		d["bundle"] = false;
 		file_list->set_item_metadata(-1, d);
 
 		if (filename_edit->get_text() == info.name || info.match_string == info.name) {
@@ -2236,7 +2204,6 @@ void FileDialog::_bind_methods() {
 	BIND_THEME_ITEM(Theme::DATA_TYPE_ICON, FileDialog, menu_refresh);
 	BIND_THEME_ITEM(Theme::DATA_TYPE_ICON, FileDialog, menu_new_folder);
 	BIND_THEME_ITEM(Theme::DATA_TYPE_ICON, FileDialog, menu_show_in_file_manager);
-	BIND_THEME_ITEM(Theme::DATA_TYPE_ICON, FileDialog, menu_open_bundle);
 
 	BIND_THEME_ITEM(Theme::DATA_TYPE_COLOR, FileDialog, folder_icon_color);
 	BIND_THEME_ITEM(Theme::DATA_TYPE_COLOR, FileDialog, file_icon_color);

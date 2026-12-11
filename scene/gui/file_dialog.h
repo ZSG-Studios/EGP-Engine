@@ -59,7 +59,6 @@ class FileDialog : public ConfirmationDialog {
 	struct DirInfo {
 		String name;
 		uint64_t modified_time = 0;
-		bool bundle = false;
 
 		struct NameComparator {
 			bool operator()(const DirInfo &p_a, const DirInfo &p_b) const {
@@ -136,7 +135,6 @@ public:
 		ITEM_MENU_REFRESH,
 		ITEM_MENU_NEW_FOLDER,
 		ITEM_MENU_SHOW_IN_EXPLORER,
-		ITEM_MENU_SHOW_BUNDLE_CONTENT,
 		// Not in the menu, only for shortcuts.
 		ITEM_MENU_GO_UP,
 		ITEM_MENU_TOGGLE_HIDDEN,
@@ -289,7 +287,6 @@ private:
 		Ref<Texture2D> menu_refresh;
 		Ref<Texture2D> menu_new_folder;
 		Ref<Texture2D> menu_show_in_file_manager;
-		Ref<Texture2D> menu_open_bundle;
 
 		Color folder_icon_color;
 		Color file_icon_color;
