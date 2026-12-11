@@ -28,10 +28,10 @@ partial class EventSignals
     {
         public static void GetGodotRaiseSignalTrampolines(global::Godot.Bridge.RaiseSignalTrampolineCollector collector)
         {
-            static void trampoline_2_MySignal(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
+            static void trampoline_2_MySignal(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 2) {
-                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 2, provided: args.Count);
+                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 2, provided: args.Count);
                     return;
                 }
                 ((global::EventSignals)godotObject).backing_MySignal?.Invoke(global::Godot.NativeInterop.VariantUtils.ConvertTo<string>(args[0]), global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(args[1]));

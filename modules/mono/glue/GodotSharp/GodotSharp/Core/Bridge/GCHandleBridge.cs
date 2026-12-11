@@ -22,7 +22,7 @@ namespace Godot.Bridge
         // Returns true, if releasing the provided handle is necessary for assembly unloading to succeed.
         // This check is not perfect and only intended to prevent things in GodotTools from being reloaded.
         [UnmanagedCallersOnly]
-        internal static godot_bool GCHandleIsTargetCollectible(IntPtr gcHandlePtr)
+        internal static GodotBool GCHandleIsTargetCollectible(IntPtr gcHandlePtr)
         {
             try
             {
@@ -36,7 +36,7 @@ namespace Godot.Bridge
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.True;
+                return GodotBool.True;
             }
         }
     }

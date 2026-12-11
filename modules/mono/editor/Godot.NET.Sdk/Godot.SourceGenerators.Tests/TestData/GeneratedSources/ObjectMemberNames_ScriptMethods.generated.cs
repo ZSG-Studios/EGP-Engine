@@ -38,10 +38,10 @@ partial class ObjectMemberNames
     {
         public static void GetGodotMethodTrampolines(global::Godot.Bridge.MethodTrampolineCollector collector)
         {
-            static godot_variant trampoline_0_Equals(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
+            static godot_variant trampoline_0_Equals(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 0) {
-                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
+                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
                     return default;
                 }
                 ((global::ObjectMemberNames)godotObject).@Equals();
@@ -49,10 +49,10 @@ partial class ObjectMemberNames
             }
             var aux_delegate_0_Equals = trampoline_0_Equals;
             collector.TryAdd(new(MethodName.@Equals, 0), new(aux_delegate_0_Equals.Method.MethodHandle.GetFunctionPointer(), isStatic: false));
-            static godot_variant trampoline_0_ToString(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
+            static godot_variant trampoline_0_ToString(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 0) {
-                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
+                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
                     return default;
                 }
                 var callRet = ((global::ObjectMemberNames)godotObject).@ToString();
@@ -60,10 +60,10 @@ partial class ObjectMemberNames
             }
             var aux_delegate_0_ToString = trampoline_0_ToString;
             collector.TryAdd(new(MethodName.@ToString, 0), new(aux_delegate_0_ToString.Method.MethodHandle.GetFunctionPointer(), isStatic: false));
-            static godot_variant trampoline_0_GetHashCode(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
+            static godot_variant trampoline_0_GetHashCode(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 0) {
-                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
+                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
                     return default;
                 }
                 var callRet = ((global::ObjectMemberNames)godotObject).@GetHashCode();

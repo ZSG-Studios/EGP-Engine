@@ -121,7 +121,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool CreateManagedForGodotObjectScriptInstance(IntPtr scriptPtr,
+        internal static unsafe GodotBool CreateManagedForGodotObjectScriptInstance(IntPtr scriptPtr,
             IntPtr godotObject,
             godot_variant** args, int argCount)
         {
@@ -172,12 +172,12 @@ namespace Godot.Bridge
                 _ = ctor.Invoke(obj, invokeParams);
 
 
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
@@ -212,7 +212,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe void GetGlobalClassName(godot_string* scriptPath, godot_string* outBaseType,
-            godot_string* outIconPath, godot_bool* outIsAbstract, godot_bool* outIsTool, godot_string* outClassName)
+            godot_string* outIconPath, GodotBool* outIsAbstract, GodotBool* outIsTool, godot_string* outClassName)
         {
             // This method must always return the outBaseType for every script, even if the script is
             // not a global class. But if the script is not a global class it must return an empty
@@ -391,7 +391,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe void RaiseEventSignal(IntPtr ownerGCHandlePtr,
-            godot_string_name* eventSignalName, godot_variant** args, int argCount, godot_bool* outOwnerIsNull)
+            godot_string_name* eventSignalName, godot_variant** args, int argCount, GodotBool* outOwnerIsNull)
         {
             try
             {
@@ -399,11 +399,11 @@ namespace Godot.Bridge
 
                 if (owner == null)
                 {
-                    *outOwnerIsNull = godot_bool.True;
+                    *outOwnerIsNull = GodotBool.True;
                     return;
                 }
 
-                *outOwnerIsNull = godot_bool.False;
+                *outOwnerIsNull = GodotBool.False;
 
                 owner.RaiseGodotClassSignalCallbacks(CustomUnsafe.AsRef(eventSignalName),
                     new NativeVariantPtrArgs(args, argCount));
@@ -411,7 +411,7 @@ namespace Godot.Bridge
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                *outOwnerIsNull = godot_bool.False;
+                *outOwnerIsNull = GodotBool.False;
             }
         }
 
@@ -419,7 +419,7 @@ namespace Godot.Bridge
         internal static unsafe void RaiseEventSignalViaTrampoline(
             RaiseSignalTrampolineDelegate raiseSignalTrampoline,
             IntPtr ownerGCHandlePtr, godot_variant** args, int argCount,
-            godot_variant_call_error* refCallError, godot_bool* outOwnerIsNull)
+            GodotVariantCallError* refCallError, GodotBool* outOwnerIsNull)
         {
             try
             {
@@ -427,43 +427,43 @@ namespace Godot.Bridge
 
                 if (owner == null)
                 {
-                    *outOwnerIsNull = godot_bool.True;
+                    *outOwnerIsNull = GodotBool.True;
                     return;
                 }
 
-                *outOwnerIsNull = godot_bool.False;
+                *outOwnerIsNull = GodotBool.False;
 
                 raiseSignalTrampoline(owner, new NativeVariantPtrArgs(args, argCount), ref *refCallError);
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                *outOwnerIsNull = godot_bool.False;
+                *outOwnerIsNull = GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static godot_bool ScriptIsOrInherits(IntPtr scriptPtr, IntPtr scriptPtrMaybeBase)
+        internal static GodotBool ScriptIsOrInherits(IntPtr scriptPtr, IntPtr scriptPtrMaybeBase)
         {
             try
             {
                 if (!_scriptTypeBiMap.TryGetScriptType(scriptPtr, out Type? scriptType))
-                    return godot_bool.False;
+                    return GodotBool.False;
 
                 if (!_scriptTypeBiMap.TryGetScriptType(scriptPtrMaybeBase, out Type? maybeBaseType))
-                    return godot_bool.False;
+                    return GodotBool.False;
 
                 return (scriptType == maybeBaseType || maybeBaseType.IsAssignableFrom(scriptType)).ToGodotBool();
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool AddScriptBridge(IntPtr scriptPtr, godot_string* scriptPath)
+        internal static unsafe GodotBool AddScriptBridge(IntPtr scriptPtr, godot_string* scriptPath)
         {
             try
             {
@@ -473,7 +473,7 @@ namespace Godot.Bridge
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
@@ -507,7 +507,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void GetOrCreateScriptBridgeForPath(godot_string* scriptPath, godot_ref* outScript)
+        internal static unsafe void GetOrCreateScriptBridgeForPath(godot_string* scriptPath, GodotRef* outScript)
         {
             string scriptPathStr = Marshaling.ConvertStringToManaged(*scriptPath);
 
@@ -523,7 +523,7 @@ namespace Godot.Bridge
             GetOrCreateScriptBridgeForType(scriptType, outScript);
         }
 
-        private static unsafe void GetOrCreateScriptBridgeForType(Type scriptType, godot_ref* outScript)
+        private static unsafe void GetOrCreateScriptBridgeForType(Type scriptType, GodotRef* outScript)
         {
             _scriptTypeLock.EnterUpgradeableReadLock();
             try
@@ -546,9 +546,9 @@ namespace Godot.Bridge
             NativeFuncs.godotsharp_internal_reload_registered_script(outScript->Reference);
         }
 
-        internal static unsafe void GetOrLoadOrCreateScriptForType(Type scriptType, godot_ref* outScript)
+        internal static unsafe void GetOrLoadOrCreateScriptForType(Type scriptType, GodotRef* outScript)
         {
-            static bool GetPathOtherwiseGetOrCreateScript(Type scriptType, godot_ref* outScript,
+            static bool GetPathOtherwiseGetOrCreateScript(Type scriptType, GodotRef* outScript,
                 [MaybeNullWhen(false)] out string scriptPath)
             {
                 _scriptTypeLock.EnterUpgradeableReadLock();
@@ -654,7 +654,7 @@ namespace Godot.Bridge
         /// <summary>
         /// WARNING: We need to make sure that after unlocking the bimap, we call godotsharp_internal_reload_registered_script
         /// </summary>
-        private static unsafe void CreateScriptBridgeForType(Type scriptType, godot_ref* outScript)
+        private static unsafe void CreateScriptBridgeForType(Type scriptType, GodotRef* outScript)
         {
             Debug.Assert(!scriptType.IsGenericTypeDefinition,
                 $"Script type must be a constructed generic type or not generic at all. Type: {scriptType}.");
@@ -692,7 +692,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static godot_bool TryReloadRegisteredScriptWithClass(IntPtr scriptPtr)
+        internal static GodotBool TryReloadRegisteredScriptWithClass(IntPtr scriptPtr)
         {
             _scriptTypeLock.EnterUpgradeableReadLock();
             try
@@ -703,13 +703,13 @@ namespace Godot.Bridge
                     // Currently, we reload all scripts, not only the ones from the unloaded ALC.
                     // As such, we need to handle this case instead of treating it as an error.
                     NativeFuncs.godotsharp_internal_reload_registered_script(scriptPtr);
-                    return godot_bool.True;
+                    return GodotBool.True;
                 }
 
                 if (!_scriptDataForReload.TryGetValue(scriptPtr, out var dataForReload))
                 {
                     GD.PushError("Missing class qualified name for reloading script");
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
 
                 _ = _scriptDataForReload.TryRemove(scriptPtr, out _);
@@ -718,7 +718,7 @@ namespace Godot.Bridge
                 {
                     GD.PushError(
                         $"Missing assembly name of class '{dataForReload.classFullName}' for reloading script");
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
 
                 var scriptType = ReflectionUtils.FindTypeInLoadedAssemblies(dataForReload.assemblyName,
@@ -727,13 +727,13 @@ namespace Godot.Bridge
                 if (scriptType == null)
                 {
                     // The class was removed, can't reload
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
 
                 if (!typeof(GodotObject).IsAssignableFrom(scriptType))
                 {
                     // The class no longer inherits GodotObject, can't reload
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
 
                 _scriptTypeLock.EnterWriteLock();
@@ -748,12 +748,12 @@ namespace Godot.Bridge
 
                 NativeFuncs.godotsharp_internal_reload_registered_script(scriptPtr);
 
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
             finally
             {
@@ -761,7 +761,7 @@ namespace Godot.Bridge
             }
         }
 
-        private static unsafe void GetScriptTypeInfo(Type scriptType, godot_csharp_type_info* outTypeInfo)
+        private static unsafe void GetScriptTypeInfo(Type scriptType, GodotCSharpTypeInfo* outTypeInfo)
         {
             godot_string className = Marshaling.ConvertStringToNative(ReflectionUtils.ConstructTypeName(scriptType));
 
@@ -808,7 +808,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe void UpdateScriptTrampolines(
-            IntPtr scriptPtr, godot_bool* outShouldFallbackToLegacyTrampolines,
+            IntPtr scriptPtr, GodotBool* outShouldFallbackToLegacyTrampolines,
             TryAddMethodTrampolineDelegate tryAddMethodTrampoline,
             TryAddPropertyTrampolineDelegate tryAddPropertyTrampoline,
             TryAddRaiseSignalTrampolineDelegate tryAddRaiseSignalTrampoline)
@@ -878,9 +878,9 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void UpdateScriptClassInfo(IntPtr scriptPtr, godot_csharp_type_info* outTypeInfo,
+        internal static unsafe void UpdateScriptClassInfo(IntPtr scriptPtr, GodotCSharpTypeInfo* outTypeInfo,
             godot_array* outMethodsDest, godot_dictionary* outEventSignalsDest,
-            godot_ref* outBaseScript)
+            GodotRef* outBaseScript)
         {
             try
             {
@@ -1113,7 +1113,7 @@ namespace Godot.Bridge
             public int Hint;
             public int Usage;
             public unsafe godot_string_name* ClassName; // Not owned
-            public godot_bool Exported;
+            public GodotBool Exported;
 
             public void Dispose()
             {
@@ -1235,8 +1235,8 @@ namespace Godot.Bridge
             NativeVariantPtrArgs args, out godot_variant ret);
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool CallStatic(IntPtr scriptPtr, godot_string_name* method,
-            godot_variant** args, int argCount, godot_variant_call_error* refCallError, godot_variant* outRet)
+        internal static unsafe GodotBool CallStatic(IntPtr scriptPtr, godot_string_name* method,
+            godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
         {
             try
             {
@@ -1261,7 +1261,7 @@ namespace Godot.Bridge
                         if (invoked)
                         {
                             *outRet = retValue;
-                            return godot_bool.True;
+                            return GodotBool.True;
                         }
                     }
 
@@ -1272,28 +1272,28 @@ namespace Godot.Bridge
             {
                 ExceptionUtils.LogException(e);
                 *outRet = default;
-                return godot_bool.False;
+                return GodotBool.False;
             }
 
             *outRet = default;
-            (*refCallError).Error = godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INVALID_METHOD;
-            return godot_bool.False;
+            (*refCallError).Error = GodotVariantCallErrorCode.CallErrorInvalidMethod;
+            return GodotBool.False;
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool CallStaticWithTrampoline(MethodTrampolineDelegate methodTrampoline,
-            godot_variant** args, int argCount, godot_variant_call_error* refCallError, godot_variant* outRet)
+        internal static unsafe GodotBool CallStaticWithTrampoline(MethodTrampolineDelegate methodTrampoline,
+            godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
         {
             try
             {
                 *outRet = methodTrampoline(null, new NativeVariantPtrArgs(args, argCount), ref *refCallError);
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *outRet = default;
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
@@ -1421,8 +1421,8 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool SwapGCHandleForType(IntPtr oldGCHandlePtr, IntPtr* outNewGCHandlePtr,
-            godot_bool createWeak)
+        internal static unsafe GodotBool SwapGCHandleForType(IntPtr oldGCHandlePtr, IntPtr* outNewGCHandlePtr,
+            GodotBool createWeak)
         {
             try
             {
@@ -1434,7 +1434,7 @@ namespace Godot.Bridge
                 {
                     CustomGCHandle.Free(oldGCHandle);
                     *outNewGCHandlePtr = IntPtr.Zero;
-                    return godot_bool.False; // Called after the managed side was collected, so nothing to do here
+                    return GodotBool.False; // Called after the managed side was collected, so nothing to do here
                 }
 
                 // Release the current weak handle and replace it with a strong handle.
@@ -1444,13 +1444,13 @@ namespace Godot.Bridge
 
                 CustomGCHandle.Free(oldGCHandle);
                 *outNewGCHandlePtr = GCHandle.ToIntPtr(newGCHandle);
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *outNewGCHandlePtr = IntPtr.Zero;
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
     }

@@ -30,10 +30,10 @@ partial class Methods
     {
         public static void GetGodotMethodTrampolines(global::Godot.Bridge.MethodTrampolineCollector collector)
         {
-            static godot_variant trampoline_0_MethodWithOverload(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
+            static godot_variant trampoline_0_MethodWithOverload(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 0) {
-                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
+                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 0, provided: args.Count);
                     return default;
                 }
                 ((global::Methods)godotObject).@MethodWithOverload();
@@ -41,10 +41,10 @@ partial class Methods
             }
             var aux_delegate_0_MethodWithOverload = trampoline_0_MethodWithOverload;
             collector.TryAdd(new(MethodName.@MethodWithOverload, 0), new(aux_delegate_0_MethodWithOverload.Method.MethodHandle.GetFunctionPointer(), isStatic: false));
-            static godot_variant trampoline_1_MethodWithOverload(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
+            static godot_variant trampoline_1_MethodWithOverload(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 1) {
-                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 1, provided: args.Count);
+                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 1, provided: args.Count);
                     return default;
                 }
                 ((global::Methods)godotObject).@MethodWithOverload(global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(args[0]));
@@ -52,10 +52,10 @@ partial class Methods
             }
             var aux_delegate_1_MethodWithOverload = trampoline_1_MethodWithOverload;
             collector.TryAdd(new(MethodName.@MethodWithOverload, 1), new(aux_delegate_1_MethodWithOverload.Method.MethodHandle.GetFunctionPointer(), isStatic: false));
-            static godot_variant trampoline_2_MethodWithOverload(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
+            static godot_variant trampoline_2_MethodWithOverload(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 2) {
-                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 2, provided: args.Count);
+                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 2, provided: args.Count);
                     return default;
                 }
                 ((global::Methods)godotObject).@MethodWithOverload(global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(args[0]), global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(args[1]));

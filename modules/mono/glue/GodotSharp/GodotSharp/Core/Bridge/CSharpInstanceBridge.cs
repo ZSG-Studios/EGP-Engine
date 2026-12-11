@@ -7,8 +7,8 @@ namespace Godot.Bridge
     internal static class CSharpInstanceBridge
     {
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool Call(IntPtr godotObjectGCHandle, godot_string_name* method,
-            godot_variant** args, int argCount, godot_variant_call_error* refCallError, godot_variant* outRet)
+        internal static unsafe GodotBool Call(IntPtr godotObjectGCHandle, godot_string_name* method,
+            godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
         {
             try
             {
@@ -17,8 +17,8 @@ namespace Godot.Bridge
                 if (godotObject == null)
                 {
                     *outRet = default;
-                    (*refCallError).Error = godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INSTANCE_IS_NULL;
-                    return godot_bool.False;
+                    (*refCallError).Error = GodotVariantCallErrorCode.CallErrorInstanceIsNull;
+                    return GodotBool.False;
                 }
 
                 bool methodInvoked = godotObject.InvokeGodotClassMethod(CustomUnsafe.AsRef(method),
@@ -29,23 +29,23 @@ namespace Godot.Bridge
                     *outRet = default;
                     // This is important, as it tells Object::call that no method was called.
                     // Otherwise, it would prevent Object::call from calling native methods.
-                    (*refCallError).Error = godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INVALID_METHOD;
-                    return godot_bool.False;
+                    (*refCallError).Error = GodotVariantCallErrorCode.CallErrorInvalidMethod;
+                    return GodotBool.False;
                 }
 
                 *outRet = retValue;
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *outRet = default;
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool Set(IntPtr godotObjectGCHandle, godot_string_name* name, godot_variant* value)
+        internal static unsafe GodotBool Set(IntPtr godotObjectGCHandle, godot_string_name* name, godot_variant* value)
         {
             try
             {
@@ -56,12 +56,12 @@ namespace Godot.Bridge
 
                 if (godotObject.SetGodotClassPropertyValue(CustomUnsafe.AsRef(name), CustomUnsafe.AsRef(value)))
                 {
-                    return godot_bool.True;
+                    return GodotBool.True;
                 }
 
                 if (!godotObject.HasGodotClassMethod(GodotObject.MethodName._Set.NativeValue.DangerousSelfRef))
                 {
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
 
                 var nameManaged = StringName.CreateTakingOwnershipOfDisposableValue(
@@ -74,12 +74,12 @@ namespace Godot.Bridge
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool Get(IntPtr godotObjectGCHandle, godot_string_name* name,
+        internal static unsafe GodotBool Get(IntPtr godotObjectGCHandle, godot_string_name* name,
             godot_variant* outRet)
         {
             try
@@ -93,7 +93,7 @@ namespace Godot.Bridge
                 if (godotObject.GetGodotClassPropertyValue(CustomUnsafe.AsRef(name), out godot_variant outRetValue))
                 {
                     *outRet = outRetValue;
-                    return godot_bool.True;
+                    return GodotBool.True;
                 }
 
                 // Signals
@@ -102,7 +102,7 @@ namespace Godot.Bridge
                     godot_signal signal = new godot_signal(NativeFuncs.godotsharp_string_name_new_copy(*name),
                         godotObject.GetInstanceId());
                     *outRet = VariantUtils.CreateFromSignalTakingOwnershipOfDisposableValue(signal);
-                    return godot_bool.True;
+                    return GodotBool.True;
                 }
 
                 // Methods
@@ -111,12 +111,12 @@ namespace Godot.Bridge
                     godot_callable method = new godot_callable(NativeFuncs.godotsharp_string_name_new_copy(*name),
                         godotObject.GetInstanceId());
                     *outRet = VariantUtils.CreateFromCallableTakingOwnershipOfDisposableValue(method);
-                    return godot_bool.True;
+                    return GodotBool.True;
                 }
 
                 if (!godotObject.HasGodotClassMethod(GodotObject.MethodName._Get.NativeValue.DangerousSelfRef))
                 {
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
 
                 var nameManaged = StringName.CreateTakingOwnershipOfDisposableValue(
@@ -127,25 +127,25 @@ namespace Godot.Bridge
                 if (ret.VariantType == Variant.Type.Nil)
                 {
                     *outRet = default;
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
 
                 *outRet = ret.CopyNativeVariant();
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *outRet = default;
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool CallViaTrampoline(
+        internal static unsafe GodotBool CallViaTrampoline(
             MethodTrampolineDelegate methodTrampoline,
             IntPtr godotObjectGCHandle, godot_variant** args, int argCount,
-            godot_variant_call_error* refCallError, godot_variant* outRet)
+            GodotVariantCallError* refCallError, godot_variant* outRet)
         {
             try
             {
@@ -154,23 +154,23 @@ namespace Godot.Bridge
                 if (godotObject == null)
                 {
                     *outRet = default;
-                    (*refCallError).Error = godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INSTANCE_IS_NULL;
-                    return godot_bool.False;
+                    (*refCallError).Error = GodotVariantCallErrorCode.CallErrorInstanceIsNull;
+                    return GodotBool.False;
                 }
 
                 *outRet = methodTrampoline(godotObject, new NativeVariantPtrArgs(args, argCount), ref *refCallError);
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *outRet = default;
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool SetViaTrampoline(
+        internal static unsafe GodotBool SetViaTrampoline(
             PropertySetterTrampolineDelegate setterTrampoline,
             IntPtr godotObjectGCHandle, godot_variant* value)
         {
@@ -182,17 +182,17 @@ namespace Godot.Bridge
                     throw new InvalidOperationException("Godot Object instance is null.");
 
                 setterTrampoline(godotObject, *value);
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool GetViaTrampoline(
+        internal static unsafe GodotBool GetViaTrampoline(
             PropertyGetterTrampolineDelegate getterTrampoline,
             IntPtr godotObjectGCHandle, godot_variant* outRet)
         {
@@ -204,18 +204,18 @@ namespace Godot.Bridge
                     throw new InvalidOperationException("Godot Object instance is null.");
 
                 *outRet = getterTrampoline(godotObject);
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *outRet = default;
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static void CallDispose(IntPtr godotObjectGCHandle, godot_bool okIfNull)
+        internal static void CallDispose(IntPtr godotObjectGCHandle, GodotBool okIfNull)
         {
             try
             {
@@ -233,7 +233,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void CallToString(IntPtr godotObjectGCHandle, godot_string* outRes, godot_bool* outValid)
+        internal static unsafe void CallToString(IntPtr godotObjectGCHandle, godot_string* outRes, GodotBool* outValid)
         {
             try
             {
@@ -242,7 +242,7 @@ namespace Godot.Bridge
                 if (self == null)
                 {
                     *outRes = default;
-                    *outValid = godot_bool.False;
+                    *outValid = GodotBool.False;
                     return;
                 }
 
@@ -251,37 +251,37 @@ namespace Godot.Bridge
                 if (resultStr == null)
                 {
                     *outRes = default;
-                    *outValid = godot_bool.False;
+                    *outValid = GodotBool.False;
                     return;
                 }
 
                 *outRes = Marshaling.ConvertStringToNative(resultStr);
-                *outValid = godot_bool.True;
+                *outValid = GodotBool.True;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *outRes = default;
-                *outValid = godot_bool.False;
+                *outValid = GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool HasMethodUnknownParams(IntPtr godotObjectGCHandle, godot_string_name* method)
+        internal static unsafe GodotBool HasMethodUnknownParams(IntPtr godotObjectGCHandle, godot_string_name* method)
         {
             try
             {
                 var godotObject = (GodotObject)GCHandle.FromIntPtr(godotObjectGCHandle).Target;
 
                 if (godotObject == null)
-                    return godot_bool.False;
+                    return GodotBool.False;
 
                 return godotObject.HasGodotClassMethod(CustomUnsafe.AsRef(method)).ToGodotBool();
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 

@@ -151,13 +151,13 @@ namespace GodotTools.Internals
             bool restartIfChanged, out godot_variant result);
 
         public static partial void
-            IcallGlobalsEditorDefShortcut(in godot_string setting, in godot_string name, Key keycode, godot_bool physical, out godot_variant result);
+            IcallGlobalsEditorDefShortcut(in godot_string setting, in godot_string name, Key keycode, GodotBool physical, out godot_variant result);
 
         public static partial void
             IcallGlobalsEditorGetShortcut(in godot_string setting, out godot_variant result);
 
         public static partial void
-            IcallGlobalsEditorShortcutOverride(in godot_string setting, in godot_string feature, Key keycode, godot_bool physical);
+            IcallGlobalsEditorShortcutOverride(in godot_string setting, in godot_string feature, Key keycode, GodotBool physical);
 
         public static partial void IcallGlobalsTTR(in godot_string text, out godot_string dest);
 

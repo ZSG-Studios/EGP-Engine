@@ -20,7 +20,7 @@ namespace Godot
         public static Variant BytesToVar(Span<byte> bytes)
         {
             using var varBytes = Marshaling.ConvertSystemArrayToNativePackedByteArray(bytes);
-            NativeFuncs.godotsharp_bytes_to_var(varBytes, godot_bool.False, out godot_variant ret);
+            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.False, out godot_variant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -35,7 +35,7 @@ namespace Godot
         public static Variant BytesToVarWithObjects(Span<byte> bytes)
         {
             using var varBytes = Marshaling.ConvertSystemArrayToNativePackedByteArray(bytes);
-            NativeFuncs.godotsharp_bytes_to_var(varBytes, godot_bool.True, out godot_variant ret);
+            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.True, out godot_variant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -336,7 +336,7 @@ namespace Godot
         }
 
         [StackTraceHidden]
-        private static void ErrPrintError(string message, godot_error_handler_type type = godot_error_handler_type.ERR_HANDLER_ERROR)
+        private static void ErrPrintError(string message, GodotErrorHandlerType type = GodotErrorHandlerType.ErrHandlerError)
         {
             // Find the first frame that is not hidden from stack traces
             var stackFrame = DebuggingUtils.GetCurrentStackFrame();
@@ -405,7 +405,7 @@ namespace Godot
         [StackTraceHidden]
         public static void PushWarning(string message)
         {
-            ErrPrintError(message, type: godot_error_handler_type.ERR_HANDLER_WARNING);
+            ErrPrintError(message, type: GodotErrorHandlerType.ErrHandlerWarning);
         }
 
         /// <summary>
@@ -420,7 +420,7 @@ namespace Godot
         [StackTraceHidden]
         public static void PushWarning(params object[] what)
         {
-            ErrPrintError(AppendPrintParams(what), type: godot_error_handler_type.ERR_HANDLER_WARNING);
+            ErrPrintError(AppendPrintParams(what), type: GodotErrorHandlerType.ErrHandlerWarning);
         }
 
         /// <summary>
@@ -645,7 +645,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as an array of bytes.</returns>
         public static byte[] VarToBytes(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_bytes((godot_variant)var.NativeVar, godot_bool.False, out var varBytes);
+            NativeFuncs.godotsharp_var_to_bytes((godot_variant)var.NativeVar, GodotBool.False, out var varBytes);
             using (varBytes)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
         }
@@ -658,7 +658,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as an array of bytes.</returns>
         public static byte[] VarToBytesWithObjects(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_bytes((godot_variant)var.NativeVar, godot_bool.True, out var varBytes);
+            NativeFuncs.godotsharp_var_to_bytes((godot_variant)var.NativeVar, GodotBool.True, out var varBytes);
             using (varBytes)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
         }
