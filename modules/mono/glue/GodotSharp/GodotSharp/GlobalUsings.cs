@@ -24,20 +24,20 @@ global using unsafe RaiseSignalTrampolineDelegate = delegate* managed<
 
 global using unsafe TryAddMethodTrampolineDelegate = delegate* unmanaged<
     /* scriptPtr: */ System.IntPtr,
-    /* name: */ Godot.NativeInterop.GodotStringName*,
+    /* name: */ Godot.NativeInterop.godot_string_name*,
     /* argCount: */ int,
     /* trampolineDelegate: */ void*,
     /* isStatic: */ Godot.NativeInterop.GodotBool,
     /* return */ void>;
 global using unsafe TryAddPropertyTrampolineDelegate = delegate* unmanaged<
     /* scriptPtr: */ System.IntPtr,
-    /* name: */ Godot.NativeInterop.GodotStringName*,
+    /* name: */ Godot.NativeInterop.godot_string_name*,
     /* getterTrampolineDelegate: */ void*,
     /* setterTrampolineDelegate: */ void*,
     /* return */ void>;
 global using unsafe TryAddRaiseSignalTrampolineDelegate = delegate* unmanaged<
     /* scriptPtr: */ System.IntPtr,
-    /* name: */ Godot.NativeInterop.GodotStringName*,
+    /* name: */ Godot.NativeInterop.godot_string_name*,
     /* argCount: */ int,
     /* trampolineDelegate: */ void*,
     /* return */ void>;

@@ -65,8 +65,8 @@ namespace Godot
         [StructLayout(LayoutKind.Sequential)]
         internal ref struct GodotStackInfo
         {
-            public GodotString File;
-            public GodotString Func;
+            public godot_string File;
+            public godot_string Func;
             public int Line;
         }
 

@@ -188,9 +188,9 @@ namespace Godot.NativeInterop
     [StructLayout(LayoutKind.Sequential)]
     public ref struct GodotCSharpTypeInfo
     {
-        private GodotString _className;
-        private GodotStringName _nativeBaseName;
-        private GodotString _iconPath;
+        private godot_string _className;
+        private godot_string_name _nativeBaseName;
+        private godot_string _iconPath;
         private GodotBool _isTool;
         private GodotBool _isGlobalClass;
         private GodotBool _isAbstract;
@@ -200,7 +200,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The name of the class, as the script reports it.
         /// </summary>
-        public GodotString ClassName
+        public godot_string ClassName
         {
             readonly get => _className;
             set => _className = value;
@@ -209,7 +209,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The name of the engine class the script extends.
         /// </summary>
-        public GodotStringName NativeBaseName
+        public godot_string_name NativeBaseName
         {
             readonly get => _nativeBaseName;
             set => _nativeBaseName = value;
@@ -218,7 +218,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The path of the icon set with <c>[Icon]</c>, or empty.
         /// </summary>
-        public GodotString IconPath
+        public godot_string IconPath
         {
             readonly get => _iconPath;
             set => _iconPath = value;
@@ -305,8 +305,8 @@ namespace Godot.NativeInterop
             [FieldOffset(0)] private godot_variant_data_mem _mem;
 
             // The following fields are not in the C++ union, but this is how they're stored in _mem.
-            [FieldOffset(0)] public GodotStringName _m_string_name;
-            [FieldOffset(0)] public GodotString _m_string;
+            [FieldOffset(0)] public godot_string_name _m_string_name;
+            [FieldOffset(0)] public godot_string _m_string;
             [FieldOffset(0)] public Vector4 _m_vector4;
             [FieldOffset(0)] public Vector4I _m_vector4i;
             [FieldOffset(0)] public Vector3 _m_vector3;
@@ -318,7 +318,7 @@ namespace Godot.NativeInterop
             [FieldOffset(0)] public Plane _m_plane;
             [FieldOffset(0)] public Quaternion _m_quaternion;
             [FieldOffset(0)] public Color _m_color;
-            [FieldOffset(0)] public GodotNodePath _m_node_path;
+            [FieldOffset(0)] public godot_node_path _m_node_path;
             [FieldOffset(0)] public Rid _m_rid;
             [FieldOffset(0)] public godot_variant_obj_data _m_obj_data;
             [FieldOffset(0)] public godot_callable _m_callable;
@@ -435,7 +435,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.StringName"/>.
         /// </summary>
-        public GodotStringName StringName
+        public godot_string_name StringName
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_string_name;
@@ -446,7 +446,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.String"/>.
         /// </summary>
-        public GodotString String
+        public godot_string String
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_string;
@@ -578,7 +578,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.NodePath"/>.
         /// </summary>
-        public GodotNodePath NodePath
+        public godot_node_path NodePath
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_node_path;
@@ -714,11 +714,13 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native String, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    public ref struct GodotString
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_string
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotString* GetUnsafeAddress()
-            => (GodotString*)Unsafe.AsPointer(ref Unsafe.AsRef(in _ptr));
+        internal readonly unsafe godot_string* GetUnsafeAddress()
+            => (godot_string*)Unsafe.AsPointer(ref Unsafe.AsRef(in _ptr));
 
         private IntPtr _ptr;
 
@@ -757,11 +759,13 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native StringName, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    public ref struct GodotStringName
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_string_name
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotStringName* GetUnsafeAddress()
-            => (GodotStringName*)Unsafe.AsPointer(ref Unsafe.AsRef(in _data));
+        internal readonly unsafe godot_string_name* GetUnsafeAddress()
+            => (godot_string_name*)Unsafe.AsPointer(ref Unsafe.AsRef(in _data));
 
         private IntPtr _data;
 
@@ -798,7 +802,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns whether two StringNames refer to the same name.
         /// </summary>
-        public static bool operator ==(GodotStringName left, GodotStringName right)
+        public static bool operator ==(godot_string_name left, godot_string_name right)
         {
             return left._data == right._data;
         }
@@ -806,7 +810,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns whether two StringNames refer to different names.
         /// </summary>
-        public static bool operator !=(GodotStringName left, GodotStringName right)
+        public static bool operator !=(godot_string_name left, godot_string_name right)
         {
             return !(left == right);
         }
@@ -814,7 +818,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns whether <paramref name="other"/> refers to the same name.
         /// </summary>
-        public bool Equals(GodotStringName other)
+        public bool Equals(godot_string_name other)
         {
             return _data == other._data;
         }
@@ -840,14 +844,14 @@ namespace Godot.NativeInterop
         {
             private IntPtr _data;
 
-            public static unsafe explicit operator Movable(in GodotStringName value)
+            public static unsafe explicit operator Movable(in godot_string_name value)
                 => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator GodotStringName(Movable value)
-                => *(GodotStringName*)Unsafe.AsPointer(ref value);
+            public static unsafe explicit operator godot_string_name(Movable value)
+                => *(godot_string_name*)Unsafe.AsPointer(ref value);
 
-            public unsafe ref GodotStringName DangerousSelfRef =>
-                ref CustomUnsafe.AsRef((GodotStringName*)Unsafe.AsPointer(ref this));
+            public unsafe ref godot_string_name DangerousSelfRef =>
+                ref CustomUnsafe.AsRef((godot_string_name*)Unsafe.AsPointer(ref this));
         }
     }
 
@@ -855,11 +859,13 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native NodePath, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    public ref struct GodotNodePath
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_node_path
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotNodePath* GetUnsafeAddress()
-            => (GodotNodePath*)Unsafe.AsPointer(ref Unsafe.AsRef(in _data));
+        internal readonly unsafe godot_node_path* GetUnsafeAddress()
+            => (godot_node_path*)Unsafe.AsPointer(ref Unsafe.AsRef(in _data));
 
         private IntPtr _data;
 
@@ -898,14 +904,14 @@ namespace Godot.NativeInterop
         {
             private IntPtr _data;
 
-            public static unsafe explicit operator Movable(in GodotNodePath value)
+            public static unsafe explicit operator Movable(in godot_node_path value)
                 => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator GodotNodePath(Movable value)
-                => *(GodotNodePath*)Unsafe.AsPointer(ref value);
+            public static unsafe explicit operator godot_node_path(Movable value)
+                => *(godot_node_path*)Unsafe.AsPointer(ref value);
 
-            public unsafe ref GodotNodePath DangerousSelfRef =>
-                ref CustomUnsafe.AsRef((GodotNodePath*)Unsafe.AsPointer(ref this));
+            public unsafe ref godot_node_path DangerousSelfRef =>
+                ref CustomUnsafe.AsRef((godot_node_path*)Unsafe.AsPointer(ref this));
         }
     }
 
@@ -923,7 +929,7 @@ namespace Godot.NativeInterop
 
         [FieldOffset(0)] private byte _getUnsafeAddressHelper;
 
-        [FieldOffset(0)] private GodotStringName _name;
+        [FieldOffset(0)] private godot_string_name _name;
 
         // There's padding here on 32-bit
 
@@ -932,7 +938,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a Signal that refers to the signal <paramref name="name"/> of the object with instance ID <paramref name="objectId"/>.
         /// </summary>
-        public godot_signal(GodotStringName name, ulong objectId) : this()
+        public godot_signal(godot_string_name name, ulong objectId) : this()
         {
             _name = name;
             _objectId = objectId;
@@ -941,7 +947,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The name of the signal.
         /// </summary>
-        public GodotStringName Name
+        public godot_string_name Name
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => _name;
@@ -982,7 +988,7 @@ namespace Godot.NativeInterop
 
         [FieldOffset(0)] private byte _getUnsafeAddressHelper;
 
-        [FieldOffset(0)] private GodotStringName _method;
+        [FieldOffset(0)] private godot_string_name _method;
 
         // There's padding here on 32-bit
 
@@ -992,7 +998,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a Callable that refers to the method <paramref name="method"/> of the object with instance ID <paramref name="objectId"/>.
         /// </summary>
-        public godot_callable(GodotStringName method, ulong objectId) : this()
+        public godot_callable(godot_string_name method, ulong objectId) : this()
         {
             _method = method;
             _objectId = objectId;
@@ -1448,7 +1454,7 @@ namespace Godot.NativeInterop
             => (godot_packed_string_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
-        private unsafe GodotString* _ptr;
+        private unsafe godot_string* _ptr;
 
         /// <summary>
         /// Releases the native PackedStringArray if one is held and clears this value; calling it again does nothing.
@@ -1464,7 +1470,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// A pointer to the first element of this PackedStringArray, or null when it is empty.
         /// </summary>
-        public readonly unsafe GodotString* Buffer
+        public readonly unsafe godot_string* Buffer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => _ptr;

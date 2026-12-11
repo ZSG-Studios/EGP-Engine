@@ -353,9 +353,9 @@ namespace Godot
                 callerLineNumber = stackFrame.GetFileLineNumber();
             }
 
-            using GodotString messageStr = Marshaling.ConvertStringToNative(message);
-            using GodotString callerNameStr = Marshaling.ConvertStringToNative(callerName);
-            using GodotString callerFilePathStr = Marshaling.ConvertStringToNative(callerFilePath);
+            using godot_string messageStr = Marshaling.ConvertStringToNative(message);
+            using godot_string callerNameStr = Marshaling.ConvertStringToNative(callerName);
+            using godot_string callerFilePathStr = Marshaling.ConvertStringToNative(callerFilePath);
             NativeFuncs.godotsharp_err_print_error(callerNameStr, callerFilePathStr, callerLineNumber, messageStr, type: type);
         }
 
@@ -682,7 +682,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as a string.</returns>
         public static string VarToStr(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_str((godot_variant)var.NativeVar, out GodotString ret);
+            NativeFuncs.godotsharp_var_to_str((godot_variant)var.NativeVar, out godot_string ret);
             using (ret)
                 return Marshaling.ConvertStringToManaged(ret);
         }

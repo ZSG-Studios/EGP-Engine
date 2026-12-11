@@ -56,7 +56,7 @@ namespace Godot.NativeInterop
 
             if (type == nativeType)
             {
-                var nativeNameSelf = (GodotStringName)nativeName.NativeValue;
+                var nativeNameSelf = (godot_string_name)nativeName.NativeValue;
                 NativeFuncs.godotsharp_internal_tie_native_managed_to_unmanaged(
                     GCHandle.ToIntPtr(gcHandle), unmanaged, nativeNameSelf, refCounted.ToGodotBool());
             }
@@ -89,7 +89,7 @@ namespace Godot.NativeInterop
 
         public static GodotObject EngineGetSingleton(string name)
         {
-            using GodotString src = Marshaling.ConvertStringToNative(name);
+            using godot_string src = Marshaling.ConvertStringToNative(name);
             return UnmanagedGetManaged(NativeFuncs.godotsharp_engine_get_singleton(src));
         }
     }

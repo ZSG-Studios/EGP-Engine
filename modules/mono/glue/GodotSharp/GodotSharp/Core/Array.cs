@@ -1032,7 +1032,7 @@ namespace Godot.Collections
         public override string ToString()
         {
             var self = (godot_array)NativeValue;
-            NativeFuncs.godotsharp_array_to_string(ref self, out GodotString str);
+            NativeFuncs.godotsharp_array_to_string(ref self, out godot_string str);
             using (str)
                 return Marshaling.ConvertStringToManaged(str);
         }

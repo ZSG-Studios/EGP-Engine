@@ -100,7 +100,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe IntPtr CreateManagedForGodotObjectBinding(GodotStringName* nativeTypeName,
+        internal static unsafe IntPtr CreateManagedForGodotObjectBinding(godot_string_name* nativeTypeName,
             IntPtr godotObject)
         {
             try
@@ -182,7 +182,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void GetScriptNativeName(IntPtr scriptPtr, GodotStringName* outRes)
+        internal static unsafe void GetScriptNativeName(IntPtr scriptPtr, godot_string_name* outRes)
         {
             try
             {
@@ -201,7 +201,7 @@ namespace Godot.Bridge
                     return;
                 }
 
-                *outRes = NativeFuncs.godotsharp_string_name_new_copy((GodotStringName)nativeName.NativeValue);
+                *outRes = NativeFuncs.godotsharp_string_name_new_copy((godot_string_name)nativeName.NativeValue);
             }
             catch (Exception e)
             {
@@ -211,8 +211,8 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void GetGlobalClassName(GodotString* scriptPath, GodotString* outBaseType,
-            GodotString* outIconPath, GodotBool* outIsAbstract, GodotBool* outIsTool, GodotString* outClassName)
+        internal static unsafe void GetGlobalClassName(godot_string* scriptPath, godot_string* outBaseType,
+            godot_string* outIconPath, GodotBool* outIsAbstract, GodotBool* outIsTool, godot_string* outClassName)
         {
             // This method must always return the outBaseType for every script, even if the script is
             // not a global class. But if the script is not a global class it must return an empty
@@ -391,7 +391,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe void RaiseEventSignal(IntPtr ownerGCHandlePtr,
-            GodotStringName* eventSignalName, godot_variant** args, int argCount, GodotBool* outOwnerIsNull)
+            godot_string_name* eventSignalName, godot_variant** args, int argCount, GodotBool* outOwnerIsNull)
         {
             try
             {
@@ -463,7 +463,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool AddScriptBridge(IntPtr scriptPtr, GodotString* scriptPath)
+        internal static unsafe GodotBool AddScriptBridge(IntPtr scriptPtr, godot_string* scriptPath)
         {
             try
             {
@@ -507,7 +507,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void GetOrCreateScriptBridgeForPath(GodotString* scriptPath, GodotRef* outScript)
+        internal static unsafe void GetOrCreateScriptBridgeForPath(godot_string* scriptPath, GodotRef* outScript)
         {
             string scriptPathStr = Marshaling.ConvertStringToManaged(*scriptPath);
 
@@ -629,7 +629,7 @@ namespace Godot.Bridge
                 }
 
                 // This must be done outside the read-write lock, as the script resource loading can lock it
-                using GodotString scriptPathIn = Marshaling.ConvertStringToNative(scriptPath);
+                using godot_string scriptPathIn = Marshaling.ConvertStringToNative(scriptPath);
                 if (!NativeFuncs.godotsharp_internal_script_load(scriptPathIn, outScript).ToBool())
                 {
                     GD.PushError($"Cannot load script for type '{scriptType.FullName}'. Path: '{scriptPath}'.");
@@ -763,12 +763,12 @@ namespace Godot.Bridge
 
         private static unsafe void GetScriptTypeInfo(Type scriptType, GodotCSharpTypeInfo* outTypeInfo)
         {
-            GodotString className = Marshaling.ConvertStringToNative(ReflectionUtils.ConstructTypeName(scriptType));
+            godot_string className = Marshaling.ConvertStringToNative(ReflectionUtils.ConstructTypeName(scriptType));
 
             StringName? nativeBase = GodotObject.InternalGetClassNativeBaseName(scriptType);
 
-            GodotStringName nativeBaseName = nativeBase != null
-                ? NativeFuncs.godotsharp_string_name_new_copy((GodotStringName)nativeBase.NativeValue)
+            godot_string_name nativeBaseName = nativeBase != null
+                ? NativeFuncs.godotsharp_string_name_new_copy((godot_string_name)nativeBase.NativeValue)
                 : default;
 
             bool isTool = scriptType.IsDefined(typeof(ToolAttribute), inherit: false);
@@ -792,7 +792,7 @@ namespace Godot.Bridge
                 .OfType<IconAttribute>()
                 .FirstOrDefault();
 
-            GodotString iconPath = Marshaling.ConvertStringToNative(iconAttr?.Path);
+            godot_string iconPath = Marshaling.ConvertStringToNative(iconAttr?.Path);
 
             outTypeInfo->ClassName = className;
             outTypeInfo->NativeBaseName = nativeBaseName;
@@ -1107,12 +1107,12 @@ namespace Godot.Bridge
         private ref struct GodotSharpPropertyInfo
         {
             // Careful with padding...
-            public GodotStringName Name; // Not owned
-            public GodotString HintString;
+            public godot_string_name Name; // Not owned
+            public godot_string HintString;
             public int Type;
             public int Hint;
             public int Usage;
-            public unsafe GodotStringName* ClassName; // Not owned
+            public unsafe godot_string_name* ClassName; // Not owned
             public GodotBool Exported;
 
             public void Dispose()
@@ -1123,7 +1123,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe void GetPropertyInfoList(IntPtr scriptPtr,
-            delegate* unmanaged<IntPtr, GodotString*, void*, int, void> addPropInfoFunc)
+            delegate* unmanaged<IntPtr, godot_string*, void*, int, void> addPropInfoFunc)
         {
             try
             {
@@ -1137,7 +1137,7 @@ namespace Godot.Bridge
         }
 
         private static unsafe void GetPropertyInfoListForType(Type type, IntPtr scriptPtr,
-            delegate* unmanaged<IntPtr, GodotString*, void*, int, void> addPropInfoFunc)
+            delegate* unmanaged<IntPtr, godot_string*, void*, int, void> addPropInfoFunc)
         {
             try
             {
@@ -1186,7 +1186,7 @@ namespace Godot.Bridge
                         GodotSharpPropertyInfo interopProperty = new()
                         {
                             Type = (int)property.Type,
-                            Name = (GodotStringName)property.Name.NativeValue, // Not owned
+                            Name = (godot_string_name)property.Name.NativeValue, // Not owned
                             Hint = (int)property.Hint,
                             HintString = Marshaling.ConvertStringToNative(property.HintString),
                             Usage = (int)property.Usage,
@@ -1199,7 +1199,7 @@ namespace Godot.Bridge
                         interopProperties[i] = interopProperty;
                     }
 
-                    using GodotString currentClassName =
+                    using godot_string currentClassName =
                         Marshaling.ConvertStringToNative(ReflectionUtils.ConstructTypeName(type));
 
                     addPropInfoFunc(scriptPtr, &currentClassName, interopProperties, length);
@@ -1227,15 +1227,15 @@ namespace Godot.Bridge
         private ref struct GodotSharpPropertyDefValPair
         {
             // Careful with padding...
-            public GodotStringName Name; // Not owned
+            public godot_string_name Name; // Not owned
             public godot_variant Value; // Not owned
         }
 
-        private delegate bool InvokeGodotClassStaticMethodDelegate(in GodotStringName method,
+        private delegate bool InvokeGodotClassStaticMethodDelegate(in godot_string_name method,
             NativeVariantPtrArgs args, out godot_variant ret);
 
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool CallStatic(IntPtr scriptPtr, GodotStringName* method,
+        internal static unsafe GodotBool CallStatic(IntPtr scriptPtr, godot_string_name* method,
             godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
         {
             try
@@ -1393,7 +1393,7 @@ namespace Godot.Bridge
                     {
                         GodotSharpPropertyDefValPair interopProperty = new()
                         {
-                            Name = (GodotStringName)defaultValuePair.Key.NativeValue, // Not owned
+                            Name = (godot_string_name)defaultValuePair.Key.NativeValue, // Not owned
                             Value = (godot_variant)defaultValuePair.Value.NativeVar // Not owned
                         };
 

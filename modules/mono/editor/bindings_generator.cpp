@@ -2538,7 +2538,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 		Vector<const MethodInterface *> obsolete_context_methods;
 
 		output << INDENT1 "protected internal " << (is_derived_type ? "override" : "virtual")
-			   << " bool " CS_METHOD_INVOKE_GODOT_CLASS_METHOD "(in GodotStringName method, "
+			   << " bool " CS_METHOD_INVOKE_GODOT_CLASS_METHOD "(in godot_string_name method, "
 			   << "NativeVariantPtrArgs args, out godot_variant ret)\n"
 			   << INDENT1 "{\n";
 
@@ -2556,7 +2556,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 			output << INDENT2 "if ((method == " << CS_STATIC_FIELD_METHOD_PROXY_NAME_PREFIX << imethod.name
 				   << " || method == MethodName." << imethod.proxy_name
 				   << ") && args.Count == " << itos(imethod.arguments.size())
-				   << " && " << CS_METHOD_HAS_GODOT_CLASS_METHOD << "((GodotStringName)"
+				   << " && " << CS_METHOD_HAS_GODOT_CLASS_METHOD << "((godot_string_name)"
 				   << CS_STATIC_FIELD_METHOD_PROXY_NAME_PREFIX << imethod.name << ".NativeValue))\n"
 				   << INDENT2 "{\n";
 
@@ -2625,7 +2625,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 			   << INDENT1 "/// <param name=\"method\">Name of the method to check for.</param>\n";
 
 		output << MEMBER_BEGIN "protected internal " << (is_derived_type ? "override" : "virtual")
-			   << " bool " CS_METHOD_HAS_GODOT_CLASS_METHOD "(in GodotStringName method)\n"
+			   << " bool " CS_METHOD_HAS_GODOT_CLASS_METHOD "(in godot_string_name method)\n"
 			   << INDENT1 "{\n";
 
 		for (const MethodInterface &imethod : itype.methods) {
@@ -2664,7 +2664,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 			   << INDENT1 "/// <param name=\"signal\">Name of the signal to check for.</param>\n";
 
 		output << MEMBER_BEGIN "protected internal " << (is_derived_type ? "override" : "virtual")
-			   << " bool " CS_METHOD_HAS_GODOT_CLASS_SIGNAL "(in GodotStringName signal)\n"
+			   << " bool " CS_METHOD_HAS_GODOT_CLASS_SIGNAL "(in godot_string_name signal)\n"
 			   << INDENT1 "{\n";
 
 		for (const SignalInterface &isignal : itype.signals_) {
@@ -3113,7 +3113,7 @@ Error BindingsGenerator::_generate_cs_method(const BindingsGenerator::TypeInterf
 
 	// Collect caller name for MethodBind
 	if (p_imethod.is_vararg) {
-		icall_params += ", (GodotStringName)MethodName." + p_imethod.proxy_name + ".NativeValue";
+		icall_params += ", (godot_string_name)MethodName." + p_imethod.proxy_name + ".NativeValue";
 	}
 
 	// Generate method
@@ -3558,7 +3558,7 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 
 	// Collect caller name for MethodBind
 	if (p_icall.is_vararg) {
-		c_func_sig << ", GodotStringName caller";
+		c_func_sig << ", godot_string_name caller";
 	}
 
 	String icall_method = p_icall.name;
@@ -4991,7 +4991,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype.c_in = "%5using %0 %1_in = " C_METHOD_MONOSTR_TO_GODOT "(%1);\n";
 	itype.c_out = "%5%4 " C_METHOD_MONOSTR_FROM_GODOT "(%1);\n";
 	itype.c_arg_in = "&%s_in";
-	itype.c_type = "GodotString";
+	itype.c_type = "godot_string";
 	itype.c_type_in = itype.cs_type;
 	itype.c_type_out = itype.cs_type;
 	itype.c_type_is_disposable_struct = true;
@@ -5008,7 +5008,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	// Cannot pass null StringName to ptrcall
 	itype.c_out = "%5%4 %0.CreateTakingOwnershipOfDisposableValue(%1);\n";
 	itype.c_arg_in = "&%s";
-	itype.c_type = "GodotStringName";
+	itype.c_type = "godot_string_name";
 	itype.c_type_in = itype.c_type;
 	itype.c_type_out = itype.cs_type;
 	itype.c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromStringName(%1);\n";
@@ -5026,7 +5026,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	// Cannot pass null NodePath to ptrcall
 	itype.c_out = "%5%4 %0.CreateTakingOwnershipOfDisposableValue(%1);\n";
 	itype.c_arg_in = "&%s";
-	itype.c_type = "GodotNodePath";
+	itype.c_type = "godot_node_path";
 	itype.c_type_in = itype.c_type;
 	itype.c_type_out = itype.cs_type;
 	itype.c_type_is_disposable_struct = false; // [c_out] takes ownership
