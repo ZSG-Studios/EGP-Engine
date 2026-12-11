@@ -51,7 +51,7 @@ struct shared_ptr
 
   using v = vtable<T>;
 
-  explicit shared_ptr (T *p = nullptr) : p (p) {}
+  explicit shared_ptr (T *p_ = nullptr) : p (p_) {}
   shared_ptr (const shared_ptr &o) : p (v::reference (o.p)) {}
   shared_ptr (shared_ptr &&o)  noexcept : p (o.p) { o.p = nullptr; }
   shared_ptr& operator = (const shared_ptr &o) { if (p != o.p) { destroy (); p = o.p; reference (); } return *this; }
@@ -75,8 +75,8 @@ struct shared_ptr
   void destroy() { v::destroy (p); }
   void set_user_data (hb_user_data_key_t *key,
 		      void *value,
-		      hb_destroy_func_t destroy,
-		      hb_bool_t replace) { v::set_user_data (p, key, value, destroy, replace); } 
+		      hb_destroy_func_t destroy_,
+		      hb_bool_t replace) { v::set_user_data (p, key, value, destroy_, replace); } 
   void * get_user_data (hb_user_data_key_t *key) { return v::get_user_data (p, key); }
 
   private:
@@ -93,7 +93,7 @@ struct unique_ptr
 
   using v = vtable<T>;
 
-  explicit unique_ptr (T *p = nullptr) : p (p) {}
+  explicit unique_ptr (T *p_ = nullptr) : p (p_) {}
   unique_ptr (const unique_ptr &o) = delete;
   unique_ptr (unique_ptr &&o)  noexcept : p (o.p) { o.p = nullptr; }
   unique_ptr& operator = (const unique_ptr &o) = delete;
@@ -101,7 +101,7 @@ struct unique_ptr
   ~unique_ptr () { v::destroy (p); p = nullptr; }
 
   T* get() const { return p; }
-  T* release () { T* v = p; p = nullptr; return v; }
+  T* release () { T* v_ = p; p = nullptr; return v_; }
 
   void swap (unique_ptr &o)  noexcept { std::swap (p, o.p); }
   friend void swap (unique_ptr &a, unique_ptr &b)  noexcept { std::swap (a.p, b.p); }

@@ -379,7 +379,7 @@ struct hb_map_iter_t :
   hb_iter_t<hb_map_iter_t<Iter, Proj, Sorted>,
 	    decltype (hb_get (hb_declval (Proj), *hb_declval (Iter)))>
 {
-  hb_map_iter_t (const Iter& it, Proj f_) : it (it), f (f_) {}
+  hb_map_iter_t (const Iter& it_, Proj f_) : it (it_), f (f_) {}
 
   typedef decltype (hb_get (hb_declval (Proj), *hb_declval (Iter))) __item_t__;
   static constexpr bool is_random_access_iterator = Iter::is_random_access_iterator;
@@ -407,7 +407,7 @@ struct hb_map_iter_t :
 template <typename Proj, hb_function_sortedness_t Sorted>
 struct hb_map_iter_factory_t
 {
-  hb_map_iter_factory_t (Proj f) : f (f) {}
+  hb_map_iter_factory_t (Proj f_) : f (f_) {}
 
   template <typename Iter,
 	    hb_requires (hb_is_iterator (Iter))>
@@ -485,7 +485,7 @@ struct hb_filter_iter_t :
 template <typename Pred, typename Proj>
 struct hb_filter_iter_factory_t
 {
-  hb_filter_iter_factory_t (Pred p, Proj f) : p (p), f (f) {}
+  hb_filter_iter_factory_t (Pred p_, Proj f_) : p (p_), f (f_) {}
 
   template <typename Iter,
 	    hb_requires (hb_is_iterator (Iter))>
@@ -510,7 +510,7 @@ HB_FUNCOBJ (hb_filter);
 template <typename Redu, typename InitT>
 struct hb_reduce_t
 {
-  hb_reduce_t (Redu r, InitT init_value) : r (r), init_value (init_value) {}
+  hb_reduce_t (Redu r_, InitT init_value_) : r (r_), init_value (init_value_) {}
 
   template <typename Iter,
 	    hb_requires (hb_is_iterator (Iter)),
@@ -546,7 +546,7 @@ struct hb_zip_iter_t :
 	    hb_pair_t<typename A::item_t, typename B::item_t>>
 {
   hb_zip_iter_t () {}
-  hb_zip_iter_t (const A& a, const B& b) : a (a), b (b) {}
+  hb_zip_iter_t (const A& a_, const B& b_) : a (a_), b (b_) {}
 
   typedef hb_pair_t<typename A::item_t, typename B::item_t> __item_t__;
   static constexpr bool is_random_access_iterator =
@@ -613,8 +613,8 @@ struct hb_concat_iter_t :
     hb_iter_t<hb_concat_iter_t<A, B>, typename A::item_t>
 {
   hb_concat_iter_t () {}
-  hb_concat_iter_t (A& a, B& b) : a (a), b (b) {}
-  hb_concat_iter_t (const A& a, const B& b) : a (a), b (b) {}
+  hb_concat_iter_t (A& a_, B& b_) : a (a_), b (b_) {}
+  hb_concat_iter_t (const A& a_, const B& b_) : a (a_), b (b_) {}
 
 
   typedef typename A::item_t __item_t__;
@@ -696,7 +696,7 @@ HB_FUNCOBJ (hb_concat);
 template <typename Appl>
 struct hb_apply_t
 {
-  hb_apply_t (Appl a) : a (a) {}
+  hb_apply_t (Appl a_) : a (a_) {}
 
   template <typename Iter,
 	    hb_requires (hb_is_iterator (Iter))>
@@ -727,7 +727,7 @@ template <typename T, typename S>
 struct hb_range_iter_t :
   hb_iter_t<hb_range_iter_t<T, S>, T>
 {
-  hb_range_iter_t (T start, T end_, S step) : v (start), end_ (end_for (start, end_, step)), step (step) {}
+  hb_range_iter_t (T start, T last, S step_) : v (start), end_ (end_for (start, last, step_)), step (step_) {}
 
   typedef T __item_t__;
   static constexpr bool is_random_access_iterator = true;
@@ -777,7 +777,7 @@ template <typename T, typename S>
 struct hb_iota_iter_t :
   hb_iter_with_fallback_t<hb_iota_iter_t<T, S>, T>
 {
-  hb_iota_iter_t (T start, S step) : v (start), step (step) {}
+  hb_iota_iter_t (T start, S step_) : v (start), step (step_) {}
 
   private:
 
@@ -803,7 +803,7 @@ struct hb_iota_iter_t :
   void __next__ () { inc (step, hb_prioritize); }
   void __prev__ () { v -= step; }
   hb_iota_iter_t __end__ () const { return *this; }
-  bool operator != (const hb_iota_iter_t& o) const { return true; }
+  bool operator != (const hb_iota_iter_t& /*o*/) const { return true; }
 
   private:
   T v;
@@ -897,7 +897,7 @@ HB_FUNCOBJ (hb_chop);
 template <typename Sink>
 struct hb_sink_t
 {
-  hb_sink_t (Sink s) : s (s) {}
+  hb_sink_t (Sink s_) : s (s_) {}
 
   template <typename Iter,
 	    hb_requires (hb_is_iterator (Iter))>
@@ -941,7 +941,7 @@ HB_FUNCOBJ (hb_drain);
 template <typename Sink1, typename Sink2>
 struct hb_unzip_t
 {
-  hb_unzip_t (Sink1 s1, Sink2 s2) : s1 (s1), s2 (s2) {}
+  hb_unzip_t (Sink1 s1_, Sink2 s2_) : s1 (s1_), s2 (s2_) {}
 
   template <typename Iter,
 	    hb_requires (hb_is_iterator (Iter))>

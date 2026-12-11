@@ -150,7 +150,7 @@ HB_FUNCOBJ (hb_deref);
 template <typename T>
 struct hb_reference_wrapper
 {
-  hb_reference_wrapper (T v) : v (v) {}
+  hb_reference_wrapper (T v_) : v (v_) {}
   bool operator == (const hb_reference_wrapper& o) const { return v == o.v; }
   bool operator != (const hb_reference_wrapper& o) const { return v != o.v; }
   operator T& () { return v; }
@@ -160,7 +160,7 @@ struct hb_reference_wrapper
 template <typename T>
 struct hb_reference_wrapper<T&>
 {
-  hb_reference_wrapper (T& v) : v (std::addressof (v)) {}
+  hb_reference_wrapper (T& v_) : v (std::addressof (v_)) {}
   bool operator == (const hb_reference_wrapper& o) const { return v == o.v; }
   bool operator != (const hb_reference_wrapper& o) const { return v != o.v; }
   operator T& () { return *v; }

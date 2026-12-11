@@ -64,7 +64,7 @@ template <typename T>
 struct hb_atomic_t
 {
   hb_atomic_t () = default;
-  constexpr hb_atomic_t (T v) : v (v) {}
+  constexpr hb_atomic_t (T v_) : v (v_) {}
   constexpr hb_atomic_t (const hb_atomic_t& o) : v (o.get_relaxed ()) {}
   hb_atomic_t (hb_atomic_t&& o) : v (o.get_relaxed ()) { o.set_relaxed ({}); }
 
@@ -101,7 +101,7 @@ template <typename T>
 struct hb_atomic_t<T *>
 {
   hb_atomic_t () = default;
-  constexpr hb_atomic_t (T *v) : v (v) {}
+  constexpr hb_atomic_t (T *v_) : v (v_) {}
   hb_atomic_t (const hb_atomic_t &other) = delete;
 
   void init (T *v_ = nullptr) { set_relaxed (v_); }

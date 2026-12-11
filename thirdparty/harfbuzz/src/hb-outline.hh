@@ -40,8 +40,8 @@ struct hb_outline_point_t
     CUBIC_TO,
   };
 
-  hb_outline_point_t (float x, float y, type_t type) :
-    x (x), y (y), type (type) {}
+  hb_outline_point_t (float x_, float y_, type_t type_) :
+    x (x_), y (y_), type (type_) {}
 
   float x, y;
   type_t type;

@@ -47,8 +47,8 @@ struct hb_extents_t
     xmax = (Float) hb_max (x0, x1);
     ymax = (Float) hb_max (y0, y1);
   }
-  hb_extents_t (Float xmin, Float ymin, Float xmax, Float ymax) :
-    xmin (xmin), ymin (ymin), xmax (xmax), ymax (ymax) {}
+  hb_extents_t (Float xmin_, Float ymin_, Float xmax_, Float ymax_) :
+    xmin (xmin_), ymin (ymin_), xmax (xmax_), ymax (ymax_) {}
 
   bool is_empty () const { return xmin >= xmax || ymin >= ymax; }
   bool is_void () const { return xmin > xmax; }
@@ -136,10 +136,10 @@ template <typename Float = float>
 struct hb_transform_t
 {
   hb_transform_t () {}
-  hb_transform_t (Float xx, Float yx,
-		  Float xy, Float yy,
-		  Float x0, Float y0) :
-    xx (xx), yx (yx), xy (xy), yy (yy), x0 (x0), y0 (y0) {}
+  hb_transform_t (Float xx_, Float yx_,
+		  Float xy_, Float yy_,
+		  Float x0_, Float y0_) :
+    xx (xx_), yx (yx_), xy (xy_), yy (yy_), x0 (x0_), y0 (y0_) {}
 
   bool is_identity () const
   {
@@ -340,9 +340,9 @@ struct hb_bounds_t
     EMPTY,
   };
 
-  hb_bounds_t (status_t status = UNBOUNDED) : status (status) {}
-  hb_bounds_t (const hb_extents_t<Float> &extents) :
-    status (extents.is_empty () ? EMPTY : BOUNDED), extents (extents) {}
+  hb_bounds_t (status_t status_ = UNBOUNDED) : status (status_) {}
+  hb_bounds_t (const hb_extents_t<Float> &extents_) :
+    status (extents_.is_empty () ? EMPTY : BOUNDED), extents (extents_) {}
 
   void union_ (const hb_bounds_t &o)
   {

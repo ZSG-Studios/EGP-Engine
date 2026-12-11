@@ -573,7 +573,7 @@ HB_FUNCOBJ (hb_invoke);
 template <unsigned Pos, typename Appl, typename V>
 struct hb_partial_t
 {
-  hb_partial_t (Appl a, V v) : a (a), v (v) {}
+  hb_partial_t (Appl a_, V v_) : a (a_), v (v_) {}
 
   static_assert (Pos > 0, "");
 
@@ -1776,7 +1776,7 @@ double solve_itp (func_t f,
 template <typename F>
 struct hb_scope_guard_t
 {
-  explicit hb_scope_guard_t (F &&f) : f (std::move (f)), active (true) {}
+  explicit hb_scope_guard_t (F &&f_) : f (std::move (f_)), active (true) {}
   hb_scope_guard_t (hb_scope_guard_t &&o) noexcept
     : f (std::move (o.f)), active (o.active) { o.active = false; }
   hb_scope_guard_t (const hb_scope_guard_t &) = delete;

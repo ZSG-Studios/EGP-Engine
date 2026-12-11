@@ -108,7 +108,7 @@ struct NumType
   protected:
   typename std::conditional<std::is_integral<Type>::value,
 			    HBInt<BE, Type, Size>,
-			    HBFloat<BE, Type, Size>>::type v;
+			    HBFloat<BE, Type, Size> >::type v;
   public:
   DEFINE_SIZE_STATIC (Size);
 };
@@ -651,7 +651,7 @@ struct UnsizedArrayOf
 
 /* Unsized array of offset's */
 template <typename Type, typename OffsetType, typename BaseType=void, bool has_null=true>
-using UnsizedArray16OfOffsetTo = UnsizedArrayOf<OffsetTo<Type, OffsetType, BaseType, has_null>>;
+using UnsizedArray16OfOffsetTo = UnsizedArrayOf<OffsetTo<Type, OffsetType, BaseType, has_null> >;
 
 /* Unsized array of offsets relative to the beginning of the array itself. */
 template <typename Type, typename OffsetType, typename BaseType=void, bool has_null=true>

@@ -83,8 +83,12 @@ struct hb_bit_vector_t
     return *this;
   }
 
-  hb_bit_vector_t (unsigned min_v, unsigned max_v)
-    : min_v (min_v), max_v (max_v)
+  /* EGP: the parameters are min_v_ and max_v_ (they shadowed the members, GCC -Wshadow). The body
+   * now names the members, which hold the same values, so its failure paths reset the members as
+   * upstream meant; before, they reset the parameters. Every accessor checks count first, so
+   * nothing observable changes. */
+  hb_bit_vector_t (unsigned min_v_, unsigned max_v_)
+    : min_v (min_v_), max_v (max_v_)
   {
     if (unlikely (min_v >= max_v))
     {

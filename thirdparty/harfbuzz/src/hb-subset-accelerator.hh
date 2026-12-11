@@ -81,7 +81,7 @@ struct hb_subset_accelerator_t
     hb_free (accel);
   }
 
-  hb_subset_accelerator_t (hb_face_t *source,
+  hb_subset_accelerator_t (hb_face_t *source_,
 			   const hb_map_t& unicode_to_gid_,
 			   const hb_set_t& unicodes_,
 			   bool has_seac_) :
@@ -90,7 +90,7 @@ struct hb_subset_accelerator_t
     cmap_cache(nullptr),
     destroy_cmap_cache(nullptr),
     has_seac(has_seac_),
-    source(hb_face_reference (source))
+    source(hb_face_reference (source_))
   {
     gid_to_unicodes.alloc (unicode_to_gid.get_population ());
     for (const auto &_ : unicode_to_gid)

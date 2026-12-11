@@ -404,11 +404,11 @@ struct hb_sanitize_context_t :
   }
 
   template <typename Type>
-  hb_blob_t *sanitize_blob (hb_blob_t *blob)
+  hb_blob_t *sanitize_blob (hb_blob_t *blob_)
   {
     bool sane;
 
-    init (blob);
+    init (blob_);
 
     DEBUG_MSG_FUNC (SANITIZE, start, "start");
 
@@ -417,7 +417,7 @@ struct hb_sanitize_context_t :
     if (unlikely (!start))
     {
       end_processing ();
-      return blob;
+      return blob_;
     }
 
     Type *t = reinterpret_cast<Type *> (const_cast<char *> (start));
@@ -429,12 +429,12 @@ struct hb_sanitize_context_t :
     DEBUG_MSG_FUNC (SANITIZE, start, sane ? "PASSED" : "FAILED");
     if (sane)
     {
-      hb_blob_make_immutable (blob);
-      return blob;
+      hb_blob_make_immutable (blob_);
+      return blob_;
     }
     else
     {
-      hb_blob_destroy (blob);
+      hb_blob_destroy (blob_);
       return hb_blob_get_empty ();
     }
   }
@@ -463,8 +463,8 @@ struct hb_sanitize_context_t :
 struct hb_sanitize_with_object_t
 {
   template <typename T>
-  hb_sanitize_with_object_t (hb_sanitize_context_t *c, const T& obj) : c (c)
-  { c->set_object (obj); }
+  hb_sanitize_with_object_t (hb_sanitize_context_t *c_, const T& obj) : c (c_)
+  { c_->set_object (obj); }
   ~hb_sanitize_with_object_t ()
   { c->reset_object (); }
 
