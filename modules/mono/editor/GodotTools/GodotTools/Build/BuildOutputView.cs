@@ -37,7 +37,7 @@ namespace GodotTools.Build
 
         public override void _Ready()
         {
-            Name = "Output".Ttr();
+            Name = "Output".TTR();
 
             var vbLeft = new VBoxContainer
             {
@@ -77,7 +77,7 @@ namespace GodotTools.Build
             {
                 ThemeTypeVariation = "FlatButton",
                 FocusMode = FocusModeEnum.None,
-                Shortcut = EditorDefShortcut("editor/clear_output", "Clear Output".Ttr(), (Key)KeyModifierMask.MaskCmdOrCtrl | (Key)KeyModifierMask.MaskShift | Key.K),
+                Shortcut = EditorDefShortcut("editor/clear_output", "Clear Output".TTR(), (Key)KeyModifierMask.MaskCmdOrCtrl | (Key)KeyModifierMask.MaskShift | Key.K),
             };
             _clearButton.Pressed += Clear;
             hbTools.AddChild(_clearButton);
@@ -87,7 +87,7 @@ namespace GodotTools.Build
             {
                 ThemeTypeVariation = "FlatButton",
                 FocusMode = FocusModeEnum.None,
-                Shortcut = EditorDefShortcut("editor/copy_output", "Copy Selection".Ttr(), (Key)KeyModifierMask.MaskCmdOrCtrl | Key.C),
+                Shortcut = EditorDefShortcut("editor/copy_output", "Copy Selection".TTR(), (Key)KeyModifierMask.MaskCmdOrCtrl | Key.C),
                 ShortcutContext = this,
             };
             _copyButton.Pressed += CopyRequested;

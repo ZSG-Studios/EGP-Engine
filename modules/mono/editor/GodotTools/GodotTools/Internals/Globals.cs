@@ -48,7 +48,7 @@ namespace GodotTools.Internals
             Internal.IcallGlobalsEditorShortcutOverride(settingIn, featureIn, keycode, physical.ToGodotBool());
         }
 
-        public static string Ttr(this string text)
+        public static string TTR(this string text)
         {
             using GodotString textIn = Marshaling.ConvertStringToNative(text);
             Internal.IcallGlobalsTTR(textIn, out GodotString dest);

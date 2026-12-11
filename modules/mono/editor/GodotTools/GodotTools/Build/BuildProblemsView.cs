@@ -198,8 +198,8 @@ namespace GodotTools.Build
         {
             return _layout switch
             {
-                ProblemsLayout.List => "View as a Tree".Ttr(),
-                ProblemsLayout.Tree or _ => "View as a List".Ttr(),
+                ProblemsLayout.List => "View as a Tree".TTR(),
+                ProblemsLayout.Tree or _ => "View as a List".TTR(),
             };
         }
 
@@ -277,7 +277,7 @@ namespace GodotTools.Build
             {
                 // Add menu entries for the selected item.
                 ProblemsContextMenu.AddIconItem(GetThemeIcon("ActionCopy", "EditorIcons"),
-                    label: "Copy Error".Ttr(), (int)ProblemContextMenuOption.Copy);
+                    label: "Copy Error".TTR(), (int)ProblemContextMenuOption.Copy);
             }
 
             if (ProblemsContextMenu.ItemCount > 0)
@@ -352,9 +352,9 @@ namespace GodotTools.Build
             }
 
             if (_diagnostics.Count == 0)
-                Name = "Problems".Ttr();
+                Name = "Problems".TTR();
             else
-                Name = $"{"Problems".Ttr()} ({_diagnostics.Count})";
+                Name = $"{"Problems".TTR()} ({_diagnostics.Count})";
         }
 
         private void UpdateProblemsList()
@@ -413,7 +413,7 @@ namespace GodotTools.Build
                 {
                     string projectFilePath = !string.IsNullOrEmpty(projectFile)
                         ? projectFile
-                        : "Unknown project".Ttr();
+                        : "Unknown project".TTR();
                     projectItem = ProblemsTree.CreateItem(root);
                     projectItem.SetText(0, projectFilePath);
                     projectItem.SetSelectable(0, false);
@@ -427,9 +427,9 @@ namespace GodotTools.Build
                     string? projectDir = Path.GetDirectoryName(projectFile);
                     string relativeFilePath = !string.IsNullOrEmpty(file) && !string.IsNullOrEmpty(projectDir)
                         ? Path.GetRelativePath(projectDir, file)
-                        : "Unknown file".Ttr();
+                        : "Unknown file".TTR();
 
-                    string fileItemText = string.Format(CultureInfo.InvariantCulture, "{0} ({1} issues)".Ttr(), relativeFilePath, fileDiagnostics.Length);
+                    string fileItemText = string.Format(CultureInfo.InvariantCulture, "{0} ({1} issues)".TTR(), relativeFilePath, fileDiagnostics.Length);
 
                     var fileItem = ProblemsTree.CreateItem(projectItem);
                     fileItem.SetText(0, fileItemText);
@@ -522,7 +522,7 @@ namespace GodotTools.Build
             var editorSettings = EditorInterface.Singleton.GetEditorSettings();
             _layout = editorSettings.GetSetting(GodotSharpEditor.Settings.ProblemsLayout).As<ProblemsLayout>();
 
-            Name = "Problems".Ttr();
+            Name = "Problems".TTR();
 
             var vbLeft = new VBoxContainer
             {
@@ -553,7 +553,7 @@ namespace GodotTools.Build
             _searchBox = new LineEdit
             {
                 SizeFlagsHorizontal = SizeFlags.ExpandFill,
-                PlaceholderText = "Filter Problems".Ttr(),
+                PlaceholderText = "Filter Problems".TTR(),
                 ClearButtonEnabled = true,
             };
             _searchBox.TextChanged += SearchTextChanged;
@@ -574,7 +574,7 @@ namespace GodotTools.Build
             {
                 ThemeTypeVariation = "FlatButton",
                 FocusMode = FocusModeEnum.None,
-                Shortcut = EditorDefShortcut("editor/clear_output", "Clear Output".Ttr(), (Key)KeyModifierMask.MaskCmdOrCtrl | (Key)KeyModifierMask.MaskShift | Key.K),
+                Shortcut = EditorDefShortcut("editor/clear_output", "Clear Output".TTR(), (Key)KeyModifierMask.MaskCmdOrCtrl | (Key)KeyModifierMask.MaskShift | Key.K),
                 ShortcutContext = this,
             };
             _clearButton.Pressed += Clear;
@@ -585,7 +585,7 @@ namespace GodotTools.Build
             {
                 ThemeTypeVariation = "FlatButton",
                 FocusMode = FocusModeEnum.None,
-                Shortcut = EditorDefShortcut("editor/copy_output", "Copy Selection".Ttr(), (Key)KeyModifierMask.MaskCmdOrCtrl | Key.C),
+                Shortcut = EditorDefShortcut("editor/copy_output", "Copy Selection".TTR(), (Key)KeyModifierMask.MaskCmdOrCtrl | Key.C),
                 ShortcutContext = this,
             };
             _copyButton.Pressed += CopySelectedProblems;
@@ -619,7 +619,7 @@ namespace GodotTools.Build
                 FocusMode = FocusModeEnum.None,
                 ToggleMode = true,
                 ButtonPressed = true,
-                Shortcut = EditorDefShortcut("editor/open_search", "Focus Search/Filter Bar".Ttr(), (Key)KeyModifierMask.MaskCmdOrCtrl | Key.F),
+                Shortcut = EditorDefShortcut("editor/open_search", "Focus Search/Filter Bar".TTR(), (Key)KeyModifierMask.MaskCmdOrCtrl | Key.F),
                 ShortcutContext = this,
             };
             _showSearchButton.Toggled += ToggleSearchBoxVisibility;
@@ -629,19 +629,19 @@ namespace GodotTools.Build
             vbRight.AddChild(new HSeparator());
 
             var infoFilter = new BuildProblemsFilter(BuildDiagnostic.DiagnosticType.Info);
-            infoFilter.ToggleButton.TooltipText = "Toggle visibility of info diagnostics.".Ttr();
+            infoFilter.ToggleButton.TooltipText = "Toggle visibility of info diagnostics.".TTR();
             infoFilter.ToggleButton.Toggled += ToggleFilter;
             vbRight.AddChild(infoFilter.ToggleButton);
             _filtersByType[BuildDiagnostic.DiagnosticType.Info] = infoFilter;
 
             var errorFilter = new BuildProblemsFilter(BuildDiagnostic.DiagnosticType.Error);
-            errorFilter.ToggleButton.TooltipText = "Toggle visibility of errors.".Ttr();
+            errorFilter.ToggleButton.TooltipText = "Toggle visibility of errors.".TTR();
             errorFilter.ToggleButton.Toggled += ToggleFilter;
             vbRight.AddChild(errorFilter.ToggleButton);
             _filtersByType[BuildDiagnostic.DiagnosticType.Error] = errorFilter;
 
             var warningFilter = new BuildProblemsFilter(BuildDiagnostic.DiagnosticType.Warning);
-            warningFilter.ToggleButton.TooltipText = "Toggle visibility of warnings.".Ttr();
+            warningFilter.ToggleButton.TooltipText = "Toggle visibility of warnings.".TTR();
             warningFilter.ToggleButton.Toggled += ToggleFilter;
             vbRight.AddChild(warningFilter.ToggleButton);
             _filtersByType[BuildDiagnostic.DiagnosticType.Warning] = warningFilter;
