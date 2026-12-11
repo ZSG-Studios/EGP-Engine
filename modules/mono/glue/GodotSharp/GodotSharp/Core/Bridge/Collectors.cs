@@ -40,7 +40,7 @@ public class MethodTrampolineCollector
     /// </summary>
     public unsafe void TryAdd(MethodKey methodKey, MethodTrampoline trampoline)
     {
-        var nameSelf = (godot_string_name)methodKey.Name.NativeValue;
+        var nameSelf = (GodotStringName)methodKey.Name.NativeValue;
         _tryAddDelegate(_scriptPtr, &nameSelf, methodKey.ArgumentCount,
             trampoline.TrampolineDelegate, trampoline.IsStatic.ToGodotBool());
     }
@@ -90,7 +90,7 @@ public class PropertyTrampolineCollector
     public unsafe void TryAdd(StringName propertyName,
         PropertyGetterTrampoline getterTrampoline, PropertySetterTrampoline setterTrampoline)
     {
-        var propertyNameSelf = (godot_string_name)propertyName.NativeValue;
+        var propertyNameSelf = (GodotStringName)propertyName.NativeValue;
         _tryAddDelegate(_scriptPtr, &propertyNameSelf,
             getterTrampoline.TrampolineDelegate,
             setterTrampoline.TrampolineDelegate);
@@ -135,7 +135,7 @@ public class RaiseSignalTrampolineCollector
     /// </summary>
     public unsafe void TryAdd(SignalKey signalKey, RaiseSignalTrampoline trampoline)
     {
-        var nameSelf = (godot_string_name)signalKey.Name.NativeValue;
+        var nameSelf = (GodotStringName)signalKey.Name.NativeValue;
         _tryAddDelegate(_scriptPtr, &nameSelf, signalKey.ArgumentCount, trampoline.TrampolineDelegate);
     }
 }

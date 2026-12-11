@@ -15,7 +15,7 @@ namespace Godot
     /// </summary>
     public sealed class StringName : IDisposable, IEquatable<StringName?>
     {
-        internal godot_string_name.Movable NativeValue;
+        internal GodotStringName.Movable NativeValue;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
@@ -51,14 +51,14 @@ namespace Godot
             }
         }
 
-        private StringName(godot_string_name nativeValueToOwn)
+        private StringName(GodotStringName nativeValueToOwn)
         {
-            NativeValue = (godot_string_name.Movable)nativeValueToOwn;
+            NativeValue = (GodotStringName.Movable)nativeValueToOwn;
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
         // Explicit name to make it very clear
-        internal static StringName CreateTakingOwnershipOfDisposableValue(godot_string_name nativeValueToOwn)
+        internal static StringName CreateTakingOwnershipOfDisposableValue(GodotStringName nativeValueToOwn)
             => new StringName(nativeValueToOwn);
 
         /// <summary>
@@ -76,7 +76,7 @@ namespace Godot
         {
             if (!string.IsNullOrEmpty(name))
             {
-                NativeValue = (godot_string_name.Movable)NativeFuncs.godotsharp_string_name_new_from_string(name);
+                NativeValue = (GodotStringName.Movable)NativeFuncs.godotsharp_string_name_new_from_string(name);
                 _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
             }
         }
@@ -103,8 +103,8 @@ namespace Godot
             if (IsEmpty)
                 return string.Empty;
 
-            var src = (godot_string_name)NativeValue;
-            NativeFuncs.godotsharp_string_name_as_string(out godot_string dest, src);
+            var src = (GodotStringName)NativeValue;
+            NativeFuncs.godotsharp_string_name_as_string(out GodotString dest, src);
             using (dest)
                 return Marshaling.ConvertStringToManaged(dest);
         }
@@ -146,7 +146,7 @@ namespace Godot
         /// <summary>
         /// Returns whether <paramref name="left"/> refers to the same name as the native <paramref name="right"/>; a <see langword="null"/> <paramref name="left"/> equals an empty native name.
         /// </summary>
-        public static bool operator ==(StringName? left, in godot_string_name right)
+        public static bool operator ==(StringName? left, in GodotStringName right)
         {
             if (left is null)
                 return right.IsEmpty;
@@ -156,7 +156,7 @@ namespace Godot
         /// <summary>
         /// Returns the opposite of <c>==</c>.
         /// </summary>
-        public static bool operator !=(StringName? left, in godot_string_name right)
+        public static bool operator !=(StringName? left, in GodotStringName right)
         {
             return !(left == right);
         }
@@ -164,7 +164,7 @@ namespace Godot
         /// <summary>
         /// Returns whether the native <paramref name="left"/> refers to the same name as <paramref name="right"/>; an empty native name equals a <see langword="null"/> <paramref name="right"/>.
         /// </summary>
-        public static bool operator ==(in godot_string_name left, StringName? right)
+        public static bool operator ==(in GodotStringName left, StringName? right)
         {
             return right == left;
         }
@@ -172,7 +172,7 @@ namespace Godot
         /// <summary>
         /// Returns the opposite of <c>==</c>.
         /// </summary>
-        public static bool operator !=(in godot_string_name left, StringName? right)
+        public static bool operator !=(in GodotStringName left, StringName? right)
         {
             return !(right == left);
         }
@@ -180,7 +180,7 @@ namespace Godot
         /// <summary>
         /// Returns whether this refers to the same name as the native <paramref name="other"/>.
         /// </summary>
-        public bool Equals(in godot_string_name other)
+        public bool Equals(in GodotStringName other)
         {
             return NativeValue.DangerousSelfRef == other;
         }

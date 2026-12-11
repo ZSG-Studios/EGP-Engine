@@ -16,7 +16,7 @@ namespace GodotTools.Internals
         {
             get
             {
-                Internal.IcallGodotSharpDirsResMetadataDir(out godot_string dest);
+                Internal.IcallGodotSharpDirsResMetadataDir(out GodotString dest);
                 using (dest)
                     return Marshaling.ConvertStringToManaged(dest);
             }
@@ -26,7 +26,7 @@ namespace GodotTools.Internals
         {
             get
             {
-                Internal.IcallGodotSharpDirsMonoUserDir(out godot_string dest);
+                Internal.IcallGodotSharpDirsMonoUserDir(out GodotString dest);
                 using (dest)
                     return Marshaling.ConvertStringToManaged(dest);
             }
@@ -36,7 +36,7 @@ namespace GodotTools.Internals
         {
             get
             {
-                Internal.IcallGodotSharpDirsBuildLogsDirs(out godot_string dest);
+                Internal.IcallGodotSharpDirsBuildLogsDirs(out GodotString dest);
                 using (dest)
                     return Marshaling.ConvertStringToManaged(dest);
             }
@@ -46,7 +46,7 @@ namespace GodotTools.Internals
         {
             get
             {
-                Internal.IcallGodotSharpDirsDataEditorToolsDir(out godot_string dest);
+                Internal.IcallGodotSharpDirsDataEditorToolsDir(out GodotString dest);
                 using (dest)
                     return Marshaling.ConvertStringToManaged(dest);
             }
@@ -57,7 +57,7 @@ namespace GodotTools.Internals
         {
             get
             {
-                Internal.IcallGodotSharpDirsCSharpProjectName(out godot_string dest);
+                Internal.IcallGodotSharpDirsCSharpProjectName(out GodotString dest);
                 using (dest)
                     return Marshaling.ConvertStringToManaged(dest);
             }

@@ -76,10 +76,10 @@ namespace Godot.NativeInterop
             int line = globalFrames.Count > 0 ? globalFrames[0].Line : 0;
             string errorMsg = e.GetType().FullName ?? "";
 
-            using godot_string nFile = Marshaling.ConvertStringToNative(file);
-            using godot_string nFunc = Marshaling.ConvertStringToNative(func);
-            using godot_string nErrorMsg = Marshaling.ConvertStringToNative(errorMsg);
-            using godot_string nExcMsg = Marshaling.ConvertStringToNative(excMsg.ToString());
+            using GodotString nFile = Marshaling.ConvertStringToNative(file);
+            using GodotString nFunc = Marshaling.ConvertStringToNative(func);
+            using GodotString nErrorMsg = Marshaling.ConvertStringToNative(errorMsg);
+            using GodotString nExcMsg = Marshaling.ConvertStringToNative(excMsg.ToString());
 
             using DebuggingUtils.GodotStackInfoVector stackInfoVector = default;
 
@@ -143,7 +143,7 @@ namespace Godot.NativeInterop
         }
 
         [Conditional("DEBUG")]
-        public unsafe static void DebugCheckCallError(godot_string_name method, IntPtr instance, godot_variant** args,
+        public unsafe static void DebugCheckCallError(GodotStringName method, IntPtr instance, godot_variant** args,
             int argCount, GodotVariantCallError error)
         {
             if (error.Error != GodotVariantCallErrorCode.CallOk)
@@ -169,7 +169,7 @@ namespace Godot.NativeInterop
             }
         }
 
-        private unsafe static string GetCallErrorWhere(ref GodotVariantCallError error, godot_string_name method,
+        private unsafe static string GetCallErrorWhere(ref GodotVariantCallError error, GodotStringName method,
             godot_variant* instance, godot_variant** args, int argCount)
         {
             string? methodstr = null;

@@ -160,7 +160,7 @@ namespace Godot
         /// <returns>A string representation of this object.</returns>
         public override string ToString()
         {
-            NativeFuncs.godotsharp_object_to_string(GetPtr(this), out godot_string str);
+            NativeFuncs.godotsharp_object_to_string(GetPtr(this), out GodotString str);
             using (str)
                 return Marshaling.ConvertStringToManaged(str);
         }
@@ -259,7 +259,7 @@ namespace Godot
         /// <param name="value">Value to set the property to if it was found.</param>
         /// <returns><see langword="true"/> if a property with the given name was found.</returns>
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        protected internal virtual bool SetGodotClassPropertyValue(in godot_string_name name, in godot_variant value)
+        protected internal virtual bool SetGodotClassPropertyValue(in GodotStringName name, in godot_variant value)
         {
             return false;
         }
@@ -274,7 +274,7 @@ namespace Godot
         /// <param name="value">Value of the property if it was found.</param>
         /// <returns><see langword="true"/> if a property with the given name was found.</returns>
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        protected internal virtual bool GetGodotClassPropertyValue(in godot_string_name name, out godot_variant value)
+        protected internal virtual bool GetGodotClassPropertyValue(in GodotStringName name, out godot_variant value)
         {
             value = default;
             return false;
@@ -289,15 +289,15 @@ namespace Godot
         /// <param name="signal">Name of the signal to raise.</param>
         /// <param name="args">Arguments to use with the raised signal.</param>
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        protected internal virtual void RaiseGodotClassSignalCallbacks(in godot_string_name signal,
+        protected internal virtual void RaiseGodotClassSignalCallbacks(in GodotStringName signal,
             NativeVariantPtrArgs args)
         {
         }
 
         internal static IntPtr ClassDB_get_method(StringName type, StringName method)
         {
-            var typeSelf = (godot_string_name)type.NativeValue;
-            var methodSelf = (godot_string_name)method.NativeValue;
+            var typeSelf = (GodotStringName)type.NativeValue;
+            var methodSelf = (GodotStringName)method.NativeValue;
             IntPtr methodBind = NativeFuncs.godotsharp_method_bind_get_method(typeSelf, methodSelf);
 
             if (methodBind == IntPtr.Zero)
@@ -308,8 +308,8 @@ namespace Godot
 
         internal static IntPtr ClassDB_get_method_with_compatibility(StringName type, StringName method, ulong hash)
         {
-            var typeSelf = (godot_string_name)type.NativeValue;
-            var methodSelf = (godot_string_name)method.NativeValue;
+            var typeSelf = (GodotStringName)type.NativeValue;
+            var methodSelf = (GodotStringName)method.NativeValue;
             IntPtr methodBind = NativeFuncs.godotsharp_method_bind_get_method_with_compatibility(typeSelf, methodSelf, hash);
 
             if (methodBind == IntPtr.Zero)
@@ -321,7 +321,7 @@ namespace Godot
         internal static unsafe delegate* unmanaged<GodotBool, IntPtr> ClassDB_get_constructor(StringName type)
         {
             // for some reason the '??' operator doesn't support 'delegate*'
-            var typeSelf = (godot_string_name)type.NativeValue;
+            var typeSelf = (GodotStringName)type.NativeValue;
             var nativeConstructor = NativeFuncs.godotsharp_get_class_constructor(typeSelf);
 
             if (nativeConstructor == null)

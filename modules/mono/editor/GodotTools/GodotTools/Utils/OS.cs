@@ -87,7 +87,7 @@ namespace GodotTools.Utils
         };
         private static bool IsOS(string name)
         {
-            Internal.IcallUtilsOSGetPlatformName(out godot_string dest);
+            Internal.IcallUtilsOSGetPlatformName(out GodotString dest);
             using (dest)
             {
                 string platformName = Marshaling.ConvertStringToManaged(dest);
@@ -97,7 +97,7 @@ namespace GodotTools.Utils
 
         private static bool IsAnyOS(IEnumerable<string> names)
         {
-            Internal.IcallUtilsOSGetPlatformName(out godot_string dest);
+            Internal.IcallUtilsOSGetPlatformName(out GodotString dest);
             using (dest)
             {
                 string platformName = Marshaling.ConvertStringToManaged(dest);
@@ -196,7 +196,7 @@ namespace GodotTools.Utils
             return searchDirs.Select(dir => Path.Combine(dir, name))
                 .FirstOrDefault(path =>
                 {
-                    using godot_string pathIn = Marshaling.ConvertStringToNative(path);
+                    using GodotString pathIn = Marshaling.ConvertStringToNative(path);
                     return File.Exists(path) && Internal.IcallUtilsOSUnixFileHasExecutableAccess(pathIn);
                 });
         }

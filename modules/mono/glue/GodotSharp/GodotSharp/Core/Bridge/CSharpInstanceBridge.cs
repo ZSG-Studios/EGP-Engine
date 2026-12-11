@@ -7,7 +7,7 @@ namespace Godot.Bridge
     internal static class CSharpInstanceBridge
     {
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool Call(IntPtr godotObjectGCHandle, godot_string_name* method,
+        internal static unsafe GodotBool Call(IntPtr godotObjectGCHandle, GodotStringName* method,
             godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
         {
             try
@@ -45,7 +45,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool Set(IntPtr godotObjectGCHandle, godot_string_name* name, godot_variant* value)
+        internal static unsafe GodotBool Set(IntPtr godotObjectGCHandle, GodotStringName* name, godot_variant* value)
         {
             try
             {
@@ -79,7 +79,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool Get(IntPtr godotObjectGCHandle, godot_string_name* name,
+        internal static unsafe GodotBool Get(IntPtr godotObjectGCHandle, GodotStringName* name,
             godot_variant* outRet)
         {
             try
@@ -233,7 +233,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe void CallToString(IntPtr godotObjectGCHandle, godot_string* outRes, GodotBool* outValid)
+        internal static unsafe void CallToString(IntPtr godotObjectGCHandle, GodotString* outRes, GodotBool* outValid)
         {
             try
             {
@@ -267,7 +267,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool HasMethodUnknownParams(IntPtr godotObjectGCHandle, godot_string_name* method)
+        internal static unsafe GodotBool HasMethodUnknownParams(IntPtr godotObjectGCHandle, GodotStringName* method)
         {
             try
             {
