@@ -381,7 +381,7 @@ namespace Godot.Bridge
                     Callable.From(() =>
                     {
                         string[] scriptPaths = _pathTypeBiMap.Paths.ToArray();
-                        using GodotPackedStringArray scriptPathsNative =
+                        using godot_packed_string_array scriptPathsNative =
                             Marshaling.ConvertSystemArrayToNativePackedStringArray(scriptPaths);
                         NativeFuncs.godotsharp_internal_editor_file_system_update_files(scriptPathsNative);
                     }).CallDeferred();

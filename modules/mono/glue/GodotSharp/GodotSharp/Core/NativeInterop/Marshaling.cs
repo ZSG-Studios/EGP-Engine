@@ -466,7 +466,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedByteArray <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe byte[] ConvertNativePackedByteArrayToSystemArray(in GodotPackedByteArray nativeArray)
+        public static unsafe byte[] ConvertNativePackedByteArrayToSystemArray(in godot_packed_byte_array nativeArray)
         {
             byte* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -481,7 +481,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedByteArray with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedByteArray ConvertSystemArrayToNativePackedByteArray(scoped Span<byte> nativeArray)
+        public static godot_packed_byte_array ConvertSystemArrayToNativePackedByteArray(scoped Span<byte> nativeArray)
         {
             return ConvertSystemArrayToNativePackedByteArray((ReadOnlySpan<byte>)nativeArray);
         }
@@ -489,10 +489,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedByteArray with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedByteArray ConvertSystemArrayToNativePackedByteArray(scoped ReadOnlySpan<byte> nativeArray)
+        public static unsafe godot_packed_byte_array ConvertSystemArrayToNativePackedByteArray(scoped ReadOnlySpan<byte> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedByteArray();
+                return new godot_packed_byte_array();
             fixed (byte* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_byte_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -502,7 +502,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedInt32Array <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe int[] ConvertNativePackedInt32ArrayToSystemArray(GodotPackedInt32Array nativeArray)
+        public static unsafe int[] ConvertNativePackedInt32ArrayToSystemArray(godot_packed_int32_array nativeArray)
         {
             int* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -518,7 +518,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedInt32Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedInt32Array ConvertSystemArrayToNativePackedInt32Array(scoped Span<int> nativeArray)
+        public static godot_packed_int32_array ConvertSystemArrayToNativePackedInt32Array(scoped Span<int> nativeArray)
         {
             return ConvertSystemArrayToNativePackedInt32Array((ReadOnlySpan<int>)nativeArray);
         }
@@ -526,10 +526,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedInt32Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedInt32Array ConvertSystemArrayToNativePackedInt32Array(scoped ReadOnlySpan<int> nativeArray)
+        public static unsafe godot_packed_int32_array ConvertSystemArrayToNativePackedInt32Array(scoped ReadOnlySpan<int> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedInt32Array();
+                return new godot_packed_int32_array();
             fixed (int* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_int32_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -539,7 +539,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedInt64Array <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe long[] ConvertNativePackedInt64ArrayToSystemArray(GodotPackedInt64Array nativeArray)
+        public static unsafe long[] ConvertNativePackedInt64ArrayToSystemArray(godot_packed_int64_array nativeArray)
         {
             long* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -555,7 +555,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedInt64Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedInt64Array ConvertSystemArrayToNativePackedInt64Array(scoped Span<long> nativeArray)
+        public static godot_packed_int64_array ConvertSystemArrayToNativePackedInt64Array(scoped Span<long> nativeArray)
         {
             return ConvertSystemArrayToNativePackedInt64Array((ReadOnlySpan<long>)nativeArray);
         }
@@ -563,10 +563,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedInt64Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedInt64Array ConvertSystemArrayToNativePackedInt64Array(scoped ReadOnlySpan<long> nativeArray)
+        public static unsafe godot_packed_int64_array ConvertSystemArrayToNativePackedInt64Array(scoped ReadOnlySpan<long> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedInt64Array();
+                return new godot_packed_int64_array();
             fixed (long* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_int64_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -576,7 +576,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedFloat32Array <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe float[] ConvertNativePackedFloat32ArrayToSystemArray(GodotPackedFloat32Array nativeArray)
+        public static unsafe float[] ConvertNativePackedFloat32ArrayToSystemArray(godot_packed_float32_array nativeArray)
         {
             float* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -592,7 +592,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedFloat32Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedFloat32Array ConvertSystemArrayToNativePackedFloat32Array(scoped Span<float> nativeArray)
+        public static godot_packed_float32_array ConvertSystemArrayToNativePackedFloat32Array(scoped Span<float> nativeArray)
         {
             return ConvertSystemArrayToNativePackedFloat32Array((ReadOnlySpan<float>)nativeArray);
         }
@@ -600,10 +600,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedFloat32Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedFloat32Array ConvertSystemArrayToNativePackedFloat32Array(scoped ReadOnlySpan<float> nativeArray)
+        public static unsafe godot_packed_float32_array ConvertSystemArrayToNativePackedFloat32Array(scoped ReadOnlySpan<float> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedFloat32Array();
+                return new godot_packed_float32_array();
             fixed (float* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_float32_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -613,7 +613,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedFloat64Array <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe double[] ConvertNativePackedFloat64ArrayToSystemArray(GodotPackedFloat64Array nativeArray)
+        public static unsafe double[] ConvertNativePackedFloat64ArrayToSystemArray(godot_packed_float64_array nativeArray)
         {
             double* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -629,7 +629,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedFloat64Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedFloat64Array ConvertSystemArrayToNativePackedFloat64Array(scoped Span<double> nativeArray)
+        public static godot_packed_float64_array ConvertSystemArrayToNativePackedFloat64Array(scoped Span<double> nativeArray)
         {
             return ConvertSystemArrayToNativePackedFloat64Array((ReadOnlySpan<double>)nativeArray);
         }
@@ -637,10 +637,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedFloat64Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedFloat64Array ConvertSystemArrayToNativePackedFloat64Array(scoped ReadOnlySpan<double> nativeArray)
+        public static unsafe godot_packed_float64_array ConvertSystemArrayToNativePackedFloat64Array(scoped ReadOnlySpan<double> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedFloat64Array();
+                return new godot_packed_float64_array();
             fixed (double* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_float64_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -650,7 +650,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedStringArray <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe string[] ConvertNativePackedStringArrayToSystemArray(GodotPackedStringArray nativeArray)
+        public static unsafe string[] ConvertNativePackedStringArrayToSystemArray(godot_packed_string_array nativeArray)
         {
             GodotString* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -665,7 +665,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedStringArray with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedStringArray ConvertSystemArrayToNativePackedStringArray(scoped Span<string> nativeArray)
+        public static godot_packed_string_array ConvertSystemArrayToNativePackedStringArray(scoped Span<string> nativeArray)
         {
             return ConvertSystemArrayToNativePackedStringArray((ReadOnlySpan<string>)nativeArray);
         }
@@ -673,9 +673,9 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedStringArray with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedStringArray ConvertSystemArrayToNativePackedStringArray(scoped ReadOnlySpan<string> nativeArray)
+        public static godot_packed_string_array ConvertSystemArrayToNativePackedStringArray(scoped ReadOnlySpan<string> nativeArray)
         {
-            GodotPackedStringArray dest = new GodotPackedStringArray();
+            godot_packed_string_array dest = new godot_packed_string_array();
 
             if (nativeArray.IsEmpty)
                 return dest;
@@ -697,7 +697,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedVector2Array <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe Vector2[] ConvertNativePackedVector2ArrayToSystemArray(GodotPackedVector2Array nativeArray)
+        public static unsafe Vector2[] ConvertNativePackedVector2ArrayToSystemArray(godot_packed_vector2_array nativeArray)
         {
             Vector2* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -713,7 +713,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedVector2Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedVector2Array ConvertSystemArrayToNativePackedVector2Array(scoped Span<Vector2> nativeArray)
+        public static godot_packed_vector2_array ConvertSystemArrayToNativePackedVector2Array(scoped Span<Vector2> nativeArray)
         {
             return ConvertSystemArrayToNativePackedVector2Array((ReadOnlySpan<Vector2>)nativeArray);
         }
@@ -721,10 +721,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedVector2Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedVector2Array ConvertSystemArrayToNativePackedVector2Array(scoped ReadOnlySpan<Vector2> nativeArray)
+        public static unsafe godot_packed_vector2_array ConvertSystemArrayToNativePackedVector2Array(scoped ReadOnlySpan<Vector2> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedVector2Array();
+                return new godot_packed_vector2_array();
             fixed (Vector2* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_vector2_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -734,7 +734,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedVector3Array <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe Vector3[] ConvertNativePackedVector3ArrayToSystemArray(GodotPackedVector3Array nativeArray)
+        public static unsafe Vector3[] ConvertNativePackedVector3ArrayToSystemArray(godot_packed_vector3_array nativeArray)
         {
             Vector3* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -750,7 +750,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedVector3Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedVector3Array ConvertSystemArrayToNativePackedVector3Array(scoped Span<Vector3> nativeArray)
+        public static godot_packed_vector3_array ConvertSystemArrayToNativePackedVector3Array(scoped Span<Vector3> nativeArray)
         {
             return ConvertSystemArrayToNativePackedVector3Array((ReadOnlySpan<Vector3>)nativeArray);
         }
@@ -758,10 +758,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedVector3Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedVector3Array ConvertSystemArrayToNativePackedVector3Array(scoped ReadOnlySpan<Vector3> nativeArray)
+        public static unsafe godot_packed_vector3_array ConvertSystemArrayToNativePackedVector3Array(scoped ReadOnlySpan<Vector3> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedVector3Array();
+                return new godot_packed_vector3_array();
             fixed (Vector3* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_vector3_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -771,7 +771,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedVector4Array <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe Vector4[] ConvertNativePackedVector4ArrayToSystemArray(GodotPackedVector4Array nativeArray)
+        public static unsafe Vector4[] ConvertNativePackedVector4ArrayToSystemArray(godot_packed_vector4_array nativeArray)
         {
             Vector4* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -787,7 +787,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedVector4Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedVector4Array ConvertSystemArrayToNativePackedVector4Array(scoped Span<Vector4> nativeArray)
+        public static godot_packed_vector4_array ConvertSystemArrayToNativePackedVector4Array(scoped Span<Vector4> nativeArray)
         {
             return ConvertSystemArrayToNativePackedVector4Array((ReadOnlySpan<Vector4>)nativeArray);
         }
@@ -795,10 +795,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedVector4Array with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedVector4Array ConvertSystemArrayToNativePackedVector4Array(scoped ReadOnlySpan<Vector4> nativeArray)
+        public static unsafe godot_packed_vector4_array ConvertSystemArrayToNativePackedVector4Array(scoped ReadOnlySpan<Vector4> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedVector4Array();
+                return new godot_packed_vector4_array();
             fixed (Vector4* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_vector4_array_new_mem_copy(src, nativeArray.Length);
         }
@@ -808,7 +808,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new .NET array with a copy of the elements of the native PackedColorArray <paramref name="nativeArray"/>.
         /// </summary>
-        public static unsafe Color[] ConvertNativePackedColorArrayToSystemArray(GodotPackedColorArray nativeArray)
+        public static unsafe Color[] ConvertNativePackedColorArrayToSystemArray(godot_packed_color_array nativeArray)
         {
             Color* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
@@ -824,7 +824,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedColorArray with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotPackedColorArray ConvertSystemArrayToNativePackedColorArray(scoped Span<Color> nativeArray)
+        public static godot_packed_color_array ConvertSystemArrayToNativePackedColorArray(scoped Span<Color> nativeArray)
         {
             return ConvertSystemArrayToNativePackedColorArray((ReadOnlySpan<Color>)nativeArray);
         }
@@ -832,10 +832,10 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedColorArray with a copy of the elements of <paramref name="nativeArray"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe GodotPackedColorArray ConvertSystemArrayToNativePackedColorArray(scoped ReadOnlySpan<Color> nativeArray)
+        public static unsafe godot_packed_color_array ConvertSystemArrayToNativePackedColorArray(scoped ReadOnlySpan<Color> nativeArray)
         {
             if (nativeArray.IsEmpty)
-                return new GodotPackedColorArray();
+                return new godot_packed_color_array();
             fixed (Color* src = nativeArray)
                 return NativeFuncs.godotsharp_packed_color_array_new_mem_copy(src, nativeArray.Length);
         }

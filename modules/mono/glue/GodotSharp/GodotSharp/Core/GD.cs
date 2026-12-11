@@ -704,7 +704,7 @@ namespace Godot
         /// <returns>The compressed byte array.</returns>
         public static byte[] Compress(this byte[] instance, FileAccess.CompressionMode compressionMode = 0)
         {
-            using GodotPackedByteArray src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
+            using godot_packed_byte_array src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
             NativeFuncs.godotsharp_packed_byte_array_compress(src, (int)compressionMode, out var ret);
             using (ret)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(ret);
@@ -720,7 +720,7 @@ namespace Godot
         /// <returns>The decompressed byte array.</returns>
         public static byte[] Decompress(this byte[] instance, long bufferSize, FileAccess.CompressionMode compressionMode = 0)
         {
-            using GodotPackedByteArray src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
+            using godot_packed_byte_array src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
             NativeFuncs.godotsharp_packed_byte_array_decompress(src, bufferSize, (int)compressionMode, out var ret);
             using (ret)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(ret);
@@ -738,7 +738,7 @@ namespace Godot
         /// <returns>The decompressed byte array.</returns>
         public static byte[] DecompressDynamic(this byte[] instance, long maxOutputSize, FileAccess.CompressionMode compressionMode = 0)
         {
-            using GodotPackedByteArray src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
+            using godot_packed_byte_array src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
             NativeFuncs.godotsharp_packed_byte_array_decompress_dynamic(src, maxOutputSize, (int)compressionMode, out var ret);
             using (ret)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(ret);

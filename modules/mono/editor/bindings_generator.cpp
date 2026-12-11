@@ -5123,19 +5123,19 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 
 #define INSERT_ARRAY(m_type, m_managed_type, m_proxy_t) INSERT_ARRAY_FULL(m_type, m_type, m_managed_type, m_proxy_t)
 
-	INSERT_ARRAY(PackedInt32Array, GodotPackedInt32Array, int);
-	INSERT_ARRAY(PackedInt64Array, GodotPackedInt64Array, long);
-	INSERT_ARRAY_FULL(PackedByteArray, PackedByteArray, GodotPackedByteArray, byte);
+	INSERT_ARRAY(PackedInt32Array, godot_packed_int32_array, int);
+	INSERT_ARRAY(PackedInt64Array, godot_packed_int64_array, long);
+	INSERT_ARRAY_FULL(PackedByteArray, PackedByteArray, godot_packed_byte_array, byte);
 
-	INSERT_ARRAY(PackedFloat32Array, GodotPackedFloat32Array, float);
-	INSERT_ARRAY(PackedFloat64Array, GodotPackedFloat64Array, double);
+	INSERT_ARRAY(PackedFloat32Array, godot_packed_float32_array, float);
+	INSERT_ARRAY(PackedFloat64Array, godot_packed_float64_array, double);
 
-	INSERT_ARRAY(PackedStringArray, GodotPackedStringArray, string);
+	INSERT_ARRAY(PackedStringArray, godot_packed_string_array, string);
 
-	INSERT_ARRAY(PackedColorArray, GodotPackedColorArray, Color);
-	INSERT_ARRAY(PackedVector2Array, GodotPackedVector2Array, Vector2);
-	INSERT_ARRAY(PackedVector3Array, GodotPackedVector3Array, Vector3);
-	INSERT_ARRAY(PackedVector4Array, GodotPackedVector4Array, Vector4);
+	INSERT_ARRAY(PackedColorArray, godot_packed_color_array, Color);
+	INSERT_ARRAY(PackedVector2Array, godot_packed_vector2_array, Vector2);
+	INSERT_ARRAY(PackedVector3Array, godot_packed_vector3_array, Vector3);
+	INSERT_ARRAY(PackedVector4Array, godot_packed_vector4_array, Vector4);
 
 #undef INSERT_ARRAY
 

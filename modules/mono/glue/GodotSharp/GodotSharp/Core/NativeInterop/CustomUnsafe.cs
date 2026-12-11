@@ -295,279 +295,279 @@ public static class CustomUnsafe
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedByteArray* AsPointer(ref GodotPackedByteArray value)
+    public static unsafe godot_packed_byte_array* AsPointer(ref godot_packed_byte_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedByteArray* ReadOnlyRefAsPointer(in GodotPackedByteArray value)
+    public static unsafe godot_packed_byte_array* ReadOnlyRefAsPointer(in godot_packed_byte_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedByteArray AsRef(GodotPackedByteArray* source)
+    public static unsafe ref godot_packed_byte_array AsRef(godot_packed_byte_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedByteArray AsRef(in GodotPackedByteArray source)
+    public static unsafe ref godot_packed_byte_array AsRef(in godot_packed_byte_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedInt32Array* AsPointer(ref GodotPackedInt32Array value)
+    public static unsafe godot_packed_int32_array* AsPointer(ref godot_packed_int32_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedInt32Array* ReadOnlyRefAsPointer(in GodotPackedInt32Array value)
+    public static unsafe godot_packed_int32_array* ReadOnlyRefAsPointer(in godot_packed_int32_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedInt32Array AsRef(GodotPackedInt32Array* source)
+    public static unsafe ref godot_packed_int32_array AsRef(godot_packed_int32_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedInt32Array AsRef(in GodotPackedInt32Array source)
+    public static unsafe ref godot_packed_int32_array AsRef(in godot_packed_int32_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedInt64Array* AsPointer(ref GodotPackedInt64Array value)
+    public static unsafe godot_packed_int64_array* AsPointer(ref godot_packed_int64_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedInt64Array* ReadOnlyRefAsPointer(in GodotPackedInt64Array value)
+    public static unsafe godot_packed_int64_array* ReadOnlyRefAsPointer(in godot_packed_int64_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedInt64Array AsRef(GodotPackedInt64Array* source)
+    public static unsafe ref godot_packed_int64_array AsRef(godot_packed_int64_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedInt64Array AsRef(in GodotPackedInt64Array source)
+    public static unsafe ref godot_packed_int64_array AsRef(in godot_packed_int64_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedFloat32Array* AsPointer(ref GodotPackedFloat32Array value)
+    public static unsafe godot_packed_float32_array* AsPointer(ref godot_packed_float32_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedFloat32Array* ReadOnlyRefAsPointer(in GodotPackedFloat32Array value)
+    public static unsafe godot_packed_float32_array* ReadOnlyRefAsPointer(in godot_packed_float32_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedFloat32Array AsRef(GodotPackedFloat32Array* source)
+    public static unsafe ref godot_packed_float32_array AsRef(godot_packed_float32_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedFloat32Array AsRef(in GodotPackedFloat32Array source)
+    public static unsafe ref godot_packed_float32_array AsRef(in godot_packed_float32_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedFloat64Array* AsPointer(ref GodotPackedFloat64Array value)
+    public static unsafe godot_packed_float64_array* AsPointer(ref godot_packed_float64_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedFloat64Array* ReadOnlyRefAsPointer(in GodotPackedFloat64Array value)
+    public static unsafe godot_packed_float64_array* ReadOnlyRefAsPointer(in godot_packed_float64_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedFloat64Array AsRef(GodotPackedFloat64Array* source)
+    public static unsafe ref godot_packed_float64_array AsRef(godot_packed_float64_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedFloat64Array AsRef(in GodotPackedFloat64Array source)
+    public static unsafe ref godot_packed_float64_array AsRef(in godot_packed_float64_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedStringArray* AsPointer(ref GodotPackedStringArray value)
+    public static unsafe godot_packed_string_array* AsPointer(ref godot_packed_string_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedStringArray* ReadOnlyRefAsPointer(in GodotPackedStringArray value)
+    public static unsafe godot_packed_string_array* ReadOnlyRefAsPointer(in godot_packed_string_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedStringArray AsRef(GodotPackedStringArray* source)
+    public static unsafe ref godot_packed_string_array AsRef(godot_packed_string_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedStringArray AsRef(in GodotPackedStringArray source)
+    public static unsafe ref godot_packed_string_array AsRef(in godot_packed_string_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedVector2Array* AsPointer(ref GodotPackedVector2Array value)
+    public static unsafe godot_packed_vector2_array* AsPointer(ref godot_packed_vector2_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedVector2Array* ReadOnlyRefAsPointer(in GodotPackedVector2Array value)
+    public static unsafe godot_packed_vector2_array* ReadOnlyRefAsPointer(in godot_packed_vector2_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedVector2Array AsRef(GodotPackedVector2Array* source)
+    public static unsafe ref godot_packed_vector2_array AsRef(godot_packed_vector2_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedVector2Array AsRef(in GodotPackedVector2Array source)
+    public static unsafe ref godot_packed_vector2_array AsRef(in godot_packed_vector2_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedVector3Array* AsPointer(ref GodotPackedVector3Array value)
+    public static unsafe godot_packed_vector3_array* AsPointer(ref godot_packed_vector3_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedVector3Array* ReadOnlyRefAsPointer(in GodotPackedVector3Array value)
+    public static unsafe godot_packed_vector3_array* ReadOnlyRefAsPointer(in godot_packed_vector3_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedVector3Array AsRef(GodotPackedVector3Array* source)
+    public static unsafe ref godot_packed_vector3_array AsRef(godot_packed_vector3_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedVector3Array AsRef(in GodotPackedVector3Array source)
+    public static unsafe ref godot_packed_vector3_array AsRef(in godot_packed_vector3_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedVector4Array* AsPointer(ref GodotPackedVector4Array value)
+    public static unsafe godot_packed_vector4_array* AsPointer(ref godot_packed_vector4_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedVector4Array* ReadOnlyRefAsPointer(in GodotPackedVector4Array value)
+    public static unsafe godot_packed_vector4_array* ReadOnlyRefAsPointer(in godot_packed_vector4_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedVector4Array AsRef(GodotPackedVector4Array* source)
+    public static unsafe ref godot_packed_vector4_array AsRef(godot_packed_vector4_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedVector4Array AsRef(in GodotPackedVector4Array source)
+    public static unsafe ref godot_packed_vector4_array AsRef(in godot_packed_vector4_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedColorArray* AsPointer(ref GodotPackedColorArray value)
+    public static unsafe godot_packed_color_array* AsPointer(ref godot_packed_color_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe GodotPackedColorArray* ReadOnlyRefAsPointer(in GodotPackedColorArray value)
+    public static unsafe godot_packed_color_array* ReadOnlyRefAsPointer(in godot_packed_color_array value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedColorArray AsRef(GodotPackedColorArray* source)
+    public static unsafe ref godot_packed_color_array AsRef(godot_packed_color_array* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref GodotPackedColorArray AsRef(in GodotPackedColorArray source)
+    public static unsafe ref godot_packed_color_array AsRef(in godot_packed_color_array source)
         => ref *ReadOnlyRefAsPointer(in source);
 }

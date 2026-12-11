@@ -84,7 +84,7 @@ namespace Godot.NativeInterop
         internal static partial void godotsharp_stack_info_vector_destroy(
             ref DebuggingUtils.GodotStackInfoVector stackInfoVector);
 
-        internal static partial void godotsharp_internal_editor_file_system_update_files(in GodotPackedStringArray scriptPaths);
+        internal static partial void godotsharp_internal_editor_file_system_update_files(in godot_packed_string_array scriptPaths);
 
         internal static partial void godotsharp_internal_script_debugger_send_error(in GodotString func,
             in GodotString file, int line, in GodotString err, in GodotString descr,
@@ -169,61 +169,61 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native PackedByteArray with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedByteArray godotsharp_packed_byte_array_new_mem_copy(byte* src,
+        public static partial godot_packed_byte_array godotsharp_packed_byte_array_new_mem_copy(byte* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedInt32Array with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedInt32Array godotsharp_packed_int32_array_new_mem_copy(int* src,
+        public static partial godot_packed_int32_array godotsharp_packed_int32_array_new_mem_copy(int* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedInt64Array with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedInt64Array godotsharp_packed_int64_array_new_mem_copy(long* src,
+        public static partial godot_packed_int64_array godotsharp_packed_int64_array_new_mem_copy(long* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedFloat32Array with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedFloat32Array godotsharp_packed_float32_array_new_mem_copy(float* src,
+        public static partial godot_packed_float32_array godotsharp_packed_float32_array_new_mem_copy(float* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedFloat64Array with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedFloat64Array godotsharp_packed_float64_array_new_mem_copy(double* src,
+        public static partial godot_packed_float64_array godotsharp_packed_float64_array_new_mem_copy(double* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedVector2Array with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector2Array godotsharp_packed_vector2_array_new_mem_copy(Vector2* src,
+        public static partial godot_packed_vector2_array godotsharp_packed_vector2_array_new_mem_copy(Vector2* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedVector3Array with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector3Array godotsharp_packed_vector3_array_new_mem_copy(Vector3* src,
+        public static partial godot_packed_vector3_array godotsharp_packed_vector3_array_new_mem_copy(Vector3* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedVector4Array with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector4Array godotsharp_packed_vector4_array_new_mem_copy(Vector4* src,
+        public static partial godot_packed_vector4_array godotsharp_packed_vector4_array_new_mem_copy(Vector4* src,
             int length);
 
         /// <summary>
         /// Creates a native PackedColorArray with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedColorArray godotsharp_packed_color_array_new_mem_copy(Color* src,
+        public static partial godot_packed_color_array godotsharp_packed_color_array_new_mem_copy(Color* src,
             int length);
 
         /// <summary>
         /// Appends a String to a native PackedStringArray.
         /// </summary>
-        public static partial void godotsharp_packed_string_array_add(ref GodotPackedStringArray dest,
+        public static partial void godotsharp_packed_string_array_add(ref godot_packed_string_array dest,
             in GodotString element);
 
         /// <summary>
@@ -328,61 +328,61 @@ namespace Godot.NativeInterop
         /// Creates a native Variant holding a copy of a native PackedByteArray. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_byte_array(out godot_variant dest,
-            scoped in GodotPackedByteArray pba);
+            scoped in godot_packed_byte_array pba);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedInt32Array. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_int32_array(out godot_variant dest,
-            scoped in GodotPackedInt32Array pia);
+            scoped in godot_packed_int32_array pia);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedInt64Array. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_int64_array(out godot_variant dest,
-            scoped in GodotPackedInt64Array pia);
+            scoped in godot_packed_int64_array pia);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedFloat32Array. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_float32_array(out godot_variant dest,
-            scoped in GodotPackedFloat32Array pra);
+            scoped in godot_packed_float32_array pra);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedFloat64Array. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_float64_array(out godot_variant dest,
-            scoped in GodotPackedFloat64Array pra);
+            scoped in godot_packed_float64_array pra);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedStringArray. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_string_array(out godot_variant dest,
-            scoped in GodotPackedStringArray psa);
+            scoped in godot_packed_string_array psa);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedVector2Array. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_vector2_array(out godot_variant dest,
-            scoped in GodotPackedVector2Array pv2a);
+            scoped in godot_packed_vector2_array pv2a);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedVector3Array. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_vector3_array(out godot_variant dest,
-            scoped in GodotPackedVector3Array pv3a);
+            scoped in godot_packed_vector3_array pv3a);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedVector4Array. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_vector4_array(out godot_variant dest,
-            scoped in GodotPackedVector4Array pv4a);
+            scoped in godot_packed_vector4_array pv4a);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedColorArray. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_packed_color_array(out godot_variant dest,
-            scoped in GodotPackedColorArray pca);
+            scoped in godot_packed_color_array pca);
 
         /// <summary>
         /// Converts a native Variant to bool by Godot's Variant rules (the stored value if it is a bool, a converted value where a conversion exists, otherwise the default value).
@@ -522,53 +522,53 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts a native Variant to PackedByteArray by Godot's Variant rules (the stored value if it is a PackedByteArray, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedByteArray godotsharp_variant_as_packed_byte_array(scoped in godot_variant self);
+        public static partial godot_packed_byte_array godotsharp_variant_as_packed_byte_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedInt32Array by Godot's Variant rules (the stored value if it is a PackedInt32Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedInt32Array godotsharp_variant_as_packed_int32_array(scoped in godot_variant self);
+        public static partial godot_packed_int32_array godotsharp_variant_as_packed_int32_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedInt64Array by Godot's Variant rules (the stored value if it is a PackedInt64Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedInt64Array godotsharp_variant_as_packed_int64_array(scoped in godot_variant self);
+        public static partial godot_packed_int64_array godotsharp_variant_as_packed_int64_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedFloat32Array by Godot's Variant rules (the stored value if it is a PackedFloat32Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedFloat32Array godotsharp_variant_as_packed_float32_array(scoped in godot_variant self);
+        public static partial godot_packed_float32_array godotsharp_variant_as_packed_float32_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedFloat64Array by Godot's Variant rules (the stored value if it is a PackedFloat64Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedFloat64Array godotsharp_variant_as_packed_float64_array(scoped in godot_variant self);
+        public static partial godot_packed_float64_array godotsharp_variant_as_packed_float64_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedStringArray by Godot's Variant rules (the stored value if it is a PackedStringArray, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedStringArray godotsharp_variant_as_packed_string_array(scoped in godot_variant self);
+        public static partial godot_packed_string_array godotsharp_variant_as_packed_string_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedVector2Array by Godot's Variant rules (the stored value if it is a PackedVector2Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector2Array godotsharp_variant_as_packed_vector2_array(scoped in godot_variant self);
+        public static partial godot_packed_vector2_array godotsharp_variant_as_packed_vector2_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedVector3Array by Godot's Variant rules (the stored value if it is a PackedVector3Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector3Array godotsharp_variant_as_packed_vector3_array(scoped in godot_variant self);
+        public static partial godot_packed_vector3_array godotsharp_variant_as_packed_vector3_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedVector4Array by Godot's Variant rules (the stored value if it is a PackedVector4Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector4Array godotsharp_variant_as_packed_vector4_array(
+        public static partial godot_packed_vector4_array godotsharp_variant_as_packed_vector4_array(
             in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedColorArray by Godot's Variant rules (the stored value if it is a PackedColorArray, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedColorArray godotsharp_variant_as_packed_color_array(scoped in godot_variant self);
+        public static partial godot_packed_color_array godotsharp_variant_as_packed_color_array(scoped in godot_variant self);
 
         /// <summary>
         /// Returns whether two native Variants are equal by Godot's <c>==</c> operator.
@@ -632,52 +632,52 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Releases a native PackedByteArray and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_byte_array_destroy(ref GodotPackedByteArray self);
+        public static partial void godotsharp_packed_byte_array_destroy(ref godot_packed_byte_array self);
 
         /// <summary>
         /// Releases a native PackedInt32Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_int32_array_destroy(ref GodotPackedInt32Array self);
+        public static partial void godotsharp_packed_int32_array_destroy(ref godot_packed_int32_array self);
 
         /// <summary>
         /// Releases a native PackedInt64Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_int64_array_destroy(ref GodotPackedInt64Array self);
+        public static partial void godotsharp_packed_int64_array_destroy(ref godot_packed_int64_array self);
 
         /// <summary>
         /// Releases a native PackedFloat32Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_float32_array_destroy(ref GodotPackedFloat32Array self);
+        public static partial void godotsharp_packed_float32_array_destroy(ref godot_packed_float32_array self);
 
         /// <summary>
         /// Releases a native PackedFloat64Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_float64_array_destroy(ref GodotPackedFloat64Array self);
+        public static partial void godotsharp_packed_float64_array_destroy(ref godot_packed_float64_array self);
 
         /// <summary>
         /// Releases a native PackedStringArray and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_string_array_destroy(ref GodotPackedStringArray self);
+        public static partial void godotsharp_packed_string_array_destroy(ref godot_packed_string_array self);
 
         /// <summary>
         /// Releases a native PackedVector2Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_vector2_array_destroy(ref GodotPackedVector2Array self);
+        public static partial void godotsharp_packed_vector2_array_destroy(ref godot_packed_vector2_array self);
 
         /// <summary>
         /// Releases a native PackedVector3Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_vector3_array_destroy(ref GodotPackedVector3Array self);
+        public static partial void godotsharp_packed_vector3_array_destroy(ref godot_packed_vector3_array self);
 
         /// <summary>
         /// Releases a native PackedVector4Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_vector4_array_destroy(ref GodotPackedVector4Array self);
+        public static partial void godotsharp_packed_vector4_array_destroy(ref godot_packed_vector4_array self);
 
         /// <summary>
         /// Releases a native PackedColorArray and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_packed_color_array_destroy(ref GodotPackedColorArray self);
+        public static partial void godotsharp_packed_color_array_destroy(ref godot_packed_color_array self);
 
         /// <summary>
         /// Releases a native Variant and the memory it owns.
@@ -839,17 +839,17 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Compresses a native PackedByteArray, as Godot's <c>PackedByteArray.compress()</c> does.
         /// </summary>
-        public static partial void godotsharp_packed_byte_array_compress(scoped in GodotPackedByteArray src, int mode, out GodotPackedByteArray dst);
+        public static partial void godotsharp_packed_byte_array_compress(scoped in godot_packed_byte_array src, int mode, out godot_packed_byte_array dst);
 
         /// <summary>
         /// Decompresses a native PackedByteArray to a known size, as Godot's <c>PackedByteArray.decompress()</c> does.
         /// </summary>
-        public static partial void godotsharp_packed_byte_array_decompress(scoped in GodotPackedByteArray src, long bufferSize, int mode, out GodotPackedByteArray dst);
+        public static partial void godotsharp_packed_byte_array_decompress(scoped in godot_packed_byte_array src, long bufferSize, int mode, out godot_packed_byte_array dst);
 
         /// <summary>
         /// Decompresses a native PackedByteArray of unknown size, as Godot's <c>PackedByteArray.decompress_dynamic()</c> does.
         /// </summary>
-        public static partial void godotsharp_packed_byte_array_decompress_dynamic(scoped in GodotPackedByteArray src, long bufferSize, int mode, out GodotPackedByteArray dst);
+        public static partial void godotsharp_packed_byte_array_decompress_dynamic(scoped in godot_packed_byte_array src, long bufferSize, int mode, out godot_packed_byte_array dst);
 
         // Dictionary
 
@@ -1096,7 +1096,7 @@ namespace Godot.NativeInterop
 
         // GD, etc
 
-        internal static partial void godotsharp_bytes_to_var(scoped in GodotPackedByteArray bytes,
+        internal static partial void godotsharp_bytes_to_var(scoped in godot_packed_byte_array bytes,
             GodotBool allowObjects,
             out godot_variant ret);
 
@@ -1143,7 +1143,7 @@ namespace Godot.NativeInterop
         internal static partial void godotsharp_str_to_var(scoped in GodotString str, out godot_variant ret);
 
         internal static partial void godotsharp_var_to_bytes(scoped in godot_variant what, GodotBool fullObjects,
-            out GodotPackedByteArray bytes);
+            out godot_packed_byte_array bytes);
 
         internal static partial void godotsharp_var_to_str(scoped in godot_variant variant, out GodotString ret);
 

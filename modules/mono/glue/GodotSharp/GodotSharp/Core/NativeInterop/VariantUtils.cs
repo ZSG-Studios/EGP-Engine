@@ -203,7 +203,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedByteArray <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedByteArray(scoped in GodotPackedByteArray from)
+        public static godot_variant CreateFromPackedByteArray(scoped in godot_packed_byte_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_byte_array(out godot_variant ret, from);
             return ret;
@@ -212,7 +212,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedInt32Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedInt32Array(scoped in GodotPackedInt32Array from)
+        public static godot_variant CreateFromPackedInt32Array(scoped in godot_packed_int32_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_int32_array(out godot_variant ret, from);
             return ret;
@@ -221,7 +221,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedInt64Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedInt64Array(scoped in GodotPackedInt64Array from)
+        public static godot_variant CreateFromPackedInt64Array(scoped in godot_packed_int64_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_int64_array(out godot_variant ret, from);
             return ret;
@@ -230,7 +230,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedFloat32Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedFloat32Array(scoped in GodotPackedFloat32Array from)
+        public static godot_variant CreateFromPackedFloat32Array(scoped in godot_packed_float32_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_float32_array(out godot_variant ret, from);
             return ret;
@@ -239,7 +239,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedFloat64Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedFloat64Array(scoped in GodotPackedFloat64Array from)
+        public static godot_variant CreateFromPackedFloat64Array(scoped in godot_packed_float64_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_float64_array(out godot_variant ret, from);
             return ret;
@@ -248,7 +248,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedStringArray <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedStringArray(scoped in GodotPackedStringArray from)
+        public static godot_variant CreateFromPackedStringArray(scoped in godot_packed_string_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_string_array(out godot_variant ret, from);
             return ret;
@@ -257,7 +257,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedVector2Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedVector2Array(scoped in GodotPackedVector2Array from)
+        public static godot_variant CreateFromPackedVector2Array(scoped in godot_packed_vector2_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_vector2_array(out godot_variant ret, from);
             return ret;
@@ -266,7 +266,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedVector3Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedVector3Array(scoped in GodotPackedVector3Array from)
+        public static godot_variant CreateFromPackedVector3Array(scoped in godot_packed_vector3_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_vector3_array(out godot_variant ret, from);
             return ret;
@@ -275,7 +275,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedVector4Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedVector4Array(scoped in GodotPackedVector4Array from)
+        public static godot_variant CreateFromPackedVector4Array(scoped in godot_packed_vector4_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_vector4_array(out godot_variant ret, from);
             return ret;
@@ -284,7 +284,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native PackedColorArray <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromPackedColorArray(scoped in GodotPackedColorArray from)
+        public static godot_variant CreateFromPackedColorArray(scoped in godot_packed_color_array from)
         {
             NativeFuncs.godotsharp_variant_new_packed_color_array(out godot_variant ret, from);
             return ret;
