@@ -589,6 +589,52 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8g A body holding a scale from before it 
 	}
 }
 
+// Counts the warnings JoltShapedObject2D::_decompose gives for a transform with a zero scale.
+struct ZeroScaleWarnings {
+	int count = 0;
+
+	static void handle(void *p_userdata, const char *, const char *, int, const char *p_error, const char *p_message, bool, ErrorHandlerType p_type) {
+		const String text = String::utf8(p_error) + String::utf8(p_message);
+		if (p_type == ERR_HANDLER_WARNING && text.contains("zero scale")) {
+			static_cast<ZeroScaleWarnings *>(p_userdata)->count++;
+		}
+	}
+};
+
+TEST_CASE("[Modules][JoltPhysics2D] T-B8h A sleeping body given its own pose with a zero or parallel column warns, moves and wakes") {
+	// JoltBody2D::set_transform counts a transform that _decompose warns about, one whose determinant is about zero, as
+	// a move, so the warning is still given (COMPAT_OVERLOADS.md, "setting a sleeping body to its own pose does not wake
+	// it": only a zero column or parallel columns count as a move, and warn). _decompose then uses a scale of (1, 1).
+	const int column_cases[] = { 0, 1 }; // 0: the y column is zero; 1: it is the x column, parallel to it.
+	for (const int column_case : column_cases) {
+		CAPTURE(column_case);
+		ServerScope scope;
+		REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
+		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.3647), Vector2(real_t(10.3), real_t(-7.1))), scope.rectangle(Vector2(20, 10)));
+		scope.step(180);
+		REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
+
+		Transform2D degenerate = scope.get_transform(body);
+		degenerate.columns[1] = column_case == 0 ? Vector2() : degenerate.columns[0];
+		CAPTURE(degenerate);
+
+		ZeroScaleWarnings warnings;
+		ErrorHandlerList handler;
+		handler.errfunc = &ZeroScaleWarnings::handle;
+		handler.userdata = &warnings;
+		add_error_handler(&handler);
+		TestScopeExit remove_handler([&] { remove_error_handler(&handler); });
+		{
+			TestErrorPrintGuard error_print_guard;
+			ERR_PRINT_OFF;
+			scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, degenerate);
+			ERR_PRINT_ON;
+		}
+		CHECK(warnings.count == 1);
+		CHECK_FALSE(is_sleeping(scope, body));
+	}
+}
+
 TEST_CASE("[Modules][JoltPhysics2D] T-B8b A body the space puts to sleep keeps its velocity, as GodotBody2D does") {
 	// GodotBody2D::set_active(false) leaves the velocities alone; Jolt's deactivation zeroes them, so the body keeps
 	// them aside, reports them while asleep and moves on with them when it wakes.

@@ -774,6 +774,64 @@ TEST_CASE("[Modules][JoltPhysics] T-L3c 3D: an exception change leaves a body ou
 	CHECK(static_cast<bool>(scope.server->body_get_state(loose, PS3DE::BODY_STATE_SLEEPING)));
 }
 
+TEST_CASE("[Modules][JoltPhysics] T-L3d 3D: a soft body's collision exception is stored once, and only a change wakes the body it names") {
+	// Godot Physics 3D's soft-body exception calls change the list and wake nothing (godot_physics_server_3d.cpp:1043-1055
+	// at 858acc2f0^), and upstream Jolt stored a repeated one again. EGP's JoltSoftBody3D::add_collision_exception keeps
+	// one entry, and JoltPhysicsServer3D::soft_body_add_collision_exception and soft_body_remove_collision_exception
+	// return early when nothing changes and otherwise wake both sides through _wake_exception_pair (COMPAT_OVERLOADS.md,
+	// "a collision exception is stored once" and "changing a collision exception wakes both objects"). The soft body has
+	// no mesh and stays out of a space, where it ignores the wake, so the rigid body it names shows the wake.
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
+
+	const RID soft = scope.server->soft_body_create();
+	REQUIRE_OR_RETURN(soft.is_valid(), "The soft body was not made.");
+	scope.bodies.push_back(soft); // The scope frees it.
+	const RID other = scope.add_body(PS3DE::BODY_MODE_RIGID, Transform3D(Basis(), Vector3(10, 0, 0)), scope.sphere(real_t(0.5)));
+
+	const auto asleep = [&]() {
+		return static_cast<bool>(scope.server->body_get_state(other, PS3DE::BODY_STATE_SLEEPING));
+	};
+	const auto count = [&]() {
+		List<RID> exceptions;
+		scope.server->soft_body_get_collision_exceptions(soft, &exceptions);
+		int found = 0;
+		for (const RID &exception : exceptions) {
+			if (exception == other) {
+				found++;
+			}
+		}
+		return found;
+	};
+
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(), "The still body did not fall asleep.");
+
+	scope.server->soft_body_add_collision_exception(soft, other);
+	CHECK_FALSE(asleep());
+	CHECK(count() == 1);
+
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(), "The still body did not fall asleep again.");
+
+	// The same exception again is not stored twice and wakes nothing.
+	scope.server->soft_body_add_collision_exception(soft, other);
+	CHECK(asleep());
+	CHECK(count() == 1);
+
+	scope.server->soft_body_remove_collision_exception(soft, other);
+	CHECK_FALSE(asleep());
+	CHECK(count() == 0);
+
+	scope.step(60);
+	REQUIRE_OR_RETURN(asleep(), "The still body did not fall asleep a third time.");
+
+	// Removing an exception the soft body no longer has changes nothing.
+	scope.server->soft_body_remove_collision_exception(soft, other);
+	CHECK(asleep());
+	CHECK(count() == 0);
+}
+
 TEST_CASE("[Modules][JoltPhysics] T-L4 3D: freeing a space before its bodies and joints leaves them usable") {
 	// Godot Physics 3D's free_rid takes every object out of a freed space first (godot_physics_server_3d.cpp:1660-1673),
 	// so its bodies have no space and can join another. Upstream Jolt's free_space (jolt_physics_server_3d.cpp:1691-1698)
