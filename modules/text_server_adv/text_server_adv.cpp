@@ -7945,6 +7945,7 @@ int64_t TextServerAdvanced::_shaped_text_get_glyph_count(const RID &p_shaped) co
 // the whole cluster's range, so it sorts by the cluster's start, among its first part's glyphs; and when the cluster has
 // fewer characters than parts, every part shares its range and their glyphs are mixed. Puts each split cluster back
 // together in r_logical: its parts in logical order, each head first, then the virtual glyphs inserted with its range.
+// A zero-length embedded object at its start stays before it.
 static void _order_split_clusters(const LocalVector<Glyph> &p_buffer, LocalVector<Glyph> &r_logical) {
 	const int size = static_cast<int>(p_buffer.size());
 	const int logical_size = static_cast<int>(r_logical.size());
@@ -7973,16 +7974,23 @@ static void _order_split_clusters(const LocalVector<Glyph> &p_buffer, LocalVecto
 			first++;
 		}
 		int last = first;
+		LocalVector<Glyph> before; // A zero-length embedded object at the cluster's start stays before it.
 		LocalVector<Glyph> others;
 		while (last < logical_size && r_logical[last].start < end) {
-			if (r_logical[last].end > end || (r_logical[last].flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
-				others.push_back(r_logical[last]);
+			const Glyph &gl = r_logical[last];
+			if ((gl.flags & TextServer::GRAPHEME_IS_EMBEDDED_OBJECT) == TextServer::GRAPHEME_IS_EMBEDDED_OBJECT && gl.start == gl.end) {
+				before.push_back(gl);
+			} else if (gl.end > end || (gl.flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
+				others.push_back(gl);
 			}
 			last++;
 		}
-		ERR_FAIL_COND_MSG(last - first - static_cast<int>(others.size()) != cluster_size, "A split cluster's glyphs are not all in the logical order.");
+		ERR_FAIL_COND_MSG(last - first - static_cast<int>(before.size() + others.size()) != cluster_size, "A split cluster's glyphs are not all in the logical order.");
 
 		int write = first;
+		for (const Glyph &object : before) {
+			r_logical[write++] = object;
+		}
 		for (uint32_t p = 0; p < heads.size(); p++) {
 			const int head = heads[rtl ? heads.size() - 1 - p : p];
 			for (int j = head; j < head + p_buffer[head].count; j++) {
