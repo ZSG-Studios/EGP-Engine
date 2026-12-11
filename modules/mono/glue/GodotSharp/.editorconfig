@@ -1,28 +1,7 @@
-# Severity overrides for the glue. The generated Godot API keeps Godot's public names, so the naming
-# rules below are off only for **/Generated/**.cs; each kept rule has an entry in COMPAT_OVERLOADS.md.
-# Hand-written glue keeps every rule on.
-
-[*.cs]
-# IDE1006: Naming rule violation
-dotnet_diagnostic.IDE1006.severity = warning
+# Severity overrides for the glue. EGP's C# naming style, Godot's, is set once for the whole module in
+# modules/mono/.editorconfig.
 
 [**/Generated/**.cs]
-# IDE1006: Naming rule violation
-dotnet_diagnostic.IDE1006.severity = none
 # CA1062: Validate parameter is non-null before using it
 # Useful for generated code, as it disables nullable
 dotnet_diagnostic.CA1062.severity = error
-# CA1069: Enums should not have duplicate values
-dotnet_diagnostic.CA1069.severity = none
-# CA1707: Identifiers should not contain underscores
-dotnet_diagnostic.CA1707.severity = none
-# CA1708: Identifiers should differ by more than case
-dotnet_diagnostic.CA1708.severity = none
-# CA1711: Identifiers should not have incorrect suffix
-# Disable warning for suffixes like EventHandler, Flags, Enum, etc.
-dotnet_diagnostic.CA1711.severity = none
-# CA1716: Identifiers should not match keywords
-# This is suppressed, because it will report `@event` as well as `event`
-dotnet_diagnostic.CA1716.severity = none
-# CA1720: Identifiers should not contain type names
-dotnet_diagnostic.CA1720.severity = none

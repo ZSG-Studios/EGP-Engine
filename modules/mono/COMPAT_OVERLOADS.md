@@ -123,9 +123,9 @@ The PNG-and-WAV movie writer stores the audio size in 32-bit WAV header fields. 
 
 `PhysicsDirectSpaceState2D::RayResult`, `ShapeResult` and their 3D counterparts keep the `Object *collider` field, deprecated in favour of `collider_id`, with the same layout, default and meaning. In Godot it carried a C++ `[[deprecated]]` attribute, and the engine wrapped both structs in warning suppressions because their own `get_collider()` and implicit constructors use the field. EGP suppresses no warnings, so the attribute is gone and the deprecation is stated in a comment on the field. Engine C++ that sets or reads `collider` no longer gets a compiler warning. Extensions are unaffected: the `PhysicsServer2DExtensionRayResult`, `PhysicsServer2DExtensionShapeResult`, `PhysicsServer3DExtensionRayResult` and `PhysicsServer3DExtensionShapeResult` native structs that godot-cpp generates never carried the attribute. Code: servers/physics_2d/physics_server_2d_types.h, servers/physics_3d/physics_server_3d_types.h.
 
-## C# names kept from Godot
+## EGP's C# naming style
 
-These .NET naming rules are not applied to the names below, because renaming them would break every Godot C# project. Everywhere else in the glue the rules are on. The generated Godot API (`**/Generated/**.cs`) is exempted in `glue/GodotSharp/.editorconfig`. Hand-written types are exempted by a `[SuppressMessage]` on the type itself, which also covers its members and nested types.
+EGP's C# follows Godot's naming style. The Godot API keeps Godot's names, because renaming them would break every Godot C# project, and the engine interop keeps the names of the engine's C structs and functions. The .NET naming rules below would report those names, so `modules/mono/.editorconfig` sets them to Godot's style once for all C# of the module, instead of a `[SuppressMessage]` on each declaration. Every other analyzer rule stays on. Each rule is listed with the Godot names it would report.
 
 - **CA1069 (enums should not have duplicate values):** generated Godot enums. The engine gives some values two names, an alias kept for compatibility or a combination of flags.
 - **CA1707 (identifiers should not contain underscores):** generated Godot API, such as the `_Ready` and `_Process` virtuals. Also the interop types named after the engine's C structs (`godot_bool`, `godot_variant`, `godot_string` and the other `godot_*` types in `InteropStructs.cs`) and the `godotsharp_*` functions of `NativeFuncs`, which generated code calls.
@@ -134,7 +134,7 @@ These .NET naming rules are not applied to the names below, because renaming the
 - **CA1711 (identifiers should not have incorrect suffix):** generated Godot API, such as flag enums named `…Flags` and signal delegates named `…EventHandler`.
 - **CA1716 (identifiers should not match keywords):** generated Godot API whose names are keywords in other .NET languages.
 - **CA1720 (identifiers should not contain type names):** generated Godot API, such as `Variant.Type.Int`, `Float`, `String` and `Object`. Also the `godot_variant` members of the same names, which mirror the engine's Variant union.
-- **IDE1006 (naming rule violation):** the same generated and interop names, under the glue's own naming style. IDE1006 runs in the IDE only; the build does not enforce code style.
+- **IDE1006 (naming rule violation):** the module's `dotnet_naming_rule` entries are Godot's style for hand-written code: PascalCase types and members, `_camelCase` non-public fields, camelCase parameters and locals. Names that mirror the engine, the `godot_*` and `godotsharp_*` interop names and the `_Ready`-style virtuals, follow the engine instead, so IDE1006 shows them as suggestions. IDE1006 runs in the IDE only; the build does not enforce code style.
 
 ## Not offered: return type differs
 

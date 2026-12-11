@@ -25,8 +25,36 @@ resharper_possibly_impure_method_call_on_readonly_variable_highlighting = error
 # IDE0040: Add accessibility modifiers
 dotnet_diagnostic.IDE0040.severity = warning
 
-# IDE1006: Naming rule violation
+# EGP's C# naming style is Godot's. The names of the Godot API, the engine interop names and the
+# code written for them follow Godot's conventions, so these .NET naming rules are set to that style
+# here, once for all C# of the module, instead of on each declaration. COMPAT_OVERLOADS.md
+# ("EGP's C# naming style") lists the Godot conventions each rule would report. Every other
+# analyzer rule stays on.
+
+# IDE1006: Naming rule violation. The dotnet_naming rules below are Godot's style for hand-written
+# code; names that mirror the engine (godot_* interop types, godotsharp_* functions, _Ready-style
+# virtuals) follow the engine's names, so IDE1006 reports them in the IDE as suggestions only.
 dotnet_diagnostic.IDE1006.severity = suggestion
+# CA1069: Enums should not have duplicate values. Godot gives some values a second name: an alias
+# kept for compatibility, or a combination of flags.
+dotnet_diagnostic.CA1069.severity = none
+# CA1707: Identifiers should not contain underscores. Godot's virtuals (_Ready, _Process) and the
+# interop names that mirror the engine's C names (godot_variant, godotsharp_string_new_with_utf16_chars).
+dotnet_diagnostic.CA1707.severity = none
+# CA1708: Identifiers should differ by more than case. Two engine names can differ only by case once
+# converted to PascalCase.
+dotnet_diagnostic.CA1708.severity = none
+# CA1710: Identifiers should have correct suffix. Godot.Collections.Array and Array<T> keep Godot's name.
+dotnet_diagnostic.CA1710.severity = none
+# CA1711: Identifiers should not have incorrect suffix. Godot names flag enums ...Flags and signal
+# delegates ...EventHandler.
+dotnet_diagnostic.CA1711.severity = none
+# CA1716: Identifiers should not match keywords. Godot names that are keywords in other .NET
+# languages, and parameters such as @event.
+dotnet_diagnostic.CA1716.severity = none
+# CA1720: Identifiers should not contain type names. Variant.Type.Int, Float, String and Object, and
+# the godot_variant members of the same names that mirror the engine's Variant union.
+dotnet_diagnostic.CA1720.severity = none
 
 # Severity levels for dotnet_naming_rule only affect IDE environments.
 # To have them extra visible to people, we can set them as 'warning' here without affecting compilation.
