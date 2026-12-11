@@ -46,9 +46,7 @@
 
 #ifndef TOOLS_ENABLED
 #include "core/config/engine.h"
-#ifndef ANDROID_ENABLED
 #include "core/io/file_access.h"
-#endif
 #endif
 
 namespace GodotSharpDirs {
@@ -97,9 +95,6 @@ static const char *platform_name_map[][2] = {
 	{ "FreeBSD", "linuxbsd" },
 	{ "NetBSD", "linuxbsd" },
 	{ "BSD", "linuxbsd" },
-	{ "Android", "android" },
-	{ "iOS", "ios" },
-	{ "Web", "web" },
 	{ nullptr, nullptr }
 };
 
@@ -138,11 +133,7 @@ private:
 		// TODO use paths from csproj
 		res_temp_assemblies_dir = res_data_dir.path_join("temp").path_join("bin").path_join(_get_expected_build_config());
 
-#ifdef WEB_ENABLED
-		mono_user_dir = "user://";
-#else
 		mono_user_dir = _get_mono_user_dir();
-#endif
 
 		String exe_dir = OS::get_singleton()->get_executable_path().get_base_dir();
 
@@ -157,10 +148,6 @@ private:
 		String arch = Engine::get_singleton()->get_architecture_name();
 		String appname_safe = Path::get_csharp_project_name();
 		String packed_path = "res://.godot/mono/publish/" + arch;
-#ifdef ANDROID_ENABLED
-		api_assemblies_dir = packed_path;
-		print_verbose(".NET: Android platform detected. Setting api_assemblies_dir directly to pck path: " + api_assemblies_dir);
-#else
 		if (DirAccess::exists(packed_path)) {
 			// The dotnet publish data is packed in the pck/zip.
 			String data_dir_root = OS::get_singleton()->get_cache_path().path_join("data_" + appname_safe + "_" + platform + "_" + arch);
@@ -201,7 +188,6 @@ private:
 			String data_dir_root = exe_dir.path_join("data_" + appname_safe + "_" + platform + "_" + arch);
 			api_assemblies_dir = data_dir_root;
 		}
-#endif // ANDROID_ENABLED
 #endif
 	}
 

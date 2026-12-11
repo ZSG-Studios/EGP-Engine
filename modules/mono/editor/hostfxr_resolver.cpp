@@ -81,8 +81,6 @@ namespace {
 String get_hostfxr_file_name() {
 #if defined(WINDOWS_ENABLED)
 	return "hostfxr.dll";
-#elif defined(APPLE_EMBEDDED_ENABLED)
-	return "libhostfxr.dylib";
 #else
 	return "libhostfxr.so";
 #endif
