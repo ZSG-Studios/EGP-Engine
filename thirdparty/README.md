@@ -817,7 +817,7 @@ Collection of single-file libraries used in Godot components.
   * License: MIT
   * Patches:
     - `FastNoiseLite-0001-namespace-warnings.patch` ([GH-88526](https://github.com/godotengine/godot/pull/88526))
-    - `FastNoiseLite-0002-wrapping-prime-steps.patch` (EGP: removes 0001's GCC `-Waggressive-loop-optimizations` pragma and fixes its cause: the 2D and 3D cellular code formed and stepped its `int` primed coordinates with signed overflow, which is undefined behaviour; the start values now go through `PrimeMul` and the loop steps through `PrimeAdd`, unsigned arithmetic converted back, with the same two's-complement results)
+    - `FastNoiseLite-0002-wrapping-prime-steps.patch` (EGP: removes 0001's GCC `-Waggressive-loop-optimizations` pragma and fixes its cause: FastNoiseLite's hashing overflows `int` by design, which is undefined behaviour for signed arithmetic. Every such step now goes through `WrapAdd`, `WrapSub`, `WrapMul` and `WrapShl`, which compute in `unsigned int` and convert back: the hash multiplies and shift, the coordinate priming and prime offsets in every noise type and the domain warp, and the fractal seed steps. The engine is C++17, where that conversion is implementation-defined; GCC and MSVC define it as modulo 2^32, so the noise is unchanged)
 - `ok_color.h`
   * Upstream: https://github.com/bottosson/bottosson.github.io/blob/master/misc/ok_color.h
   * Version: git (7561fbab5c8b982020ed212aebb0b8620c44b228, 2025)
