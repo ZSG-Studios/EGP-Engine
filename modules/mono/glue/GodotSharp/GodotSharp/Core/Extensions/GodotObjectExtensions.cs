@@ -31,7 +31,7 @@ namespace Godot
         /// <returns>The <see cref="GodotObject"/> instance.</returns>
         public static GodotObject? InstanceFromId(ulong instanceId)
         {
-            return InteropUtils.UnmanagedGetManaged(NativeFuncs.InstanceFromId(instanceId));
+            return InteropUtils.UnmanagedGetManaged(NativeFuncs.godotsharp_instance_from_id(instanceId));
         }
 
         /// <summary>
@@ -76,7 +76,7 @@ namespace Godot
             if (!IsInstanceValid(obj))
                 return null;
 
-            NativeFuncs.Weakref(GetPtr(obj), out GodotRef weakRef);
+            NativeFuncs.godotsharp_weakref(GetPtr(obj), out GodotRef weakRef);
             using (weakRef)
             {
                 if (weakRef.IsNull)

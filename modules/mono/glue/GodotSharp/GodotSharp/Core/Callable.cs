@@ -114,7 +114,7 @@ namespace Godot
                     argsPtr[i] = new IntPtr(&varargs[i]);
                 }
 
-                GodotVariant ret = NativeFuncs.CallableCall(callable,
+                GodotVariant ret = NativeFuncs.godotsharp_callable_call(callable,
                     (GodotVariant**)argsPtr, argc, out GodotVariantCallError vcall_error);
                 ExceptionUtils.DebugCheckCallError(callable, (GodotVariant**)argsPtr, argc, vcall_error);
                 return Variant.CreateTakingOwnershipOfDisposableValue(ret);
@@ -155,7 +155,7 @@ namespace Godot
                     argsPtr[i] = new IntPtr(&varargs[i]);
                 }
 
-                NativeFuncs.CallableCallDeferred(callable, (GodotVariant**)argsPtr, argc);
+                NativeFuncs.godotsharp_callable_call_deferred(callable, (GodotVariant**)argsPtr, argc);
             }
         }
 

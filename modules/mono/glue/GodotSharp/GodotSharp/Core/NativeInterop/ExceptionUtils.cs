@@ -100,7 +100,7 @@ namespace Godot.NativeInterop
                     stackInfo->Line = globalFrame.Line;
                 }
 
-                NativeFuncs.InternalScriptDebuggerSendError(nFunc, nFile, line,
+                NativeFuncs.godotsharp_internal_script_debugger_send_error(nFunc, nFile, line,
                     nErrorMsg, nExcMsg, GodotErrorHandlerType.ErrHandlerError, stackInfoVector);
             }
         }
@@ -109,7 +109,7 @@ namespace Godot.NativeInterop
         {
             try
             {
-                if (NativeFuncs.InternalScriptDebuggerIsActive().ToBool())
+                if (NativeFuncs.godotsharp_internal_script_debugger_is_active().ToBool())
                 {
                     SendToScriptDebugger(e);
                 }
@@ -128,7 +128,7 @@ namespace Godot.NativeInterop
         {
             try
             {
-                if (NativeFuncs.InternalScriptDebuggerIsActive().ToBool())
+                if (NativeFuncs.godotsharp_internal_script_debugger_is_active().ToBool())
                 {
                     SendToScriptDebugger(e);
                 }

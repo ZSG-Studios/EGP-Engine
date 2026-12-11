@@ -32,7 +32,7 @@
 
 #ifdef DEBUG_ENABLED
 
-#include "../Defs.h"
+#include "../godotsharp_defs.h"
 #include "../utils/naming_utils.h"
 #include "../utils/path_utils.h"
 #include "../utils/string_utils.h"
@@ -3622,7 +3622,7 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 				}
 			}
 
-			r_output << C_CLASS_NATIVE_FUNCS ".MethodBindCall("
+			r_output << C_CLASS_NATIVE_FUNCS ".godotsharp_method_bind_call("
 					 << CS_PARAM_METHODBIND ", " << (p_icall.is_static ? "IntPtr.Zero" : CS_PARAM_INSTANCE)
 					 << ", " << (p_icall.get_arguments_count() ? "(GodotVariant**)" C_LOCAL_PTRCALL_ARGS : "null")
 					 << ", total_length, out GodotVariantCallError vcall_error);\n";
@@ -3645,7 +3645,7 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 			}
 		} else {
 			// MethodBind PtrCall
-			r_output << base_indent << C_CLASS_NATIVE_FUNCS ".MethodBindPtrcall("
+			r_output << base_indent << C_CLASS_NATIVE_FUNCS ".godotsharp_method_bind_ptrcall("
 					 << CS_PARAM_METHODBIND ", " << (p_icall.is_static ? "IntPtr.Zero" : CS_PARAM_INSTANCE)
 					 << ", " << (p_icall.get_arguments_count() ? C_LOCAL_PTRCALL_ARGS : "null")
 					 << ", " << (!ret_void ? "&" C_LOCAL_RET ");\n" : "null);\n");

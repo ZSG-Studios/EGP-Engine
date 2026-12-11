@@ -76,7 +76,7 @@ namespace Godot
         {
             if (!string.IsNullOrEmpty(name))
             {
-                NativeValue = (GodotStringName.Movable)NativeFuncs.StringNameNewFromString(name);
+                NativeValue = (GodotStringName.Movable)NativeFuncs.godotsharp_string_name_new_from_string(name);
                 _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
             }
         }
@@ -104,7 +104,7 @@ namespace Godot
                 return string.Empty;
 
             var src = (GodotStringName)NativeValue;
-            NativeFuncs.StringNameAsString(out GodotString dest, src);
+            NativeFuncs.godotsharp_string_name_as_string(out GodotString dest, src);
             using (dest)
                 return Marshaling.ConvertStringToManaged(dest);
         }

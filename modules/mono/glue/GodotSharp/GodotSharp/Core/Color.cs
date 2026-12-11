@@ -200,7 +200,7 @@ namespace Godot
         {
             readonly get
             {
-                return NativeFuncs.ColorGetOkHslH(this);
+                return NativeFuncs.godotsharp_color_get_ok_hsl_h(this);
             }
             set
             {
@@ -215,7 +215,7 @@ namespace Godot
         {
             readonly get
             {
-                return NativeFuncs.ColorGetOkHslS(this);
+                return NativeFuncs.godotsharp_color_get_ok_hsl_s(this);
             }
             set
             {
@@ -230,7 +230,7 @@ namespace Godot
         {
             readonly get
             {
-                return NativeFuncs.ColorGetOkHslL(this);
+                return NativeFuncs.godotsharp_color_get_ok_hsl_l(this);
             }
             set
             {
@@ -972,7 +972,7 @@ namespace Godot
         /// <returns>The constructed color.</returns>
         public static Color FromOkHsl(float hue, float saturation, float lightness, float alpha = 1.0f)
         {
-            return NativeFuncs.ColorFromOkHsl(hue, saturation, lightness, alpha);
+            return NativeFuncs.godotsharp_color_from_ok_hsl(hue, saturation, lightness, alpha);
         }
 
         /// <summary>

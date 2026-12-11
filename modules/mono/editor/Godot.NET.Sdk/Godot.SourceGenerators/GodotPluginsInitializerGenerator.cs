@@ -26,7 +26,7 @@ namespace GodotPlugins.Game
 {
     internal static partial class Main
     {
-        [UnmanagedCallersOnly(EntryPoint = ""GameMainInit"")]
+        [UnmanagedCallersOnly(EntryPoint = ""godotsharp_game_main_init"")]
         private static GodotBool InitializeFromGameProject(IntPtr godotDllHandle, IntPtr outManagedCallbacks,
             IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)
         {

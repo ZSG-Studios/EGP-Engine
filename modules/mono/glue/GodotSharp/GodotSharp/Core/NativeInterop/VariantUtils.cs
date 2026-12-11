@@ -1,3 +1,5 @@
+// ReSharper disable InconsistentNaming
+
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -114,7 +116,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromTransform2D(Transform2D from)
         {
-            NativeFuncs.VariantNewTransform2d(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_transform2d(out GodotVariant ret, from);
             return ret;
         }
 
@@ -123,7 +125,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromBasis(Basis from)
         {
-            NativeFuncs.VariantNewBasis(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_basis(out GodotVariant ret, from);
             return ret;
         }
 
@@ -132,7 +134,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromTransform3D(Transform3D from)
         {
-            NativeFuncs.VariantNewTransform3d(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_transform3d(out GodotVariant ret, from);
             return ret;
         }
 
@@ -141,7 +143,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromProjection(Projection from)
         {
-            NativeFuncs.VariantNewProjection(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_projection(out GodotVariant ret, from);
             return ret;
         }
 
@@ -150,7 +152,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromAabb(Aabb from)
         {
-            NativeFuncs.VariantNewAabb(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_aabb(out GodotVariant ret, from);
             return ret;
         }
 
@@ -203,7 +205,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedByteArray(scoped in GodotPackedByteArray from)
         {
-            NativeFuncs.VariantNewPackedByteArray(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_byte_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -212,7 +214,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedInt32Array(scoped in GodotPackedInt32Array from)
         {
-            NativeFuncs.VariantNewPackedInt32Array(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_int32_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -221,7 +223,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedInt64Array(scoped in GodotPackedInt64Array from)
         {
-            NativeFuncs.VariantNewPackedInt64Array(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_int64_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -230,7 +232,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedFloat32Array(scoped in GodotPackedFloat32Array from)
         {
-            NativeFuncs.VariantNewPackedFloat32Array(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_float32_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -239,7 +241,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedFloat64Array(scoped in GodotPackedFloat64Array from)
         {
-            NativeFuncs.VariantNewPackedFloat64Array(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_float64_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -248,7 +250,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedStringArray(scoped in GodotPackedStringArray from)
         {
-            NativeFuncs.VariantNewPackedStringArray(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_string_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -257,7 +259,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedVector2Array(scoped in GodotPackedVector2Array from)
         {
-            NativeFuncs.VariantNewPackedVector2Array(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_vector2_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -266,7 +268,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedVector3Array(scoped in GodotPackedVector3Array from)
         {
-            NativeFuncs.VariantNewPackedVector3Array(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_vector3_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -275,7 +277,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedVector4Array(scoped in GodotPackedVector4Array from)
         {
-            NativeFuncs.VariantNewPackedVector4Array(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_vector4_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -284,7 +286,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromPackedColorArray(scoped in GodotPackedColorArray from)
         {
-            NativeFuncs.VariantNewPackedColorArray(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_packed_color_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -437,7 +439,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromArray(scoped in GodotArray from)
         {
-            NativeFuncs.VariantNewArray(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_array(out GodotVariant ret, from);
             return ret;
         }
 
@@ -460,7 +462,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromDictionary(scoped in GodotDictionary from)
         {
-            NativeFuncs.VariantNewDictionary(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_dictionary(out GodotVariant ret, from);
             return ret;
         }
 
@@ -483,7 +485,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromStringName(scoped in GodotStringName from)
         {
-            NativeFuncs.VariantNewStringName(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_string_name(out GodotVariant ret, from);
             return ret;
         }
 
@@ -499,7 +501,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotVariant CreateFromNodePath(scoped in GodotNodePath from)
         {
-            NativeFuncs.VariantNewNodePath(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_node_path(out GodotVariant ret, from);
             return ret;
         }
 
@@ -517,7 +519,7 @@ namespace Godot.NativeInterop
         {
             if (from == IntPtr.Zero)
                 return new GodotVariant();
-            NativeFuncs.VariantNewObject(out GodotVariant ret, from);
+            NativeFuncs.godotsharp_variant_new_object(out GodotVariant ret, from);
             return ret;
         }
 
@@ -536,7 +538,7 @@ namespace Godot.NativeInterop
         public static bool ConvertToBool(in GodotVariant variant)
             => variant.Type == Variant.Type.Bool ?
                 variant.Bool.ToBool() :
-                NativeFuncs.VariantAsBool(variant).ToBool();
+                NativeFuncs.godotsharp_variant_as_bool(variant).ToBool();
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>char</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>char</c>.
@@ -544,7 +546,7 @@ namespace Godot.NativeInterop
         public static char ConvertToChar(in GodotVariant variant)
             => (char)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>sbyte</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>sbyte</c>.
@@ -552,7 +554,7 @@ namespace Godot.NativeInterop
         public static sbyte ConvertToInt8(in GodotVariant variant)
             => (sbyte)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>short</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>short</c>.
@@ -560,7 +562,7 @@ namespace Godot.NativeInterop
         public static short ConvertToInt16(in GodotVariant variant)
             => (short)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>int</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>int</c>.
@@ -568,13 +570,13 @@ namespace Godot.NativeInterop
         public static int ConvertToInt32(in GodotVariant variant)
             => (int)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>long</c>: its integer value, through Godot's Variant conversion if it is not an Int.
         /// </summary>
         public static long ConvertToInt64(in GodotVariant variant)
-            => variant.Type == Variant.Type.Int ? variant.IntValue : NativeFuncs.VariantAsInt(variant);
+            => variant.Type == Variant.Type.Int ? variant.IntValue : NativeFuncs.godotsharp_variant_as_int(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>byte</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>byte</c>.
@@ -582,7 +584,7 @@ namespace Godot.NativeInterop
         public static byte ConvertToUInt8(in GodotVariant variant)
             => (byte)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>ushort</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>ushort</c>.
@@ -590,7 +592,7 @@ namespace Godot.NativeInterop
         public static ushort ConvertToUInt16(in GodotVariant variant)
             => (ushort)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>uint</c>: its integer value (through Godot's Variant conversion if it is not an Int), truncated to <c>uint</c>.
@@ -598,7 +600,7 @@ namespace Godot.NativeInterop
         public static uint ConvertToUInt32(in GodotVariant variant)
             => (uint)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>ulong</c>: its integer value (through Godot's Variant conversion if it is not an Int), reinterpreted as unsigned, so a negative value wraps around.
@@ -606,7 +608,7 @@ namespace Godot.NativeInterop
         public static ulong ConvertToUInt64(in GodotVariant variant)
             => (ulong)(variant.Type == Variant.Type.Int ?
                 variant.IntValue :
-                NativeFuncs.VariantAsInt(variant));
+                NativeFuncs.godotsharp_variant_as_int(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>float</c>: its floating-point value (through Godot's Variant conversion if it is not a Float).
@@ -614,7 +616,7 @@ namespace Godot.NativeInterop
         public static float ConvertToFloat32(in GodotVariant variant)
             => (float)(variant.Type == Variant.Type.Float ?
                 variant.FloatValue :
-                NativeFuncs.VariantAsFloat(variant));
+                NativeFuncs.godotsharp_variant_as_float(variant));
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to <c>double</c>: its floating-point value (through Godot's Variant conversion if it is not a Float).
@@ -622,7 +624,7 @@ namespace Godot.NativeInterop
         public static double ConvertToFloat64(in GodotVariant variant)
             => variant.Type == Variant.Type.Float ?
                 variant.FloatValue :
-                NativeFuncs.VariantAsFloat(variant);
+                NativeFuncs.godotsharp_variant_as_float(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Vector2: the stored value if it is a Vector2, otherwise the result of Godot's Variant conversion.
@@ -630,7 +632,7 @@ namespace Godot.NativeInterop
         public static Vector2 ConvertToVector2(in GodotVariant variant)
             => variant.Type == Variant.Type.Vector2 ?
                 variant.Vector2 :
-                NativeFuncs.VariantAsVector2(variant);
+                NativeFuncs.godotsharp_variant_as_vector2(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Vector2I: the stored value if it is a Vector2I, otherwise the result of Godot's Variant conversion.
@@ -638,7 +640,7 @@ namespace Godot.NativeInterop
         public static Vector2I ConvertToVector2I(in GodotVariant variant)
             => variant.Type == Variant.Type.Vector2I ?
                 variant.Vector2I :
-                NativeFuncs.VariantAsVector2i(variant);
+                NativeFuncs.godotsharp_variant_as_vector2i(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Rect2: the stored value if it is a Rect2, otherwise the result of Godot's Variant conversion.
@@ -646,7 +648,7 @@ namespace Godot.NativeInterop
         public static Rect2 ConvertToRect2(in GodotVariant variant)
             => variant.Type == Variant.Type.Rect2 ?
                 variant.Rect2 :
-                NativeFuncs.VariantAsRect2(variant);
+                NativeFuncs.godotsharp_variant_as_rect2(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Rect2I: the stored value if it is a Rect2I, otherwise the result of Godot's Variant conversion.
@@ -654,7 +656,7 @@ namespace Godot.NativeInterop
         public static Rect2I ConvertToRect2I(in GodotVariant variant)
             => variant.Type == Variant.Type.Rect2I ?
                 variant.Rect2I :
-                NativeFuncs.VariantAsRect2i(variant);
+                NativeFuncs.godotsharp_variant_as_rect2i(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Transform2D: the stored value if it is a Transform2D, otherwise the result of Godot's Variant conversion.
@@ -662,7 +664,7 @@ namespace Godot.NativeInterop
         public static unsafe Transform2D ConvertToTransform2D(in GodotVariant variant)
             => variant.Type == Variant.Type.Transform2D ?
                 *variant.Transform2D :
-                NativeFuncs.VariantAsTransform2d(variant);
+                NativeFuncs.godotsharp_variant_as_transform2d(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Vector3: the stored value if it is a Vector3, otherwise the result of Godot's Variant conversion.
@@ -670,7 +672,7 @@ namespace Godot.NativeInterop
         public static Vector3 ConvertToVector3(in GodotVariant variant)
             => variant.Type == Variant.Type.Vector3 ?
                 variant.Vector3 :
-                NativeFuncs.VariantAsVector3(variant);
+                NativeFuncs.godotsharp_variant_as_vector3(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Vector3I: the stored value if it is a Vector3I, otherwise the result of Godot's Variant conversion.
@@ -678,7 +680,7 @@ namespace Godot.NativeInterop
         public static Vector3I ConvertToVector3I(in GodotVariant variant)
             => variant.Type == Variant.Type.Vector3I ?
                 variant.Vector3I :
-                NativeFuncs.VariantAsVector3i(variant);
+                NativeFuncs.godotsharp_variant_as_vector3i(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Vector4: the stored value if it is a Vector4, otherwise the result of Godot's Variant conversion.
@@ -686,7 +688,7 @@ namespace Godot.NativeInterop
         public static unsafe Vector4 ConvertToVector4(in GodotVariant variant)
             => variant.Type == Variant.Type.Vector4 ?
                 variant.Vector4 :
-                NativeFuncs.VariantAsVector4(variant);
+                NativeFuncs.godotsharp_variant_as_vector4(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Vector4I: the stored value if it is a Vector4I, otherwise the result of Godot's Variant conversion.
@@ -694,7 +696,7 @@ namespace Godot.NativeInterop
         public static unsafe Vector4I ConvertToVector4I(in GodotVariant variant)
             => variant.Type == Variant.Type.Vector4I ?
                 variant.Vector4I :
-                NativeFuncs.VariantAsVector4i(variant);
+                NativeFuncs.godotsharp_variant_as_vector4i(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Basis: the stored value if it is a Basis, otherwise the result of Godot's Variant conversion.
@@ -702,7 +704,7 @@ namespace Godot.NativeInterop
         public static unsafe Basis ConvertToBasis(in GodotVariant variant)
             => variant.Type == Variant.Type.Basis ?
                 *variant.Basis :
-                NativeFuncs.VariantAsBasis(variant);
+                NativeFuncs.godotsharp_variant_as_basis(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Quaternion: the stored value if it is a Quaternion, otherwise the result of Godot's Variant conversion.
@@ -710,7 +712,7 @@ namespace Godot.NativeInterop
         public static Quaternion ConvertToQuaternion(in GodotVariant variant)
             => variant.Type == Variant.Type.Quaternion ?
                 variant.Quaternion :
-                NativeFuncs.VariantAsQuaternion(variant);
+                NativeFuncs.godotsharp_variant_as_quaternion(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Transform3D: the stored value if it is a Transform3D, otherwise the result of Godot's Variant conversion.
@@ -718,7 +720,7 @@ namespace Godot.NativeInterop
         public static unsafe Transform3D ConvertToTransform3D(in GodotVariant variant)
             => variant.Type == Variant.Type.Transform3D ?
                 *variant.Transform3D :
-                NativeFuncs.VariantAsTransform3d(variant);
+                NativeFuncs.godotsharp_variant_as_transform3d(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Projection: the stored value if it is a Projection, otherwise the result of Godot's Variant conversion.
@@ -726,7 +728,7 @@ namespace Godot.NativeInterop
         public static unsafe Projection ConvertToProjection(in GodotVariant variant)
             => variant.Type == Variant.Type.Projection ?
                 *variant.Projection :
-                NativeFuncs.VariantAsProjection(variant);
+                NativeFuncs.godotsharp_variant_as_projection(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Aabb: the stored value if it is a Aabb, otherwise the result of Godot's Variant conversion.
@@ -734,7 +736,7 @@ namespace Godot.NativeInterop
         public static unsafe Aabb ConvertToAabb(in GodotVariant variant)
             => variant.Type == Variant.Type.Aabb ?
                 *variant.Aabb :
-                NativeFuncs.VariantAsAabb(variant);
+                NativeFuncs.godotsharp_variant_as_aabb(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Color: the stored value if it is a Color, otherwise the result of Godot's Variant conversion.
@@ -742,7 +744,7 @@ namespace Godot.NativeInterop
         public static Color ConvertToColor(in GodotVariant variant)
             => variant.Type == Variant.Type.Color ?
                 variant.Color :
-                NativeFuncs.VariantAsColor(variant);
+                NativeFuncs.godotsharp_variant_as_color(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Plane: the stored value if it is a Plane, otherwise the result of Godot's Variant conversion.
@@ -750,7 +752,7 @@ namespace Godot.NativeInterop
         public static Plane ConvertToPlane(in GodotVariant variant)
             => variant.Type == Variant.Type.Plane ?
                 variant.Plane :
-                NativeFuncs.VariantAsPlane(variant);
+                NativeFuncs.godotsharp_variant_as_plane(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Rid: the stored value if it is a Rid, otherwise the result of Godot's Variant conversion.
@@ -758,7 +760,7 @@ namespace Godot.NativeInterop
         public static Rid ConvertToRid(in GodotVariant variant)
             => variant.Type == Variant.Type.Rid ?
                 variant.Rid :
-                NativeFuncs.VariantAsRid(variant);
+                NativeFuncs.godotsharp_variant_as_rid(variant);
 
         /// <summary>
         /// Returns the native pointer of the object in the native Variant <paramref name="variant"/>, or <see cref="IntPtr.Zero"/> if it holds no live object.
@@ -770,7 +772,7 @@ namespace Godot.NativeInterop
                 return IntPtr.Zero;
             }
 
-            return NativeFuncs.InstanceFromId(variant.ObjectId);
+            return NativeFuncs.godotsharp_instance_from_id(variant.ObjectId);
         }
 
         /// <summary>
@@ -796,7 +798,7 @@ namespace Godot.NativeInterop
                 }
                 default:
                 {
-                    using GodotString godotString = NativeFuncs.VariantAsString(variant);
+                    using GodotString godotString = NativeFuncs.godotsharp_variant_as_string(variant);
                     return Marshaling.ConvertStringToManaged(godotString);
                 }
             }
@@ -807,8 +809,8 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotStringName ConvertToNativeStringName(scoped in GodotVariant variant)
             => variant.Type == Variant.Type.StringName ?
-                NativeFuncs.StringNameNewCopy(variant.StringName) :
-                NativeFuncs.VariantAsStringName(variant);
+                NativeFuncs.godotsharp_string_name_new_copy(variant.StringName) :
+                NativeFuncs.godotsharp_variant_as_string_name(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to StringName: the stored value if it is a StringName, otherwise the result of Godot's Variant conversion.
@@ -822,8 +824,8 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotNodePath ConvertToNativeNodePath(scoped in GodotVariant variant)
             => variant.Type == Variant.Type.NodePath ?
-                NativeFuncs.NodePathNewCopy(variant.NodePath) :
-                NativeFuncs.VariantAsNodePath(variant);
+                NativeFuncs.godotsharp_node_path_new_copy(variant.NodePath) :
+                NativeFuncs.godotsharp_variant_as_node_path(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to NodePath: the stored value if it is a NodePath, otherwise the result of Godot's Variant conversion.
@@ -837,7 +839,7 @@ namespace Godot.NativeInterop
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static GodotCallable ConvertToNativeCallable(scoped in GodotVariant variant)
-            => NativeFuncs.VariantAsCallable(variant);
+            => NativeFuncs.godotsharp_variant_as_callable(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Callable: the stored value if it is a Callable, otherwise the result of Godot's Variant conversion.
@@ -854,7 +856,7 @@ namespace Godot.NativeInterop
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static GodotSignal ConvertToNativeSignal(scoped in GodotVariant variant)
-            => NativeFuncs.VariantAsSignal(variant);
+            => NativeFuncs.godotsharp_variant_as_signal(variant);
 
         /// <summary>
         /// Converts the native Variant <paramref name="variant"/> to Signal: the stored value if it is a Signal, otherwise the result of Godot's Variant conversion.
@@ -871,8 +873,8 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotArray ConvertToNativeArray(scoped in GodotVariant variant)
             => variant.Type == Variant.Type.Array ?
-                NativeFuncs.ArrayNewCopy(variant.Array) :
-                NativeFuncs.VariantAsArray(variant);
+                NativeFuncs.godotsharp_array_new_copy(variant.Array) :
+                NativeFuncs.godotsharp_variant_as_array(variant);
 
         /// <summary>
         /// Returns a managed Godot array that refers to the array in the native Variant <paramref name="variant"/>. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
@@ -893,8 +895,8 @@ namespace Godot.NativeInterop
         /// </summary>
         public static GodotDictionary ConvertToNativeDictionary(scoped in GodotVariant variant)
             => variant.Type == Variant.Type.Dictionary ?
-                NativeFuncs.DictionaryNewCopy(variant.Dictionary) :
-                NativeFuncs.VariantAsDictionary(variant);
+                NativeFuncs.godotsharp_dictionary_new_copy(variant.Dictionary) :
+                NativeFuncs.godotsharp_variant_as_dictionary(variant);
 
         /// <summary>
         /// Returns a managed Godot dictionary that refers to the dictionary in the native Variant <paramref name="variant"/>, or a new empty one if it holds none.
@@ -918,7 +920,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static byte[] ConvertAsPackedByteArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedByteArray(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_byte_array(variant);
             return Marshaling.ConvertNativePackedByteArrayToSystemArray(packedArray);
         }
 
@@ -927,7 +929,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static int[] ConvertAsPackedInt32ArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedInt32Array(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_int32_array(variant);
             return Marshaling.ConvertNativePackedInt32ArrayToSystemArray(packedArray);
         }
 
@@ -936,7 +938,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static long[] ConvertAsPackedInt64ArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedInt64Array(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_int64_array(variant);
             return Marshaling.ConvertNativePackedInt64ArrayToSystemArray(packedArray);
         }
 
@@ -945,7 +947,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static float[] ConvertAsPackedFloat32ArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedFloat32Array(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_float32_array(variant);
             return Marshaling.ConvertNativePackedFloat32ArrayToSystemArray(packedArray);
         }
 
@@ -954,7 +956,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static double[] ConvertAsPackedFloat64ArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedFloat64Array(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_float64_array(variant);
             return Marshaling.ConvertNativePackedFloat64ArrayToSystemArray(packedArray);
         }
 
@@ -963,7 +965,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static string[] ConvertAsPackedStringArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedStringArray(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_string_array(variant);
             return Marshaling.ConvertNativePackedStringArrayToSystemArray(packedArray);
         }
 
@@ -972,7 +974,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static Vector2[] ConvertAsPackedVector2ArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedVector2Array(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector2_array(variant);
             return Marshaling.ConvertNativePackedVector2ArrayToSystemArray(packedArray);
         }
 
@@ -981,7 +983,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static Vector3[] ConvertAsPackedVector3ArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedVector3Array(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector3_array(variant);
             return Marshaling.ConvertNativePackedVector3ArrayToSystemArray(packedArray);
         }
 
@@ -990,7 +992,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static Vector4[] ConvertAsPackedVector4ArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedVector4Array(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_vector4_array(variant);
             return Marshaling.ConvertNativePackedVector4ArrayToSystemArray(packedArray);
         }
 
@@ -999,7 +1001,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static Color[] ConvertAsPackedColorArrayToSystemArray(in GodotVariant variant)
         {
-            using var packedArray = NativeFuncs.VariantAsPackedColorArray(variant);
+            using var packedArray = NativeFuncs.godotsharp_variant_as_packed_color_array(variant);
             return Marshaling.ConvertNativePackedColorArrayToSystemArray(packedArray);
         }
 
@@ -1008,7 +1010,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static StringName[] ConvertToSystemArrayOfStringName(in GodotVariant variant)
         {
-            using var godotArray = NativeFuncs.VariantAsArray(variant);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfStringName(godotArray);
         }
 
@@ -1017,7 +1019,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static NodePath[] ConvertToSystemArrayOfNodePath(in GodotVariant variant)
         {
-            using var godotArray = NativeFuncs.VariantAsArray(variant);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfNodePath(godotArray);
         }
 
@@ -1026,7 +1028,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static Rid[] ConvertToSystemArrayOfRid(in GodotVariant variant)
         {
-            using var godotArray = NativeFuncs.VariantAsArray(variant);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfRid(godotArray);
         }
 
@@ -1036,7 +1038,7 @@ namespace Godot.NativeInterop
         public static T[] ConvertToSystemArrayOfGodotObject<T>(in GodotVariant variant)
             where T : GodotObject
         {
-            using var godotArray = NativeFuncs.VariantAsArray(variant);
+            using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
             return Marshaling.ConvertNativeGodotArrayToSystemArrayOfGodotObjectType<T>(godotArray);
         }
     }

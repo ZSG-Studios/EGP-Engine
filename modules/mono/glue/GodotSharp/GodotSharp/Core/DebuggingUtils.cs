@@ -86,7 +86,7 @@ namespace Godot
             {
                 ArgumentOutOfRangeException.ThrowIfNegative(size);
 
-                var err = NativeFuncs.StackInfoVectorResize(ref this, size);
+                var err = NativeFuncs.godotsharp_stack_info_vector_resize(ref this, size);
                 if (err != Error.Ok)
                     throw new InvalidOperationException("Failed to resize vector. Error code is: " + err.ToString());
             }
@@ -95,7 +95,7 @@ namespace Godot
             {
                 if (_ptr == null)
                     return;
-                NativeFuncs.StackInfoVectorDestroy(ref this);
+                NativeFuncs.godotsharp_stack_info_vector_destroy(ref this);
                 _ptr = null;
             }
         }

@@ -32,8 +32,8 @@ public sealed class GodotSerializationInfo : IDisposable
     internal static GodotSerializationInfo CreateCopyingBorrowed(
         in GodotDictionary properties, in GodotDictionary signalEvents)
     {
-        return new(NativeFuncs.DictionaryNewCopy(properties),
-            NativeFuncs.DictionaryNewCopy(signalEvents));
+        return new(NativeFuncs.godotsharp_dictionary_new_copy(properties),
+            NativeFuncs.godotsharp_dictionary_new_copy(signalEvents));
     }
 
     /// <summary>

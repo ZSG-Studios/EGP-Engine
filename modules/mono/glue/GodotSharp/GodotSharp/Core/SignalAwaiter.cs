@@ -19,9 +19,9 @@ namespace Godot
         public SignalAwaiter(GodotObject source, StringName signal, GodotObject target)
         {
             var awaiterGcHandle = CustomGCHandle.AllocStrong(this);
-            using GodotStringName signalSrc = NativeFuncs.StringNameNewCopy(
+            using GodotStringName signalSrc = NativeFuncs.godotsharp_string_name_new_copy(
                 (GodotStringName)(signal?.NativeValue ?? default));
-            NativeFuncs.InternalSignalAwaiterConnect(GodotObject.GetPtr(source), in signalSrc,
+            NativeFuncs.godotsharp_internal_signal_awaiter_connect(GodotObject.GetPtr(source), in signalSrc,
                 GodotObject.GetPtr(target), GCHandle.ToIntPtr(awaiterGcHandle));
         }
 
