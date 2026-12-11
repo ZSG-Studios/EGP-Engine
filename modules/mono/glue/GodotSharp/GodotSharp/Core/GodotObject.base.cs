@@ -259,7 +259,7 @@ namespace Godot
         /// <param name="value">Value to set the property to if it was found.</param>
         /// <returns><see langword="true"/> if a property with the given name was found.</returns>
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        protected internal virtual bool SetGodotClassPropertyValue(in GodotStringName name, in godot_variant value)
+        protected internal virtual bool SetGodotClassPropertyValue(in GodotStringName name, in GodotVariant value)
         {
             return false;
         }
@@ -274,7 +274,7 @@ namespace Godot
         /// <param name="value">Value of the property if it was found.</param>
         /// <returns><see langword="true"/> if a property with the given name was found.</returns>
         [global::System.ComponentModel.EditorBrowsable(global::System.ComponentModel.EditorBrowsableState.Never)]
-        protected internal virtual bool GetGodotClassPropertyValue(in GodotStringName name, out godot_variant value)
+        protected internal virtual bool GetGodotClassPropertyValue(in GodotStringName name, out GodotVariant value)
         {
             value = default;
             return false;

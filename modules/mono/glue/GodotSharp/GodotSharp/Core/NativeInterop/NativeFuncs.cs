@@ -236,11 +236,11 @@ namespace Godot.NativeInterop
         internal static partial GodotBool godotsharp_callable_get_data_for_marshalling(scoped in GodotCallable nativeCallable,
             out IntPtr delegateHandle, out IntPtr trampoline, out IntPtr godotObject, out GodotStringName name);
 
-        internal static partial godot_variant godotsharp_callable_call(scoped in GodotCallable nativeCallable,
-            godot_variant** args, int argCount, out GodotVariantCallError callError);
+        internal static partial GodotVariant godotsharp_callable_call(scoped in GodotCallable nativeCallable,
+            GodotVariant** args, int argCount, out GodotVariantCallError callError);
 
         internal static partial void godotsharp_callable_call_deferred(in GodotCallable nativeCallable,
-            godot_variant** args, int argCount);
+            GodotVariant** args, int argCount);
 
         internal static partial Color godotsharp_color_from_ok_hsl(float h, float s, float l, float alpha);
 
@@ -263,8 +263,8 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Calls a native MethodBind with Variant arguments and returns the Variant result; the call error is written to the out parameter. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_variant godotsharp_method_bind_call(IntPtr methodBind, IntPtr instance,
-            godot_variant** args, int argCount, out GodotVariantCallError callError);
+        public static partial GodotVariant godotsharp_method_bind_call(IntPtr methodBind, IntPtr instance,
+            GodotVariant** args, int argCount, out GodotVariantCallError callError);
 
         // variant.h
 
@@ -272,309 +272,309 @@ namespace Godot.NativeInterop
         /// Creates a native Variant holding a native StringName. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void
-            godotsharp_variant_new_string_name(out godot_variant dest, scoped in GodotStringName s);
+            godotsharp_variant_new_string_name(out GodotVariant dest, scoped in GodotStringName s);
 
         /// <summary>
         /// Creates a native Variant with a copy of another native Variant's value (collections and objects in it are shared, as in Godot). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_copy(out godot_variant dest, scoped in godot_variant src);
+        public static partial void godotsharp_variant_new_copy(out GodotVariant dest, scoped in GodotVariant src);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native NodePath. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_node_path(out godot_variant dest, scoped in GodotNodePath np);
+        public static partial void godotsharp_variant_new_node_path(out GodotVariant dest, scoped in GodotNodePath np);
 
         /// <summary>
         /// Creates a native Variant holding a reference to a native Object (a RefCounted object gains a reference). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_object(out godot_variant dest, IntPtr godotObject);
+        public static partial void godotsharp_variant_new_object(out GodotVariant dest, IntPtr godotObject);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native Transform2D. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_transform2d(out godot_variant dest, scoped in Transform2D t2d);
+        public static partial void godotsharp_variant_new_transform2d(out GodotVariant dest, scoped in Transform2D t2d);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native Basis. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_basis(out godot_variant dest, scoped in Basis basis);
+        public static partial void godotsharp_variant_new_basis(out GodotVariant dest, scoped in Basis basis);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native Transform3D. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_transform3d(out godot_variant dest, scoped in Transform3D trans);
+        public static partial void godotsharp_variant_new_transform3d(out GodotVariant dest, scoped in Transform3D trans);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native Projection. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_projection(out godot_variant dest, scoped in Projection proj);
+        public static partial void godotsharp_variant_new_projection(out GodotVariant dest, scoped in Projection proj);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native AABB. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_aabb(out godot_variant dest, scoped in Aabb aabb);
+        public static partial void godotsharp_variant_new_aabb(out GodotVariant dest, scoped in Aabb aabb);
 
         /// <summary>
         /// Creates a native Variant that refers to the same dictionary as a native Dictionary; dictionaries are shared by reference, not copied. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_dictionary(out godot_variant dest,
+        public static partial void godotsharp_variant_new_dictionary(out GodotVariant dest,
             scoped in GodotDictionary dict);
 
         /// <summary>
         /// Creates a native Variant that refers to the same array as a native Array; arrays are shared by reference, not copied. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_array(out godot_variant dest, scoped in GodotArray arr);
+        public static partial void godotsharp_variant_new_array(out GodotVariant dest, scoped in GodotArray arr);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedByteArray. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_byte_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_byte_array(out GodotVariant dest,
             scoped in GodotPackedByteArray pba);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedInt32Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_int32_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_int32_array(out GodotVariant dest,
             scoped in GodotPackedInt32Array pia);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedInt64Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_int64_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_int64_array(out GodotVariant dest,
             scoped in GodotPackedInt64Array pia);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedFloat32Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_float32_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_float32_array(out GodotVariant dest,
             scoped in GodotPackedFloat32Array pra);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedFloat64Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_float64_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_float64_array(out GodotVariant dest,
             scoped in GodotPackedFloat64Array pra);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedStringArray. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_string_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_string_array(out GodotVariant dest,
             scoped in GodotPackedStringArray psa);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedVector2Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_vector2_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_vector2_array(out GodotVariant dest,
             scoped in GodotPackedVector2Array pv2a);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedVector3Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_vector3_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_vector3_array(out GodotVariant dest,
             scoped in GodotPackedVector3Array pv3a);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedVector4Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_vector4_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_vector4_array(out GodotVariant dest,
             scoped in GodotPackedVector4Array pv4a);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedColorArray. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_packed_color_array(out godot_variant dest,
+        public static partial void godotsharp_variant_new_packed_color_array(out GodotVariant dest,
             scoped in GodotPackedColorArray pca);
 
         /// <summary>
         /// Converts a native Variant to bool by Godot's Variant rules (the stored value if it is a bool, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial GodotBool godotsharp_variant_as_bool(scoped in godot_variant self);
+        public static partial GodotBool godotsharp_variant_as_bool(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to int by Godot's Variant rules (the stored value if it is a int, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Int64 godotsharp_variant_as_int(scoped in godot_variant self);
+        public static partial Int64 godotsharp_variant_as_int(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to float by Godot's Variant rules (the stored value if it is a float, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial double godotsharp_variant_as_float(scoped in godot_variant self);
+        public static partial double godotsharp_variant_as_float(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to String by Godot's Variant rules (the stored value if it is a String, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotString godotsharp_variant_as_string(scoped in godot_variant self);
+        public static partial GodotString godotsharp_variant_as_string(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Vector2 by Godot's Variant rules (the stored value if it is a Vector2, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Vector2 godotsharp_variant_as_vector2(scoped in godot_variant self);
+        public static partial Vector2 godotsharp_variant_as_vector2(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Vector2i by Godot's Variant rules (the stored value if it is a Vector2i, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Vector2I godotsharp_variant_as_vector2i(scoped in godot_variant self);
+        public static partial Vector2I godotsharp_variant_as_vector2i(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Rect2 by Godot's Variant rules (the stored value if it is a Rect2, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Rect2 godotsharp_variant_as_rect2(scoped in godot_variant self);
+        public static partial Rect2 godotsharp_variant_as_rect2(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Rect2i by Godot's Variant rules (the stored value if it is a Rect2i, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Rect2I godotsharp_variant_as_rect2i(scoped in godot_variant self);
+        public static partial Rect2I godotsharp_variant_as_rect2i(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Vector3 by Godot's Variant rules (the stored value if it is a Vector3, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Vector3 godotsharp_variant_as_vector3(scoped in godot_variant self);
+        public static partial Vector3 godotsharp_variant_as_vector3(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Vector3i by Godot's Variant rules (the stored value if it is a Vector3i, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Vector3I godotsharp_variant_as_vector3i(scoped in godot_variant self);
+        public static partial Vector3I godotsharp_variant_as_vector3i(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Transform2D by Godot's Variant rules (the stored value if it is a Transform2D, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Transform2D godotsharp_variant_as_transform2d(scoped in godot_variant self);
+        public static partial Transform2D godotsharp_variant_as_transform2d(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Vector4 by Godot's Variant rules (the stored value if it is a Vector4, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Vector4 godotsharp_variant_as_vector4(scoped in godot_variant self);
+        public static partial Vector4 godotsharp_variant_as_vector4(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Vector4i by Godot's Variant rules (the stored value if it is a Vector4i, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Vector4I godotsharp_variant_as_vector4i(scoped in godot_variant self);
+        public static partial Vector4I godotsharp_variant_as_vector4i(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Plane by Godot's Variant rules (the stored value if it is a Plane, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Plane godotsharp_variant_as_plane(scoped in godot_variant self);
+        public static partial Plane godotsharp_variant_as_plane(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Quaternion by Godot's Variant rules (the stored value if it is a Quaternion, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Quaternion godotsharp_variant_as_quaternion(scoped in godot_variant self);
+        public static partial Quaternion godotsharp_variant_as_quaternion(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to AABB by Godot's Variant rules (the stored value if it is a AABB, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Aabb godotsharp_variant_as_aabb(scoped in godot_variant self);
+        public static partial Aabb godotsharp_variant_as_aabb(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Basis by Godot's Variant rules (the stored value if it is a Basis, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Basis godotsharp_variant_as_basis(scoped in godot_variant self);
+        public static partial Basis godotsharp_variant_as_basis(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Transform3D by Godot's Variant rules (the stored value if it is a Transform3D, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Transform3D godotsharp_variant_as_transform3d(scoped in godot_variant self);
+        public static partial Transform3D godotsharp_variant_as_transform3d(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Projection by Godot's Variant rules (the stored value if it is a Projection, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Projection godotsharp_variant_as_projection(scoped in godot_variant self);
+        public static partial Projection godotsharp_variant_as_projection(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Color by Godot's Variant rules (the stored value if it is a Color, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Color godotsharp_variant_as_color(scoped in godot_variant self);
+        public static partial Color godotsharp_variant_as_color(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to StringName by Godot's Variant rules (the stored value if it is a StringName, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotStringName godotsharp_variant_as_string_name(scoped in godot_variant self);
+        public static partial GodotStringName godotsharp_variant_as_string_name(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to NodePath by Godot's Variant rules (the stored value if it is a NodePath, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotNodePath godotsharp_variant_as_node_path(scoped in godot_variant self);
+        public static partial GodotNodePath godotsharp_variant_as_node_path(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to RID by Godot's Variant rules (the stored value if it is a RID, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial Rid godotsharp_variant_as_rid(scoped in godot_variant self);
+        public static partial Rid godotsharp_variant_as_rid(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Callable by Godot's Variant rules (the stored value if it is a Callable, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotCallable godotsharp_variant_as_callable(scoped in godot_variant self);
+        public static partial GodotCallable godotsharp_variant_as_callable(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Signal by Godot's Variant rules (the stored value if it is a Signal, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotSignal godotsharp_variant_as_signal(scoped in godot_variant self);
+        public static partial GodotSignal godotsharp_variant_as_signal(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Dictionary by Godot's Variant rules (the stored value if it is a Dictionary, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotDictionary godotsharp_variant_as_dictionary(scoped in godot_variant self);
+        public static partial GodotDictionary godotsharp_variant_as_dictionary(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to Array by Godot's Variant rules (the stored value if it is a Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotArray godotsharp_variant_as_array(scoped in godot_variant self);
+        public static partial GodotArray godotsharp_variant_as_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedByteArray by Godot's Variant rules (the stored value if it is a PackedByteArray, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedByteArray godotsharp_variant_as_packed_byte_array(scoped in godot_variant self);
+        public static partial GodotPackedByteArray godotsharp_variant_as_packed_byte_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedInt32Array by Godot's Variant rules (the stored value if it is a PackedInt32Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedInt32Array godotsharp_variant_as_packed_int32_array(scoped in godot_variant self);
+        public static partial GodotPackedInt32Array godotsharp_variant_as_packed_int32_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedInt64Array by Godot's Variant rules (the stored value if it is a PackedInt64Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedInt64Array godotsharp_variant_as_packed_int64_array(scoped in godot_variant self);
+        public static partial GodotPackedInt64Array godotsharp_variant_as_packed_int64_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedFloat32Array by Godot's Variant rules (the stored value if it is a PackedFloat32Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedFloat32Array godotsharp_variant_as_packed_float32_array(scoped in godot_variant self);
+        public static partial GodotPackedFloat32Array godotsharp_variant_as_packed_float32_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedFloat64Array by Godot's Variant rules (the stored value if it is a PackedFloat64Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedFloat64Array godotsharp_variant_as_packed_float64_array(scoped in godot_variant self);
+        public static partial GodotPackedFloat64Array godotsharp_variant_as_packed_float64_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedStringArray by Godot's Variant rules (the stored value if it is a PackedStringArray, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedStringArray godotsharp_variant_as_packed_string_array(scoped in godot_variant self);
+        public static partial GodotPackedStringArray godotsharp_variant_as_packed_string_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedVector2Array by Godot's Variant rules (the stored value if it is a PackedVector2Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector2Array godotsharp_variant_as_packed_vector2_array(scoped in godot_variant self);
+        public static partial GodotPackedVector2Array godotsharp_variant_as_packed_vector2_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedVector3Array by Godot's Variant rules (the stored value if it is a PackedVector3Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedVector3Array godotsharp_variant_as_packed_vector3_array(scoped in godot_variant self);
+        public static partial GodotPackedVector3Array godotsharp_variant_as_packed_vector3_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedVector4Array by Godot's Variant rules (the stored value if it is a PackedVector4Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
         public static partial GodotPackedVector4Array godotsharp_variant_as_packed_vector4_array(
-            in godot_variant self);
+            in GodotVariant self);
 
         /// <summary>
         /// Converts a native Variant to PackedColorArray by Godot's Variant rules (the stored value if it is a PackedColorArray, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial GodotPackedColorArray godotsharp_variant_as_packed_color_array(scoped in godot_variant self);
+        public static partial GodotPackedColorArray godotsharp_variant_as_packed_color_array(scoped in GodotVariant self);
 
         /// <summary>
         /// Returns whether two native Variants are equal by Godot's <c>==</c> operator.
         /// </summary>
-        public static partial GodotBool godotsharp_variant_equals(scoped in godot_variant a, scoped in godot_variant b);
+        public static partial GodotBool godotsharp_variant_equals(scoped in GodotVariant a, scoped in GodotVariant b);
 
         // string.h
 
@@ -613,7 +613,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a writable pointer to the first element of a native Array.
         /// </summary>
-        public static partial godot_variant* godotsharp_array_ptrw(ref GodotArray self);
+        public static partial GodotVariant* godotsharp_array_ptrw(ref GodotArray self);
 
         // dictionary.h
 
@@ -683,7 +683,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Releases a native Variant and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_variant_destroy(ref godot_variant self);
+        public static partial void godotsharp_variant_destroy(ref GodotVariant self);
 
         /// <summary>
         /// Releases a native String and the memory it owns.
@@ -725,7 +725,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Array.add()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_add(ref GodotArray self, in godot_variant item);
+        public static partial int godotsharp_array_add(ref GodotArray self, in GodotVariant item);
 
         /// <summary>
         /// Appends all elements of a native Array to another.
@@ -735,7 +735,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Array.binary_search()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_binary_search(ref GodotArray self, int index, int count, in godot_variant value);
+        public static partial int godotsharp_array_binary_search(ref GodotArray self, int index, int count, in GodotVariant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.duplicate()</c> on a native Array.
@@ -745,22 +745,22 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Array.fill()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_fill(ref GodotArray self, in godot_variant value);
+        public static partial void godotsharp_array_fill(ref GodotArray self, in GodotVariant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.index_of()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_index_of(ref GodotArray self, in godot_variant item, int index = 0);
+        public static partial int godotsharp_array_index_of(ref GodotArray self, in GodotVariant item, int index = 0);
 
         /// <summary>
         /// Runs Godot's <c>Array.insert()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_insert(ref GodotArray self, int index, in godot_variant item);
+        public static partial void godotsharp_array_insert(ref GodotArray self, int index, in GodotVariant item);
 
         /// <summary>
         /// Runs Godot's <c>Array.last_index_of()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_last_index_of(ref GodotArray self, in godot_variant item, int index);
+        public static partial int godotsharp_array_last_index_of(ref GodotArray self, in GodotVariant item, int index);
 
         /// <summary>
         /// Runs Godot's <c>Array.make_read_only()</c> on a native Array.
@@ -784,17 +784,17 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Array.max()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_max(scoped ref GodotArray self, out godot_variant value);
+        public static partial void godotsharp_array_max(scoped ref GodotArray self, out GodotVariant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.min()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_min(scoped ref GodotArray self, out godot_variant value);
+        public static partial void godotsharp_array_min(scoped ref GodotArray self, out GodotVariant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.pick_random()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_pick_random(scoped ref GodotArray self, out godot_variant value);
+        public static partial void godotsharp_array_pick_random(scoped ref GodotArray self, out GodotVariant value);
 
         /// <summary>
         /// Returns whether two native Arrays have equal elements, comparing nested collections by content.
@@ -858,14 +858,14 @@ namespace Godot.NativeInterop
         /// Looks up a key in a native Dictionary; returns whether it exists and writes its value to the out parameter.
         /// </summary>
         public static partial GodotBool godotsharp_dictionary_try_get_value(scoped ref GodotDictionary self,
-            scoped in godot_variant key,
-            out godot_variant value);
+            scoped in GodotVariant key,
+            out GodotVariant value);
 
         /// <summary>
         /// Sets the value of a key in a native Dictionary, adding the key if needed.
         /// </summary>
-        public static partial void godotsharp_dictionary_set_value(ref GodotDictionary self, in godot_variant key,
-            in godot_variant value);
+        public static partial void godotsharp_dictionary_set_value(ref GodotDictionary self, in GodotVariant key,
+            in GodotVariant value);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.keys()</c> on a native Dictionary.
@@ -886,13 +886,13 @@ namespace Godot.NativeInterop
         /// Writes the key and value at an index of a native Dictionary's insertion order to the out parameters.
         /// </summary>
         public static partial void godotsharp_dictionary_key_value_pair_at(scoped ref GodotDictionary self, int index,
-            out godot_variant key, out godot_variant value);
+            out GodotVariant key, out GodotVariant value);
 
         /// <summary>
         /// Adds a key and value to a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_add(ref GodotDictionary self, in godot_variant key,
-            in godot_variant value);
+        public static partial void godotsharp_dictionary_add(ref GodotDictionary self, in GodotVariant key,
+            in GodotVariant value);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.clear()</c> on a native Dictionary.
@@ -903,7 +903,7 @@ namespace Godot.NativeInterop
         /// Runs Godot's <c>Dictionary.contains_key()</c> on a native Dictionary.
         /// </summary>
         public static partial GodotBool godotsharp_dictionary_contains_key(ref GodotDictionary self,
-            in godot_variant key);
+            in GodotVariant key);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.duplicate()</c> on a native Dictionary.
@@ -925,7 +925,7 @@ namespace Godot.NativeInterop
         /// Runs Godot's <c>Dictionary.remove_key()</c> on a native Dictionary.
         /// </summary>
         public static partial GodotBool godotsharp_dictionary_remove_key(ref GodotDictionary self,
-            in godot_variant key);
+            in GodotVariant key);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.make_read_only()</c> on a native Dictionary.
@@ -977,12 +977,12 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_key_script()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_key_script(ref GodotDictionary self, out godot_variant dest);
+        public static partial void godotsharp_dictionary_get_typed_key_script(ref GodotDictionary self, out GodotVariant dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_value_script()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_value_script(ref GodotDictionary self, out godot_variant dest);
+        public static partial void godotsharp_dictionary_get_typed_value_script(ref GodotDictionary self, out GodotVariant dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.to_string()</c> on a native Dictionary.
@@ -1099,12 +1099,12 @@ namespace Godot.NativeInterop
 
         internal static partial void godotsharp_bytes_to_var(scoped in GodotPackedByteArray bytes,
             GodotBool allowObjects,
-            out godot_variant ret);
+            out GodotVariant ret);
 
-        internal static partial void godotsharp_convert(scoped in godot_variant what, int type,
-            out godot_variant ret);
+        internal static partial void godotsharp_convert(scoped in GodotVariant what, int type,
+            out GodotVariant ret);
 
-        internal static partial int godotsharp_hash(in godot_variant variant);
+        internal static partial int godotsharp_hash(in GodotVariant variant);
 
         internal static partial IntPtr godotsharp_instance_from_id(ulong instanceId);
 
@@ -1141,12 +1141,12 @@ namespace Godot.NativeInterop
 
         internal static partial void godotsharp_weakref(IntPtr godotObject, out GodotRef weakRef);
 
-        internal static partial void godotsharp_str_to_var(scoped in GodotString str, out godot_variant ret);
+        internal static partial void godotsharp_str_to_var(scoped in GodotString str, out GodotVariant ret);
 
-        internal static partial void godotsharp_var_to_bytes(scoped in godot_variant what, GodotBool fullObjects,
+        internal static partial void godotsharp_var_to_bytes(scoped in GodotVariant what, GodotBool fullObjects,
             out GodotPackedByteArray bytes);
 
-        internal static partial void godotsharp_var_to_str(scoped in godot_variant variant, out GodotString ret);
+        internal static partial void godotsharp_var_to_str(scoped in GodotVariant variant, out GodotString ret);
 
         internal static partial void godotsharp_err_print_error(in GodotString function, in GodotString file, int line, in GodotString error, in GodotString message = default, GodotBool editorNotify = GodotBool.False, GodotErrorHandlerType type = GodotErrorHandlerType.ErrHandlerError);
 

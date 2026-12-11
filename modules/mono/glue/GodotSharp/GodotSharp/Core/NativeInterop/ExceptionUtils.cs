@@ -143,12 +143,12 @@ namespace Godot.NativeInterop
         }
 
         [Conditional("DEBUG")]
-        public unsafe static void DebugCheckCallError(GodotStringName method, IntPtr instance, godot_variant** args,
+        public unsafe static void DebugCheckCallError(GodotStringName method, IntPtr instance, GodotVariant** args,
             int argCount, GodotVariantCallError error)
         {
             if (error.Error != GodotVariantCallErrorCode.CallOk)
             {
-                using godot_variant instanceVariant = VariantUtils.CreateFromGodotObjectPtr(instance);
+                using GodotVariant instanceVariant = VariantUtils.CreateFromGodotObjectPtr(instance);
                 string where = GetCallErrorWhere(ref error, method, &instanceVariant, args, argCount);
                 string errorText = GetCallErrorMessage(error, where, args);
                 GD.PushError(errorText);
@@ -156,12 +156,12 @@ namespace Godot.NativeInterop
         }
 
         [Conditional("DEBUG")]
-        public unsafe static void DebugCheckCallError(in GodotCallable callable, godot_variant** args, int argCount,
+        public unsafe static void DebugCheckCallError(in GodotCallable callable, GodotVariant** args, int argCount,
             GodotVariantCallError error)
         {
             if (error.Error != GodotVariantCallErrorCode.CallOk)
             {
-                using godot_variant callableVariant =
+                using GodotVariant callableVariant =
                     VariantUtils.CreateFromCallableTakingOwnershipOfDisposableValue(callable);
                 string where = $"callable '{VariantUtils.ConvertToString(callableVariant)}'";
                 string errorText = GetCallErrorMessage(error, where, args);
@@ -170,7 +170,7 @@ namespace Godot.NativeInterop
         }
 
         private unsafe static string GetCallErrorWhere(ref GodotVariantCallError error, GodotStringName method,
-            godot_variant* instance, godot_variant** args, int argCount)
+            GodotVariant* instance, GodotVariant** args, int argCount)
         {
             string? methodstr = null;
             string basestr = GetVariantTypeName(instance);
@@ -197,7 +197,7 @@ namespace Godot.NativeInterop
         }
 
         private unsafe static string GetCallErrorMessage(GodotVariantCallError error, string where,
-            godot_variant** args)
+            GodotVariant** args)
         {
             switch (error.Error)
             {
@@ -239,7 +239,7 @@ namespace Godot.NativeInterop
             }
         }
 
-        private unsafe static string GetVariantTypeName(godot_variant* variant)
+        private unsafe static string GetVariantTypeName(GodotVariant* variant)
         {
             if (variant->Type == Variant.Type.Object)
             {

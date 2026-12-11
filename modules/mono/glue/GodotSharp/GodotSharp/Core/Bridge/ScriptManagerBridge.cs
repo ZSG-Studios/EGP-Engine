@@ -123,7 +123,7 @@ namespace Godot.Bridge
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool CreateManagedForGodotObjectScriptInstance(IntPtr scriptPtr,
             IntPtr godotObject,
-            godot_variant** args, int argCount)
+            GodotVariant** args, int argCount)
         {
             // TODO: Optimize with source generators and delegate pointers.
 
@@ -392,7 +392,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe void RaiseEventSignal(IntPtr ownerGCHandlePtr,
-            GodotStringName* eventSignalName, godot_variant** args, int argCount, GodotBool* outOwnerIsNull)
+            GodotStringName* eventSignalName, GodotVariant** args, int argCount, GodotBool* outOwnerIsNull)
         {
             try
             {
@@ -419,7 +419,7 @@ namespace Godot.Bridge
         [UnmanagedCallersOnly]
         internal static unsafe void RaiseEventSignalViaTrampoline(
             RaiseSignalTrampolineDelegate raiseSignalTrampoline,
-            IntPtr ownerGCHandlePtr, godot_variant** args, int argCount,
+            IntPtr ownerGCHandlePtr, GodotVariant** args, int argCount,
             GodotVariantCallError* refCallError, GodotBool* outOwnerIsNull)
         {
             try
@@ -1231,15 +1231,15 @@ namespace Godot.Bridge
         {
             // Careful with padding...
             public GodotStringName Name; // Not owned
-            public godot_variant Value; // Not owned
+            public GodotVariant Value; // Not owned
         }
 
         private delegate bool InvokeGodotClassStaticMethodDelegate(in GodotStringName method,
-            NativeVariantPtrArgs args, out godot_variant ret);
+            NativeVariantPtrArgs args, out GodotVariant ret);
 
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool CallStatic(IntPtr scriptPtr, GodotStringName* method,
-            godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
+            GodotVariant** args, int argCount, GodotVariantCallError* refCallError, GodotVariant* outRet)
         {
             try
             {
@@ -1260,7 +1260,7 @@ namespace Godot.Bridge
                         var invoked =
                             invokeGodotClassStaticMethod.CreateDelegate<InvokeGodotClassStaticMethodDelegate>()(
                                 CustomUnsafe.AsRef(method), new NativeVariantPtrArgs(args, argCount),
-                                out godot_variant retValue);
+                                out GodotVariant retValue);
                         if (invoked)
                         {
                             *outRet = retValue;
@@ -1285,7 +1285,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool CallStaticWithTrampoline(MethodTrampolineDelegate methodTrampoline,
-            godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
+            GodotVariant** args, int argCount, GodotVariantCallError* refCallError, GodotVariant* outRet)
         {
             try
             {
@@ -1397,7 +1397,7 @@ namespace Godot.Bridge
                         GodotSharpPropertyDefValPair interopProperty = new()
                         {
                             Name = (GodotStringName)defaultValuePair.Key.NativeValue, // Not owned
-                            Value = (godot_variant)defaultValuePair.Value.NativeVar // Not owned
+                            Value = (GodotVariant)defaultValuePair.Value.NativeVar // Not owned
                         };
 
                         interopDefaultValues[i] = interopProperty;

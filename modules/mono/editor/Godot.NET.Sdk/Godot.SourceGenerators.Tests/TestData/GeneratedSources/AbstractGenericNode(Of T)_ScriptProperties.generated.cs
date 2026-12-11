@@ -16,12 +16,12 @@ partial class AbstractGenericNode<T>
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static godot_variant trampoline_get_MyArray(object godotObject)
+            static GodotVariant trampoline_get_MyArray(object godotObject)
             {
                 var ret = ((global::AbstractGenericNode<T>)godotObject).@MyArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFromArray(ret);
             }
-            static void trampoline_set_MyArray(object godotObject, in godot_variant value)
+            static void trampoline_set_MyArray(object godotObject, in GodotVariant value)
             {
                 ((global::AbstractGenericNode<T>)godotObject).@MyArray = global::Godot.NativeInterop.VariantUtils.ConvertToArray<T>(value);
             }

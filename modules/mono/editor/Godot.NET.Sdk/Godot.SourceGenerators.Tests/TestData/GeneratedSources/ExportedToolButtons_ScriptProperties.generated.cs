@@ -20,12 +20,12 @@ partial class ExportedToolButtons
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static godot_variant trampoline_get_MyButton1(object godotObject)
+            static GodotVariant trampoline_get_MyButton1(object godotObject)
             {
                 var ret = ((global::ExportedToolButtons)godotObject).@MyButton1;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static godot_variant trampoline_get_MyButton2(object godotObject)
+            static GodotVariant trampoline_get_MyButton2(object godotObject)
             {
                 var ret = ((global::ExportedToolButtons)godotObject).@MyButton2;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);

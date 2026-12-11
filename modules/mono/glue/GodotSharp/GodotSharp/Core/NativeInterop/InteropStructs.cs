@@ -1,7 +1,6 @@
 // ReSharper disable InconsistentNaming
 
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -274,14 +273,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Variant, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Naming", "CA1720", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_variant
+    public ref struct GodotVariant
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_variant* GetUnsafeAddress()
-            => (godot_variant*)Unsafe.AsPointer(ref Unsafe.AsRef(in _typeField));
+        internal readonly unsafe GodotVariant* GetUnsafeAddress()
+            => (GodotVariant*)Unsafe.AsPointer(ref Unsafe.AsRef(in _typeField));
 
         // Variant.Type is generated as an enum of type long, so we can't use for the field as it must only take 32-bits.
         // The native enum actually has no fixed underlying type, so it is only at least 6 bits long.
@@ -289,10 +285,10 @@ namespace Godot.NativeInterop
 
         // There's padding here
 
-        private godot_variant_data _data;
+        private GodotVariantData _data;
 
         [StructLayout(LayoutKind.Explicit)]
-        private unsafe ref struct godot_variant_data
+        private unsafe ref struct GodotVariantData
         {
             [FieldOffset(0)] public GodotBool _bool;
             [FieldOffset(0)] public long _int;
@@ -302,7 +298,7 @@ namespace Godot.NativeInterop
             [FieldOffset(0)] public Basis* _basis;
             [FieldOffset(0)] public Transform3D* _transform3d;
             [FieldOffset(0)] public Projection* _projection;
-            [FieldOffset(0)] private godot_variant_data_mem _mem;
+            [FieldOffset(0)] private GodotVariantDataMem _mem;
 
             // The following fields are not in the C++ union, but this is how they're stored in _mem.
             [FieldOffset(0)] public GodotStringName _m_string_name;
@@ -320,21 +316,21 @@ namespace Godot.NativeInterop
             [FieldOffset(0)] public Color _m_color;
             [FieldOffset(0)] public GodotNodePath _m_node_path;
             [FieldOffset(0)] public Rid _m_rid;
-            [FieldOffset(0)] public godot_variant_obj_data _m_obj_data;
+            [FieldOffset(0)] public GodotVariantObjData _m_obj_data;
             [FieldOffset(0)] public GodotCallable _m_callable;
             [FieldOffset(0)] public GodotSignal _m_signal;
             [FieldOffset(0)] public GodotDictionary _m_dictionary;
             [FieldOffset(0)] public GodotArray _m_array;
 
             [StructLayout(LayoutKind.Sequential)]
-            public struct godot_variant_obj_data
+            public struct GodotVariantObjData
             {
                 public ulong id;
                 public IntPtr obj;
             }
 
             [StructLayout(LayoutKind.Sequential)]
-            public struct godot_variant_data_mem
+            public struct GodotVariantDataMem
             {
                 private real_t _mem0;
                 private real_t _mem1;
@@ -368,7 +364,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.Int"/>.
         /// </summary>
-        public long Int
+        public long IntValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._int;
@@ -379,7 +375,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.Float"/>.
         /// </summary>
-        public double Float
+        public double FloatValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._float;
@@ -446,7 +442,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.String"/>.
         /// </summary>
-        public GodotString String
+        public GodotString StringValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_string;
@@ -644,7 +640,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The native pointer of the stored object, if the type is <see cref="Variant.Type.Object"/>.
         /// </summary>
-        public readonly IntPtr Object
+        public readonly IntPtr ObjectPointer
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => _data._m_obj_data.obj;
@@ -697,16 +693,16 @@ namespace Godot.NativeInterop
 
             // There's padding here
 
-            [FieldOffset(8)] private godot_variant_data.godot_variant_data_mem _data;
+            [FieldOffset(8)] private GodotVariantData.GodotVariantDataMem _data;
 
-            public static unsafe explicit operator Movable(in godot_variant value)
+            public static unsafe explicit operator Movable(in GodotVariant value)
                 => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator godot_variant(Movable value)
-                => *(godot_variant*)Unsafe.AsPointer(ref value);
+            public static unsafe explicit operator GodotVariant(Movable value)
+                => *(GodotVariant*)Unsafe.AsPointer(ref value);
 
-            public unsafe ref godot_variant DangerousSelfRef =>
-                ref CustomUnsafe.AsRef((godot_variant*)Unsafe.AsPointer(ref this));
+            public unsafe ref GodotVariant DangerousSelfRef =>
+                ref CustomUnsafe.AsRef((GodotVariant*)Unsafe.AsPointer(ref this));
         }
     }
 
@@ -1033,7 +1029,7 @@ namespace Godot.NativeInterop
 
             public VariantVector _arrayVector;
 
-            private unsafe godot_variant* _readOnly;
+            private unsafe GodotVariant* _readOnly;
 
             // There are more fields here, but we don't care as we never store this in C#
 
@@ -1053,7 +1049,7 @@ namespace Godot.NativeInterop
         private struct VariantVector
         {
             private IntPtr _writeProxy;
-            public unsafe godot_variant* _ptr;
+            public unsafe GodotVariant* _ptr;
             public readonly unsafe int Size
             {
                 [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1064,7 +1060,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// A pointer to the first element of this Array.
         /// </summary>
-        public readonly unsafe godot_variant* Elements
+        public readonly unsafe GodotVariant* Elements
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => _p->_arrayVector._ptr;
@@ -1147,7 +1143,7 @@ namespace Godot.NativeInterop
         {
             private uint _safeRefCount;
 
-            private unsafe godot_variant* _readOnly;
+            private unsafe GodotVariant* _readOnly;
 
             // There are more fields here, but we don't care as we never store this in C#
 

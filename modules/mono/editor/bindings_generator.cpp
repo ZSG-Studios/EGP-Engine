@@ -2539,7 +2539,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 
 		output << INDENT1 "protected internal " << (is_derived_type ? "override" : "virtual")
 			   << " bool " CS_METHOD_INVOKE_GODOT_CLASS_METHOD "(in GodotStringName method, "
-			   << "NativeVariantPtrArgs args, out godot_variant ret)\n"
+			   << "NativeVariantPtrArgs args, out GodotVariant ret)\n"
 			   << INDENT1 "{\n";
 
 		for (const MethodInterface &imethod : itype.methods) {
@@ -2588,7 +2588,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 				   << INDENT1 "{\n";
 			for (const MethodInterface *imethod : obsolete_context_methods) {
 				output << INDENT2 "void " << imethod->proxy_name << "(" << itype.proxy_name
-					   << " self, NativeVariantPtrArgs args, out godot_variant ret);\n";
+					   << " self, NativeVariantPtrArgs args, out GodotVariant ret);\n";
 			}
 			output << INDENT1 "}\n";
 
@@ -2601,7 +2601,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 				}
 				output << INDENT2 "[Obsolete]\n"
 					   << INDENT2 "void " CS_TYPE_DEPRECATED_METHOD_CALLS "." << imethod->proxy_name << "(" << itype.proxy_name
-					   << " self, NativeVariantPtrArgs args, out godot_variant ret)\n"
+					   << " self, NativeVariantPtrArgs args, out GodotVariant ret)\n"
 					   << INDENT2 "{\n";
 				Error call_err = append_virtual_call(*imethod, "self.", INDENT3);
 				if (call_err != OK) {
@@ -3348,7 +3348,7 @@ Error BindingsGenerator::_generate_cs_signal(const BindingsGenerator::TypeInterf
 				p_output.append("\")]");
 			}
 			p_output << MEMBER_BEGIN "private static void " << p_isignal.proxy_name << "Trampoline"
-					 << "(object delegateObj, NativeVariantPtrArgs args, out godot_variant ret)\n"
+					 << "(object delegateObj, NativeVariantPtrArgs args, out GodotVariant ret)\n"
 					 << INDENT1 "{\n"
 					 << INDENT2 "Callable.ThrowIfArgCountMismatch(args, " << itos(p_isignal.arguments.size()) << ");\n"
 					 << INDENT2 "((" << delegate_name << ")delegateObj)(";
@@ -3528,7 +3528,7 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 				String c_in_vararg = arg_type->c_in_vararg;
 
 				if (arg_type->is_object_type) {
-					c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromGodotObjectPtr(%1);\n";
+					c_in_vararg = "%5using GodotVariant %1_in = VariantUtils.CreateFromGodotObjectPtr(%1);\n";
 				}
 
 				ERR_FAIL_COND_V_MSG(c_in_vararg.is_empty(), ERR_BUG,
@@ -3615,21 +3615,21 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 				if (return_type->cname != name_cache.type_Variant) {
 					// Usually the return value takes ownership, but in this case the variant is only used
 					// for conversion to another return type. As such, the local variable takes ownership.
-					r_output << "using godot_variant " << C_LOCAL_VARARG_RET " = ";
+					r_output << "using GodotVariant " << C_LOCAL_VARARG_RET " = ";
 				} else {
 					// Variant's [c_out] takes ownership of the variant value
-					r_output << "godot_variant " << C_LOCAL_RET " = ";
+					r_output << "GodotVariant " << C_LOCAL_RET " = ";
 				}
 			}
 
 			r_output << C_CLASS_NATIVE_FUNCS ".godotsharp_method_bind_call("
 					 << CS_PARAM_METHODBIND ", " << (p_icall.is_static ? "IntPtr.Zero" : CS_PARAM_INSTANCE)
-					 << ", " << (p_icall.get_arguments_count() ? "(godot_variant**)" C_LOCAL_PTRCALL_ARGS : "null")
+					 << ", " << (p_icall.get_arguments_count() ? "(GodotVariant**)" C_LOCAL_PTRCALL_ARGS : "null")
 					 << ", total_length, out GodotVariantCallError vcall_error);\n";
 
 			r_output << base_indent << "ExceptionUtils.DebugCheckCallError(caller"
 					 << ", " << (p_icall.is_static ? "IntPtr.Zero" : CS_PARAM_INSTANCE)
-					 << ", " << (p_icall.get_arguments_count() ? "(godot_variant**)" C_LOCAL_PTRCALL_ARGS : "null")
+					 << ", " << (p_icall.get_arguments_count() ? "(GodotVariant**)" C_LOCAL_PTRCALL_ARGS : "null")
 					 << ", total_length, vcall_error);\n";
 
 			if (!ret_void) {
@@ -3673,15 +3673,15 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 			r_output << INDENT2 "int vararg_length = " << vararg_arg << ".Length;\n"
 					 << INDENT2 "int total_length = " << real_argc_str << " + vararg_length;\n";
 
-			r_output << INDENT2 "Span<godot_variant.Movable> varargs_span = vararg_length <= VarArgsSpanThreshold ?\n"
-					 << INDENT3 "stackalloc godot_variant.Movable[VarArgsSpanThreshold] :\n"
-					 << INDENT3 "new godot_variant.Movable[vararg_length];\n";
+			r_output << INDENT2 "Span<GodotVariant.Movable> varargs_span = vararg_length <= VarArgsSpanThreshold ?\n"
+					 << INDENT3 "stackalloc GodotVariant.Movable[VarArgsSpanThreshold] :\n"
+					 << INDENT3 "new GodotVariant.Movable[vararg_length];\n";
 
 			r_output << INDENT2 "Span<IntPtr> " C_LOCAL_PTRCALL_ARGS "_span = total_length <= VarArgsSpanThreshold ?\n"
 					 << INDENT3 "stackalloc IntPtr[VarArgsSpanThreshold] :\n"
 					 << INDENT3 "new IntPtr[total_length];\n";
 
-			r_output << INDENT2 "fixed (godot_variant.Movable* varargs = &MemoryMarshal.GetReference(varargs_span))\n"
+			r_output << INDENT2 "fixed (GodotVariant.Movable* varargs = &MemoryMarshal.GetReference(varargs_span))\n"
 					 << INDENT2 "fixed (IntPtr* " C_LOCAL_PTRCALL_ARGS " = "
 								"&MemoryMarshal.GetReference(" C_LOCAL_PTRCALL_ARGS "_span))\n"
 					 << OPEN_BLOCK_L2;
@@ -4910,7 +4910,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype.c_type_in = itype.c_type;
 	itype.c_type_out = itype.c_type;
 	itype.c_arg_in = "&%s";
-	itype.c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromBool(%1);\n";
+	itype.c_in_vararg = "%5using GodotVariant %1_in = VariantUtils.CreateFromBool(%1);\n";
 	builtin_types.insert(itype.cname, itype);
 
 	// Integer types
@@ -4930,7 +4930,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 		} \
 		itype.c_type_in = itype.name; \
 		itype.c_type_out = itype.name; \
-		itype.c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromInt(%1);\n"; \
+		itype.c_in_vararg = "%5using GodotVariant %1_in = VariantUtils.CreateFromInt(%1);\n"; \
 		builtin_types.insert(itype.cname, itype); \
 	}
 
@@ -4965,7 +4965,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 		}
 		itype.c_type_in = itype.proxy_name;
 		itype.c_type_out = itype.proxy_name;
-		itype.c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromFloat(%1);\n";
+		itype.c_in_vararg = "%5using GodotVariant %1_in = VariantUtils.CreateFromFloat(%1);\n";
 		builtin_types.insert(itype.cname, itype);
 
 		// double
@@ -4978,7 +4978,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 		itype.c_arg_in = "&%s";
 		itype.c_type_in = itype.proxy_name;
 		itype.c_type_out = itype.proxy_name;
-		itype.c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromFloat(%1);\n";
+		itype.c_in_vararg = "%5using GodotVariant %1_in = VariantUtils.CreateFromFloat(%1);\n";
 		builtin_types.insert(itype.cname, itype);
 	}
 
@@ -4995,7 +4995,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype.c_type_in = itype.cs_type;
 	itype.c_type_out = itype.cs_type;
 	itype.c_type_is_disposable_struct = true;
-	itype.c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromString(%1);\n";
+	itype.c_in_vararg = "%5using GodotVariant %1_in = VariantUtils.CreateFromString(%1);\n";
 	builtin_types.insert(itype.cname, itype);
 
 	// StringName
@@ -5011,7 +5011,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype.c_type = "GodotStringName";
 	itype.c_type_in = itype.c_type;
 	itype.c_type_out = itype.cs_type;
-	itype.c_in_vararg = "%5using godot_variant %1_in = VariantUtils.CreateFromStringName(%1);\n";
+	itype.c_in_vararg = "%5using GodotVariant %1_in = VariantUtils.CreateFromStringName(%1);\n";
 	itype.c_type_is_disposable_struct = false; // [c_out] takes ownership
 	itype.c_ret_needs_default_initialization = true;
 	builtin_types.insert(itype.cname, itype);
@@ -5054,7 +5054,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype.c_in = "%5%0 %1_in = (%0)%1.NativeVar;\n";
 	itype.c_out = "%5%4 Variant.CreateTakingOwnershipOfDisposableValue(%1);\n";
 	itype.c_arg_in = "&%s_in";
-	itype.c_type = "godot_variant";
+	itype.c_type = "GodotVariant";
 	itype.c_type_in = itype.cs_type;
 	itype.c_type_out = itype.cs_type;
 	itype.c_type_is_disposable_struct = false; // [c_out] takes ownership

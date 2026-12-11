@@ -360,7 +360,7 @@ namespace Godot.NativeInterop
                     {
                         return Callable.CreateWithUnsafeTrampoline(
                             (Delegate?)GCHandle.FromIntPtr(delegateGCHandle).Target,
-                            (delegate* managed<object, NativeVariantPtrArgs, out godot_variant, void>)trampoline);
+                            (delegate* managed<object, NativeVariantPtrArgs, out GodotVariant, void>)trampoline);
                     }
                 }
 

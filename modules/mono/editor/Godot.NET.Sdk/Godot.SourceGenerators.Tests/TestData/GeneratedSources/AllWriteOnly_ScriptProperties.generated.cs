@@ -20,16 +20,16 @@ partial class AllWriteOnly
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static void trampoline_set_WriteOnlyProperty(object godotObject, in godot_variant value)
+            static void trampoline_set_WriteOnlyProperty(object godotObject, in GodotVariant value)
             {
                 ((global::AllWriteOnly)godotObject).@WriteOnlyProperty = global::Godot.NativeInterop.VariantUtils.ConvertTo<bool>(value);
             }
-            static godot_variant trampoline_get__writeOnlyBackingField(object godotObject)
+            static GodotVariant trampoline_get__writeOnlyBackingField(object godotObject)
             {
                 var ret = ((global::AllWriteOnly)godotObject).@_writeOnlyBackingField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<bool>(ret);
             }
-            static void trampoline_set__writeOnlyBackingField(object godotObject, in godot_variant value)
+            static void trampoline_set__writeOnlyBackingField(object godotObject, in GodotVariant value)
             {
                 ((global::AllWriteOnly)godotObject).@_writeOnlyBackingField = global::Godot.NativeInterop.VariantUtils.ConvertTo<bool>(value);
             }
