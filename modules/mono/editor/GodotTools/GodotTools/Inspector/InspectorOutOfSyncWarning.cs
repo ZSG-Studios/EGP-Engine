@@ -22,7 +22,7 @@ namespace GodotTools.Inspector
 
             var label = new Label()
             {
-                Text = "This inspector might be out of date. Please build the C# project.".TTR(),
+                Text = "This inspector might be out of date. Please build the C# project.".Ttr(),
                 AutowrapMode = TextServer.AutowrapMode.WordSmart,
                 CustomMinimumSize = new Vector2(100f, 0f),
             };

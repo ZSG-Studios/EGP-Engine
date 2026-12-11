@@ -88,9 +88,9 @@ namespace GodotTools
         private bool CreateProjectSolution()
         {
             string? errorMessage = null;
-            using (var pr = new EditorProgress("create_csharp_solution", "Generating solution...".TTR(), 2))
+            using (var pr = new EditorProgress("create_csharp_solution", "Generating solution...".Ttr(), 2))
             {
-                pr.Step("Generating C# project...".TTR());
+                pr.Step("Generating C# project...".Ttr());
 
                 string csprojDir = Path.GetDirectoryName(GodotSharpDirs.ProjectCsProjPath)!;
                 string slnDir = Path.GetDirectoryName(GodotSharpDirs.ProjectSlnPath)!;
@@ -113,12 +113,12 @@ namespace GodotTools
                     }
                     catch (IOException e)
                     {
-                        errorMessage = "Failed to save solution. Exception message: ".TTR() + e.Message;
+                        errorMessage = "Failed to save solution. Exception message: ".Ttr() + e.Message;
                     }
                 }
                 else
                 {
-                    errorMessage = "Failed to create C# project.".TTR();
+                    errorMessage = "Failed to create C# project.".Ttr();
                 }
             }
 
@@ -184,8 +184,8 @@ namespace GodotTools
 
         public void ShowConfirmCreateSlnDialog()
         {
-            ConfirmCreateSlnDialog.Title = "Create C# solution".TTR();
-            ConfirmCreateSlnDialog.DialogText = "C# solution already exists. This will override the existing C# project file, any manual changes will be lost.".TTR();
+            ConfirmCreateSlnDialog.Title = "Create C# solution".Ttr();
+            ConfirmCreateSlnDialog.DialogText = "C# solution already exists. This will override the existing C# project file, any manual changes will be lost.".Ttr();
             EditorInterface.Singleton.PopupDialogCentered(ConfirmCreateSlnDialog);
         }
 
@@ -462,7 +462,7 @@ namespace GodotTools
                 Flat = false,
                 Icon = EditorInterface.Singleton.GetEditorTheme().GetIcon("BuildCSharp", "EditorIcons"),
                 FocusMode = Control.FocusModeEnum.None,
-                Shortcut = EditorDefShortcut("mono/build_solution", "Build Project".TTR(), (Key)KeyModifierMask.MaskAlt | Key.B),
+                Shortcut = EditorDefShortcut("mono/build_solution", "Build Project".Ttr(), (Key)KeyModifierMask.MaskAlt | Key.B),
                 ShortcutInTooltip = true,
                 ThemeTypeVariation = "RunBarButton",
             };
@@ -472,7 +472,7 @@ namespace GodotTools
             // Move Build button so it appears to the left of the Play button.
             _toolBarBuildButton.GetParent().MoveChild(_toolBarBuildButton, 0);
 
-            EditorInterface.Singleton.GetCommandPalette().AddCommand("Build C# project".TTR(), "dotnet/build_solution", Callable.From(BuildProjectPressed), _toolBarBuildButton.Shortcut.GetAsText());
+            EditorInterface.Singleton.GetCommandPalette().AddCommand("Build C# project".Ttr(), "dotnet/build_solution", Callable.From(BuildProjectPressed), _toolBarBuildButton.Shortcut.GetAsText());
 
             if (File.Exists(GodotSharpDirs.ProjectCsProjPath))
             {
@@ -483,7 +483,7 @@ namespace GodotTools
                 MSBuildPanel.Close();
                 _toolBarBuildButton.Hide();
             }
-            _menuPopup.AddItem("Create C# solution".TTR(), (int)MenuOptions.CreateSln);
+            _menuPopup.AddItem("Create C# solution".Ttr(), (int)MenuOptions.CreateSln);
 
             _menuPopup.IdPressed += _MenuOptionPressed;
 

@@ -43,13 +43,13 @@ namespace Godot
         {
             private readonly string? _nativeClassName;
 
-            private const string Arg_NativeConstructorNotFoundException = "Unable to find the native constructor.";
+            private const string NativeConstructorNotFoundMessage = "Unable to find the native constructor.";
 
             /// <summary>
             /// Creates the exception with the default message.
             /// </summary>
             public NativeConstructorNotFoundException()
-                : base(Arg_NativeConstructorNotFoundException)
+                : base(NativeConstructorNotFoundMessage)
             {
             }
 
@@ -57,7 +57,7 @@ namespace Godot
             /// Creates the exception with the default message for the class <paramref name="nativeClassName"/>.
             /// </summary>
             public NativeConstructorNotFoundException(string? nativeClassName)
-                : this(Arg_NativeConstructorNotFoundException, nativeClassName)
+                : this(NativeConstructorNotFoundMessage, nativeClassName)
             {
             }
 
@@ -97,7 +97,7 @@ namespace Godot
                     StringBuilder sb;
                     if (string.IsNullOrEmpty(base.Message))
                     {
-                        sb = new(Arg_NativeConstructorNotFoundException);
+                        sb = new(NativeConstructorNotFoundMessage);
                     }
                     else
                     {
@@ -121,13 +121,13 @@ namespace Godot
         {
             private readonly string? _nativeMethodName;
 
-            private const string Arg_NativeMethodBindNotFoundException = "Unable to find the native method bind.";
+            private const string NativeMethodBindNotFoundMessage = "Unable to find the native method bind.";
 
             /// <summary>
             /// Creates the exception with the default message.
             /// </summary>
             public NativeMethodBindNotFoundException()
-                : base(Arg_NativeMethodBindNotFoundException)
+                : base(NativeMethodBindNotFoundMessage)
             {
             }
 
@@ -135,7 +135,7 @@ namespace Godot
             /// Creates the exception with the default message for the method <paramref name="nativeMethodName"/>.
             /// </summary>
             public NativeMethodBindNotFoundException(string? nativeMethodName)
-                : this(Arg_NativeMethodBindNotFoundException, nativeMethodName)
+                : this(NativeMethodBindNotFoundMessage, nativeMethodName)
             {
             }
 
@@ -175,7 +175,7 @@ namespace Godot
                     StringBuilder sb;
                     if (string.IsNullOrEmpty(base.Message))
                     {
-                        sb = new(Arg_NativeMethodBindNotFoundException);
+                        sb = new(NativeMethodBindNotFoundMessage);
                     }
                     else
                     {
