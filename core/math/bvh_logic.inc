@@ -65,13 +65,13 @@ BVHABB_CLASS _logic_abb_merge(const BVHABB_CLASS &p_left, const BVHABB_CLASS &p_
 // https://github.com/RandyGaul/qu3e
 // It is MODIFIED from qu3e version.
 // This is the only function used (and _logic_abb_merge helper function).
-uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
-	//return iA; // uncomment this to bypass balance
+uint32_t _logic_balance(uint32_t p_a, uint32_t p_tree_id) {
+	//return p_a; // uncomment this to bypass balance
 
-	TNode *A = &_nodes[iA];
+	TNode *A = &_nodes[p_a];
 
 	if (A->is_leaf() || A->height == 1) {
-		return iA;
+		return p_a;
 	}
 
 	/*        A
@@ -98,7 +98,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 
 		// grandParent point to C
 		if (A->parent_id != BVHCommon::INVALID) {
-			if (_nodes[A->parent_id].children[0] == iA) {
+			if (_nodes[A->parent_id].children[0] == p_a) {
 				_nodes[A->parent_id].children[0] = iC;
 
 			} else {
@@ -110,7 +110,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 		}
 
 		// Swap A and C
-		C->children[0] = iA;
+		C->children[0] = p_a;
 		C->parent_id = A->parent_id;
 		A->parent_id = iC;
 
@@ -118,7 +118,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 		if (F->height > G->height) {
 			C->children[1] = iF;
 			A->children[1] = iG;
-			G->parent_id = iA;
+			G->parent_id = p_a;
 			A->aabb = _logic_abb_merge(B->aabb, G->aabb);
 			C->aabb = _logic_abb_merge(A->aabb, F->aabb);
 
@@ -129,7 +129,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 		else {
 			C->children[1] = iG;
 			A->children[1] = iF;
-			F->parent_id = iA;
+			F->parent_id = p_a;
 			A->aabb = _logic_abb_merge(B->aabb, F->aabb);
 			C->aabb = _logic_abb_merge(A->aabb, G->aabb);
 
@@ -149,7 +149,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 
 		// grandParent point to B
 		if (A->parent_id != BVHCommon::INVALID) {
-			if (_nodes[A->parent_id].children[0] == iA) {
+			if (_nodes[A->parent_id].children[0] == p_a) {
 				_nodes[A->parent_id].children[0] = iB;
 			} else {
 				_nodes[A->parent_id].children[1] = iB;
@@ -162,7 +162,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 		}
 
 		// Swap A and B
-		B->children[1] = iA;
+		B->children[1] = p_a;
 		B->parent_id = A->parent_id;
 		A->parent_id = iB;
 
@@ -170,7 +170,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 		if (D->height > E->height) {
 			B->children[0] = iD;
 			A->children[0] = iE;
-			E->parent_id = iA;
+			E->parent_id = p_a;
 			A->aabb = _logic_abb_merge(C->aabb, E->aabb);
 			B->aabb = _logic_abb_merge(A->aabb, D->aabb);
 
@@ -181,7 +181,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 		else {
 			B->children[0] = iE;
 			A->children[0] = iD;
-			D->parent_id = iA;
+			D->parent_id = p_a;
 			A->aabb = _logic_abb_merge(C->aabb, D->aabb);
 			B->aabb = _logic_abb_merge(A->aabb, E->aabb);
 
@@ -192,7 +192,7 @@ uint32_t _logic_balance(uint32_t iA, uint32_t p_tree_id) {
 		return iB;
 	}
 
-	return iA;
+	return p_a;
 }
 
 // either choose an existing node to add item to, or create a new node and return this
