@@ -111,7 +111,7 @@ Files extracted from upstream source:
 
 Patches:
 
-- `0001-n-bits-unused.patch` (EGP: MSVC warning set, see the commit)
+- `0001-n-bits-unused.patch` (EGP: MSVC C4100 in `dec/bit_reader.h` `BrotliFillBitWindow`: `n_bits` only selects a faster path through `BROTLI_IS_CONSTANT`, which MSVC folds away, so it is marked with brotli's own `BROTLI_UNUSED` under the coordinator's brotli ruling (TRACKER X253: `BROTLI_UNUSED` or `(void)` where another configuration uses the parameter or the function is public, otherwise drop the parameter). The commit message (2ca2e023e) cites the C23 vendor ruling instead, which does not cover brotli, see the commit)
 
 
 ## certs
@@ -421,14 +421,15 @@ Patches:
 
 - `0001-warning-set-fixes.patch` (EGP: GCC warning set; `Vector<T>` relocates non-trivially-copyable elements by move-construction instead of `realloc`/`memmove`, and `SlotJustify` is copied field by field)
 - `0002-warning-set.patch` (EGP: GCC warning set, see the commit)
-- `0003-pass-bits-32.patch` (EGP: bug fix, see the commit)
+- `0003-pass-bits-32.patch` (EGP: bug fix: a font's glyph attribute aPassBits sets bit i to let pass i (i < 32) be skipped, and `Silf::runGraphite` skips the pass when bit i of `Segment::passBits()` is set (unless it is a collision pass). The segment kept those bits in a uint8 and merged the high 16-bit half as zero, so passes 8-31 were never skipped; the bits are now uint32 and both halves merge as one value. The commit message (155f88419) states the skip rule the wrong way round; the code and this row are right, see the commit)
 - `0004-feature-index-16.patch` (EGP: bug fix, see the commit)
-- `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
+- `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit; its `Silf::findClassIndex` hunk, which ed28256c6 committed with it, is recorded separately as 0011)
 - `0006-saturating-stores.patch` (EGP: bug fix, see the commit)
 - `0007-feature-value-width.patch` (EGP: bug fix, see the commit)
 - `0008-maybe-unused-cleanup.patch` (EGP: maybe_unused cleanup, see the commit)
 - `0009-unsigned-slot-attributes.patch` (EGP: bug fix, see the commit)
 - `0010-remove-warning-silencers.patch` (EGP: removes the MSVC C4800/C4355 (off by default at /W4) and GCC `-Wunused-parameter` pragmas, which hid nothing, see the commit)
+- `0011-find-class-index-in-range.patch` (EGP: bug fix, committed inside ed28256c6: `Silf::findClassIndex` returns a uint16, but a linear class longer than 65535 entries could match at an index that wrapped; the search now stops at index 65534, so a found index always fits and 0xFFFF (the value -1 had) means not found)
 
 ## grisu2
 
@@ -518,7 +519,7 @@ Patches:
 - `0003-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0004-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0005-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
-- `0006-utext-length-limit.patch` (EGP: bug fix, see the commit)
+- `0006-utext-length-limit.patch` (EGP: bug fix: `RuleBasedBreakIterator` keeps break positions in int32_t, so `setText(UText*)` and `refreshInputText(UText*)` reject text longer than INT32_MAX with U_INDEX_OUTOFBOUNDS_ERROR instead of letting the positions overflow. Cost: both now call `utext_nativeLength` when the text is set, which for a UText whose length is not yet known (such as NUL-terminated UTF-8) scans the whole text once; accepted to rule out the int32 overflow, see the commit)
 - `0007-remove-warning-silencers.patch` (EGP: removes the never-called `uprv_UnicodeStringDummy` and its GCC `-Wunused-function` pragma, see the commit)
 - `0008-memcpy-null-check-without-pragma.patch` (EGP: removes the clang/GCC `-Waddress` `_Pragma` silencers from `uprv_memcpy` and `uprv_memmove` in `cmemory.h`: the debug NULL asserts go through `uprv_isNonNull(const void *)`, so an array argument converts to a pointer first and there is no always-true address comparison, see the commit)
 
