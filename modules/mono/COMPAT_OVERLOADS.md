@@ -127,6 +127,10 @@ The PNG-and-WAV movie writer stores the audio size in 32-bit WAV header fields. 
 
 Godot's FileDialog lists a macOS application bundle as a file and offers "Show Package Contents" for it, with the `menu_open_bundle` theme icon. Bundles exist only on macOS, which EGP does not support, so the entry, its `ITEM_MENU_SHOW_BUNDLE_CONTENT` menu id and the theme item are gone. A theme or script that sets `menu_open_bundle` on FileDialog sets an unused item. `DirAccess.is_bundle` stays bound so that code calling it still compiles, and always returns `false`. Code: scene/gui/file_dialog.cpp, scene/gui/file_dialog.h, scene/theme/default_theme.cpp, editor/themes/theme_classic.cpp, editor/themes/theme_modern.cpp.
 
+### Input: no `input_devices/sensors/enable_*` project settings
+
+Godot defines `input_devices/sensors/enable_accelerometer`, `enable_gravity`, `enable_gyroscope`, `enable_magnetometer` and `enable_device_orientation`. Only Android read them, to start each sensor and, in debug builds, to warn when a getter ran with its sensor off. EGP supports Windows and Linux only, and neither reads a motion sensor, so the settings are gone. A project that sets them keeps the values in project.godot, where nothing reads them. `Input.get_accelerometer`, `get_gravity`, `get_gyroscope`, `get_magnetometer` and `get_device_orientation` are unchanged: they return what the matching `set_*` method stored. Code: core/input/input.cpp, core/input/input.h.
+
 ## EGP's C# naming style
 
 EGP's C# follows Godot's naming style. The Godot API keeps Godot's names, because renaming them would break every Godot C# project, and the engine interop keeps the names of the engine's C structs and functions. The .NET naming rules below would report those names, so `modules/mono/.editorconfig` sets them to Godot's style once for all C# of the module, instead of a `[SuppressMessage]` on each declaration. Every other analyzer rule stays on. Each rule is listed with the Godot names it would report.

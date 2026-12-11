@@ -116,15 +116,10 @@ private:
 	RBSet<JoyButton> joy_buttons_pressed;
 	RBMap<JoyAxis, float> _joy_axis;
 	//RBMap<StringName,int> custom_action_press;
-	bool gravity_enabled = false;
 	Vector3 gravity;
-	bool accelerometer_enabled = false;
 	Vector3 accelerometer;
-	bool magnetometer_enabled = false;
 	Vector3 magnetometer;
-	bool gyroscope_enabled = false;
 	Vector3 gyroscope;
-	bool device_orientation_enabled = false;
 	Quaternion device_orientation;
 	Vector2 mouse_pos;
 	int64_t mouse_window = 0;
