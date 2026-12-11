@@ -1,5 +1,5 @@
 diff --git a/thirdparty/tinyexr/tinyexr.h b/thirdparty/tinyexr/tinyexr.h
-index 59422873b..fadb02916 100644
+index 59422873b..3b5aaf4bf 100644
 --- a/thirdparty/tinyexr/tinyexr.h
 +++ b/thirdparty/tinyexr/tinyexr.h
 @@ -906,10 +906,6 @@ static void inline swap2(unsigned short *val) {
@@ -44,6 +44,24 @@ index 59422873b..fadb02916 100644
  const int MIN_RUN_LENGTH = 3;
  const int MAX_RUN_LENGTH = 127;
  
+@@ -1688,7 +1667,7 @@ static int rleCompress(int inLength, const char in[], signed char out[]) {
+       // Compressible run
+       //
+ 
+-      *outWrite++ = static_cast<char>(runEnd - runStart) - 1;
++      *outWrite++ = static_cast<signed char>(runEnd - runStart - 1);
+       *outWrite++ = *(reinterpret_cast<const signed char *>(runStart));
+       runStart = runEnd;
+     } else {
+@@ -1703,7 +1682,7 @@ static int rleCompress(int inLength, const char in[], signed char out[]) {
+         ++runEnd;
+       }
+ 
+-      *outWrite++ = static_cast<char>(runStart - runEnd);
++      *outWrite++ = static_cast<signed char>(runStart - runEnd);
+ 
+       while (runStart < runEnd) {
+         *outWrite++ = *(reinterpret_cast<const signed char *>(runStart++));
 @@ -3227,9 +3206,6 @@ static void applyLut(const unsigned short lut[USHORT_RANGE],
  #pragma clang diagnostic pop
  #endif  // __clang__

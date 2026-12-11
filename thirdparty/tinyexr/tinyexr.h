@@ -1667,7 +1667,7 @@ static int rleCompress(int inLength, const char in[], signed char out[]) {
       // Compressible run
       //
 
-      *outWrite++ = static_cast<char>(runEnd - runStart) - 1;
+      *outWrite++ = static_cast<signed char>(runEnd - runStart - 1);
       *outWrite++ = *(reinterpret_cast<const signed char *>(runStart));
       runStart = runEnd;
     } else {
@@ -1682,7 +1682,7 @@ static int rleCompress(int inLength, const char in[], signed char out[]) {
         ++runEnd;
       }
 
-      *outWrite++ = static_cast<char>(runStart - runEnd);
+      *outWrite++ = static_cast<signed char>(runStart - runEnd);
 
       while (runStart < runEnd) {
         *outWrite++ = *(reinterpret_cast<const signed char *>(runStart++));
