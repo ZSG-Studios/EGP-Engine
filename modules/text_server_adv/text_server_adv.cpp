@@ -5765,7 +5765,28 @@ bool TextServerAdvanced::_shape_substr(ShapedTextDataAdvanced *p_new_sd, const S
 						if (gl.span_index >= 0) {
 							gl.span_index -= p_new_sd->first_span;
 						}
-						if (gl.end == p_start + p_length && ((gl.flags & GRAPHEME_IS_SOFT_HYPHEN) == GRAPHEME_IS_SOFT_HYPHEN)) {
+						// EGP: the hyphen replaces the head of a soft hyphen's cluster when the cluster ends the line. In a cluster
+						// split into parts only the logically first part, the one without GRAPHEME_IS_CLUSTER_PART, holds the
+						// hyphen; the cluster ends where its last part ends.
+						bool hyphen_at_line_end = false;
+						if (gl.count > 0 && (gl.flags & GRAPHEME_IS_SOFT_HYPHEN) == GRAPHEME_IS_SOFT_HYPHEN && (gl.flags & GRAPHEME_IS_CLUSTER_PART) != GRAPHEME_IS_CLUSTER_PART) {
+							int first = j;
+							while (glyph_continues_cluster(sd_glyphs, first)) {
+								first--;
+								while (first > 0 && sd_glyphs[first].count == 0) {
+									first--;
+								}
+							}
+							const int cluster_size = glyph_cluster_size(sd_glyphs, sd_size, first, false);
+							int cluster_end = gl.end;
+							for (int k = first; k < first + cluster_size; k++) {
+								if (sd_glyphs[k].count > 0) {
+									cluster_end = MAX(cluster_end, sd_glyphs[k].end);
+								}
+							}
+							hyphen_at_line_end = cluster_end == p_start + p_length;
+						}
+						if (hyphen_at_line_end) {
 							uint32_t index = static_cast<uint32_t>(font_get_glyph_index(gl.font_rid, gl.font_size, 0x00ad, 0));
 							if (index == 0) { // Try other fonts in the span.
 								const ShapedTextDataAdvanced::Span &span = p_sd->spans[gl.span_index + p_new_sd->first_span];
@@ -6724,6 +6745,10 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 	int cluster_end_index = 0; // The end of the current cluster's glyphs in sd_glyphs.
 	int cluster_last_part = -1; // The head of its logically last part.
 	char32_t cluster_char = 0; // Its first character.
+	// Its characters, [cluster_range_start, cluster_range_end). A virtual space after it takes this range, as one after any
+	// grapheme takes that grapheme's.
+	int cluster_range_start = 0;
+	int cluster_range_end = 0;
 
 	for (int i = 0; i < sd_size; i++) {
 		if (rewrite) {
@@ -6741,6 +6766,8 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 				const bool rtl = (sd_glyphs[i].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL;
 				cluster_last_part = rtl ? i : last_in_buffer;
 				cluster_char = ch[sd_glyphs[rtl ? last_in_buffer : i].start - sd->start];
+				cluster_range_start = sd_glyphs[rtl ? last_in_buffer : i].start;
+				cluster_range_end = sd_glyphs[rtl ? i : last_in_buffer].end;
 			}
 			const char32_t c = cluster_char;
 			if (c == 0xfffc) {
@@ -6802,8 +6829,8 @@ bool TextServerAdvanced::_shaped_text_update_breaks(const RID &p_shaped) {
 					}
 					Glyph gl;
 					gl.span_index = sd_glyphs[i].span_index;
-					gl.start = sd_glyphs[i].start;
-					gl.end = sd_glyphs[i].end;
+					gl.start = cluster_range_start;
+					gl.end = cluster_range_end;
 					gl.count = 1;
 					gl.font_rid = sd_glyphs[i].font_rid;
 					gl.font_size = sd_glyphs[i].font_size;
@@ -7914,10 +7941,11 @@ int64_t TextServerAdvanced::_shaped_text_get_glyph_count(const RID &p_shaped) co
 	return sd->glyphs.size();
 }
 
-// The parts of a split cluster that has fewer characters than parts all share the cluster's range, so GlyphCompare
-// cannot order them and mixes their glyphs. Puts each such cluster back together in r_logical: its parts in logical
-// order, each head first, followed by any other glyph with the same start (virtual glyphs inserted there).
-static void _order_shared_split_clusters(const LocalVector<Glyph> &p_buffer, LocalVector<Glyph> &r_logical) {
+// GlyphCompare cannot order a split cluster (GRAPHEME_IS_CLUSTER_PART) by itself. A virtual glyph inserted after it takes
+// the whole cluster's range, so it sorts by the cluster's start, among its first part's glyphs; and when the cluster has
+// fewer characters than parts, every part shares its range and their glyphs are mixed. Puts each split cluster back
+// together in r_logical: its parts in logical order, each head first, then the virtual glyphs inserted with its range.
+static void _order_split_clusters(const LocalVector<Glyph> &p_buffer, LocalVector<Glyph> &r_logical) {
 	const int size = static_cast<int>(p_buffer.size());
 	const int logical_size = static_cast<int>(r_logical.size());
 	int i = 0;
@@ -7928,17 +7956,17 @@ static void _order_shared_split_clusters(const LocalVector<Glyph> &p_buffer, Loc
 		}
 		const int count = p_buffer[i].count;
 		const int cluster_size = glyph_cluster_size(p_buffer.ptr(), size, i, false);
-		if (cluster_size <= count || p_buffer[i + count].start != p_buffer[i].start) {
+		if (cluster_size <= count) {
 			i += cluster_size;
 			continue;
 		}
 		const bool rtl = (p_buffer[i].flags & TextServer::GRAPHEME_IS_RTL) == TextServer::GRAPHEME_IS_RTL;
-		const int start = p_buffer[i].start;
-		const int end = p_buffer[i].end;
 		LocalVector<int> heads;
 		for (int h = i; h < i + cluster_size; h += p_buffer[h].count) {
 			heads.push_back(h);
 		}
+		const int start = p_buffer[heads[rtl ? heads.size() - 1 : 0]].start;
+		const int end = p_buffer[heads[rtl ? 0 : heads.size() - 1]].end;
 
 		int first = 0;
 		while (first < logical_size && r_logical[first].start < start) {
@@ -7946,8 +7974,8 @@ static void _order_shared_split_clusters(const LocalVector<Glyph> &p_buffer, Loc
 		}
 		int last = first;
 		LocalVector<Glyph> others;
-		while (last < logical_size && r_logical[last].start == start) {
-			if (r_logical[last].end != end || (r_logical[last].flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
+		while (last < logical_size && r_logical[last].start < end) {
+			if (r_logical[last].end > end || (r_logical[last].flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
 				others.push_back(r_logical[last]);
 			}
 			last++;
@@ -7980,7 +8008,7 @@ const Glyph *TextServerAdvanced::_shaped_text_sort_logical(const RID &p_shaped) 
 	if (!sd->sort_valid) {
 		sd->glyphs_logical = sd->glyphs;
 		sd->glyphs_logical.sort_custom<GlyphCompare>();
-		_order_shared_split_clusters(sd->glyphs, sd->glyphs_logical);
+		_order_split_clusters(sd->glyphs, sd->glyphs_logical);
 		sd->sort_valid = true;
 	}
 

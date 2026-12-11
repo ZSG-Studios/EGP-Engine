@@ -481,26 +481,43 @@ RID AccessibilityServerAccessKit::create_sub_text_edit_elements(const RID &p_par
 			char_widths.resize_initialized(sub_t.length());
 			float *widths_ptr = char_widths.ptrw();
 
+			// EGP: a cluster split into parts (GRAPHEME_IS_CLUSTER_PART) is one unit, its advance spread over all its
+			// characters, so parts that share the cluster's characters do not overwrite one another's positions.
 			float size_x = 0.0;
-			for (int j = gl_range.x; j <= gl_range.y; j += gl[j].count) {
-				if (gl[j].start >= ae->run.y || gl[j].start < ae->run.x) {
+			for (int j = gl_range.x; j <= gl_range.y;) {
+				const int unit = MAX(glyph_cluster_size(gl, gl_range.y + 1, j, false), 1);
+				const int unit_end_index = j + unit;
+				const int head = j;
+				j = unit_end_index;
+				if (gl[head].start >= ae->run.y || gl[head].start < ae->run.x) {
 					continue;
 				}
 
-				float advance = 0.0; // Graphame advance.
-				for (int k = 0; k < gl[j].count; k++) {
-					advance += gl[j + k].advance;
+				float advance = 0.0; // Grapheme advance.
+				float repeated_advance = 0.0;
+				int unit_start = gl[head].start;
+				int unit_end = gl[head].end;
+				for (int part = head; part < unit_end_index; part += MAX(static_cast<int>(gl[part].count), 1)) {
+					float part_advance = 0.0;
+					for (int k = part; k < part + gl[part].count && k < unit_end_index; k++) {
+						part_advance += gl[k].advance;
+					}
+					advance += part_advance;
+					repeated_advance += part_advance * gl[part].repeat;
+					unit_start = MIN(unit_start, gl[part].start);
+					unit_end = MAX(unit_end, gl[part].end);
 				}
-				int chars = gl[j].end - gl[j].start;
+				int chars = unit_end - unit_start;
+				ERR_CONTINUE(chars <= 0);
 				float adv_per_char = advance / (float)chars;
 
 				for (int k = 0; k < chars; k++) {
-					int index = gl[j].start + k - ae->run.x;
+					int index = unit_start + k - ae->run.x;
 					ERR_CONTINUE(index < 0 || index >= sub_t.length());
 					positions_ptr[index] = size_x + adv_per_char * k;
 					widths_ptr[index] = adv_per_char;
 				}
-				size_x += advance * gl[j].repeat;
+				size_x += repeated_advance;
 			}
 			positions_ptr[sub_t.length() - 1] = size_x;
 			widths_ptr[sub_t.length() - 1] = 1.0;

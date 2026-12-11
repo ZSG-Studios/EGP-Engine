@@ -640,7 +640,7 @@ struct Glyph {
 
 	uint8_t count = 0; // Number of glyphs in the grapheme, set in the first glyph only.
 	uint8_t repeat = 1; // Draw multiple times in the row.
-	uint16_t flags = 0; // Grapheme flags (valid, rtl, virtual), set in the first glyph only.
+	uint16_t flags = 0; // Grapheme flags (valid, rtl, virtual), set in the first glyph only (GRAPHEME_IS_CLUSTER_PART in all).
 
 	float x_off = 0.f; // Offset from the origin of the glyph on baseline.
 	float y_off = 0.f;

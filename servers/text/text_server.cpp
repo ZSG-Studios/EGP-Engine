@@ -850,10 +850,12 @@ bool TextServer::shaped_text_has_visible_chars(const RID &p_shaped) const {
 }
 
 // Whether the grapheme with head p_index, in an array in logical order, ends its cluster: a line may break after it.
-// Only the last part of a split cluster (GRAPHEME_IS_CLUSTER_PART) does.
+// Only the last part of a split cluster (GRAPHEME_IS_CLUSTER_PART) does. TextServerAdvanced keeps a split cluster's
+// parts together in its logical order, with any virtual glyph after them; a glyph after p_index's that is no head is
+// no later part.
 static bool _grapheme_ends_cluster(const Glyph *p_glyphs, int p_size, int p_index) {
 	const int next = p_index + p_glyphs[p_index].count;
-	return next >= p_size || !glyph_parts_joined_logical(p_glyphs[p_index], p_glyphs[next]);
+	return next >= p_size || p_glyphs[next].count == 0 || !glyph_parts_joined_logical(p_glyphs[p_index], p_glyphs[next]);
 }
 
 PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped, const PackedFloat32Array &p_width, int64_t p_start, bool p_once, BitField<TextServer::LineBreakFlag> p_break_flags) const {

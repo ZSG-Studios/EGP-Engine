@@ -113,27 +113,38 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	};
 
 	// The cluster's glyphs are all there, in parts that share no character and together cover the cluster exactly. Every
-	// glyph of every part but the first carries GRAPHEME_IS_CLUSTER_PART. No virtual glyph is inside the cluster, and
-	// r_virtual_at_end counts those at its end. Returns the number of the cluster's glyphs, and its parts in logical
-	// order.
-	const auto check_cluster = [&](const Glyph *p_glyphs, int p_size, LocalVector<ClusterPart> &r_parts, int &r_virtual_at_end) {
+	// glyph of every part but the first carries GRAPHEME_IS_CLUSTER_PART. A virtual glyph inserted after the cluster (a
+	// break or justification space, or a kashida) takes the whole cluster's range, as one after any grapheme takes that
+	// grapheme's; any other virtual glyph lies outside it. In logical order (p_logical) those follow all the cluster's
+	// glyphs. r_virtual_spaces counts the virtual spaces after the cluster. Returns the number of the cluster's glyphs,
+	// and its parts in logical order.
+	const auto check_cluster = [&](const Glyph *p_glyphs, int p_size, bool p_logical, LocalVector<ClusterPart> &r_parts, int &r_virtual_spaces) {
 		int cluster_glyphs = 0;
 		int marks = 0;
-		int virtual_at_start = 0;
-		r_virtual_at_end = 0;
+		int elongations = 0;
+		int last_cluster_glyph = -1;
+		int first_cluster_virtual = p_size;
+		r_virtual_spaces = 0;
 		r_parts.clear();
 		for (int j = 0; j < p_size; j++) {
 			const int start = p_glyphs[j].start;
+			const int end = p_glyphs[j].end;
 			if ((p_glyphs[j].flags & TextServer::GRAPHEME_IS_VIRTUAL) == TextServer::GRAPHEME_IS_VIRTUAL) {
-				CHECK_MESSAGE(!(start > cluster_start && start < cluster_end), "A virtual glyph was put inside the cluster.");
-				virtual_at_start += start == cluster_start ? 1 : 0;
-				r_virtual_at_end += start == cluster_end ? 1 : 0;
+				if (start == cluster_start && end == cluster_end) {
+					const bool space = (p_glyphs[j].flags & TextServer::GRAPHEME_IS_SPACE) == TextServer::GRAPHEME_IS_SPACE;
+					r_virtual_spaces += space ? 1 : 0;
+					elongations += space ? 0 : 1;
+					first_cluster_virtual = MIN(first_cluster_virtual, j);
+				} else {
+					CHECK_MESSAGE((end <= cluster_start || start >= cluster_end), "A virtual glyph was put inside the cluster.");
+				}
 				continue;
 			}
 			if (start < cluster_start || start >= cluster_end) {
 				continue;
 			}
 			cluster_glyphs++;
+			last_cluster_glyph = j;
 			if (p_glyphs[j].index == mark_index) {
 				marks++;
 			}
@@ -151,8 +162,11 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 				r_parts.push_back(part);
 			}
 		}
-		CHECK_MESSAGE(virtual_at_start <= 1, "More than one virtual glyph was put at the cluster's start.");
-		CHECK_MESSAGE(r_virtual_at_end <= 1, "More than one virtual glyph was put at the cluster's end.");
+		CHECK_MESSAGE(r_virtual_spaces <= 1, "More than one virtual space was put after the cluster.");
+		CHECK_MESSAGE(elongations <= 1, "More than one kashida was put at the cluster.");
+		if (p_logical) {
+			CHECK_MESSAGE(first_cluster_virtual > last_cluster_glyph, "A virtual glyph sorts among the cluster's glyphs in logical order.");
+		}
 		CHECK_MESSAGE(marks >= p_min_marks, "Glyphs of the combining marks were dropped.");
 		CHECK_MESSAGE(r_parts.size() >= 2, "The long cluster should be split into several parts.");
 		r_parts.sort_custom<CompareStart>();
@@ -169,13 +183,13 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	int gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
 	REQUIRE_OR_RETURN(gl_size > 255, "The cluster should shape to more than 255 glyphs.");
 	LocalVector<ClusterPart> parts;
-	int virtual_at_end = 0;
+	int virtual_spaces = 0;
 	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
-	const int cluster_glyphs = check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, parts, virtual_at_end);
+	const int cluster_glyphs = check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, false, parts, virtual_spaces);
 	CHECK_MESSAGE(cluster_glyphs > 255, "The cluster should hold more than 255 glyphs.");
 	REQUIRE_OR_RETURN(parts.size() >= 2, "The cluster was not split.");
 	check_walks(p_ts->shaped_text_sort_logical(ctx), gl_size);
-	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, parts, virtual_at_end) == cluster_glyphs);
+	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, true, parts, virtual_spaces) == cluster_glyphs);
 	const int inner_start = parts[1].start; // Where the second part starts: inside the cluster.
 	double cluster_advance = 0.0;
 	for (const ClusterPart &part : parts) {
@@ -203,14 +217,10 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	CHECK(inner_x <= MAX(start_x, end_x));
 	CHECK(Math::abs(Math::abs(end_x - start_x) - cluster_advance) < 0.01);
 
-	// Grapheme bounds, steps and selection cover the whole cluster, from inside it too.
+	// Grapheme bounds and selection cover the whole cluster, from inside it too.
 	const Vector2 bounds = p_ts->shaped_text_get_grapheme_bounds(ctx, inner_start);
 	CAPTURE(bounds);
 	CHECK(Math::abs((bounds.y - bounds.x) - cluster_advance) < 0.01);
-	CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, cluster_start) == cluster_end);
-	CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, inner_start) == cluster_end);
-	CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, cluster_end) == cluster_start);
-	CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, inner_start) == cluster_start);
 	const Vector<Vector2> selection = p_ts->shaped_text_get_selection(ctx, cluster_start, cluster_end);
 	double selected = 0.0;
 	for (const Vector2 &range : selection) {
@@ -219,17 +229,27 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	CAPTURE(selected);
 	CHECK(Math::abs(selected - cluster_advance) < 0.01);
 
-	// Hit-testing moves one way across the line.
-	int64_t previous = p_rtl ? INT64_MAX : -1;
-	for (int step = 0; step <= 200; step++) {
-		const int64_t pos = p_ts->shaped_text_hit_test_position(ctx, width * step / 200.0);
-		if (p_rtl) {
-			CHECK_MESSAGE(pos <= previous, "Hit-testing moved back across a right-to-left line.");
-		} else {
-			CHECK_MESSAGE(pos >= previous, "Hit-testing moved back across a left-to-right line.");
+	// Grapheme steps go over the whole cluster, and hit-testing moves one way across the line and never lands inside the
+	// cluster. Checked again after breaks and justification insert virtual glyphs.
+	const auto check_steps_and_hits = [&]() {
+		CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, cluster_start) == cluster_end);
+		CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, inner_start) == cluster_end);
+		CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, cluster_end) == cluster_start);
+		CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, inner_start) == cluster_start);
+		const double line_width = p_ts->shaped_text_get_width(ctx);
+		int64_t previous = p_rtl ? INT64_MAX : -1;
+		for (int step = 0; step <= 200; step++) {
+			const int64_t pos = p_ts->shaped_text_hit_test_position(ctx, line_width * step / 200.0);
+			if (p_rtl) {
+				CHECK_MESSAGE(pos <= previous, "Hit-testing moved back across a right-to-left line.");
+			} else {
+				CHECK_MESSAGE(pos >= previous, "Hit-testing moved back across a left-to-right line.");
+			}
+			CHECK_MESSAGE(!(pos > cluster_start && pos < cluster_end), "Hit-testing landed inside the cluster.");
+			previous = pos;
 		}
-		previous = pos;
-	}
+	};
+	check_steps_and_hits();
 
 	// Overrun trimming to just past the first part keeps or drops the cluster whole: it never cuts before a later part.
 	if (!p_rtl) {
@@ -253,14 +273,39 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	CHECK(p_ts->shaped_text_update_breaks(ctx));
 	gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
 	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
-	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, parts, virtual_at_end) == cluster_glyphs);
+	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, true, parts, virtual_spaces) == cluster_glyphs);
 	if (is_whitespace(p_base) || p_base == 0x00ad) {
 		const int class_flag = p_base == 0x00ad ? TextServer::GRAPHEME_IS_SOFT_HYPHEN : TextServer::GRAPHEME_IS_SPACE;
 		for (const ClusterPart &part : parts) {
 			CHECK_MESSAGE((part.flags & class_flag) == class_flag, "A part did not take its flags from the cluster's first character.");
 		}
 		CHECK_MESSAGE((parts[parts.size() - 1].flags & TextServer::GRAPHEME_IS_BREAK_SOFT) == TextServer::GRAPHEME_IS_BREAK_SOFT, "The cluster's last part should be a soft break.");
-		CHECK_MESSAGE(virtual_at_end == 0, "A virtual space was inserted after a space or soft hyphen.");
+		CHECK_MESSAGE(virtual_spaces == 0, "A virtual space was inserted after a space or soft hyphen.");
+	}
+	check_steps_and_hits();
+
+	// A line that ends with a soft hyphen's cluster draws one hyphen, in place of its first part's head, not of every
+	// part's head or among its marks.
+	if (p_base == 0x00ad) {
+		const int64_t hyphen_index = p_ts->font_get_glyph_index(font1, 16, 0x00ad, 0);
+		CHECK(hyphen_index != 0);
+		const RID line = p_ts->shaped_text_substr(ctx, 0, cluster_end);
+		TestScopeExit free_line([&] { p_ts->free_rid(line); });
+		REQUIRE_OR_RETURN(line != RID(), "The line could not be cut from the text.");
+		const Glyph *line_glyphs = p_ts->shaped_text_get_glyphs(line);
+		const int line_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(line));
+		int hyphens = 0;
+		int hyphens_on_first_head = 0;
+		for (int j = 0; j < line_size; j++) {
+			if (line_glyphs[j].start >= cluster_start && line_glyphs[j].index == hyphen_index) {
+				hyphens++;
+				const bool part = (line_glyphs[j].flags & TextServer::GRAPHEME_IS_CLUSTER_PART) == TextServer::GRAPHEME_IS_CLUSTER_PART;
+				hyphens_on_first_head += (line_glyphs[j].count > 0 && !part) ? 1 : 0;
+			}
+		}
+		CAPTURE(hyphens);
+		CHECK(hyphens == 1);
+		CHECK(hyphens_on_first_head == 1);
 	}
 
 	// Neither word, grapheme nor adaptive line breaking breaks inside the cluster or makes an empty line, and word breaks
@@ -279,6 +324,11 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 		for (int j = 0; j + 1 < lines.size(); j += 2) {
 			CHECK_MESSAGE(lines[j] < lines[j + 1], "Line breaking made an empty line.");
 		}
+		// Breaking at grapheme bounds alone may break right after the cluster, and at this width does where no space follows
+		// it to hang at the line's end.
+		if (flags.has_flag(TextServer::BREAK_GRAPHEME_BOUND) && !flags.has_flag(TextServer::BREAK_WORD_BOUND) && cluster_end < text.length() && !is_whitespace(text[cluster_end])) {
+			CHECK_MESSAGE(lines.has(cluster_end), "No line was broken right after the cluster.");
+		}
 	}
 	const PackedInt32Array words = p_ts->shaped_text_get_word_breaks(ctx);
 	for (int j = 0; j < words.size(); j++) {
@@ -290,7 +340,10 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	p_ts->shaped_text_fit_to_width(ctx, width * 2.0, TextServer::JUSTIFICATION_WORD_BOUND | TextServer::JUSTIFICATION_KASHIDA);
 	gl_size = static_cast<int>(p_ts->shaped_text_get_glyph_count(ctx));
 	check_walks(p_ts->shaped_text_get_glyphs(ctx), gl_size);
-	CHECK(check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, parts, virtual_at_end) == cluster_glyphs);
+	CHECK(check_cluster(p_ts->shaped_text_get_glyphs(ctx), gl_size, false, parts, virtual_spaces) == cluster_glyphs);
+	check_walks(p_ts->shaped_text_sort_logical(ctx), gl_size);
+	CHECK(check_cluster(p_ts->shaped_text_sort_logical(ctx), gl_size, true, parts, virtual_spaces) == cluster_glyphs);
+	check_steps_and_hits();
 }
 
 // A text server whose only shaped text is a glyph array the test builds: "a", one character shaped into 300 glyphs,

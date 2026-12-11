@@ -1027,21 +1027,33 @@ Rect2 Label::get_character_bounds(int p_pos) const {
 				int64_t v_size = TS->shaped_text_get_glyph_count(line_rid);
 				const Glyph *glyphs = TS->shaped_text_get_glyphs(line_rid);
 
+				// EGP: a cluster split into parts (GRAPHEME_IS_CLUSTER_PART) is one unit: any of its characters has the
+				// bounds of the whole cluster, not of one part.
 				float gl_off = 0.0f;
-				for (int j = 0; j < v_size; j++) {
+				for (int j = 0; j < v_size;) {
+					const int unit = MAX(glyph_cluster_size(glyphs, static_cast<int>(v_size), j, false), 1);
 					if ((glyphs[j].count > 0) && ((glyphs[j].index != 0) || ((glyphs[j].flags & TextServer::GRAPHEME_IS_SPACE) == TextServer::GRAPHEME_IS_SPACE))) {
-						if (p_pos >= glyphs[j].start + para.start && p_pos < glyphs[j].end + para.start) {
-							float advance = 0.f;
-							for (int k = 0; k < glyphs[j].count; k++) {
-								advance += glyphs[j + k].advance;
+						int unit_start = glyphs[j].start;
+						int unit_end = glyphs[j].end;
+						float advance = 0.f;
+						for (int k = j; k < j + unit; k++) {
+							advance += glyphs[k].advance;
+							if (glyphs[k].count > 0) {
+								unit_start = MIN(unit_start, glyphs[k].start);
+								unit_end = MAX(unit_end, glyphs[k].end);
 							}
+						}
+						if (p_pos >= unit_start + para.start && p_pos < unit_end + para.start) {
 							Rect2 rect;
 							rect.position = ofs + Vector2(gl_off, 0);
 							rect.size = Vector2(advance, line_rect.size.y);
 							return rect;
 						}
 					}
-					gl_off += glyphs[j].advance * glyphs[j].repeat;
+					for (int k = j; k < j + unit; k++) {
+						gl_off += glyphs[k].advance * glyphs[k].repeat;
+					}
+					j += unit;
 				}
 				double asc = TS->shaped_text_get_ascent(line_rid);
 				double dsc = TS->shaped_text_get_descent(line_rid);
