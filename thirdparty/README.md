@@ -753,7 +753,7 @@ Patches:
 - `0003-ssl-set-cid-enable-check.patch` (EGP: bug fix, see the commit)
 - `0004-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0005-remove-warning-silencers.patch` (EGP: removes the C4146, `-Wredundant-decls` and `-Wvla` pragmas (`mbedtls_ct_bool` negates as `0 - x`) and both `_CRT_SECURE_NO_DEPRECATE` defines; under MSVC files open through `mbedtls_fopen` (`_fsopen` with `_SH_DENYNO`, as `fopen` does) and `mbedtls_setbuf` uses `setvbuf`, and `x509write_crt.c` copies the length-checked times with `memcpy`, see the commit)
-- `0006-gcm-assume-and-msvc-maybe-unused.patch` (EGP: removes the GCC `-Wstringop-overflow=0` pragmas in `gcm.c` in favour of `MBEDTLS_ASSUME(use_len <= 16)`, as `cmac.c` already does, and the MSVC `MBEDTLS_MAYBE_UNUSED` `__pragma(warning(suppress:4189))`, which applied only to `static inline` functions and file-scope tables, where MSVC raises no C4189 or C4505, see the commit)
+- `0006-gcm-assume-and-msvc-maybe-unused.patch` (EGP: removes the GCC `-Wstringop-overflow=0` pragmas in `gcm.c` in favour of `MBEDTLS_ASSUME(use_len <= 16)`, as `cmac.c` already does, and the MSVC `MBEDTLS_MAYBE_UNUSED` `__pragma(warning(suppress:4189))`, which can only act on C4189 (an unused local variable), while the macro marks file-scope tables and variables, `static inline` functions in `ecp.c` and three `static` functions in `aes.c`, none of which C4189 covers; if MSVC reports C4505 for one of those `aes.c` functions in a configuration that leaves it unused, the old pragma never hid that either, see the commit)
 
 
 ## meshoptimizer
