@@ -1,6 +1,5 @@
 using Godot;
 using Godot.NativeInterop;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 
 namespace GodotTools.Internals
@@ -9,7 +8,6 @@ namespace GodotTools.Internals
     {
         public static float EditorScale => Internal.IcallGlobalsEditorScale();
 
-        // ReSharper disable once UnusedMethodReturnValue.Global
         public static Variant GlobalDef(string setting, Variant defaultValue, bool restartIfChanged = false)
         {
             using GodotString settingIn = Marshaling.ConvertStringToNative(setting);
@@ -19,7 +17,6 @@ namespace GodotTools.Internals
             return Variant.CreateTakingOwnershipOfDisposableValue(result);
         }
 
-        // ReSharper disable once UnusedMethodReturnValue.Global
         public static Variant EditorDef(string setting, Variant defaultValue, bool restartIfChanged = false)
         {
             using GodotString settingIn = Marshaling.ConvertStringToNative(setting);
@@ -51,8 +48,7 @@ namespace GodotTools.Internals
             Internal.IcallGlobalsEditorShortcutOverride(settingIn, featureIn, keycode, physical.ToGodotBool());
         }
 
-        [SuppressMessage("ReSharper", "InconsistentNaming")]
-        public static string TTR(this string text)
+        public static string Ttr(this string text)
         {
             using GodotString textIn = Marshaling.ConvertStringToNative(text);
             Internal.IcallGlobalsTTR(textIn, out GodotString dest);

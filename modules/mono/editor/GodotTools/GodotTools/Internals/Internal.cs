@@ -69,7 +69,6 @@ namespace GodotTools.Internals
 
         private static bool _initialized = false;
 
-        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Global
         internal static unsafe void Initialize(IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)
         {
             if (_initialized)

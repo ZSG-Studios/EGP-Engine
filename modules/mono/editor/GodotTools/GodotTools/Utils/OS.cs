@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Runtime.Versioning;
@@ -12,7 +11,6 @@ using GodotTools.Internals;
 
 namespace GodotTools.Utils
 {
-    [SuppressMessage("ReSharper", "InconsistentNaming")]
     public static class OS
     {
         /// <summary>
@@ -26,7 +24,7 @@ namespace GodotTools.Utils
             public const string NetBSD = "NetBSD";
             public const string BSD = "BSD";
             public const string Android = "Android";
-            public const string iOS = "iOS";
+            public const string IOS = "iOS";
             public const string Web = "Web";
         }
 
@@ -38,7 +36,7 @@ namespace GodotTools.Utils
             public const string Windows = "windows";
             public const string LinuxBSD = "linuxbsd";
             public const string Android = "android";
-            public const string iOS = "ios";
+            public const string IOS = "ios";
             public const string Web = "web";
         }
 
@@ -53,8 +51,8 @@ namespace GodotTools.Utils
             public const string Win10 = "win10";
             public const string Android = "android";
             public const string LinuxBionic = "linux-bionic";
-            public const string iOS = "ios";
-            public const string iOSSimulator = "iossimulator";
+            public const string IOS = "ios";
+            public const string IOSSimulator = "iossimulator";
             public const string Browser = "browser";
         }
 
@@ -112,7 +110,7 @@ namespace GodotTools.Utils
         private static readonly Lazy<bool> _isWindows = new(() => IsOS(Names.Windows));
         private static readonly Lazy<bool> _isLinuxBSD = new(() => IsAnyOS(LinuxBSDPlatforms));
         private static readonly Lazy<bool> _isAndroid = new(() => IsOS(Names.Android));
-        private static readonly Lazy<bool> _isiOS = new(() => IsOS(Names.iOS));
+        private static readonly Lazy<bool> _isIOS = new(() => IsOS(Names.IOS));
         private static readonly Lazy<bool> _isWeb = new(() => IsOS(Names.Web));
         private static readonly Lazy<bool> _isUnixLike = new(() => IsAnyOS(LinuxBSDPlatforms));
 
@@ -122,7 +120,7 @@ namespace GodotTools.Utils
 
         [SupportedOSPlatformGuard("android")] public static bool IsAndroid => _isAndroid.Value;
 
-        [SupportedOSPlatformGuard("ios")] public static bool IsiOS => _isiOS.Value;
+        [SupportedOSPlatformGuard("ios")] public static bool IsIOS => _isIOS.Value;
 
         [SupportedOSPlatformGuard("browser")] public static bool IsWeb => _isWeb.Value;
         public static bool IsUnixLike => _isUnixLike.Value;

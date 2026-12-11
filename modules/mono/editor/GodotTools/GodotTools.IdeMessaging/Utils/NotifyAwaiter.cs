@@ -1,6 +1,3 @@
-// ReSharper disable ParameterHidesMember
-// ReSharper disable UnusedMember.Global
-
 using System;
 using System.Runtime.CompilerServices;
 

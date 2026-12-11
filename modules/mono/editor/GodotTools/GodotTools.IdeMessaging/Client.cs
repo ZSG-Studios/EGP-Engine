@@ -12,7 +12,6 @@ using GodotTools.IdeMessaging.Utils;
 
 namespace GodotTools.IdeMessaging
 {
-    // ReSharper disable once UnusedType.Global
     public sealed class Client : IDisposable
     {
         private readonly ILogger logger;
@@ -34,7 +33,6 @@ namespace GodotTools.IdeMessaging
         private readonly Queue<NotifyAwaiter<bool>> clientConnectedAwaiters = new Queue<NotifyAwaiter<bool>>();
         private readonly Queue<NotifyAwaiter<bool>> clientDisconnectedAwaiters = new Queue<NotifyAwaiter<bool>>();
 
-        // ReSharper disable once UnusedMember.Global
         public async Task<bool> AwaitConnected()
         {
             var awaiter = new NotifyAwaiter<bool>();
@@ -42,7 +40,6 @@ namespace GodotTools.IdeMessaging
             return await awaiter;
         }
 
-        // ReSharper disable once UnusedMember.Global
         public async Task<bool> AwaitDisconnected()
         {
             var awaiter = new NotifyAwaiter<bool>();
@@ -50,14 +47,11 @@ namespace GodotTools.IdeMessaging
             return await awaiter;
         }
 
-        // ReSharper disable once MemberCanBePrivate.Global
         public bool IsDisposed { get; private set; }
 
-        // ReSharper disable once MemberCanBePrivate.Global
         [MemberNotNullWhen(true, "peer")]
         public bool IsConnected => peer != null && !peer.IsDisposed && peer.IsTcpClientConnected;
 
-        // ReSharper disable once EventNeverSubscribedTo.Global
         public event Action Connected
         {
             add
@@ -72,7 +66,6 @@ namespace GodotTools.IdeMessaging
             }
         }
 
-        // ReSharper disable once EventNeverSubscribedTo.Global
         public event Action Disconnected
         {
             add
@@ -240,7 +233,6 @@ namespace GodotTools.IdeMessaging
 
             using (peer = new Peer(tcpClient, new ClientHandshake(), messageHandler, logger))
             {
-                // ReSharper disable AccessToDisposedClosure
                 peer.Connected += () =>
                 {
                     logger.LogInfo("Connection open with Ide Client");
@@ -254,7 +246,6 @@ namespace GodotTools.IdeMessaging
                     while (clientDisconnectedAwaiters.Count > 0)
                         clientDisconnectedAwaiters.Dequeue().SetResult(true);
                 };
-                // ReSharper restore AccessToDisposedClosure
 
                 try
                 {
@@ -299,7 +290,6 @@ namespace GodotTools.IdeMessaging
             }
         }
 
-        // ReSharper disable once UnusedMember.Global
         public async void Start()
         {
             fsWatcher.Created += OnMetaFileChanged;

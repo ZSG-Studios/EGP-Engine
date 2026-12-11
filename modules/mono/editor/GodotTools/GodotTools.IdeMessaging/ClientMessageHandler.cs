@@ -5,7 +5,6 @@ using Newtonsoft.Json;
 
 namespace GodotTools.IdeMessaging
 {
-    // ReSharper disable once UnusedType.Global
     public abstract class ClientMessageHandler : IMessageHandler
     {
         private readonly Dictionary<string, Peer.RequestHandler> requestHandlers;

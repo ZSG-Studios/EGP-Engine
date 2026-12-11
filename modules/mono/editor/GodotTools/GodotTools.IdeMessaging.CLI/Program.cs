@@ -55,10 +55,8 @@ namespace GodotTools.IdeMessaging.CLI
                 {
                     fwdClient.Start();
 
-                    // ReSharper disable AccessToDisposedClosure
                     fwdClient.Connected += async () => await forwarder.WriteLineToOutput("Event=Connected");
                     fwdClient.Disconnected += async () => await forwarder.WriteLineToOutput("Event=Disconnected");
-                    // ReSharper restore AccessToDisposedClosure
 
                     // TODO: Await connected with timeout
 

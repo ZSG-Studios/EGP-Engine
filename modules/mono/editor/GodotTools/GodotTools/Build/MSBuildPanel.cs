@@ -205,7 +205,7 @@ namespace GodotTools.Build
 
         public MSBuildPanel()
         {
-            Name = "MSBuild".TTR();
+            Name = "MSBuild".Ttr();
             IconName = "BuildCSharp";
             DefaultSlot = EditorDock.DockSlot.Bottom;
             AvailableLayouts = DockLayout.Horizontal | DockLayout.Floating;
@@ -236,20 +236,20 @@ namespace GodotTools.Build
 
             _buildMenuButton = new MenuButton
             {
-                TooltipText = "Build".TTR(),
+                TooltipText = "Build".Ttr(),
                 Flat = true,
             };
             tabActions.AddChild(_buildMenuButton);
 
             var buildMenu = _buildMenuButton.GetPopup();
-            buildMenu.AddItem("Build Project".TTR(), (int)BuildMenuOptions.BuildProject);
-            buildMenu.AddItem("Rebuild Project".TTR(), (int)BuildMenuOptions.RebuildProject);
-            buildMenu.AddItem("Clean Project".TTR(), (int)BuildMenuOptions.CleanProject);
+            buildMenu.AddItem("Build Project".Ttr(), (int)BuildMenuOptions.BuildProject);
+            buildMenu.AddItem("Rebuild Project".Ttr(), (int)BuildMenuOptions.RebuildProject);
+            buildMenu.AddItem("Clean Project".Ttr(), (int)BuildMenuOptions.CleanProject);
             buildMenu.IdPressed += BuildMenuOptionPressed;
 
             _openLogsFolderButton = new Button
             {
-                TooltipText = "Show Logs in File Manager".TTR(),
+                TooltipText = "Show Logs in File Manager".Ttr(),
                 Flat = true,
             };
             _openLogsFolderButton.Pressed += OpenLogsFolder;

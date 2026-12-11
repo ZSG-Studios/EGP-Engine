@@ -140,7 +140,6 @@ namespace GodotTools.Ides
 
             using (var peer = new Peer(tcpClient, new ServerHandshake(), new ServerMessageHandler(), _logger))
             {
-                // ReSharper disable AccessToDisposedClosure
                 peer.Connected += () =>
                 {
                     _logger.LogInfo("Connection open with Ide Client");
@@ -162,7 +161,6 @@ namespace GodotTools.Ides
                         _clientDisconnectedAwaiters.Remove(peer.RemoteIdentity);
                     }
                 };
-                // ReSharper restore AccessToDisposedClosure
 
                 try
                 {
@@ -254,7 +252,6 @@ namespace GodotTools.Ides
                     return false;
                 }
 
-                // ReSharper disable once ConditionIsAlwaysTrueOrFalse
                 if (!uint.TryParse(match.Groups[2].Value, out uint clientMinor) || Peer.ProtocolVersionMinor > clientMinor)
                 {
                     logger.LogDebug("Incompatible minor version: " + match.Groups[2].Value);

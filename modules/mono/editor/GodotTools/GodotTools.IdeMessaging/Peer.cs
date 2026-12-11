@@ -275,7 +275,6 @@ namespace GodotTools.IdeMessaging
             return true;
         }
 
-        // ReSharper disable once UnusedMember.Global
         public void ShutdownSocketSend()
         {
             tcpClient.Client.Shutdown(SocketShutdown.Send);
