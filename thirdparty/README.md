@@ -480,6 +480,7 @@ Patches:
 - `0016-remove-warning-silencers.patch` (EGP: removes every MSVC `#pragma warning(disable)` and GCC `diagnostic ignored` line (`hb.hh` 4068, -Wpragmas, the TODO and "ignored intentionally" lists, -Wmaybe-uninitialized and -Wuninitialized; -Wcast-align in `hb-algs.hh`, `hb-bit-set.hh`, `hb-machinery.hh` and `hb-mutex.hh`; 4200 and 4800; -Wunused-macros; the ICU, CoreText, kbts and Uniscribe blocks). The upstream error and warning lists stay, with the names GCC does not know for C++ moved under `__clang__`; Uniscribe casts `GetProcAddress` results through `void (*) ()`, see the commit)
 - `0017-hb-unused-standard-attribute.patch` (EGP: `HB_UNUSED` is the standard `[[maybe_unused]]` for every compiler instead of MSVC's `__pragma(warning(suppress: 4100 4101 4189))`, which silenced the whole next statement, see the commit)
 - `0018-unused-parameter-as-warning.patch` (EGP: `-Wunused-parameter` is reported as a warning, not an error, under hb.hh's `error "-Wunused"`, so an unused parameter no longer stops the GCC build, see the commit)
+- `0019-hb-unused-only-where-conditional.patch` (EGP: parameters no configuration uses are unnamed; `HB_UNUSED` stays only on names some configuration leaves unused and stands at the front of a declaration or right after its name, see the commit)
 
 ## icu4c
 
