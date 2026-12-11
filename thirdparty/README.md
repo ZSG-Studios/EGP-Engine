@@ -54,7 +54,7 @@ Patches:
 - `0006-unused-parameters.patch` (EGP: GCC warning set, see the commit)
 - `0007-warning-set.patch` (EGP: GCC warning set, see the commit)
 - `0008-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
-- `0009-remove-warning-silencers.patch` (EGP: removes the MSVC off-by-default warning disables and the leaking GCC `-Wunused-function` ignore in `ffx_types.h`; the HLSL-only pragmas under `FFX_GPU`/`FFX_HLSL` stay, as no EGP compiler reads them, see the commit)
+- `0009-remove-warning-silencers.patch` (EGP: removes the MSVC off-by-default warning disables and the leaking GCC `-Wunused-function` ignore in `ffx_types.h`; the HLSL-only pragmas under `FFX_GPU`/`FFX_HLSL` stay, as no EGP compiler reads them, and so do the clang-only `diagnostic ignored` lines (`ffx_types.h` beside the removed GCC ignore, and `-Wunused-variable` in `ffx_fsr2.cpp`, `shaders/ffx_core_cpu.h` and `shaders/ffx_fsr1.h`), which neither MSVC nor GCC reads, see the commit)
 
 
 ## astcenc
@@ -475,6 +475,7 @@ Patches:
 - `0015-check-assign-copy-only-wrappers.patch` (EGP: MSVC /W4 warning set follow-up, build fix, see the commit)
 - `0016-remove-warning-silencers.patch` (EGP: removes every MSVC `#pragma warning(disable)` and GCC `diagnostic ignored` line (`hb.hh` 4068, -Wpragmas, the TODO and "ignored intentionally" lists, -Wmaybe-uninitialized and -Wuninitialized; -Wcast-align in `hb-algs.hh`, `hb-bit-set.hh`, `hb-machinery.hh` and `hb-mutex.hh`; 4200 and 4800; -Wunused-macros; the ICU, CoreText, kbts and Uniscribe blocks). The upstream error and warning lists stay, with the names GCC does not know for C++ moved under `__clang__`; Uniscribe casts `GetProcAddress` results through `void (*) ()`, see the commit)
 - `0017-hb-unused-standard-attribute.patch` (EGP: `HB_UNUSED` is the standard `[[maybe_unused]]` for every compiler instead of MSVC's `__pragma(warning(suppress: 4100 4101 4189))`, which silenced the whole next statement, see the commit)
+- `0018-unused-parameter-as-warning.patch` (EGP: `-Wunused-parameter` is reported as a warning, not an error, under hb.hh's `error "-Wunused"`, so an unused parameter no longer stops the GCC build, see the commit)
 
 ## icu4c
 
