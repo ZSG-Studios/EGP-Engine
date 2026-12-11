@@ -941,7 +941,9 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks_adv(const RID &p_shaped
 					}
 					trim_next = true;
 				} else {
-					if (last_end <= line_start) {
+					// EGP: like the trimming branch, make no empty line. A zero-width virtual break space ends where the grapheme
+					// before it ends, so a break at it, right after a break at that grapheme, would give one.
+					if (last_end <= line_start && line_start != l_gl[last_safe_break].end) {
 						lines.push_back(line_start);
 						lines.push_back(l_gl[last_safe_break].end);
 						last_end = l_gl[last_safe_break].end;
@@ -1128,7 +1130,9 @@ PackedInt32Array TextServer::shaped_text_get_line_breaks(const RID &p_shaped, do
 					}
 					trim_next = true;
 				} else {
-					if (last_end <= line_start) {
+					// EGP: like the trimming branch, make no empty line. A zero-width virtual break space ends where the grapheme
+					// before it ends, so a break at it, right after a break at that grapheme, would give one.
+					if (last_end <= line_start && line_start != l_gl[last_safe_break].end) {
 						lines.push_back(line_start);
 						lines.push_back(l_gl[last_safe_break].end);
 						if (p_width > indent && i > indent_end) {
