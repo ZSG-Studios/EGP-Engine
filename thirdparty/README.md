@@ -223,7 +223,7 @@ Patches:
 - `0015-msvc-warning-set.patch` (EGP: MSVC warning set, see the commit)
 - `0016-trianglemi-id-init.patch` (EGP: bug fix: `TriangleMi` initialises its geometry and primitive IDs from the constructor arguments again, instead of from themselves as `0008-shadowing.patch` left it; found by MSVC C4100)
 - `0017-msvc-w5d.patch` (EGP: MSVC warning set (W5d), see the commit)
-- `0018-remove-warning-silencers.patch` (EGP: removes the warning silencers in `common/sys/platform.h`: MSVC `#pragma warning(disable)` for 4180, 4244, 4258, 4267, 4503 and 4800, the Intel compiler and pre-VS2017 entries, the GCC `diagnostic ignored` lines for -Wattributes, -Wmaybe-uninitialized, -Wmisleading-indentation, -Wparentheses, -Wpragmas and -Wsign-compare, and `_CRT_SECURE_NO_WARNINGS` there and in `bvh_builder_twolevel.cpp`. Fixes for what they hid are added here as the Linux and Windows builds report them. The clang-only lines, the ARM `sse2neon.h` pragmas and the SYCL-only one in `device.cpp` stay; EGP's x86-64 GCC and MSVC builds never compile them)
+- `0018-remove-warning-silencers.patch` (EGP: removes the warning silencers in `common/sys/platform.h`: MSVC `#pragma warning(disable)` for 4180, 4244, 4258, 4267, 4503 and 4800, the Intel compiler and pre-VS2017 entries, the GCC `diagnostic ignored` lines for -Wattributes, -Wmaybe-uninitialized, -Wmisleading-indentation, -Wparentheses, -Wpragmas and -Wsign-compare, and `_CRT_SECURE_NO_WARNINGS` there and in `bvh_builder_twolevel.cpp`. Fixes for what they hid are added here as the Linux and Windows builds report them. Kept, because EGP's x86-64 GCC and MSVC builds never act on them: the clang-only lines in `platform.h`, the Intel oneAPI (`__INTEL_LLVM_COMPILER`) clang lines in `sysinfo.cpp` and `tasking/taskschedulertbb.h`, the ARM `sse2neon.h` pragmas, the SYCL-only one in `device.cpp`, and the pragma lines upstream already left commented out in `platform.h`. The unused `DISABLE_DEPRECATED_WARNING` and `ENABLE_DEPRECATED_WARNING` macros, which 42fd45ec4's message did not name, are removed by 0019)
 - `0019-remove-deprecated-warning-macros.patch` (EGP: removes the never-used `DISABLE_DEPRECATED_WARNING` and `ENABLE_DEPRECATED_WARNING` macros from `common/sys/platform.h`, which disabled MSVC C4996, GCC/clang `-Wdeprecated-declarations` and ICC 1478, see the commit)
 
 The `modules/raycast/godot_update_embree.py` script can be used to pull the
@@ -811,7 +811,7 @@ Collection of single-file libraries used in Godot components.
   * License: MIT
   * Patches:
     - `FastNoiseLite-0001-namespace-warnings.patch` ([GH-88526](https://github.com/godotengine/godot/pull/88526))
-    - `FastNoiseLite-0002-wrapping-prime-steps.patch` (EGP: removes 0001's GCC `-Waggressive-loop-optimizations` pragma and fixes its cause: the 3D cellular loops stepped their `int` primed coordinates with signed overflow, which is undefined behaviour; they now step through `PrimeAdd`, an unsigned add converted back, with the same two's-complement results)
+    - `FastNoiseLite-0002-wrapping-prime-steps.patch` (EGP: removes 0001's GCC `-Waggressive-loop-optimizations` pragma and fixes its cause: the 2D and 3D cellular code formed and stepped its `int` primed coordinates with signed overflow, which is undefined behaviour; the start values now go through `PrimeMul` and the loop steps through `PrimeAdd`, unsigned arithmetic converted back, with the same two's-complement results)
 - `ok_color.h`
   * Upstream: https://github.com/bottosson/bottosson.github.io/blob/master/misc/ok_color.h
   * Version: git (7561fbab5c8b982020ed212aebb0b8620c44b228, 2025)
@@ -1150,7 +1150,7 @@ Files extracted from upstream source:
 Patches:
 
 - `0001-remove-warning-silencers.patch` (EGP: removes the MSVC `#pragma warning(disable)` and GCC `diagnostic ignored` blocks at the top of `ufbx.c` and `ufbx.h`, and their pops, keeping the clang-only blocks. Fixes for what they hid are added here as the Linux and Windows builds report them)
-- `0002-cpp-named-members.patch` (EGP: in C++, declares the types that C builds from a union with a nameless struct (`ufbx_vec2/3/4`, `ufbx_quat`, `ufbx_matrix`, `ufbx_edge`, the material map and feature tables, and `ufbx_scene`'s element lists) with plain named members instead, which standard C++ allows (MSVC C4201), with `static_assert`s that each layout equals the C array alias that `ufbx.c` fills. C keeps the unions, standard since C11)
+- `0002-cpp-named-members.patch` (EGP: in C++, declares the types that C builds from a union with a nameless struct (`ufbx_vec2/3/4`, `ufbx_quat`, `ufbx_matrix`, `ufbx_edge`, the material map and feature tables, and `ufbx_scene`'s element lists) with plain named members instead, which standard C++ allows (MSVC C4201), with `static_assert`s that each layout equals the C array alias that `ufbx.c` fills. The 42 element types (`ufbx_node`, `ufbx_mesh` and the rest), whose header is a union of `ufbx_element element` and a nameless struct of its leading fields, declare only `ufbx_element element` in C++, reached as `element.name` and so on; the layout is the same. C keeps the unions, standard since C11. With this patch `ufbx.c` builds only as C, not as C++ (upstream allows both; EGP builds it as C17), and C++ users such as `modules/fbx` use the named members)
 
 
 ## vhacd
