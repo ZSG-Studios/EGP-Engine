@@ -2355,7 +2355,7 @@ Error BindingsGenerator::_generate_cs_type(const TypeInterface &itype, const Str
 			// Add native constructor static field
 
 			output << MEMBER_BEGIN << "[DebuggerBrowsable(DebuggerBrowsableState.Never)]\n"
-				   << INDENT1 "private static readonly unsafe delegate* unmanaged<godot_bool, IntPtr> "
+				   << INDENT1 "private static readonly unsafe delegate* unmanaged<GodotBool, IntPtr> "
 				   << CS_STATIC_FIELD_NATIVE_CTOR " = " ICALL_CLASSDB_GET_CONSTRUCTOR
 				   << "(" BINDINGS_NATIVE_NAME_FIELD ");\n";
 		}
@@ -3577,7 +3577,7 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 		String initialization;
 
 		if (return_type->is_object_type) {
-			ptrcall_return_type = return_type->is_ref_counted ? "godot_ref" : return_type->c_type;
+			ptrcall_return_type = return_type->is_ref_counted ? "GodotRef" : return_type->c_type;
 			initialization = " = default";
 		} else {
 			ptrcall_return_type = return_type->c_type;
@@ -3625,7 +3625,7 @@ Error BindingsGenerator::_generate_cs_native_calls(const InternalCall &p_icall, 
 			r_output << C_CLASS_NATIVE_FUNCS ".godotsharp_method_bind_call("
 					 << CS_PARAM_METHODBIND ", " << (p_icall.is_static ? "IntPtr.Zero" : CS_PARAM_INSTANCE)
 					 << ", " << (p_icall.get_arguments_count() ? "(godot_variant**)" C_LOCAL_PTRCALL_ARGS : "null")
-					 << ", total_length, out godot_variant_call_error vcall_error);\n";
+					 << ", total_length, out GodotVariantCallError vcall_error);\n";
 
 			r_output << base_indent << "ExceptionUtils.DebugCheckCallError(caller"
 					 << ", " << (p_icall.is_static ? "IntPtr.Zero" : CS_PARAM_INSTANCE)
@@ -4906,7 +4906,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype = TypeInterface::create_value_type(String("bool"));
 	itype.cs_in_expr = "%0.ToGodotBool()";
 	itype.cs_out = "%5%4 %0(%1).ToBool();";
-	itype.c_type = "godot_bool";
+	itype.c_type = "GodotBool";
 	itype.c_type_in = itype.c_type;
 	itype.c_type_out = itype.c_type;
 	itype.c_arg_in = "&%s";

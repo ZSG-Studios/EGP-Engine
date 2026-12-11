@@ -15,7 +15,7 @@ namespace Godot
     internal static class DelegateUtils
     {
         [UnmanagedCallersOnly]
-        internal static godot_bool DelegateEquals(IntPtr delegateGCHandleA, IntPtr delegateGCHandleB)
+        internal static GodotBool DelegateEquals(IntPtr delegateGCHandleA, IntPtr delegateGCHandleB)
         {
             try
             {
@@ -26,7 +26,7 @@ namespace Godot
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
@@ -46,7 +46,7 @@ namespace Godot
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe int GetArgumentCount(IntPtr delegateGCHandle, godot_bool* outIsValid)
+        internal static unsafe int GetArgumentCount(IntPtr delegateGCHandle, GodotBool* outIsValid)
         {
             try
             {
@@ -54,16 +54,16 @@ namespace Godot
                 int? argCount = @delegate?.Method?.GetParameters().Length;
                 if (argCount is null)
                 {
-                    *outIsValid = godot_bool.False;
+                    *outIsValid = GodotBool.False;
                     return 0;
                 }
-                *outIsValid = godot_bool.True;
+                *outIsValid = GodotBool.True;
                 return argCount.Value;
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                *outIsValid = godot_bool.False;
+                *outIsValid = GodotBool.False;
                 return 0;
             }
         }
@@ -222,7 +222,7 @@ namespace Godot
 
                                 static byte[] VarToBytes(in godot_variant var)
                                 {
-                                    NativeFuncs.godotsharp_var_to_bytes(var, godot_bool.True, out var varBytes);
+                                    NativeFuncs.godotsharp_var_to_bytes(var, GodotBool.True, out var varBytes);
                                     using (varBytes)
                                         return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
                                 }
@@ -318,7 +318,7 @@ namespace Godot
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool TrySerializeDelegateWithGCHandle(IntPtr delegateGCHandle,
+        internal static unsafe GodotBool TrySerializeDelegateWithGCHandle(IntPtr delegateGCHandle,
             godot_array* nSerializedData)
         {
             try
@@ -334,12 +334,12 @@ namespace Godot
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe godot_bool TryDeserializeDelegateWithGCHandle(godot_array* nSerializedData,
+        internal static unsafe GodotBool TryDeserializeDelegateWithGCHandle(godot_array* nSerializedData,
             IntPtr* delegateGCHandle)
         {
             try
@@ -350,19 +350,19 @@ namespace Godot
                 if (TryDeserializeDelegate(serializedData, out Delegate? @delegate))
                 {
                     *delegateGCHandle = GCHandle.ToIntPtr(CustomGCHandle.AllocStrong(@delegate));
-                    return godot_bool.True;
+                    return GodotBool.True;
                 }
                 else
                 {
                     *delegateGCHandle = IntPtr.Zero;
-                    return godot_bool.False;
+                    return GodotBool.False;
                 }
             }
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
                 *delegateGCHandle = default;
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 

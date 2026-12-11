@@ -232,7 +232,7 @@ namespace Godot.NativeInterop
         internal static void GetTypedCollectionParameterInfo<T>(
             out Variant.Type variantType,
             out godot_string_name className,
-            out godot_ref script)
+            out GodotRef script)
         {
             variantType = ConvertManagedTypeToVariantType(typeof(T), out _);
 
@@ -243,7 +243,7 @@ namespace Godot.NativeInterop
                 return;
             }
 
-            godot_ref scriptRef = default;
+            GodotRef scriptRef = default;
 
             if (!GodotObject.IsNativeClass(typeof(T)))
             {

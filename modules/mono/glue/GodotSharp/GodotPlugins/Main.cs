@@ -87,7 +87,7 @@ namespace GodotPlugins
         // Right now we do it this way for simplicity as hot-reload is disabled. It will need to be changed later.
         [UnmanagedCallersOnly]
         // ReSharper disable once UnusedMember.Local
-        private static unsafe godot_bool InitializeFromEngine(IntPtr godotDllHandle, godot_bool editorHint,
+        private static unsafe GodotBool InitializeFromEngine(IntPtr godotDllHandle, GodotBool editorHint,
             PluginsCallbacks* pluginsCallbacks, ManagedCallbacks* managedCallbacks,
             IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)
         {
@@ -124,30 +124,30 @@ namespace GodotPlugins
 
                 *managedCallbacks = ManagedCallbacks.Create();
 
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 Console.Error.WriteLine(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
         [StructLayout(LayoutKind.Sequential)]
         private struct PluginsCallbacks
         {
-            public unsafe delegate* unmanaged<char*, godot_string*, godot_bool> LoadProjectAssemblyCallback;
+            public unsafe delegate* unmanaged<char*, godot_string*, GodotBool> LoadProjectAssemblyCallback;
             public unsafe delegate* unmanaged<char*, IntPtr, int, IntPtr> LoadToolsAssemblyCallback;
-            public unsafe delegate* unmanaged<godot_bool> UnloadProjectPluginCallback;
+            public unsafe delegate* unmanaged<GodotBool> UnloadProjectPluginCallback;
         }
 
         [UnmanagedCallersOnly]
-        private static unsafe godot_bool LoadProjectAssembly(char* nAssemblyPath, godot_string* outLoadedAssemblyPath)
+        private static unsafe GodotBool LoadProjectAssembly(char* nAssemblyPath, godot_string* outLoadedAssemblyPath)
         {
             try
             {
                 if (_projectLoadContext != null)
-                    return godot_bool.True; // Already loaded
+                    return GodotBool.True; // Already loaded
 
                 string assemblyPath = new(nAssemblyPath);
 
@@ -158,12 +158,12 @@ namespace GodotPlugins
 
                 ScriptManagerBridge.LookupScriptsInAssembly(projectAssembly);
 
-                return godot_bool.True;
+                return GodotBool.True;
             }
             catch (Exception e)
             {
                 Console.Error.WriteLine(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 
@@ -221,7 +221,7 @@ namespace GodotPlugins
         }
 
         [UnmanagedCallersOnly]
-        private static godot_bool UnloadProjectPlugin()
+        private static GodotBool UnloadProjectPlugin()
         {
             try
             {
@@ -230,7 +230,7 @@ namespace GodotPlugins
             catch (Exception e)
             {
                 Console.Error.WriteLine(e);
-                return godot_bool.False;
+                return GodotBool.False;
             }
         }
 

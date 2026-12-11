@@ -448,8 +448,8 @@ using Godot.NativeInterop;
 
     private static readonly string[] _godotInteropStructs =
     {
-        "Godot.NativeInterop.godot_ref",
-        "Godot.NativeInterop.godot_variant_call_error",
+        "Godot.NativeInterop.GodotRef",
+        "Godot.NativeInterop.GodotVariantCallError",
         "Godot.NativeInterop.godot_variant",
         "Godot.NativeInterop.godot_string",
         "Godot.NativeInterop.godot_string_name",
