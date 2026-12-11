@@ -473,13 +473,13 @@ namespace Godot.SourceGenerators
                 .Append("            static godot_variant trampoline_")
                 .Append(parameterCount).Append("_").Append(methodName)
                 .Append("(object godotObject, NativeVariantPtrArgs args, ")
-                .Append("ref GodotVariantCallError callError)\n            {\n");
+                .Append("ref godot_variant_call_error callError)\n            {\n");
 
             source.Append("                if (args.Count != ");
             source.Append(parameterCount);
             source.Append(") {\n");
             source.Append("                    callError = ")
-                .Append("GodotVariantCallError.CreateInvalidArgumentCountError(expected: ")
+                .Append("godot_variant_call_error.CreateInvalidArgumentCountError(expected: ")
                 .Append(parameterCount).Append(", provided: args.Count);\n");
             source.Append("                    return default;\n");
             source.Append("                }\n");

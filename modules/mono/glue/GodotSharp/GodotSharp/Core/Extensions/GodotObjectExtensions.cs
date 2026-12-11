@@ -76,7 +76,7 @@ namespace Godot
             if (!IsInstanceValid(obj))
                 return null;
 
-            NativeFuncs.godotsharp_weakref(GetPtr(obj), out GodotRef weakRef);
+            NativeFuncs.godotsharp_weakref(GetPtr(obj), out godot_ref weakRef);
             using (weakRef)
             {
                 if (weakRef.IsNull)

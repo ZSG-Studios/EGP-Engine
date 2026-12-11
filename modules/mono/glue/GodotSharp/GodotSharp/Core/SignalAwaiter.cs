@@ -50,7 +50,7 @@ namespace Godot
 
         [UnmanagedCallersOnly]
         internal static unsafe void SignalCallback(IntPtr awaiterGCHandlePtr, godot_variant** args, int argCount,
-            GodotBool* outAwaiterIsNull)
+            godot_bool* outAwaiterIsNull)
         {
             try
             {
@@ -58,11 +58,11 @@ namespace Godot
 
                 if (awaiter == null)
                 {
-                    *outAwaiterIsNull = GodotBool.True;
+                    *outAwaiterIsNull = godot_bool.True;
                     return;
                 }
 
-                *outAwaiterIsNull = GodotBool.False;
+                *outAwaiterIsNull = godot_bool.False;
 
                 awaiter._completed = true;
 
@@ -85,7 +85,7 @@ namespace Godot
             catch (Exception e)
             {
                 ExceptionUtils.LogException(e);
-                *outAwaiterIsNull = GodotBool.False;
+                *outAwaiterIsNull = godot_bool.False;
             }
         }
     }

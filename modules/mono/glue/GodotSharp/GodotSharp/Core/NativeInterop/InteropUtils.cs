@@ -15,7 +15,7 @@ namespace Godot.NativeInterop
                 return null;
 
             IntPtr gcHandlePtr;
-            GodotBool hasCsScriptInstance;
+            godot_bool hasCsScriptInstance;
 
             // First try to get the tied managed instance from a CSharpInstance script instance
 
@@ -66,7 +66,7 @@ namespace Godot.NativeInterop
                 {
                     // We don't dispose `script` ourselves here.
                     // `tie_user_managed_to_unmanaged` does it for us to avoid another P/Invoke call.
-                    GodotRef script;
+                    godot_ref script;
                     ScriptManagerBridge.GetOrLoadOrCreateScriptForType(type, &script);
 
                     // IMPORTANT: This must be called after GetOrCreateScriptBridgeForType

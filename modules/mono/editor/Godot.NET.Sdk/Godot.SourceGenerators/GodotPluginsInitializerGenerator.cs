@@ -27,7 +27,7 @@ namespace GodotPlugins.Game
     internal static partial class Main
     {
         [UnmanagedCallersOnly(EntryPoint = ""godotsharp_game_main_init"")]
-        private static GodotBool InitializeFromGameProject(IntPtr godotDllHandle, IntPtr outManagedCallbacks,
+        private static godot_bool InitializeFromGameProject(IntPtr godotDllHandle, IntPtr outManagedCallbacks,
             IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)
         {
             try
@@ -49,7 +49,7 @@ namespace GodotPlugins.Game
 
                 ScriptManagerBridge.LookupScriptsInAssembly(typeof(global::GodotPlugins.Game.Main).Assembly);
 
-                return GodotBool.True;
+                return godot_bool.True;
             }
             catch (Exception e)
             {

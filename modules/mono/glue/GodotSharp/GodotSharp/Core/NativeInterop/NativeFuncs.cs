@@ -50,7 +50,7 @@ namespace Godot.NativeInterop
 
         // Custom functions
 
-        internal static partial GodotBool godotsharp_dotnet_module_is_initialized();
+        internal static partial godot_bool godotsharp_dotnet_module_is_initialized();
 
         internal static partial void godotsharp_initialize_marshaling_information(out ulong refCountOffset, out ulong capacityOffset, out ulong sizeOffset, out ulong dataOffset);
 
@@ -69,7 +69,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns the native constructor of class <paramref name="classname"/>, or <see langword="null"/> if the class cannot be instantiated.
         /// </summary>
-        public static partial delegate* unmanaged<GodotBool, IntPtr> godotsharp_get_class_constructor(
+        public static partial delegate* unmanaged<godot_bool, IntPtr> godotsharp_get_class_constructor(
             in godot_string_name classname);
 
         /// <summary>
@@ -88,41 +88,41 @@ namespace Godot.NativeInterop
 
         internal static partial void godotsharp_internal_script_debugger_send_error(in godot_string func,
             in godot_string file, int line, in godot_string err, in godot_string descr,
-            GodotErrorHandlerType type, in DebuggingUtils.GodotStackInfoVector stackInfoVector);
+            godot_error_handler_type type, in DebuggingUtils.GodotStackInfoVector stackInfoVector);
 
-        internal static partial GodotBool godotsharp_internal_script_debugger_is_active();
+        internal static partial godot_bool godotsharp_internal_script_debugger_is_active();
 
         internal static partial IntPtr godotsharp_internal_object_get_associated_gchandle(IntPtr ptr);
 
         internal static partial void godotsharp_internal_object_disposed(IntPtr ptr, IntPtr gcHandleToFree);
 
         internal static partial void godotsharp_internal_refcounted_disposed(IntPtr ptr, IntPtr gcHandleToFree,
-            GodotBool isFinalizer);
+            godot_bool isFinalizer);
 
         internal static partial Error godotsharp_internal_signal_awaiter_connect(IntPtr source,
             in godot_string_name signal,
             IntPtr target, IntPtr awaiterHandlePtr);
 
         internal static partial void godotsharp_internal_tie_native_managed_to_unmanaged(IntPtr gcHandleIntPtr,
-            IntPtr unmanaged, in godot_string_name nativeName, GodotBool refCounted);
+            IntPtr unmanaged, in godot_string_name nativeName, godot_bool refCounted);
 
         internal static partial void godotsharp_internal_tie_user_managed_to_unmanaged(IntPtr gcHandleIntPtr,
-            IntPtr unmanaged, GodotRef* scriptPtr, GodotBool refCounted);
+            IntPtr unmanaged, godot_ref* scriptPtr, godot_bool refCounted);
 
         internal static partial void godotsharp_internal_tie_managed_to_unmanaged_with_pre_setup(
             IntPtr gcHandleIntPtr, IntPtr unmanaged);
 
         internal static partial IntPtr godotsharp_internal_unmanaged_get_script_instance_managed(IntPtr unmanaged,
-            out GodotBool hasCsScriptInstance);
+            out godot_bool hasCsScriptInstance);
 
         internal static partial IntPtr godotsharp_internal_unmanaged_get_instance_binding_managed(IntPtr unmanaged);
 
         internal static partial IntPtr godotsharp_internal_unmanaged_instance_binding_create_managed(IntPtr unmanaged,
             IntPtr oldGCHandlePtr);
 
-        internal static partial void godotsharp_internal_new_csharp_script(GodotRef* dest);
+        internal static partial void godotsharp_internal_new_csharp_script(godot_ref* dest);
 
-        internal static partial GodotBool godotsharp_internal_script_load(in godot_string path, GodotRef* dest);
+        internal static partial godot_bool godotsharp_internal_script_load(in godot_string path, godot_ref* dest);
 
         internal static partial void godotsharp_internal_reload_registered_script(IntPtr scriptPtr);
 
@@ -135,13 +135,13 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Ref that holds the RefCounted object <paramref name="refCountedPtr"/>, adding a reference.
         /// </summary>
-        public static partial void godotsharp_ref_new_from_ref_counted_ptr(out GodotRef dest,
+        public static partial void godotsharp_ref_new_from_ref_counted_ptr(out godot_ref dest,
             IntPtr refCountedPtr);
 
         /// <summary>
         /// Releases a native Ref and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_ref_destroy(ref GodotRef instance);
+        public static partial void godotsharp_ref_destroy(ref godot_ref instance);
 
         /// <summary>
         /// Creates a native StringName from a native String. The caller owns the result and must dispose it.
@@ -232,11 +232,11 @@ namespace Godot.NativeInterop
         public static partial void godotsharp_callable_new_with_delegate(IntPtr delegateHandle, IntPtr trampoline,
             IntPtr godotObject, out godot_callable nativeCallable);
 
-        internal static partial GodotBool godotsharp_callable_get_data_for_marshalling(scoped in godot_callable nativeCallable,
+        internal static partial godot_bool godotsharp_callable_get_data_for_marshalling(scoped in godot_callable nativeCallable,
             out IntPtr delegateHandle, out IntPtr trampoline, out IntPtr godotObject, out godot_string_name name);
 
         internal static partial godot_variant godotsharp_callable_call(scoped in godot_callable nativeCallable,
-            godot_variant** args, int argCount, out GodotVariantCallError callError);
+            godot_variant** args, int argCount, out godot_variant_call_error callError);
 
         internal static partial void godotsharp_callable_call_deferred(in godot_callable nativeCallable,
             godot_variant** args, int argCount);
@@ -263,7 +263,7 @@ namespace Godot.NativeInterop
         /// Calls a native MethodBind with Variant arguments and returns the Variant result; the call error is written to the out parameter. The caller owns the result and must dispose it.
         /// </summary>
         public static partial godot_variant godotsharp_method_bind_call(IntPtr methodBind, IntPtr instance,
-            godot_variant** args, int argCount, out GodotVariantCallError callError);
+            godot_variant** args, int argCount, out godot_variant_call_error callError);
 
         // variant.h
 
@@ -387,7 +387,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts a native Variant to bool by Godot's Variant rules (the stored value if it is a bool, a converted value where a conversion exists, otherwise the default value).
         /// </summary>
-        public static partial GodotBool godotsharp_variant_as_bool(scoped in godot_variant self);
+        public static partial godot_bool godotsharp_variant_as_bool(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to int by Godot's Variant rules (the stored value if it is a int, a converted value where a conversion exists, otherwise the default value).
@@ -573,7 +573,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns whether two native Variants are equal by Godot's <c>==</c> operator.
         /// </summary>
-        public static partial GodotBool godotsharp_variant_equals(scoped in godot_variant a, scoped in godot_variant b);
+        public static partial godot_bool godotsharp_variant_equals(scoped in godot_variant a, scoped in godot_variant b);
 
         // string.h
 
@@ -739,7 +739,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Array.duplicate()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_duplicate(scoped ref godot_array self, GodotBool deep, out godot_array dest);
+        public static partial void godotsharp_array_duplicate(scoped ref godot_array self, godot_bool deep, out godot_array dest);
 
         /// <summary>
         /// Runs Godot's <c>Array.fill()</c> on a native Array.
@@ -773,12 +773,12 @@ namespace Godot.NativeInterop
             ref godot_array self,
             uint elemType,
             in godot_string_name elemClassName,
-            in GodotRef elemScript);
+            in godot_ref elemScript);
 
         /// <summary>
         /// Returns whether a native Array is typed.
         /// </summary>
-        public static partial GodotBool godotsharp_array_is_typed(ref godot_array self);
+        public static partial godot_bool godotsharp_array_is_typed(ref godot_array self);
 
         /// <summary>
         /// Runs Godot's <c>Array.max()</c> on a native Array.
@@ -798,7 +798,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns whether two native Arrays have equal elements, comparing nested collections by content.
         /// </summary>
-        public static partial GodotBool godotsharp_array_recursive_equal(ref godot_array self, in godot_array other);
+        public static partial godot_bool godotsharp_array_recursive_equal(ref godot_array self, in godot_array other);
 
         /// <summary>
         /// Runs Godot's <c>Array.remove_at()</c> on a native Array.
@@ -824,7 +824,7 @@ namespace Godot.NativeInterop
         /// Runs Godot's <c>Array.slice()</c> on a native Array.
         /// </summary>
         public static partial void godotsharp_array_slice(scoped ref godot_array self, int start, int end,
-            int step, GodotBool deep, out godot_array dest);
+            int step, godot_bool deep, out godot_array dest);
 
         /// <summary>
         /// Runs Godot's <c>Array.sort()</c> on a native Array.
@@ -856,7 +856,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Looks up a key in a native Dictionary; returns whether it exists and writes its value to the out parameter.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_try_get_value(scoped ref godot_dictionary self,
+        public static partial godot_bool godotsharp_dictionary_try_get_value(scoped ref godot_dictionary self,
             scoped in godot_variant key,
             out godot_variant value);
 
@@ -901,29 +901,29 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Dictionary.contains_key()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_contains_key(ref godot_dictionary self,
+        public static partial godot_bool godotsharp_dictionary_contains_key(ref godot_dictionary self,
             in godot_variant key);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.duplicate()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_duplicate(scoped ref godot_dictionary self, GodotBool deep,
+        public static partial void godotsharp_dictionary_duplicate(scoped ref godot_dictionary self, godot_bool deep,
             out godot_dictionary dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.merge()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_merge(ref godot_dictionary self, in godot_dictionary dictionary, GodotBool overwrite);
+        public static partial void godotsharp_dictionary_merge(ref godot_dictionary self, in godot_dictionary dictionary, godot_bool overwrite);
 
         /// <summary>
         /// Returns whether two native Dictionaries have equal entries, comparing nested collections by content.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_recursive_equal(ref godot_dictionary self, in godot_dictionary other);
+        public static partial godot_bool godotsharp_dictionary_recursive_equal(ref godot_dictionary self, in godot_dictionary other);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.remove_key()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_remove_key(ref godot_dictionary self,
+        public static partial godot_bool godotsharp_dictionary_remove_key(ref godot_dictionary self,
             in godot_variant key);
 
         /// <summary>
@@ -938,20 +938,20 @@ namespace Godot.NativeInterop
             ref godot_dictionary self,
             uint keyType,
             in godot_string_name keyClassName,
-            in GodotRef keyScript,
+            in godot_ref keyScript,
             uint valueType,
             in godot_string_name valueClassName,
-            in GodotRef valueScript);
+            in godot_ref valueScript);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.is_typed_key()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_is_typed_key(ref godot_dictionary self);
+        public static partial godot_bool godotsharp_dictionary_is_typed_key(ref godot_dictionary self);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.is_typed_value()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_is_typed_value(ref godot_dictionary self);
+        public static partial godot_bool godotsharp_dictionary_is_typed_value(ref godot_dictionary self);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_key_builtin()</c> on a native Dictionary.
@@ -1082,12 +1082,12 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>NodePath.is_absolute()</c> on a native NodePath.
         /// </summary>
-        public static partial GodotBool godotsharp_node_path_is_absolute(in godot_node_path self);
+        public static partial godot_bool godotsharp_node_path_is_absolute(in godot_node_path self);
 
         /// <summary>
         /// Returns whether two native NodePaths are equal.
         /// </summary>
-        public static partial GodotBool godotsharp_node_path_equals(in godot_node_path self, in godot_node_path other);
+        public static partial godot_bool godotsharp_node_path_equals(in godot_node_path self, in godot_node_path other);
 
         /// <summary>
         /// Returns the hash of a native NodePath.
@@ -1097,7 +1097,7 @@ namespace Godot.NativeInterop
         // GD, etc
 
         internal static partial void godotsharp_bytes_to_var(scoped in godot_packed_byte_array bytes,
-            GodotBool allowObjects,
+            godot_bool allowObjects,
             out godot_variant ret);
 
         internal static partial void godotsharp_convert(scoped in godot_variant what, int type,
@@ -1138,16 +1138,16 @@ namespace Godot.NativeInterop
 
         internal static partial void godotsharp_seed(ulong seed);
 
-        internal static partial void godotsharp_weakref(IntPtr godotObject, out GodotRef weakRef);
+        internal static partial void godotsharp_weakref(IntPtr godotObject, out godot_ref weakRef);
 
         internal static partial void godotsharp_str_to_var(scoped in godot_string str, out godot_variant ret);
 
-        internal static partial void godotsharp_var_to_bytes(scoped in godot_variant what, GodotBool fullObjects,
+        internal static partial void godotsharp_var_to_bytes(scoped in godot_variant what, godot_bool fullObjects,
             out godot_packed_byte_array bytes);
 
         internal static partial void godotsharp_var_to_str(scoped in godot_variant variant, out godot_string ret);
 
-        internal static partial void godotsharp_err_print_error(in godot_string function, in godot_string file, int line, in godot_string error, in godot_string message = default, GodotBool editorNotify = GodotBool.False, GodotErrorHandlerType type = GodotErrorHandlerType.ErrHandlerError);
+        internal static partial void godotsharp_err_print_error(in godot_string function, in godot_string file, int line, in godot_string error, in godot_string message = default, godot_bool editorNotify = godot_bool.False, godot_error_handler_type type = godot_error_handler_type.ERR_HANDLER_ERROR);
 
         // Object
 

@@ -101,7 +101,7 @@ namespace Godot.NativeInterop
                 }
 
                 NativeFuncs.godotsharp_internal_script_debugger_send_error(nFunc, nFile, line,
-                    nErrorMsg, nExcMsg, GodotErrorHandlerType.ErrHandlerError, stackInfoVector);
+                    nErrorMsg, nExcMsg, godot_error_handler_type.ERR_HANDLER_ERROR, stackInfoVector);
             }
         }
 
@@ -144,9 +144,9 @@ namespace Godot.NativeInterop
 
         [Conditional("DEBUG")]
         public unsafe static void DebugCheckCallError(godot_string_name method, IntPtr instance, godot_variant** args,
-            int argCount, GodotVariantCallError error)
+            int argCount, godot_variant_call_error error)
         {
-            if (error.Error != GodotVariantCallErrorCode.CallOk)
+            if (error.Error != godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_OK)
             {
                 using godot_variant instanceVariant = VariantUtils.CreateFromGodotObjectPtr(instance);
                 string where = GetCallErrorWhere(ref error, method, &instanceVariant, args, argCount);
@@ -157,9 +157,9 @@ namespace Godot.NativeInterop
 
         [Conditional("DEBUG")]
         public unsafe static void DebugCheckCallError(in godot_callable callable, godot_variant** args, int argCount,
-            GodotVariantCallError error)
+            godot_variant_call_error error)
         {
-            if (error.Error != GodotVariantCallErrorCode.CallOk)
+            if (error.Error != godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_OK)
             {
                 using godot_variant callableVariant =
                     VariantUtils.CreateFromCallableTakingOwnershipOfDisposableValue(callable);
@@ -169,7 +169,7 @@ namespace Godot.NativeInterop
             }
         }
 
-        private unsafe static string GetCallErrorWhere(ref GodotVariantCallError error, godot_string_name method,
+        private unsafe static string GetCallErrorWhere(ref godot_variant_call_error error, godot_string_name method,
             godot_variant* instance, godot_variant** args, int argCount)
         {
             string? methodstr = null;
@@ -181,7 +181,7 @@ namespace Godot.NativeInterop
                 if (argCount >= 1)
                 {
                     methodstr = VariantUtils.ConvertToString(*args[0]);
-                    if (error.Error == GodotVariantCallErrorCode.CallErrorInvalidArgument)
+                    if (error.Error == godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INVALID_ARGUMENT)
                     {
                         error.Argument += 1;
                     }
@@ -196,12 +196,12 @@ namespace Godot.NativeInterop
             return $"function '{methodstr}' in base '{basestr}'";
         }
 
-        private unsafe static string GetCallErrorMessage(GodotVariantCallError error, string where,
+        private unsafe static string GetCallErrorMessage(godot_variant_call_error error, string where,
             godot_variant** args)
         {
             switch (error.Error)
             {
-                case GodotVariantCallErrorCode.CallErrorInvalidArgument:
+                case godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INVALID_ARGUMENT:
                 {
                     int errorarg = error.Argument;
                     // Handle the Object to Object case separately as we don't have further class details.
@@ -225,14 +225,14 @@ namespace Godot.NativeInterop
                             $"Invalid type in {where}. Cannot convert argument {errorarg + 1} from {args[errorarg]->Type} to {error.Expected}.";
                     }
                 }
-                case GodotVariantCallErrorCode.CallErrorTooManyArguments:
-                case GodotVariantCallErrorCode.CallErrorTooFewArguments:
+                case godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_TOO_MANY_ARGUMENTS:
+                case godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_TOO_FEW_ARGUMENTS:
                     return $"Invalid call to {where}. Expected {error.Expected} argument(s).";
-                case GodotVariantCallErrorCode.CallErrorInvalidMethod:
+                case godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INVALID_METHOD:
                     return $"Invalid call. Nonexistent {where}.";
-                case GodotVariantCallErrorCode.CallErrorInstanceIsNull:
+                case godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INSTANCE_IS_NULL:
                     return $"Attempt to call {where} on a null instance.";
-                case GodotVariantCallErrorCode.CallErrorMethodNotConst:
+                case godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_METHOD_NOT_CONST:
                     return $"Attempt to call {where} on a const instance.";
                 default:
                     return $"Bug, call error: #{error.Error}";

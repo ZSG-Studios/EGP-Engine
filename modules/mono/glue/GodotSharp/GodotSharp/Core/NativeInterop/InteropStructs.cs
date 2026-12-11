@@ -11,24 +11,24 @@ namespace Godot.NativeInterop
     // ref structs cannot implement interfaces, but they still work in `using` directives if they declare Dispose()
 
     /// <summary>
-    /// Conversions between <see langword="bool"/> and <see cref="GodotBool"/>.
+    /// Conversions between <see langword="bool"/> and <see cref="godot_bool"/>.
     /// </summary>
     public static class GodotBoolExtensions
     {
         /// <summary>
-        /// Converts a <see langword="bool"/> to a <see cref="GodotBool"/>.
+        /// Converts a <see langword="bool"/> to a <see cref="godot_bool"/>.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe GodotBool ToGodotBool(this bool @bool)
+        public static unsafe godot_bool ToGodotBool(this bool @bool)
         {
-            return *(GodotBool*)&@bool;
+            return *(godot_bool*)&@bool;
         }
 
         /// <summary>
-        /// Converts a <see cref="GodotBool"/> to a <see langword="bool"/>.
+        /// Converts a <see cref="godot_bool"/> to a <see langword="bool"/>.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static unsafe bool ToBool(this GodotBool godotBool)
+        public static unsafe bool ToBool(this godot_bool godotBool)
         {
             return *(bool*)&godotBool;
         }
@@ -38,7 +38,9 @@ namespace Godot.NativeInterop
     /// <summary>
     /// A one-byte boolean with the layout of the engine's <c>bool</c>, for interop.
     /// </summary>
-    public enum GodotBool : byte
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public enum godot_bool : byte
     {
         /// <summary>
         /// True (1).
@@ -54,11 +56,13 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Ref, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    public ref struct GodotRef
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_ref
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotRef* GetUnsafeAddress()
-            => (GodotRef*)Unsafe.AsPointer(ref Unsafe.AsRef(in _reference));
+        internal readonly unsafe godot_ref* GetUnsafeAddress()
+            => (godot_ref*)Unsafe.AsPointer(ref Unsafe.AsRef(in _reference));
 
         private IntPtr _reference;
 
@@ -95,63 +99,67 @@ namespace Godot.NativeInterop
     /// <summary>
     /// The error codes of a native Variant call (<c>Callable::CallError::Error</c>).
     /// </summary>
-    public enum GodotVariantCallErrorCode
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public enum godot_variant_call_error_error
     {
         /// <summary>
         /// The call succeeded.
         /// </summary>
-        CallOk = 0,
+        GODOT_CALL_ERROR_CALL_OK = 0,
         /// <summary>
         /// The method does not exist.
         /// </summary>
-        CallErrorInvalidMethod,
+        GODOT_CALL_ERROR_CALL_ERROR_INVALID_METHOD,
         /// <summary>
         /// An argument has the wrong type; see Argument and Expected.
         /// </summary>
-        CallErrorInvalidArgument,
+        GODOT_CALL_ERROR_CALL_ERROR_INVALID_ARGUMENT,
         /// <summary>
         /// More arguments were passed than the method takes; Expected holds the maximum.
         /// </summary>
-        CallErrorTooManyArguments,
+        GODOT_CALL_ERROR_CALL_ERROR_TOO_MANY_ARGUMENTS,
         /// <summary>
         /// Fewer arguments were passed than the method needs; Expected holds the minimum.
         /// </summary>
-        CallErrorTooFewArguments,
+        GODOT_CALL_ERROR_CALL_ERROR_TOO_FEW_ARGUMENTS,
         /// <summary>
         /// The call was made on a null instance.
         /// </summary>
-        CallErrorInstanceIsNull,
+        GODOT_CALL_ERROR_CALL_ERROR_INSTANCE_IS_NULL,
         /// <summary>
         /// A non-const method was called on a read-only instance.
         /// </summary>
-        CallErrorMethodNotConst,
+        GODOT_CALL_ERROR_CALL_ERROR_METHOD_NOT_CONST,
     }
 
     /// <summary>
     /// The result of a native Variant call (<c>Callable::CallError</c>): an error code and, for argument errors, which argument and the expected type.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    public ref struct GodotVariantCallError
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_variant_call_error
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotVariantCallError* GetUnsafeAddress()
-            => (GodotVariantCallError*)Unsafe.AsPointer(ref Unsafe.AsRef(in error));
+        internal readonly unsafe godot_variant_call_error* GetUnsafeAddress()
+            => (godot_variant_call_error*)Unsafe.AsPointer(ref Unsafe.AsRef(in error));
 
-        private GodotVariantCallErrorCode error;
+        private godot_variant_call_error_error error;
         private int argument;
         private int expected;
 
         /// <summary>
         /// The error code.
         /// </summary>
-        public GodotVariantCallErrorCode Error
+        public godot_variant_call_error_error Error
         {
             readonly get => error;
             set => error = value;
         }
 
         /// <summary>
-        /// For <see cref="GodotVariantCallErrorCode.CallErrorInvalidArgument"/>, the index of the wrong argument.
+        /// For <see cref="godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_INVALID_ARGUMENT"/>, the index of the wrong argument.
         /// </summary>
         public int Argument
         {
@@ -171,13 +179,13 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates the error for a call that got <paramref name="provided"/> arguments instead of <paramref name="expected"/>: too few or too many arguments.
         /// </summary>
-        public static GodotVariantCallError CreateInvalidArgumentCountError(int expected, int provided)
+        public static godot_variant_call_error CreateInvalidArgumentCountError(int expected, int provided)
         {
-            return new GodotVariantCallError
+            return new godot_variant_call_error
             {
                 error = provided < expected
-                    ? GodotVariantCallErrorCode.CallErrorTooFewArguments
-                    : GodotVariantCallErrorCode.CallErrorTooManyArguments
+                    ? godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_TOO_FEW_ARGUMENTS
+                    : godot_variant_call_error_error.GODOT_CALL_ERROR_CALL_ERROR_TOO_MANY_ARGUMENTS
             };
         }
     }
@@ -186,16 +194,18 @@ namespace Godot.NativeInterop
     /// The information about a C# script type that the engine reads when it loads the script.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    public ref struct GodotCSharpTypeInfo
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_csharp_type_info
     {
         private godot_string _className;
         private godot_string_name _nativeBaseName;
         private godot_string _iconPath;
-        private GodotBool _isTool;
-        private GodotBool _isGlobalClass;
-        private GodotBool _isAbstract;
-        private GodotBool _isConstructedGenericType;
-        private GodotBool _isGenericTypeDefinition;
+        private godot_bool _isTool;
+        private godot_bool _isGlobalClass;
+        private godot_bool _isAbstract;
+        private godot_bool _isConstructedGenericType;
+        private godot_bool _isGenericTypeDefinition;
 
         /// <summary>
         /// The name of the class, as the script reports it.
@@ -227,7 +237,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Whether the class has <c>[Tool]</c> and runs in the editor.
         /// </summary>
-        public GodotBool IsTool
+        public godot_bool IsTool
         {
             readonly get => _isTool;
             set => _isTool = value;
@@ -236,7 +246,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Whether the class has <c>[GlobalClass]</c> and is registered by name.
         /// </summary>
-        public GodotBool IsGlobalClass
+        public godot_bool IsGlobalClass
         {
             readonly get => _isGlobalClass;
             set => _isGlobalClass = value;
@@ -245,7 +255,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Whether the class is abstract.
         /// </summary>
-        public GodotBool IsAbstract
+        public godot_bool IsAbstract
         {
             readonly get => _isAbstract;
             set => _isAbstract = value;
@@ -254,7 +264,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Whether the type is a constructed generic type.
         /// </summary>
-        public GodotBool IsConstructedGenericType
+        public godot_bool IsConstructedGenericType
         {
             readonly get => _isConstructedGenericType;
             set => _isConstructedGenericType = value;
@@ -263,7 +273,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Whether the type is a generic type definition.
         /// </summary>
-        public GodotBool IsGenericTypeDefinition
+        public godot_bool IsGenericTypeDefinition
         {
             readonly get => _isGenericTypeDefinition;
             set => _isGenericTypeDefinition = value;
@@ -294,7 +304,7 @@ namespace Godot.NativeInterop
         [StructLayout(LayoutKind.Explicit)]
         private unsafe ref struct godot_variant_data
         {
-            [FieldOffset(0)] public GodotBool _bool;
+            [FieldOffset(0)] public godot_bool _bool;
             [FieldOffset(0)] public long _int;
             [FieldOffset(0)] public double _float;
             [FieldOffset(0)] public Transform2D* _transform2d;
@@ -357,7 +367,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.Bool"/>.
         /// </summary>
-        public GodotBool Bool
+        public godot_bool Bool
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._bool;
@@ -1671,23 +1681,25 @@ namespace Godot.NativeInterop
     /// <summary>
     /// The kind of error reported to the engine's error handlers (<c>ErrorHandlerType</c>).
     /// </summary>
-    public enum GodotErrorHandlerType
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public enum godot_error_handler_type
     {
         /// <summary>
         /// An engine error.
         /// </summary>
-        ErrHandlerError = 0,
+        ERR_HANDLER_ERROR = 0,
         /// <summary>
         /// An engine warning.
         /// </summary>
-        ErrHandlerWarning,
+        ERR_HANDLER_WARNING,
         /// <summary>
         /// A script error.
         /// </summary>
-        ErrHandlerScript,
+        ERR_HANDLER_SCRIPT,
         /// <summary>
         /// A shader error.
         /// </summary>
-        ErrHandlerShader,
+        ERR_HANDLER_SHADER,
     }
 }

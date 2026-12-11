@@ -30,10 +30,10 @@ partial class NestedClass
     {
         public static void GetGodotMethodTrampolines(global::Godot.Bridge.MethodTrampolineCollector collector)
         {
-            static godot_variant trampoline_1__Get(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
+            static godot_variant trampoline_1__Get(object godotObject, NativeVariantPtrArgs args, ref godot_variant_call_error callError)
             {
                 if (args.Count != 1) {
-                    callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 1, provided: args.Count);
+                    callError = godot_variant_call_error.CreateInvalidArgumentCountError(expected: 1, provided: args.Count);
                     return default;
                 }
                 var callRet = ((global::Godot.GodotObject)godotObject).@_Get(global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.StringName>(args[0]));

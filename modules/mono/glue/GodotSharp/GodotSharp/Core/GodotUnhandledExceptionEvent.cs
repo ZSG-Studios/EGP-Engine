@@ -7,7 +7,7 @@ namespace Godot
     public static partial class GD
     {
         [UnmanagedCallersOnly]
-        internal static void OnCoreApiAssemblyLoaded(GodotBool isDebug)
+        internal static void OnCoreApiAssemblyLoaded(godot_bool isDebug)
         {
             try
             {
