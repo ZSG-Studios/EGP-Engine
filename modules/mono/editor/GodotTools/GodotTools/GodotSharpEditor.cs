@@ -625,9 +625,9 @@ namespace GodotTools
                 if (IsInstanceValid(_exportPluginWeak))
                 {
                     // We need to dispose our export plugin before the editor destroys EditorSettings.
-                    // Otherwise, if the GC disposes it at a later time, EditorExportPlatformAndroid
-                    // will be freed after EditorSettings already was, and its device polling thread
-                    // will try to access the EditorSettings singleton, resulting in null dereferencing.
+                    // Otherwise, if the GC disposes it at a later time, the export platforms it
+                    // references are freed after EditorSettings already was, and any of them that
+                    // reads the EditorSettings singleton then dereferences null.
                     (_exportPluginWeak.GetRef().AsGodotObject() as ExportPlugin)?.Dispose();
 
                     _exportPluginWeak.Dispose();

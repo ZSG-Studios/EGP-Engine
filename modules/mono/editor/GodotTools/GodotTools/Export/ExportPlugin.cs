@@ -39,24 +39,6 @@ namespace GodotTools.Export
         {
             var exportOptionList = new Godot.Collections.Array<Godot.Collections.Dictionary>();
 
-            if (platform.GetOsName().Equals(OS.Platforms.Android, StringComparison.OrdinalIgnoreCase))
-            {
-                exportOptionList.Add
-                (
-                    new Godot.Collections.Dictionary()
-                    {
-                        {
-                            "option", new Godot.Collections.Dictionary()
-                            {
-                                { "name", "dotnet/android_use_linux_bionic" },
-                                { "type", (int)Variant.Type.Bool }
-                            }
-                        },
-                        { "default_value", false }
-                    }
-                );
-            }
-
             exportOptionList.Add
             (
                 new Godot.Collections.Dictionary()
@@ -185,12 +167,11 @@ namespace GodotTools.Export
                 throw new NotImplementedException("Target platform not yet implemented.");
             }
 
-            bool useAndroidLinuxBionic = (bool)GetOption("dotnet/android_use_linux_bionic");
             PublishConfig publishConfig = new()
             {
                 BuildConfig = isDebug ? "ExportDebug" : "ExportRelease",
                 IncludeDebugSymbols = (bool)GetOption("dotnet/include_debug_symbols"),
-                RidOS = DetermineRuntimeIdentifierOS(platform, useAndroidLinuxBionic),
+                RidOS = OS.DotNetOSPlatformMap[platform],
                 Archs = [],
                 UseTempDir = true,
                 BundleOutputs = true,
@@ -220,9 +201,7 @@ namespace GodotTools.Export
 
             List<string> outputPaths = new();
 
-            bool embedBuildResults = (bool)GetOption("dotnet/embed_build_outputs") || platform == OS.Platforms.Android;
-
-            var exportedJars = new HashSet<string>();
+            bool embedBuildResults = (bool)GetOption("dotnet/embed_build_outputs");
 
             foreach (PublishConfig config in targets)
             {
@@ -304,55 +283,6 @@ namespace GodotTools.Export
                             {
                                 if (embedBuildResults)
                                 {
-                                    if (platform == OS.Platforms.Android)
-                                    {
-                                        string fileName = Path.GetFileName(path);
-
-                                        if (IsSharedObject(fileName))
-                                        {
-                                            if (fileName.EndsWith(".so") && !fileName.StartsWith("lib"))
-                                            {
-                                                // Add 'lib' prefix required for all native libraries in Android.
-                                                string newPath = string.Concat(path.AsSpan(0, path.Length - fileName.Length), "lib", fileName);
-                                                Godot.DirAccess.RenameAbsolute(path, newPath);
-                                                path = newPath;
-                                            }
-
-                                            if (fileName.EndsWith(".a"))
-                                            {
-                                                // Don't export static libraries for Android.
-                                                return;
-                                            }
-
-                                            AddSharedObject(path, tags: new string[] { arch },
-                                                Path.Join(projectDataDirName,
-                                                    Path.GetRelativePath(publishOutputDir,
-                                                        Path.GetDirectoryName(path)!)));
-
-                                            return;
-                                        }
-
-                                        bool IsSharedObject(string fileName)
-                                        {
-                                            if (fileName.EndsWith(".jar"))
-                                            {
-                                                // Don't export the same jar twice. Otherwise we will have conflicts.
-                                                // This can happen when exporting for multiple architectures. Dotnet
-                                                // stores the jars in .godot/mono/temp/bin/Export[Debug|Release] per
-                                                // target architecture. Jars are cpu agnostic so only 1 is needed.
-                                                var jarName = Path.GetFileName(fileName);
-                                                return exportedJars.Add(jarName);
-                                            }
-
-                                            if (fileName.EndsWith(".so") || fileName.EndsWith(".a") || fileName.EndsWith(".dex"))
-                                            {
-                                                return true;
-                                            }
-
-                                            return false;
-                                        }
-                                    }
-
                                     string filePath = SanitizeSlashes(Path.GetRelativePath(publishOutputDir, path));
                                     byte[] fileData = File.ReadAllBytes(path);
                                     string hash = Convert.ToBase64String(SHA512.HashData(fileData));
@@ -413,15 +343,6 @@ namespace GodotTools.Export
             return path;
         }
 
-        private string DetermineRuntimeIdentifierOS(string platform, bool useAndroidLinuxBionic)
-        {
-            if (platform == OS.Platforms.Android && useAndroidLinuxBionic)
-            {
-                return OS.DotNetOS.LinuxBionic;
-            }
-            return OS.DotNetOSPlatformMap[platform];
-        }
-
         private string DetermineRuntimeIdentifierArch(string arch)
         {
             return arch switch
@@ -430,8 +351,6 @@ namespace GodotTools.Export
                 "x86_32" => "x86",
                 "x64" => "x64",
                 "x86_64" => "x64",
-                "armeabi-v7a" => "arm",
-                "arm64-v8a" => "arm64",
                 "arm32" => "arm",
                 "arm64" => "arm64",
                 _ => throw new ArgumentOutOfRangeException(nameof(arch), arch, "Unexpected architecture")

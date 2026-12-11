@@ -23,9 +23,6 @@ namespace GodotTools.Utils
             public const string FreeBSD = "FreeBSD";
             public const string NetBSD = "NetBSD";
             public const string BSD = "BSD";
-            public const string Android = "Android";
-            public const string iOS = "iOS";
-            public const string Web = "Web";
         }
 
         /// <summary>
@@ -35,9 +32,6 @@ namespace GodotTools.Utils
         {
             public const string Windows = "windows";
             public const string LinuxBSD = "linuxbsd";
-            public const string Android = "android";
-            public const string iOS = "ios";
-            public const string Web = "web";
         }
 
         /// <summary>
@@ -49,11 +43,6 @@ namespace GodotTools.Utils
             public const string Win = "win";
             public const string Linux = "linux";
             public const string Win10 = "win10";
-            public const string Android = "android";
-            public const string LinuxBionic = "linux-bionic";
-            public const string iOS = "ios";
-            public const string iOSSimulator = "iossimulator";
-            public const string Browser = "browser";
         }
 
         public static readonly Dictionary<string, string> PlatformFeatureMap = new Dictionary<string, string>(
@@ -109,20 +98,12 @@ namespace GodotTools.Utils
 
         private static readonly Lazy<bool> _isWindows = new(() => IsOS(Names.Windows));
         private static readonly Lazy<bool> _isLinuxBSD = new(() => IsAnyOS(LinuxBSDPlatforms));
-        private static readonly Lazy<bool> _isAndroid = new(() => IsOS(Names.Android));
-        private static readonly Lazy<bool> _isiOS = new(() => IsOS(Names.iOS));
-        private static readonly Lazy<bool> _isWeb = new(() => IsOS(Names.Web));
         private static readonly Lazy<bool> _isUnixLike = new(() => IsAnyOS(LinuxBSDPlatforms));
 
         [SupportedOSPlatformGuard("windows")] public static bool IsWindows => _isWindows.Value;
 
         [SupportedOSPlatformGuard("linux")] public static bool IsLinuxBSD => _isLinuxBSD.Value;
 
-        [SupportedOSPlatformGuard("android")] public static bool IsAndroid => _isAndroid.Value;
-
-        [SupportedOSPlatformGuard("ios")] public static bool IsiOS => _isiOS.Value;
-
-        [SupportedOSPlatformGuard("browser")] public static bool IsWeb => _isWeb.Value;
         public static bool IsUnixLike => _isUnixLike.Value;
 
         public static char PathSep => IsWindows ? ';' : ':';
