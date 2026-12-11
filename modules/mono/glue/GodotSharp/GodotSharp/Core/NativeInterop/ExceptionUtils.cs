@@ -156,7 +156,7 @@ namespace Godot.NativeInterop
         }
 
         [Conditional("DEBUG")]
-        public unsafe static void DebugCheckCallError(in godot_callable callable, godot_variant** args, int argCount,
+        public unsafe static void DebugCheckCallError(in GodotCallable callable, godot_variant** args, int argCount,
             GodotVariantCallError error)
         {
             if (error.Error != GodotVariantCallErrorCode.CallOk)

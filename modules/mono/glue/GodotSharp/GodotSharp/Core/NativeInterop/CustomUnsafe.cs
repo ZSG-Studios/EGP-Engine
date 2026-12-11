@@ -183,56 +183,56 @@ public static class CustomUnsafe
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe godot_signal* AsPointer(ref godot_signal value)
+    public static unsafe GodotSignal* AsPointer(ref GodotSignal value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe godot_signal* ReadOnlyRefAsPointer(in godot_signal value)
+    public static unsafe GodotSignal* ReadOnlyRefAsPointer(in GodotSignal value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref godot_signal AsRef(godot_signal* source)
+    public static unsafe ref GodotSignal AsRef(GodotSignal* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref godot_signal AsRef(in godot_signal source)
+    public static unsafe ref GodotSignal AsRef(in GodotSignal source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>
     /// Returns a pointer to <paramref name="value"/>. The pointer is valid only while the value stays where it is (a local or pinned storage).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe godot_callable* AsPointer(ref godot_callable value)
+    public static unsafe GodotCallable* AsPointer(ref GodotCallable value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a pointer to the read-only <paramref name="value"/>. The pointer is valid only while the value stays where it is; the value must not be written through it.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe godot_callable* ReadOnlyRefAsPointer(in godot_callable value)
+    public static unsafe GodotCallable* ReadOnlyRefAsPointer(in GodotCallable value)
         => value.GetUnsafeAddress();
 
     /// <summary>
     /// Returns a reference to the value <paramref name="source"/> points to.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref godot_callable AsRef(godot_callable* source)
+    public static unsafe ref GodotCallable AsRef(GodotCallable* source)
         => ref *source;
 
     /// <summary>
     /// Returns a writable reference to the read-only <paramref name="source"/>; the caller must not write through it unless the storage is writable.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static unsafe ref godot_callable AsRef(in godot_callable source)
+    public static unsafe ref GodotCallable AsRef(in GodotCallable source)
         => ref *ReadOnlyRefAsPointer(in source);
 
     /// <summary>

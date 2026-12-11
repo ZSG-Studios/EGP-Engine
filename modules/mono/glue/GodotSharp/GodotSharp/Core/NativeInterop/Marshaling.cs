@@ -307,7 +307,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Callable for <paramref name="managedCallable"/>. A delegate-based Callable keeps its delegate alive through a strong GC handle until the native Callable is released. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_callable ConvertCallableToNative(scoped in Callable managedCallable)
+        public static GodotCallable ConvertCallableToNative(scoped in Callable managedCallable)
         {
             if (managedCallable.Delegate != null)
             {
@@ -321,7 +321,7 @@ namespace Godot.NativeInterop
                 {
                     NativeFuncs.godotsharp_callable_new_with_delegate(
                         GCHandle.ToIntPtr(gcHandle), (IntPtr)managedCallable.Trampoline,
-                        objectPtr, out godot_callable callable);
+                        objectPtr, out GodotCallable callable);
 
                     return callable;
                 }
@@ -340,7 +340,7 @@ namespace Godot.NativeInterop
                     method = default;
                 }
 
-                return new godot_callable(method /* Takes ownership of disposable */,
+                return new GodotCallable(method /* Takes ownership of disposable */,
                     managedCallable.Target?.GetInstanceId() ?? 0);
             }
         }
@@ -348,7 +348,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts the native Callable <paramref name="nativeCallable"/> to a managed <see cref="Callable"/>: its delegate if it wraps one, otherwise its target object and method name; a callable that can be represented as neither (such as a custom native callable) gives an empty <see cref="Callable"/>.
         /// </summary>
-        public static Callable ConvertCallableToManaged(in godot_callable nativeCallable)
+        public static Callable ConvertCallableToManaged(in GodotCallable nativeCallable)
         {
             if (NativeFuncs.godotsharp_callable_get_data_for_marshalling(nativeCallable,
                     out IntPtr delegateGCHandle, out IntPtr trampoline,
@@ -378,7 +378,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Signal for <paramref name="managedSignal"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_signal ConvertSignalToNative(scoped in Signal managedSignal)
+        public static GodotSignal ConvertSignalToNative(scoped in Signal managedSignal)
         {
             ulong ownerId = managedSignal.Owner.GetInstanceId();
             GodotStringName name;
@@ -393,13 +393,13 @@ namespace Godot.NativeInterop
                 name = default;
             }
 
-            return new godot_signal(name, ownerId);
+            return new GodotSignal(name, ownerId);
         }
 
         /// <summary>
         /// Converts the native Signal <paramref name="signal"/> to a managed <see cref="Signal"/>.
         /// </summary>
-        public static Signal ConvertSignalToManaged(in godot_signal signal)
+        public static Signal ConvertSignalToManaged(in GodotSignal signal)
         {
             var owner = GodotObject.InstanceFromId(signal.ObjectId);
             var name = StringName.CreateTakingOwnershipOfDisposableValue(
