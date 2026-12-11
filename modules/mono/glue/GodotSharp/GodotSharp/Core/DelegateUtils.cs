@@ -318,7 +318,7 @@ namespace Godot
 
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool TrySerializeDelegateWithGCHandle(IntPtr delegateGCHandle,
-            GodotArray* nSerializedData)
+            godot_array* nSerializedData)
         {
             try
             {
@@ -338,7 +338,7 @@ namespace Godot
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool TryDeserializeDelegateWithGCHandle(GodotArray* nSerializedData,
+        internal static unsafe GodotBool TryDeserializeDelegateWithGCHandle(godot_array* nSerializedData,
             IntPtr* delegateGCHandle)
         {
             try
@@ -816,7 +816,7 @@ namespace Godot
 
                 if (typeof(GodotObject[]).IsAssignableFrom(type))
                 {
-                    static GodotObject[] ConvertToSystemArrayOfGodotObject(in GodotArray nativeArray, Type type)
+                    static GodotObject[] ConvertToSystemArrayOfGodotObject(in godot_array nativeArray, Type type)
                     {
                         var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
                             NativeFuncs.godotsharp_array_new_copy(nativeArray));

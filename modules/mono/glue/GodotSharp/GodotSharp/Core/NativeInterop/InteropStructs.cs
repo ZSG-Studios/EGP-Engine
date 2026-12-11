@@ -323,8 +323,8 @@ namespace Godot.NativeInterop
             [FieldOffset(0)] public godot_variant_obj_data _m_obj_data;
             [FieldOffset(0)] public GodotCallable _m_callable;
             [FieldOffset(0)] public GodotSignal _m_signal;
-            [FieldOffset(0)] public GodotDictionary _m_dictionary;
-            [FieldOffset(0)] public GodotArray _m_array;
+            [FieldOffset(0)] public godot_dictionary _m_dictionary;
+            [FieldOffset(0)] public godot_array _m_array;
 
             [StructLayout(LayoutKind.Sequential)]
             public struct godot_variant_obj_data
@@ -622,7 +622,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.Dictionary"/>.
         /// </summary>
-        public GodotDictionary Dictionary
+        public godot_dictionary Dictionary
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_dictionary;
@@ -633,7 +633,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.Array"/>.
         /// </summary>
-        public GodotArray Array
+        public godot_array Array
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_array;
@@ -1009,17 +1009,19 @@ namespace Godot.NativeInterop
     }
 
     // A correctly constructed value needs to call the native default constructor to allocate `_p`.
-    // Don't pass a C# default constructed `GodotArray` to native code, unless it's going to
+    // Don't pass a C# default constructed `godot_array` to native code, unless it's going to
     // be re-assigned a new value (the copy constructor checks if `_p` is null so that's fine).
     /// <summary>
     /// The memory layout of the engine's native Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    public ref struct GodotArray
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotArray* GetUnsafeAddress()
-            => (GodotArray*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
+        internal readonly unsafe godot_array* GetUnsafeAddress()
+            => (godot_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
 
         [FieldOffset(0)] private byte _getUnsafeAddressHelper;
 
@@ -1112,30 +1114,32 @@ namespace Godot.NativeInterop
         {
             private unsafe ArrayPrivate* _p;
 
-            public static unsafe explicit operator Movable(in GodotArray value)
+            public static unsafe explicit operator Movable(in godot_array value)
                 => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator GodotArray(Movable value)
-                => *(GodotArray*)Unsafe.AsPointer(ref value);
+            public static unsafe explicit operator godot_array(Movable value)
+                => *(godot_array*)Unsafe.AsPointer(ref value);
 
-            public unsafe ref GodotArray DangerousSelfRef =>
-                ref CustomUnsafe.AsRef((GodotArray*)Unsafe.AsPointer(ref this));
+            public unsafe ref godot_array DangerousSelfRef =>
+                ref CustomUnsafe.AsRef((godot_array*)Unsafe.AsPointer(ref this));
         }
     }
 
     // IMPORTANT:
     // A correctly constructed value needs to call the native default constructor to allocate `_p`.
-    // Don't pass a C# default constructed `GodotDictionary` to native code, unless it's going to
+    // Don't pass a C# default constructed `godot_dictionary` to native code, unless it's going to
     // be re-assigned a new value (the copy constructor checks if `_p` is null so that's fine).
     /// <summary>
     /// The memory layout of the engine's native Dictionary, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    public ref struct GodotDictionary
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_dictionary
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotDictionary* GetUnsafeAddress()
-            => (GodotDictionary*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
+        internal readonly unsafe godot_dictionary* GetUnsafeAddress()
+            => (godot_dictionary*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
 
         [FieldOffset(0)] private byte _getUnsafeAddressHelper;
 
@@ -1191,14 +1195,14 @@ namespace Godot.NativeInterop
         {
             private unsafe DictionaryPrivate* _p;
 
-            public static unsafe explicit operator Movable(in GodotDictionary value)
+            public static unsafe explicit operator Movable(in godot_dictionary value)
                 => *(Movable*)CustomUnsafe.AsPointer(ref CustomUnsafe.AsRef(value));
 
-            public static unsafe explicit operator GodotDictionary(Movable value)
-                => *(GodotDictionary*)Unsafe.AsPointer(ref value);
+            public static unsafe explicit operator godot_dictionary(Movable value)
+                => *(godot_dictionary*)Unsafe.AsPointer(ref value);
 
-            public unsafe ref GodotDictionary DangerousSelfRef =>
-                ref CustomUnsafe.AsRef((GodotDictionary*)Unsafe.AsPointer(ref this));
+            public unsafe ref godot_dictionary DangerousSelfRef =>
+                ref CustomUnsafe.AsRef((godot_dictionary*)Unsafe.AsPointer(ref this));
         }
     }
 

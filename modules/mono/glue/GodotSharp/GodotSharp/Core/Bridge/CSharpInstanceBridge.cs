@@ -288,8 +288,8 @@ namespace Godot.Bridge
         [UnmanagedCallersOnly]
         internal static unsafe void SerializeState(
             IntPtr godotObjectGCHandle,
-            GodotDictionary* propertiesState,
-            GodotDictionary* signalEventsState
+            godot_dictionary* propertiesState,
+            godot_dictionary* signalEventsState
         )
         {
             try
@@ -320,8 +320,8 @@ namespace Godot.Bridge
         [UnmanagedCallersOnly]
         internal static unsafe void DeserializeState(
             IntPtr godotObjectGCHandle,
-            GodotDictionary* propertiesState,
-            GodotDictionary* signalEventsState
+            godot_dictionary* propertiesState,
+            godot_dictionary* signalEventsState
         )
         {
             try

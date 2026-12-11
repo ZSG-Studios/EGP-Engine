@@ -24,9 +24,9 @@ namespace Godot.Bridge
         /// <summary>Points to <c>DelegateUtils.GetArgumentCount</c>; the engine calls it through this table.</summary>
         public delegate* unmanaged<IntPtr, GodotBool*, int> DelegateUtils_GetArgumentCount;
         /// <summary>Points to <c>DelegateUtils.TrySerializeDelegateWithGCHandle</c>; the engine calls it through this table.</summary>
-        public delegate* unmanaged<IntPtr, GodotArray*, GodotBool> DelegateUtils_TrySerializeDelegateWithGCHandle;
+        public delegate* unmanaged<IntPtr, godot_array*, GodotBool> DelegateUtils_TrySerializeDelegateWithGCHandle;
         /// <summary>Points to <c>DelegateUtils.TryDeserializeDelegateWithGCHandle</c>; the engine calls it through this table.</summary>
-        public delegate* unmanaged<GodotArray*, IntPtr*, GodotBool> DelegateUtils_TryDeserializeDelegateWithGCHandle;
+        public delegate* unmanaged<godot_array*, IntPtr*, GodotBool> DelegateUtils_TryDeserializeDelegateWithGCHandle;
         /// <summary>Points to <c>ScriptManagerBridge.FrameCallback</c>; the engine calls it through this table.</summary>
         public delegate* unmanaged<void> ScriptManagerBridge_FrameCallback;
         /// <summary>Points to <c>ScriptManagerBridge.CreateManagedForGodotObjectBinding</c>; the engine calls it through this table.</summary>
@@ -60,7 +60,7 @@ namespace Godot.Bridge
             delegate* unmanaged<IntPtr, GodotStringName*, int, void*, void>,
             void> ScriptManagerBridge_UpdateScriptTrampolines;
         /// <summary>Points to <c>ScriptManagerBridge.UpdateScriptClassInfo</c>; the engine calls it through this table.</summary>
-        public delegate* unmanaged<IntPtr, GodotCSharpTypeInfo*, GodotArray*, GodotDictionary*, GodotRef*, void> ScriptManagerBridge_UpdateScriptClassInfo;
+        public delegate* unmanaged<IntPtr, GodotCSharpTypeInfo*, godot_array*, godot_dictionary*, GodotRef*, void> ScriptManagerBridge_UpdateScriptClassInfo;
         /// <summary>Points to <c>ScriptManagerBridge.SwapGCHandleForType</c>; the engine calls it through this table.</summary>
         public delegate* unmanaged<IntPtr, IntPtr*, GodotBool, GodotBool> ScriptManagerBridge_SwapGCHandleForType;
         /// <summary>Points to <c>ScriptManagerBridge.GetPropertyInfoList</c>; the engine calls it through this table.</summary>
@@ -90,9 +90,9 @@ namespace Godot.Bridge
         /// <summary>Points to <c>CSharpInstanceBridge.HasMethodUnknownParams</c>; the engine calls it through this table.</summary>
         public delegate* unmanaged<IntPtr, GodotStringName*, GodotBool> CSharpInstanceBridge_HasMethodUnknownParams;
         /// <summary>Points to <c>CSharpInstanceBridge.SerializeState</c>; the engine calls it through this table.</summary>
-        public delegate* unmanaged<IntPtr, GodotDictionary*, GodotDictionary*, void> CSharpInstanceBridge_SerializeState;
+        public delegate* unmanaged<IntPtr, godot_dictionary*, godot_dictionary*, void> CSharpInstanceBridge_SerializeState;
         /// <summary>Points to <c>CSharpInstanceBridge.DeserializeState</c>; the engine calls it through this table.</summary>
-        public delegate* unmanaged<IntPtr, GodotDictionary*, GodotDictionary*, void> CSharpInstanceBridge_DeserializeState;
+        public delegate* unmanaged<IntPtr, godot_dictionary*, godot_dictionary*, void> CSharpInstanceBridge_DeserializeState;
         /// <summary>Points to <c>GCHandleBridge.FreeGCHandle</c>; the engine calls it through this table.</summary>
         public delegate* unmanaged<IntPtr, void> GCHandleBridge_FreeGCHandle;
         /// <summary>Points to <c>GCHandleBridge.GCHandleIsTargetCollectible</c>; the engine calls it through this table.</summary>

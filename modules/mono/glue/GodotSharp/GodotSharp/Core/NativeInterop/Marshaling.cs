@@ -404,7 +404,7 @@ namespace Godot.NativeInterop
 
         // Array
 
-        internal static T[] ConvertNativeGodotArrayToSystemArrayOfGodotObjectType<T>(in GodotArray nativeArray)
+        internal static T[] ConvertNativeGodotArrayToSystemArrayOfGodotObjectType<T>(in godot_array nativeArray)
             where T : GodotObject
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
@@ -419,7 +419,7 @@ namespace Godot.NativeInterop
             return ret;
         }
 
-        internal static StringName[] ConvertNativeGodotArrayToSystemArrayOfStringName(in GodotArray nativeArray)
+        internal static StringName[] ConvertNativeGodotArrayToSystemArrayOfStringName(in godot_array nativeArray)
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
                 NativeFuncs.godotsharp_array_new_copy(nativeArray));
@@ -433,7 +433,7 @@ namespace Godot.NativeInterop
             return ret;
         }
 
-        internal static NodePath[] ConvertNativeGodotArrayToSystemArrayOfNodePath(in GodotArray nativeArray)
+        internal static NodePath[] ConvertNativeGodotArrayToSystemArrayOfNodePath(in godot_array nativeArray)
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
                 NativeFuncs.godotsharp_array_new_copy(nativeArray));
@@ -447,7 +447,7 @@ namespace Godot.NativeInterop
             return ret;
         }
 
-        internal static Rid[] ConvertNativeGodotArrayToSystemArrayOfRid(in GodotArray nativeArray)
+        internal static Rid[] ConvertNativeGodotArrayToSystemArrayOfRid(in godot_array nativeArray)
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
                 NativeFuncs.godotsharp_array_new_copy(nativeArray));

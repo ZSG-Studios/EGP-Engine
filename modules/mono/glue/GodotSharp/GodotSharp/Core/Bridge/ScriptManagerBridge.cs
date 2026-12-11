@@ -879,7 +879,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe void UpdateScriptClassInfo(IntPtr scriptPtr, GodotCSharpTypeInfo* outTypeInfo,
-            GodotArray* outMethodsDest, GodotDictionary* outEventSignalsDest,
+            godot_array* outMethodsDest, godot_dictionary* outEventSignalsDest,
             GodotRef* outBaseScript)
         {
             try
@@ -954,7 +954,7 @@ namespace Godot.Bridge
                 }
 
                 *outMethodsDest = NativeFuncs.godotsharp_array_new_copy(
-                    (GodotArray)methods.NativeValue);
+                    (godot_array)methods.NativeValue);
 
                 // Event signals
 
@@ -1001,7 +1001,7 @@ namespace Godot.Bridge
                 }
 
                 *outEventSignalsDest = NativeFuncs.godotsharp_dictionary_new_copy(
-                    (GodotDictionary)signals.NativeValue);
+                    (godot_dictionary)signals.NativeValue);
 
                 // Base script
 
