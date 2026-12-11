@@ -1,7 +1,4 @@
-// ReSharper disable InconsistentNaming
-
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
@@ -38,8 +35,6 @@ namespace Godot.NativeInterop
     /// <summary>
     /// A one-byte boolean with the layout of the engine's <c>bool</c>, for interop.
     /// </summary>
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public enum godot_bool : byte
     {
         /// <summary>
@@ -56,8 +51,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Ref, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_ref
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -99,8 +92,6 @@ namespace Godot.NativeInterop
     /// <summary>
     /// The error codes of a native Variant call (<c>Callable::CallError::Error</c>).
     /// </summary>
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public enum godot_variant_call_error_error
     {
         /// <summary>
@@ -137,8 +128,6 @@ namespace Godot.NativeInterop
     /// The result of a native Variant call (<c>Callable::CallError</c>): an error code and, for argument errors, which argument and the expected type.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_variant_call_error
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -194,8 +183,6 @@ namespace Godot.NativeInterop
     /// The information about a C# script type that the engine reads when it loads the script.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_csharp_type_info
     {
         private godot_string _className;
@@ -284,9 +271,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Variant, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential, Pack = 8)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Naming", "CA1720", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_variant
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -724,8 +708,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native String, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_string
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -769,8 +751,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native StringName, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_string_name
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -869,8 +849,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native NodePath, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_node_path
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -929,8 +907,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Signal, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_signal
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -988,8 +964,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Callable, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_callable
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1035,8 +1009,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1153,8 +1125,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Dictionary, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_dictionary
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1230,8 +1200,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedByteArray, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_byte_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1275,8 +1243,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedInt32Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_int32_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1320,8 +1286,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedInt64Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_int64_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1365,8 +1329,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedFloat32Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_float32_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1410,8 +1372,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedFloat64Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_float64_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1455,8 +1415,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedStringArray, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_string_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1500,8 +1458,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedVector2Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_vector2_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1545,8 +1501,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedVector3Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_vector3_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1590,9 +1544,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedVector4Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    // ReSharper disable once InconsistentNaming
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_vector4_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1636,9 +1587,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedColorArray, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    // ReSharper disable once InconsistentNaming
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public ref struct godot_packed_color_array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1681,8 +1629,6 @@ namespace Godot.NativeInterop
     /// <summary>
     /// The kind of error reported to the engine's error handlers (<c>ErrorHandlerType</c>).
     /// </summary>
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public enum godot_error_handler_type
     {
         /// <summary>

@@ -20,7 +20,6 @@ namespace Godot.Collections
     /// </summary>
     [DebuggerTypeProxy(typeof(ArrayDebugView<Variant>))]
     [DebuggerDisplay("Count = {Count}")]
-    [SuppressMessage("Naming", "CA1710", Justification = "Keeps Godot's public name Array, which every Godot C# project uses; see COMPAT_OVERLOADS.md.")]
     public sealed class Array :
         IList<Variant>,
         IReadOnlyList<Variant>,
@@ -1086,7 +1085,6 @@ namespace Godot.Collections
     /// </remarks>
     [DebuggerTypeProxy(typeof(ArrayDebugView<>))]
     [DebuggerDisplay("Count = {Count}")]
-    [SuppressMessage("Naming", "CA1710", Justification = "Keeps Godot's public name Array, which every Godot C# project uses; see COMPAT_OVERLOADS.md.")]
     public sealed class Array<[MustBeVariant] T> :
         IList<T>,
         IReadOnlyList<T>,

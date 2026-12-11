@@ -1,5 +1,3 @@
-// ReSharper disable InconsistentNaming
-
 namespace Godot.NativeInterop
 {
     /// <summary>

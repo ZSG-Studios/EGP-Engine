@@ -1,8 +1,5 @@
-// ReSharper disable InconsistentNaming
-
 using System;
 using System.Diagnostics;
-using System.Diagnostics.CodeAnalysis;
 using System.Runtime.CompilerServices;
 using Godot.SourceGenerators.Internal;
 
@@ -22,8 +19,6 @@ namespace Godot.NativeInterop
     /// </summary>
     [GenerateUnmanagedCallbacks(typeof(UnmanagedCallbacks))]
     [StackTraceHidden]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
     public static unsafe partial class NativeFuncs
     {
         private static bool initialized;

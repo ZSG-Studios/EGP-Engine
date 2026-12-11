@@ -2,8 +2,6 @@ using System;
 using System.Runtime.InteropServices;
 using Godot.Bridge;
 
-// ReSharper disable InconsistentNaming
-
 namespace Godot.NativeInterop
 {
     internal static class InteropUtils
