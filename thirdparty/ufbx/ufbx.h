@@ -6436,6 +6436,35 @@ static_assert(sizeof(ufbx_material_features) == UFBX_MATERIAL_FEATURE_COUNT * si
 static_assert(offsetof(ufbx_scene, texture_files) - offsetof(ufbx_scene, unknowns) == UFBX_ELEMENT_TYPE_COUNT * sizeof(ufbx_element_list), "ufbx_scene's element lists must match elements_by_type");
 #endif
 
+// EGP: the element types' header is one `ufbx_element` in both languages (see the note after `ufbx_element`).
+// Checked in C and in C++: the header starts each type and its own members follow exactly one `ufbx_element`; in C,
+// the nameless struct's fields also sit where `ufbx_element` has them.
+#if defined(__cplusplus)
+	#define UFBXI_EGP_LAYOUT_ASSERT(cond, msg) static_assert(cond, msg)
+#else
+	#define UFBXI_EGP_LAYOUT_ASSERT(cond, msg) _Static_assert(cond, msg)
+#endif
+#define UFBXI_EGP_ELEMENT_HEADER_CHECK(type, first) \
+	UFBXI_EGP_LAYOUT_ASSERT(offsetof(type, element) == 0, #type " must start with its element header"); \
+	UFBXI_EGP_LAYOUT_ASSERT(offsetof(type, first) == sizeof(ufbx_element), #type "'s own members must follow one ufbx_element")
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_node, parent);
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_mesh, num_vertices);
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_light, color);
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_camera, projection_mode);
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_material, fbx);
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_skin_deformer, skinning_method);
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_blend_channel, weight);
+UFBXI_EGP_ELEMENT_HEADER_CHECK(ufbx_anim_stack, time_begin);
+#if !defined(__cplusplus)
+UFBXI_EGP_LAYOUT_ASSERT(offsetof(ufbx_node, name) == offsetof(ufbx_element, name), "ufbx_node.name must alias ufbx_element.name");
+UFBXI_EGP_LAYOUT_ASSERT(offsetof(ufbx_node, props) == offsetof(ufbx_element, props), "ufbx_node.props must alias ufbx_element.props");
+UFBXI_EGP_LAYOUT_ASSERT(offsetof(ufbx_node, element_id) == offsetof(ufbx_element, element_id), "ufbx_node.element_id must alias ufbx_element.element_id");
+UFBXI_EGP_LAYOUT_ASSERT(offsetof(ufbx_node, typed_id) == offsetof(ufbx_element, typed_id), "ufbx_node.typed_id must alias ufbx_element.typed_id");
+UFBXI_EGP_LAYOUT_ASSERT(offsetof(ufbx_mesh, instances) == offsetof(ufbx_element, instances), "ufbx_mesh.instances must alias ufbx_element.instances");
+#endif
+#undef UFBXI_EGP_ELEMENT_HEADER_CHECK
+#undef UFBXI_EGP_LAYOUT_ASSERT
+
 #if defined(__clang__)
 	#pragma clang diagnostic pop
 #endif
