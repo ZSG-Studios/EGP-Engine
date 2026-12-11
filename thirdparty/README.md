@@ -172,6 +172,10 @@ Files extracted from upstream source:
 - `doctest/doctest.h`
 - `LICENSE.txt`
 
+Patches:
+
+- `0001-remove-warning-silencers.patch` (EGP: removes doctest's whole warning-suppression layer: the MSVC, GCC and clang push/pop/suppress macros, the public and private suppression sets and the comparison-warning blocks, so `DOCTEST_CONFIG_NO_COMPARISON_WARNING_SUPPRESSION` no longer does anything. doctest's own code is fixed instead: standard headers replace the forward declarations in `namespace std`, `String`'s buffer is value-initialised, size_t lengths are kept or cast where the value fits, `_isatty`/`_fileno` on Windows, `[[maybe_unused]]` for parameters other configurations use, and no void casts. The user-facing comparison templates are unchanged, so mixed-sign or int/bool checks in tests now warn at the test line, see the commit)
+
 
 ## dr_libs
 
