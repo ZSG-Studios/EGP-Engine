@@ -53,22 +53,22 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a native StringName that refers to the same name as <paramref name="src"/>; an empty name gives an empty result without a native call. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_string_name godotsharp_string_name_new_copy(scoped in godot_string_name src)
+        public static GodotStringName godotsharp_string_name_new_copy(scoped in GodotStringName src)
         {
             if (src.IsEmpty)
                 return default;
-            godotsharp_string_name_new_copy(out godot_string_name ret, src);
+            godotsharp_string_name_new_copy(out GodotStringName ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a copy of the native NodePath <paramref name="src"/>; an empty path gives an empty result without a native call. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_node_path godotsharp_node_path_new_copy(scoped in godot_node_path src)
+        public static GodotNodePath godotsharp_node_path_new_copy(scoped in GodotNodePath src)
         {
             if (src.IsEmpty)
                 return default;
-            godotsharp_node_path_new_copy(out godot_node_path ret, src);
+            godotsharp_node_path_new_copy(out GodotNodePath ret, src);
             return ret;
         }
 
@@ -111,20 +111,20 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a native StringName for the text <paramref name="name"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_string_name godotsharp_string_name_new_from_string(string name)
+        public static GodotStringName godotsharp_string_name_new_from_string(string name)
         {
-            using godot_string src = Marshaling.ConvertStringToNative(name);
-            godotsharp_string_name_new_from_string(out godot_string_name ret, src);
+            using GodotString src = Marshaling.ConvertStringToNative(name);
+            godotsharp_string_name_new_from_string(out GodotStringName ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a native NodePath parsed from the text <paramref name="name"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_node_path godotsharp_node_path_new_from_string(string name)
+        public static GodotNodePath godotsharp_node_path_new_from_string(string name)
         {
-            using godot_string src = Marshaling.ConvertStringToNative(name);
-            godotsharp_node_path_new_from_string(out godot_node_path ret, src);
+            using GodotString src = Marshaling.ConvertStringToNative(name);
+            godotsharp_node_path_new_from_string(out GodotNodePath ret, src);
             return ret;
         }
     }

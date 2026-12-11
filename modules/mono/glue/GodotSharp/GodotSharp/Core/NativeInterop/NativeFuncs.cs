@@ -52,25 +52,25 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns the native MethodBind of method <paramref name="methodname"/> in class <paramref name="classname"/>, or <see cref="IntPtr.Zero"/> if there is none.
         /// </summary>
-        public static partial IntPtr godotsharp_method_bind_get_method(in godot_string_name classname,
-            in godot_string_name methodname);
+        public static partial IntPtr godotsharp_method_bind_get_method(in GodotStringName classname,
+            in GodotStringName methodname);
 
         /// <summary>
         /// Returns the native MethodBind of method <paramref name="methodname"/> in class <paramref name="classname"/> whose hash is <paramref name="hash"/>, including compatibility methods, or <see cref="IntPtr.Zero"/> if there is none.
         /// </summary>
         public static partial IntPtr godotsharp_method_bind_get_method_with_compatibility(
-            in godot_string_name classname, in godot_string_name methodname, ulong hash);
+            in GodotStringName classname, in GodotStringName methodname, ulong hash);
 
         /// <summary>
         /// Returns the native constructor of class <paramref name="classname"/>, or <see langword="null"/> if the class cannot be instantiated.
         /// </summary>
         public static partial delegate* unmanaged<GodotBool, IntPtr> godotsharp_get_class_constructor(
-            in godot_string_name classname);
+            in GodotStringName classname);
 
         /// <summary>
         /// Returns the native pointer of the engine singleton named <paramref name="name"/>, or <see cref="IntPtr.Zero"/> if there is none.
         /// </summary>
-        public static partial IntPtr godotsharp_engine_get_singleton(in godot_string name);
+        public static partial IntPtr godotsharp_engine_get_singleton(in GodotString name);
 
 
         internal static partial Error godotsharp_stack_info_vector_resize(
@@ -81,8 +81,8 @@ namespace Godot.NativeInterop
 
         internal static partial void godotsharp_internal_editor_file_system_update_files(in godot_packed_string_array scriptPaths);
 
-        internal static partial void godotsharp_internal_script_debugger_send_error(in godot_string func,
-            in godot_string file, int line, in godot_string err, in godot_string descr,
+        internal static partial void godotsharp_internal_script_debugger_send_error(in GodotString func,
+            in GodotString file, int line, in GodotString err, in GodotString descr,
             GodotErrorHandlerType type, in DebuggingUtils.GodotStackInfoVector stackInfoVector);
 
         internal static partial GodotBool godotsharp_internal_script_debugger_is_active();
@@ -95,11 +95,11 @@ namespace Godot.NativeInterop
             GodotBool isFinalizer);
 
         internal static partial Error godotsharp_internal_signal_awaiter_connect(IntPtr source,
-            in godot_string_name signal,
+            in GodotStringName signal,
             IntPtr target, IntPtr awaiterHandlePtr);
 
         internal static partial void godotsharp_internal_tie_native_managed_to_unmanaged(IntPtr gcHandleIntPtr,
-            IntPtr unmanaged, in godot_string_name nativeName, GodotBool refCounted);
+            IntPtr unmanaged, in GodotStringName nativeName, GodotBool refCounted);
 
         internal static partial void godotsharp_internal_tie_user_managed_to_unmanaged(IntPtr gcHandleIntPtr,
             IntPtr unmanaged, GodotRef* scriptPtr, GodotBool refCounted);
@@ -117,11 +117,11 @@ namespace Godot.NativeInterop
 
         internal static partial void godotsharp_internal_new_csharp_script(GodotRef* dest);
 
-        internal static partial GodotBool godotsharp_internal_script_load(in godot_string path, GodotRef* dest);
+        internal static partial GodotBool godotsharp_internal_script_load(in GodotString path, GodotRef* dest);
 
         internal static partial void godotsharp_internal_reload_registered_script(IntPtr scriptPtr);
 
-        internal static partial void godotsharp_array_filter_godot_objects_by_native(scoped in godot_string_name nativeName,
+        internal static partial void godotsharp_array_filter_godot_objects_by_native(scoped in GodotStringName nativeName,
             scoped in godot_array input, out godot_array output);
 
         internal static partial void godotsharp_array_filter_godot_objects_by_non_native(scoped in godot_array input,
@@ -141,25 +141,25 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native StringName from a native String. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_string_name_new_from_string(out godot_string_name dest,
-            scoped in godot_string name);
+        public static partial void godotsharp_string_name_new_from_string(out GodotStringName dest,
+            scoped in GodotString name);
 
         /// <summary>
         /// Creates a native NodePath from a native String. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_node_path_new_from_string(out godot_node_path dest,
-            scoped in godot_string name);
+        public static partial void godotsharp_node_path_new_from_string(out GodotNodePath dest,
+            scoped in GodotString name);
 
         /// <summary>
         /// Writes the text of a native StringName to a new native String. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void
-            godotsharp_string_name_as_string(out godot_string dest, scoped in godot_string_name name);
+            godotsharp_string_name_as_string(out GodotString dest, scoped in GodotStringName name);
 
         /// <summary>
         /// Writes the text form of a native NodePath to the out parameter.
         /// </summary>
-        public static partial void godotsharp_node_path_as_string(out godot_string dest, scoped in godot_node_path np);
+        public static partial void godotsharp_node_path_as_string(out GodotString dest, scoped in GodotNodePath np);
 
         /// <summary>
         /// Creates a native PackedByteArray with a copy of <paramref name="length"/> elements from <paramref name="src"/>. The caller owns the result and must dispose it.
@@ -219,7 +219,7 @@ namespace Godot.NativeInterop
         /// Appends a String to a native PackedStringArray.
         /// </summary>
         public static partial void godotsharp_packed_string_array_add(ref godot_packed_string_array dest,
-            in godot_string element);
+            in GodotString element);
 
         /// <summary>
         /// Creates a native Callable that calls the managed delegate behind <paramref name="delegateHandle"/>.
@@ -228,7 +228,7 @@ namespace Godot.NativeInterop
             IntPtr godotObject, out godot_callable nativeCallable);
 
         internal static partial GodotBool godotsharp_callable_get_data_for_marshalling(scoped in godot_callable nativeCallable,
-            out IntPtr delegateHandle, out IntPtr trampoline, out IntPtr godotObject, out godot_string_name name);
+            out IntPtr delegateHandle, out IntPtr trampoline, out IntPtr godotObject, out GodotStringName name);
 
         internal static partial godot_variant godotsharp_callable_call(scoped in godot_callable nativeCallable,
             godot_variant** args, int argCount, out GodotVariantCallError callError);
@@ -266,7 +266,7 @@ namespace Godot.NativeInterop
         /// Creates a native Variant holding a native StringName. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void
-            godotsharp_variant_new_string_name(out godot_variant dest, scoped in godot_string_name s);
+            godotsharp_variant_new_string_name(out godot_variant dest, scoped in GodotStringName s);
 
         /// <summary>
         /// Creates a native Variant with a copy of another native Variant's value (collections and objects in it are shared, as in Godot). The caller owns the result and must dispose it.
@@ -276,7 +276,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of a native NodePath. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_node_path(out godot_variant dest, scoped in godot_node_path np);
+        public static partial void godotsharp_variant_new_node_path(out godot_variant dest, scoped in GodotNodePath np);
 
         /// <summary>
         /// Creates a native Variant holding a reference to a native Object (a RefCounted object gains a reference). The caller owns the result and must dispose it.
@@ -397,7 +397,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts a native Variant to String by Godot's Variant rules (the stored value if it is a String, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_string godotsharp_variant_as_string(scoped in godot_variant self);
+        public static partial GodotString godotsharp_variant_as_string(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to Vector2 by Godot's Variant rules (the stored value if it is a Vector2, a converted value where a conversion exists, otherwise the default value).
@@ -482,12 +482,12 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts a native Variant to StringName by Godot's Variant rules (the stored value if it is a StringName, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_string_name godotsharp_variant_as_string_name(scoped in godot_variant self);
+        public static partial GodotStringName godotsharp_variant_as_string_name(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to NodePath by Godot's Variant rules (the stored value if it is a NodePath, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_node_path godotsharp_variant_as_node_path(scoped in godot_variant self);
+        public static partial GodotNodePath godotsharp_variant_as_node_path(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to RID by Godot's Variant rules (the stored value if it is a RID, a converted value where a conversion exists, otherwise the default value).
@@ -575,22 +575,22 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native String from the null-terminated UTF-16 characters at <paramref name="contents"/>.
         /// </summary>
-        public static partial void godotsharp_string_new_with_utf16_chars(out godot_string dest, char* contents);
+        public static partial void godotsharp_string_new_with_utf16_chars(out GodotString dest, char* contents);
 
         // string_name.h
 
         /// <summary>
         /// Creates a native StringName that refers to the same interned name as another. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_string_name_new_copy(out godot_string_name dest,
-            scoped in godot_string_name src);
+        public static partial void godotsharp_string_name_new_copy(out GodotStringName dest,
+            scoped in GodotStringName src);
 
         // node_path.h
 
         /// <summary>
         /// Creates a native NodePath that copies another. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_node_path_new_copy(out godot_node_path dest, scoped in godot_node_path src);
+        public static partial void godotsharp_node_path_new_copy(out GodotNodePath dest, scoped in GodotNodePath src);
 
         // array.h
 
@@ -682,17 +682,17 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Releases a native String and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_string_destroy(ref godot_string self);
+        public static partial void godotsharp_string_destroy(ref GodotString self);
 
         /// <summary>
         /// Releases a native StringName and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_string_name_destroy(ref godot_string_name self);
+        public static partial void godotsharp_string_name_destroy(ref GodotStringName self);
 
         /// <summary>
         /// Releases a native NodePath and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_node_path_destroy(ref godot_node_path self);
+        public static partial void godotsharp_node_path_destroy(ref GodotNodePath self);
 
         /// <summary>
         /// Releases a native Signal and the memory it owns.
@@ -767,7 +767,7 @@ namespace Godot.NativeInterop
         public static partial void godotsharp_array_set_typed(
             ref godot_array self,
             uint elemType,
-            in godot_string_name elemClassName,
+            in GodotStringName elemClassName,
             in GodotRef elemScript);
 
         /// <summary>
@@ -829,7 +829,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Array.to_string()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_to_string(ref godot_array self, out godot_string str);
+        public static partial void godotsharp_array_to_string(ref godot_array self, out GodotString str);
 
         /// <summary>
         /// Compresses a native PackedByteArray, as Godot's <c>PackedByteArray.compress()</c> does.
@@ -932,10 +932,10 @@ namespace Godot.NativeInterop
         public static partial void godotsharp_dictionary_set_typed(
             ref godot_dictionary self,
             uint keyType,
-            in godot_string_name keyClassName,
+            in GodotStringName keyClassName,
             in GodotRef keyScript,
             uint valueType,
-            in godot_string_name valueClassName,
+            in GodotStringName valueClassName,
             in GodotRef valueScript);
 
         /// <summary>
@@ -961,12 +961,12 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_key_class_name()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_key_class_name(ref godot_dictionary self, out godot_string_name dest);
+        public static partial void godotsharp_dictionary_get_typed_key_class_name(ref godot_dictionary self, out GodotStringName dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_value_class_name()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_value_class_name(ref godot_dictionary self, out godot_string_name dest);
+        public static partial void godotsharp_dictionary_get_typed_value_class_name(ref godot_dictionary self, out GodotStringName dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_key_script()</c> on a native Dictionary.
@@ -981,113 +981,113 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Dictionary.to_string()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_to_string(scoped ref godot_dictionary self, out godot_string str);
+        public static partial void godotsharp_dictionary_to_string(scoped ref godot_dictionary self, out GodotString str);
 
         // StringExtensions
 
         /// <summary>
         /// Runs Godot's <c>String.simplify_path()</c> on a native String.
         /// </summary>
-        public static partial void godotsharp_string_simplify_path(scoped in godot_string self,
-            out godot_string simplifiedPath);
+        public static partial void godotsharp_string_simplify_path(scoped in GodotString self,
+            out GodotString simplifiedPath);
 
         /// <summary>
         /// Runs Godot's <c>String.capitalize()</c> on a native String.
         /// </summary>
-        public static partial void godotsharp_string_capitalize(scoped in godot_string self,
-            out godot_string capitalized);
+        public static partial void godotsharp_string_capitalize(scoped in GodotString self,
+            out GodotString capitalized);
 
         /// <summary>
         /// Runs Godot's <c>String.to_camel_case()</c> on a native String.
         /// </summary>
-        public static partial void godotsharp_string_to_camel_case(scoped in godot_string self,
-            out godot_string camelCase);
+        public static partial void godotsharp_string_to_camel_case(scoped in GodotString self,
+            out GodotString camelCase);
 
         /// <summary>
         /// Runs Godot's <c>String.to_pascal_case()</c> on a native String.
         /// </summary>
-        public static partial void godotsharp_string_to_pascal_case(scoped in godot_string self,
-            out godot_string pascalCase);
+        public static partial void godotsharp_string_to_pascal_case(scoped in GodotString self,
+            out GodotString pascalCase);
 
         /// <summary>
         /// Runs Godot's <c>String.to_snake_case()</c> on a native String.
         /// </summary>
-        public static partial void godotsharp_string_to_snake_case(scoped in godot_string self,
-            out godot_string snakeCase);
+        public static partial void godotsharp_string_to_snake_case(scoped in GodotString self,
+            out GodotString snakeCase);
 
         /// <summary>
         /// Runs Godot's <c>String.to_kebab_case()</c> on a native String.
         /// </summary>
-        public static partial void godotsharp_string_to_kebab_case(scoped in godot_string self,
-            out godot_string kebabCase);
+        public static partial void godotsharp_string_to_kebab_case(scoped in GodotString self,
+            out GodotString kebabCase);
 
         /// <summary>
         /// Runs Godot's <c>String.casecmp_to()</c>: compares two native Strings by Unicode code point and returns -1, 0 or 1.
         /// </summary>
-        public static partial int godotsharp_string_casecmp_to(scoped in godot_string self, scoped in godot_string to);
+        public static partial int godotsharp_string_casecmp_to(scoped in GodotString self, scoped in GodotString to);
 
         /// <summary>
         /// Runs Godot's <c>String.nocasecmp_to()</c>: compares two native Strings by code point after converting both to
         /// upper case with the engine's case table, and returns -1, 0 or 1.
         /// </summary>
-        public static partial int godotsharp_string_nocasecmp_to(scoped in godot_string self, scoped in godot_string to);
+        public static partial int godotsharp_string_nocasecmp_to(scoped in GodotString self, scoped in GodotString to);
 
         // NodePath
 
         /// <summary>
         /// Returns a native NodePath with all names turned into subnames, as Godot's <c>NodePath.get_as_property_path()</c> does. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_node_path_get_as_property_path(in godot_node_path self,
-            ref godot_node_path dest);
+        public static partial void godotsharp_node_path_get_as_property_path(in GodotNodePath self,
+            ref GodotNodePath dest);
 
         /// <summary>
         /// Runs Godot's <c>NodePath.get_concatenated_names()</c> on a native NodePath.
         /// </summary>
-        public static partial void godotsharp_node_path_get_concatenated_names(scoped in godot_node_path self,
-            out godot_string names);
+        public static partial void godotsharp_node_path_get_concatenated_names(scoped in GodotNodePath self,
+            out GodotString names);
 
         /// <summary>
         /// Runs Godot's <c>NodePath.get_concatenated_subnames()</c> on a native NodePath.
         /// </summary>
-        public static partial void godotsharp_node_path_get_concatenated_subnames(scoped in godot_node_path self,
-            out godot_string subnames);
+        public static partial void godotsharp_node_path_get_concatenated_subnames(scoped in GodotNodePath self,
+            out GodotString subnames);
 
         /// <summary>
         /// Runs Godot's <c>NodePath.get_name()</c> on a native NodePath.
         /// </summary>
-        public static partial void godotsharp_node_path_get_name(scoped in godot_node_path self, int idx,
-            out godot_string name);
+        public static partial void godotsharp_node_path_get_name(scoped in GodotNodePath self, int idx,
+            out GodotString name);
 
         /// <summary>
         /// Runs Godot's <c>NodePath.get_name_count()</c> on a native NodePath.
         /// </summary>
-        public static partial int godotsharp_node_path_get_name_count(in godot_node_path self);
+        public static partial int godotsharp_node_path_get_name_count(in GodotNodePath self);
 
         /// <summary>
         /// Runs Godot's <c>NodePath.get_subname()</c> on a native NodePath.
         /// </summary>
-        public static partial void godotsharp_node_path_get_subname(scoped in godot_node_path self, int idx,
-            out godot_string subname);
+        public static partial void godotsharp_node_path_get_subname(scoped in GodotNodePath self, int idx,
+            out GodotString subname);
 
         /// <summary>
         /// Runs Godot's <c>NodePath.get_subname_count()</c> on a native NodePath.
         /// </summary>
-        public static partial int godotsharp_node_path_get_subname_count(in godot_node_path self);
+        public static partial int godotsharp_node_path_get_subname_count(in GodotNodePath self);
 
         /// <summary>
         /// Runs Godot's <c>NodePath.is_absolute()</c> on a native NodePath.
         /// </summary>
-        public static partial GodotBool godotsharp_node_path_is_absolute(in godot_node_path self);
+        public static partial GodotBool godotsharp_node_path_is_absolute(in GodotNodePath self);
 
         /// <summary>
         /// Returns whether two native NodePaths are equal.
         /// </summary>
-        public static partial GodotBool godotsharp_node_path_equals(in godot_node_path self, in godot_node_path other);
+        public static partial GodotBool godotsharp_node_path_equals(in GodotNodePath self, in GodotNodePath other);
 
         /// <summary>
         /// Returns the hash of a native NodePath.
         /// </summary>
-        public static partial int godotsharp_node_path_hash(in godot_node_path self);
+        public static partial int godotsharp_node_path_hash(in GodotNodePath self);
 
         // GD, etc
 
@@ -1102,20 +1102,20 @@ namespace Godot.NativeInterop
 
         internal static partial IntPtr godotsharp_instance_from_id(ulong instanceId);
 
-        internal static partial void godotsharp_print(in godot_string what);
+        internal static partial void godotsharp_print(in GodotString what);
 
         /// <summary>
         /// Prints <paramref name="what"/> to the output with BBCode formatting, as <c>print_rich()</c> does.
         /// </summary>
-        public static partial void godotsharp_print_rich(in godot_string what);
+        public static partial void godotsharp_print_rich(in GodotString what);
 
-        internal static partial void godotsharp_printerr(in godot_string what);
+        internal static partial void godotsharp_printerr(in GodotString what);
 
-        internal static partial void godotsharp_printraw(in godot_string what);
+        internal static partial void godotsharp_printraw(in GodotString what);
 
-        internal static partial void godotsharp_prints(in godot_string what);
+        internal static partial void godotsharp_prints(in GodotString what);
 
-        internal static partial void godotsharp_printt(in godot_string what);
+        internal static partial void godotsharp_printt(in GodotString what);
 
         internal static partial float godotsharp_randf();
 
@@ -1135,20 +1135,20 @@ namespace Godot.NativeInterop
 
         internal static partial void godotsharp_weakref(IntPtr godotObject, out GodotRef weakRef);
 
-        internal static partial void godotsharp_str_to_var(scoped in godot_string str, out godot_variant ret);
+        internal static partial void godotsharp_str_to_var(scoped in GodotString str, out godot_variant ret);
 
         internal static partial void godotsharp_var_to_bytes(scoped in godot_variant what, GodotBool fullObjects,
             out godot_packed_byte_array bytes);
 
-        internal static partial void godotsharp_var_to_str(scoped in godot_variant variant, out godot_string ret);
+        internal static partial void godotsharp_var_to_str(scoped in godot_variant variant, out GodotString ret);
 
-        internal static partial void godotsharp_err_print_error(in godot_string function, in godot_string file, int line, in godot_string error, in godot_string message = default, GodotBool editorNotify = GodotBool.False, GodotErrorHandlerType type = GodotErrorHandlerType.ErrHandlerError);
+        internal static partial void godotsharp_err_print_error(in GodotString function, in GodotString file, int line, in GodotString error, in GodotString message = default, GodotBool editorNotify = GodotBool.False, GodotErrorHandlerType type = GodotErrorHandlerType.ErrHandlerError);
 
         // Object
 
         /// <summary>
         /// Returns the text form of a native Object, as Godot's <c>Object.to_string()</c> does.
         /// </summary>
-        public static partial void godotsharp_object_to_string(IntPtr godotObject, out godot_string str);
+        public static partial void godotsharp_object_to_string(IntPtr godotObject, out GodotString str);
     }
 }

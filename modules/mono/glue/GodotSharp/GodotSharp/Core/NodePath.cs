@@ -44,7 +44,7 @@ namespace Godot
     /// </example>
     public sealed class NodePath : IDisposable, IEquatable<NodePath?>
     {
-        internal godot_node_path.Movable NativeValue;
+        internal GodotNodePath.Movable NativeValue;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
@@ -80,14 +80,14 @@ namespace Godot
             }
         }
 
-        private NodePath(godot_node_path nativeValueToOwn)
+        private NodePath(GodotNodePath nativeValueToOwn)
         {
-            NativeValue = (godot_node_path.Movable)nativeValueToOwn;
+            NativeValue = (GodotNodePath.Movable)nativeValueToOwn;
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
         // Explicit name to make it very clear
-        internal static NodePath CreateTakingOwnershipOfDisposableValue(godot_node_path nativeValueToOwn)
+        internal static NodePath CreateTakingOwnershipOfDisposableValue(GodotNodePath nativeValueToOwn)
             => new NodePath(nativeValueToOwn);
 
         /// <summary>
@@ -130,7 +130,7 @@ namespace Godot
         {
             if (!string.IsNullOrEmpty(path))
             {
-                NativeValue = (godot_node_path.Movable)NativeFuncs.godotsharp_node_path_new_from_string(path);
+                NativeValue = (GodotNodePath.Movable)NativeFuncs.godotsharp_node_path_new_from_string(path);
                 _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
             }
         }
@@ -157,8 +157,8 @@ namespace Godot
             if (IsEmpty)
                 return string.Empty;
 
-            var src = (godot_node_path)NativeValue;
-            NativeFuncs.godotsharp_node_path_as_string(out godot_string dest, src);
+            var src = (GodotNodePath)NativeValue;
+            NativeFuncs.godotsharp_node_path_as_string(out GodotString dest, src);
             using (dest)
                 return Marshaling.ConvertStringToManaged(dest);
         }
@@ -180,8 +180,8 @@ namespace Godot
         /// <returns>The <see cref="NodePath"/> as a pure property path.</returns>
         public NodePath GetAsPropertyPath()
         {
-            godot_node_path propertyPath = default;
-            var self = (godot_node_path)NativeValue;
+            GodotNodePath propertyPath = default;
+            var self = (GodotNodePath)NativeValue;
             NativeFuncs.godotsharp_node_path_get_as_property_path(self, ref propertyPath);
             return CreateTakingOwnershipOfDisposableValue(propertyPath);
         }
@@ -198,8 +198,8 @@ namespace Godot
         /// <returns>The names concatenated with <c>/</c>.</returns>
         public string GetConcatenatedNames()
         {
-            var self = (godot_node_path)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_concatenated_names(self, out godot_string names);
+            var self = (GodotNodePath)NativeValue;
+            NativeFuncs.godotsharp_node_path_get_concatenated_names(self, out GodotString names);
             using (names)
                 return Marshaling.ConvertStringToManaged(names);
         }
@@ -217,8 +217,8 @@ namespace Godot
         /// <returns>The subnames concatenated with <c>:</c>.</returns>
         public string GetConcatenatedSubNames()
         {
-            var self = (godot_node_path)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_concatenated_subnames(self, out godot_string subNames);
+            var self = (GodotNodePath)NativeValue;
+            NativeFuncs.godotsharp_node_path_get_concatenated_subnames(self, out GodotString subNames);
             using (subNames)
                 return Marshaling.ConvertStringToManaged(subNames);
         }
@@ -238,8 +238,8 @@ namespace Godot
         /// <returns>The name at the given index <paramref name="idx"/>.</returns>
         public string GetName(int idx)
         {
-            var self = (godot_node_path)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_name(self, idx, out godot_string name);
+            var self = (GodotNodePath)NativeValue;
+            NativeFuncs.godotsharp_node_path_get_name(self, idx, out GodotString name);
             using (name)
                 return Marshaling.ConvertStringToManaged(name);
         }
@@ -252,7 +252,7 @@ namespace Godot
         /// <returns>The number of node names which make up the path.</returns>
         public int GetNameCount()
         {
-            var self = (godot_node_path)NativeValue;
+            var self = (GodotNodePath)NativeValue;
             return NativeFuncs.godotsharp_node_path_get_name_count(self);
         }
 
@@ -263,8 +263,8 @@ namespace Godot
         /// <returns>The subname at the given index <paramref name="idx"/>.</returns>
         public string GetSubName(int idx)
         {
-            var self = (godot_node_path)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_subname(self, idx, out godot_string subName);
+            var self = (GodotNodePath)NativeValue;
+            NativeFuncs.godotsharp_node_path_get_subname(self, idx, out GodotString subName);
             using (subName)
                 return Marshaling.ConvertStringToManaged(subName);
         }
@@ -277,7 +277,7 @@ namespace Godot
         /// <returns>The number of subnames in the path.</returns>
         public int GetSubNameCount()
         {
-            var self = (godot_node_path)NativeValue;
+            var self = (GodotNodePath)NativeValue;
             return NativeFuncs.godotsharp_node_path_get_subname_count(self);
         }
 
@@ -290,7 +290,7 @@ namespace Godot
         /// <returns>If the <see cref="NodePath"/> is an absolute path.</returns>
         public bool IsAbsolute()
         {
-            var self = (godot_node_path)NativeValue;
+            var self = (GodotNodePath)NativeValue;
             return NativeFuncs.godotsharp_node_path_is_absolute(self).ToBool();
         }
 
@@ -325,8 +325,8 @@ namespace Godot
         {
             if (other is null)
                 return false;
-            var self = (godot_node_path)NativeValue;
-            var otherNative = (godot_node_path)other.NativeValue;
+            var self = (GodotNodePath)NativeValue;
+            var otherNative = (GodotNodePath)other.NativeValue;
             return NativeFuncs.godotsharp_node_path_equals(self, otherNative).ToBool();
         }
 
@@ -343,7 +343,7 @@ namespace Godot
         /// </summary>
         public override int GetHashCode()
         {
-            var self = (godot_node_path)NativeValue;
+            var self = (GodotNodePath)NativeValue;
             return NativeFuncs.godotsharp_node_path_hash(self);
         }
     }

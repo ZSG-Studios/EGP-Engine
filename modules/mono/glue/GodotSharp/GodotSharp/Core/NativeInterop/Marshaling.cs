@@ -226,7 +226,7 @@ namespace Godot.NativeInterop
 
         internal static void GetTypedCollectionParameterInfo<T>(
             out Variant.Type variantType,
-            out godot_string_name className,
+            out GodotStringName className,
             out GodotRef script)
         {
             variantType = ConvertManagedTypeToVariantType(typeof(T), out _);
@@ -256,7 +256,7 @@ namespace Godot.NativeInterop
             else
             {
                 StringName? nativeBaseName = GodotObject.InternalGetClassNativeBaseName(typeof(T));
-                className = nativeBaseName != null ? (godot_string_name)nativeBaseName.NativeValue : default;
+                className = nativeBaseName != null ? (GodotStringName)nativeBaseName.NativeValue : default;
             }
 
             script = scriptRef;
@@ -267,14 +267,14 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native String from <paramref name="managedString"/>; <see langword="null"/> gives an empty String. The caller owns the result and must dispose it.
         /// </summary>
-        public static unsafe godot_string ConvertStringToNative(string? managedString)
+        public static unsafe GodotString ConvertStringToNative(string? managedString)
         {
             if (managedString == null)
-                return new godot_string();
+                return new GodotString();
 
             fixed (char* methodChars = managedString)
             {
-                NativeFuncs.godotsharp_string_new_with_utf16_chars(out godot_string dest, methodChars);
+                NativeFuncs.godotsharp_string_new_with_utf16_chars(out GodotString dest, methodChars);
                 return dest;
             }
         }
@@ -282,7 +282,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts the native String <paramref name="nativeString"/> to a .NET string; an empty String gives <see cref="string.Empty"/>.
         /// </summary>
-        public static unsafe string ConvertStringToManaged(in godot_string nativeString)
+        public static unsafe string ConvertStringToManaged(in GodotString nativeString)
         {
             if (nativeString.Buffer == IntPtr.Zero)
                 return string.Empty;
@@ -323,11 +323,11 @@ namespace Godot.NativeInterop
             }
             else
             {
-                godot_string_name method;
+                GodotStringName method;
 
                 if (managedCallable.Method != null && !managedCallable.Method.IsEmpty)
                 {
-                    var src = (godot_string_name)managedCallable.Method.NativeValue;
+                    var src = (GodotStringName)managedCallable.Method.NativeValue;
                     method = NativeFuncs.godotsharp_string_name_new_copy(src);
                 }
                 else
@@ -347,7 +347,7 @@ namespace Godot.NativeInterop
         {
             if (NativeFuncs.godotsharp_callable_get_data_for_marshalling(nativeCallable,
                     out IntPtr delegateGCHandle, out IntPtr trampoline,
-                    out IntPtr godotObject, out godot_string_name name).ToBool())
+                    out IntPtr godotObject, out GodotStringName name).ToBool())
             {
                 if (delegateGCHandle != IntPtr.Zero)
                 {
@@ -376,11 +376,11 @@ namespace Godot.NativeInterop
         public static godot_signal ConvertSignalToNative(scoped in Signal managedSignal)
         {
             ulong ownerId = managedSignal.Owner.GetInstanceId();
-            godot_string_name name;
+            GodotStringName name;
 
             if (managedSignal.Name != null && !managedSignal.Name.IsEmpty)
             {
-                var src = (godot_string_name)managedSignal.Name.NativeValue;
+                var src = (GodotStringName)managedSignal.Name.NativeValue;
                 name = NativeFuncs.godotsharp_string_name_new_copy(src);
             }
             else
@@ -652,7 +652,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static unsafe string[] ConvertNativePackedStringArrayToSystemArray(godot_packed_string_array nativeArray)
         {
-            godot_string* buffer = nativeArray.Buffer;
+            GodotString* buffer = nativeArray.Buffer;
             int size = nativeArray.Size;
             if (size == 0)
                 return Array.Empty<string>();
@@ -685,7 +685,7 @@ namespace Godot.NativeInterop
 
             for (int i = 0; i < nativeArray.Length; i++)
             {
-                using godot_string godotStrElem = ConvertStringToNative(nativeArray[i]);
+                using GodotString godotStrElem = ConvertStringToNative(nativeArray[i]);
                 NativeFuncs.godotsharp_packed_string_array_add(ref dest, godotStrElem);
             }
 

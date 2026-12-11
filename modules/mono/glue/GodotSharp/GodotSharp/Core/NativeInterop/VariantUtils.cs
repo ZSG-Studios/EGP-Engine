@@ -188,7 +188,7 @@ namespace Godot.NativeInterop
         /// Creates a native Variant that holds <paramref name="from"/> as its String, taking ownership: the Variant now releases it, so the caller must not dispose it. The caller owns the returned native value and must dispose it.
         /// </summary>
         // Explicit name to make it very clear
-        public static godot_variant CreateFromStringTakingOwnershipOfDisposableValue(godot_string from)
+        public static godot_variant CreateFromStringTakingOwnershipOfDisposableValue(GodotString from)
             => new() { Type = Variant.Type.String, String = from };
 
         /// <summary>
@@ -481,7 +481,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a native Variant holding a copy of the native StringName <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromStringName(scoped in godot_string_name from)
+        public static godot_variant CreateFromStringName(scoped in GodotStringName from)
         {
             NativeFuncs.godotsharp_variant_new_string_name(out godot_variant ret, from);
             return ret;
@@ -492,12 +492,12 @@ namespace Godot.NativeInterop
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static godot_variant CreateFromStringName(StringName? from)
-            => from != null ? CreateFromStringName((godot_string_name)from.NativeValue) : default;
+            => from != null ? CreateFromStringName((GodotStringName)from.NativeValue) : default;
 
         /// <summary>
         /// Creates a native Variant holding a copy of the native NodePath <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromNodePath(scoped in godot_node_path from)
+        public static godot_variant CreateFromNodePath(scoped in GodotNodePath from)
         {
             NativeFuncs.godotsharp_variant_new_node_path(out godot_variant ret, from);
             return ret;
@@ -508,7 +508,7 @@ namespace Godot.NativeInterop
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static godot_variant CreateFromNodePath(NodePath? from)
-            => from != null ? CreateFromNodePath((godot_node_path)from.NativeValue) : default;
+            => from != null ? CreateFromNodePath((GodotNodePath)from.NativeValue) : default;
 
         /// <summary>
         /// Creates a native Variant holding the native object <paramref name="from"/>, or a Nil Variant if it is <see cref="IntPtr.Zero"/>. The caller owns the returned native value and must dispose it.
@@ -796,7 +796,7 @@ namespace Godot.NativeInterop
                 }
                 default:
                 {
-                    using godot_string godotString = NativeFuncs.godotsharp_variant_as_string(variant);
+                    using GodotString godotString = NativeFuncs.godotsharp_variant_as_string(variant);
                     return Marshaling.ConvertStringToManaged(godotString);
                 }
             }
@@ -805,7 +805,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a native StringName from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_string_name ConvertToNativeStringName(scoped in godot_variant variant)
+        public static GodotStringName ConvertToNativeStringName(scoped in godot_variant variant)
             => variant.Type == Variant.Type.StringName ?
                 NativeFuncs.godotsharp_string_name_new_copy(variant.StringName) :
                 NativeFuncs.godotsharp_variant_as_string_name(variant);
@@ -820,7 +820,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a native NodePath from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_node_path ConvertToNativeNodePath(scoped in godot_variant variant)
+        public static GodotNodePath ConvertToNativeNodePath(scoped in godot_variant variant)
             => variant.Type == Variant.Type.NodePath ?
                 NativeFuncs.godotsharp_node_path_new_copy(variant.NodePath) :
                 NativeFuncs.godotsharp_variant_as_node_path(variant);

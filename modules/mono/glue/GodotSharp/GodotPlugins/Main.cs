@@ -135,13 +135,13 @@ namespace GodotPlugins
         [StructLayout(LayoutKind.Sequential)]
         private struct PluginsCallbacks
         {
-            public unsafe delegate* unmanaged<char*, godot_string*, GodotBool> LoadProjectAssemblyCallback;
+            public unsafe delegate* unmanaged<char*, GodotString*, GodotBool> LoadProjectAssemblyCallback;
             public unsafe delegate* unmanaged<char*, IntPtr, int, IntPtr> LoadToolsAssemblyCallback;
             public unsafe delegate* unmanaged<GodotBool> UnloadProjectPluginCallback;
         }
 
         [UnmanagedCallersOnly]
-        private static unsafe GodotBool LoadProjectAssembly(char* nAssemblyPath, godot_string* outLoadedAssemblyPath)
+        private static unsafe GodotBool LoadProjectAssembly(char* nAssemblyPath, GodotString* outLoadedAssemblyPath)
         {
             try
             {
