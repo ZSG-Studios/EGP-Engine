@@ -1207,13 +1207,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedByteArray, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_byte_array
+    public ref struct GodotPackedByteArray
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_byte_array* GetUnsafeAddress()
-            => (godot_packed_byte_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedByteArray* GetUnsafeAddress()
+            => (GodotPackedByteArray*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe byte* _ptr;
@@ -1252,13 +1250,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedInt32Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_int32_array
+    public ref struct GodotPackedInt32Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_int32_array* GetUnsafeAddress()
-            => (godot_packed_int32_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedInt32Array* GetUnsafeAddress()
+            => (GodotPackedInt32Array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe int* _ptr;
@@ -1297,13 +1293,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedInt64Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_int64_array
+    public ref struct GodotPackedInt64Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_int64_array* GetUnsafeAddress()
-            => (godot_packed_int64_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedInt64Array* GetUnsafeAddress()
+            => (GodotPackedInt64Array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe long* _ptr;
@@ -1342,13 +1336,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedFloat32Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_float32_array
+    public ref struct GodotPackedFloat32Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_float32_array* GetUnsafeAddress()
-            => (godot_packed_float32_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedFloat32Array* GetUnsafeAddress()
+            => (GodotPackedFloat32Array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe float* _ptr;
@@ -1387,13 +1379,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedFloat64Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_float64_array
+    public ref struct GodotPackedFloat64Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_float64_array* GetUnsafeAddress()
-            => (godot_packed_float64_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedFloat64Array* GetUnsafeAddress()
+            => (GodotPackedFloat64Array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe double* _ptr;
@@ -1432,13 +1422,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedStringArray, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_string_array
+    public ref struct GodotPackedStringArray
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_string_array* GetUnsafeAddress()
-            => (godot_packed_string_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedStringArray* GetUnsafeAddress()
+            => (GodotPackedStringArray*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe GodotString* _ptr;
@@ -1477,13 +1465,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedVector2Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_vector2_array
+    public ref struct GodotPackedVector2Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_vector2_array* GetUnsafeAddress()
-            => (godot_packed_vector2_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedVector2Array* GetUnsafeAddress()
+            => (GodotPackedVector2Array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe Vector2* _ptr;
@@ -1522,13 +1508,11 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedVector3Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_vector3_array
+    public ref struct GodotPackedVector3Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_vector3_array* GetUnsafeAddress()
-            => (godot_packed_vector3_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedVector3Array* GetUnsafeAddress()
+            => (GodotPackedVector3Array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe Vector3* _ptr;
@@ -1568,13 +1552,11 @@ namespace Godot.NativeInterop
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     // ReSharper disable once InconsistentNaming
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_vector4_array
+    public ref struct GodotPackedVector4Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_vector4_array* GetUnsafeAddress()
-            => (godot_packed_vector4_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedVector4Array* GetUnsafeAddress()
+            => (GodotPackedVector4Array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe Vector4* _ptr;
@@ -1614,13 +1596,11 @@ namespace Godot.NativeInterop
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
     // ReSharper disable once InconsistentNaming
-    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
-    public ref struct godot_packed_color_array
+    public ref struct GodotPackedColorArray
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe godot_packed_color_array* GetUnsafeAddress()
-            => (godot_packed_color_array*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
+        internal readonly unsafe GodotPackedColorArray* GetUnsafeAddress()
+            => (GodotPackedColorArray*)Unsafe.AsPointer(ref Unsafe.AsRef(in _writeProxy));
 
         private IntPtr _writeProxy;
         private unsafe Color* _ptr;
