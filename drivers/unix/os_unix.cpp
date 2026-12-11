@@ -45,25 +45,6 @@
 #include "drivers/unix/net_socket_unix.h"
 #endif
 
-
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
-#include <sys/param.h>
-#include <sys/sysctl.h>
-#endif
-
-#if defined(__FreeBSD__)
-#include <kvm.h>
-#endif
-
-#if defined(__OpenBSD__)
-#include <sys/swap.h>
-#include <uvm/uvmexp.h>
-#endif
-
-#if defined(__NetBSD__)
-#include <uvm/uvm_extern.h>
-#endif
-
 #include <dlfcn.h>
 #include <poll.h>
 #include <sys/resource.h>
@@ -90,7 +71,7 @@
 
 /// Clock Setup function (used by get_ticks_usec)
 static uint64_t _clock_start = 0;
-#if defined(CLOCK_MONOTONIC_RAW) && !defined(WEB_ENABLED) // This is a better clock on Linux.
+#if defined(CLOCK_MONOTONIC_RAW) // This is a better clock on Linux.
 #define GODOT_CLOCK CLOCK_MONOTONIC_RAW
 #else
 #define GODOT_CLOCK CLOCK_MONOTONIC
@@ -348,103 +329,6 @@ Dictionary OS_Unix::get_memory_info() const {
 	meminfo["available"] = -1;
 	meminfo["stack"] = -1;
 
-#if defined(__FreeBSD__)
-	int pagesize = 0;
-	size_t len = sizeof(pagesize);
-	if (sysctlbyname("vm.stats.vm.v_page_size", &pagesize, &len, nullptr, 0) < 0) {
-		ERR_PRINT(vformat("Could not get vm.stats.vm.v_page_size, error code: %d - %s", errno, strerror(errno)));
-	}
-
-	uint64_t mtotal = 0;
-	len = sizeof(mtotal);
-	if (sysctlbyname("vm.stats.vm.v_page_count", &mtotal, &len, nullptr, 0) < 0) {
-		ERR_PRINT(vformat("Could not get vm.stats.vm.v_page_count, error code: %d - %s", errno, strerror(errno)));
-	}
-	uint64_t mfree = 0;
-	len = sizeof(mfree);
-	if (sysctlbyname("vm.stats.vm.v_free_count", &mfree, &len, nullptr, 0) < 0) {
-		ERR_PRINT(vformat("Could not get vm.stats.vm.v_free_count, error code: %d - %s", errno, strerror(errno)));
-	}
-
-	uint64_t stotal = 0;
-	uint64_t sused = 0;
-	char errmsg[_POSIX2_LINE_MAX] = {};
-	kvm_t *kd = kvm_openfiles(nullptr, "/dev/null", nullptr, 0, errmsg);
-	if (kd == nullptr) {
-		ERR_PRINT(vformat("kvm_openfiles failed, error: %s", errmsg));
-	} else {
-		struct kvm_swap swap_info[32];
-		int count = kvm_getswapinfo(kd, swap_info, 32, 0);
-		for (int i = 0; i < count; i++) {
-			stotal += swap_info[i].ksw_total;
-			sused += swap_info[i].ksw_used;
-		}
-		kvm_close(kd);
-	}
-
-	if (mtotal * pagesize != 0) {
-		meminfo["physical"] = mtotal * pagesize;
-	}
-	if (mfree * pagesize != 0) {
-		meminfo["free"] = mfree * pagesize;
-	}
-	if ((mfree + stotal - sused) * pagesize != 0) {
-		meminfo["available"] = (mfree + stotal - sused) * pagesize;
-	}
-#elif defined(__OpenBSD__)
-	int pagesize = sysconf(_SC_PAGESIZE);
-
-	const int mib[] = { CTL_VM, VM_UVMEXP };
-	uvmexp uvmexp_info;
-	size_t len = sizeof(uvmexp_info);
-	if (sysctl(mib, 2, &uvmexp_info, &len, nullptr, 0) < 0) {
-		ERR_PRINT(vformat("Could not get CTL_VM, VM_UVMEXP, error code: %d - %s", errno, strerror(errno)));
-	}
-
-	uint64_t stotal = 0;
-	uint64_t sused = 0;
-	int count = swapctl(SWAP_NSWAP, 0, 0);
-	if (count > 0) {
-		swapent swap_info[count];
-		count = swapctl(SWAP_STATS, swap_info, count);
-
-		for (int i = 0; i < count; i++) {
-			if (swap_info[i].se_flags & SWF_ENABLE) {
-				sused += swap_info[i].se_inuse;
-				stotal += swap_info[i].se_nblks;
-			}
-		}
-	}
-
-	if (uvmexp_info.npages * pagesize != 0) {
-		meminfo["physical"] = uvmexp_info.npages * pagesize;
-	}
-	if (uvmexp_info.free * pagesize != 0) {
-		meminfo["free"] = uvmexp_info.free * pagesize;
-	}
-	if ((uvmexp_info.free * pagesize) + (stotal - sused) * DEV_BSIZE != 0) {
-		meminfo["available"] = (uvmexp_info.free * pagesize) + (stotal - sused) * DEV_BSIZE;
-	}
-#elif defined(__NetBSD__)
-	int pagesize = sysconf(_SC_PAGESIZE);
-
-	const int mib[] = { CTL_VM, VM_UVMEXP2 };
-	uvmexp_sysctl uvmexp_info;
-	size_t len = sizeof(uvmexp_info);
-	if (sysctl(mib, 2, &uvmexp_info, &len, nullptr, 0) < 0) {
-		ERR_PRINT(vformat("Could not get CTL_VM, VM_UVMEXP2, error code: %d - %s", errno, strerror(errno)));
-	}
-
-	if (uvmexp_info.npages * pagesize != 0) {
-		meminfo["physical"] = uvmexp_info.npages * pagesize;
-	}
-	if (uvmexp_info.free * pagesize != 0) {
-		meminfo["free"] = uvmexp_info.free * pagesize;
-	}
-	if ((uvmexp_info.free + uvmexp_info.swpages - uvmexp_info.swpginuse) * pagesize != 0) {
-		meminfo["available"] = (uvmexp_info.free + uvmexp_info.swpages - uvmexp_info.swpginuse) * pagesize;
-	}
-#else
 	Error err;
 	Ref<FileAccess> f = FileAccess::open("/proc/meminfo", FileAccess::READ, &err);
 	uint64_t mtotal = 0;
@@ -481,7 +365,6 @@ Dictionary OS_Unix::get_memory_info() const {
 	if (mfree + sfree != 0) {
 		meminfo["available"] = mfree + sfree;
 	}
-#endif
 
 	rlimit stackinfo = {};
 	getrlimit(RLIMIT_STACK, &stackinfo);
@@ -493,7 +376,7 @@ Dictionary OS_Unix::get_memory_info() const {
 	return meminfo;
 }
 
-#if !defined(__GLIBC__) && !defined(WEB_ENABLED)
+#if !defined(__GLIBC__)
 void OS_Unix::_load_iconv() {
 	String iconv_lib_aliases[] = { "", "libiconv.2.so", "libiconv.so" };
 	String iconv_func_aliases[] = { "libiconv", "iconv", "bsd_iconv", "rpl_iconv" };
@@ -539,7 +422,7 @@ String OS_Unix::multibyte_to_string(const String &p_encoding, const PackedByteAr
 	ERR_FAIL_COND_V_MSG(!_iconv_ok, String(), "Conversion failed: Unable to load libiconv");
 
 	LocalVector<char> chars;
-#if defined(__GLIBC__) || defined(WEB_ENABLED)
+#if defined(__GLIBC__)
 	gd_iconv_t ctx = gd_iconv_open("UTF-8", p_encoding.is_empty() ? nl_langinfo(CODESET) : p_encoding.utf8().get_data());
 #else
 	gd_iconv_t ctx = gd_iconv_open("UTF-8", p_encoding.is_empty() ? gd_locale_charset() : p_encoding.utf8().get_data());
@@ -576,7 +459,7 @@ PackedByteArray OS_Unix::string_to_multibyte(const String &p_encoding, const Str
 	CharString charstr = p_string.utf8();
 
 	PackedByteArray ret;
-#if defined(__GLIBC__) || defined(WEB_ENABLED)
+#if defined(__GLIBC__)
 	gd_iconv_t ctx = gd_iconv_open(p_encoding.is_empty() ? nl_langinfo(CODESET) : p_encoding.utf8().get_data(), "UTF-8");
 #else
 	gd_iconv_t ctx = gd_iconv_open(p_encoding.is_empty() ? gd_locale_charset() : p_encoding.utf8().get_data(), "UTF-8");
@@ -629,11 +512,6 @@ Dictionary OS_Unix::execute_with_pipe(const String &p_path, const List<String> &
 	}
 
 	Dictionary ret;
-#ifdef __EMSCRIPTEN__
-	// Don't compile this code at all to avoid undefined references.
-	// Actual virtual call goes to OS_Web.
-	ERR_FAIL_V(ret);
-#else
 	// Create pipes.
 	int pipe_in[2] = { -1, -1 };
 	int pipe_out[2] = { -1, -1 };
@@ -714,7 +592,6 @@ Dictionary OS_Unix::execute_with_pipe(const String &p_path, const List<String> &
 
 #undef CLEAN_PIPES
 	return ret;
-#endif
 }
 
 int OS_Unix::_wait_for_pid_completion(const pid_t p_pid, int *r_status, int p_options, pid_t *r_pid) {
@@ -774,11 +651,6 @@ bool OS_Unix::_check_pid_is_running(const pid_t p_pid, int *r_status) const {
 }
 
 Error OS_Unix::execute(const String &p_path, const List<String> &p_arguments, String *r_pipe, int *r_exitcode, bool read_stderr, Mutex *p_pipe_mutex, bool) {
-#ifdef __EMSCRIPTEN__
-	// Don't compile this code at all to avoid undefined references.
-	// Actual virtual call goes to OS_Web.
-	ERR_FAIL_V(ERR_BUG);
-#else
 	if (r_pipe) {
 		String command = "\"" + p_path + "\"";
 		for (const String &arg : p_arguments) {
@@ -844,15 +716,9 @@ Error OS_Unix::execute(const String &p_path, const List<String> &p_arguments, St
 		*r_exitcode = WIFEXITED(status) ? WEXITSTATUS(status) : status;
 	}
 	return result ? FAILED : OK;
-#endif
 }
 
 Error OS_Unix::create_process(const String &p_path, const List<String> &p_arguments, ProcessID *r_child_id, bool) {
-#ifdef __EMSCRIPTEN__
-	// Don't compile this code at all to avoid undefined references.
-	// Actual virtual call goes to OS_Web.
-	ERR_FAIL_V(ERR_BUG);
-#else
 	pid_t pid = fork();
 	ERR_FAIL_COND_V(pid < 0, ERR_CANT_FORK);
 
@@ -889,7 +755,6 @@ Error OS_Unix::create_process(const String &p_path, const List<String> &p_argume
 		*r_child_id = pid;
 	}
 	return OK;
-#endif
 }
 
 Error OS_Unix::kill(const ProcessID &p_pid) {
@@ -1039,7 +904,6 @@ String OS_Unix::get_user_data_dir(const String &p_user_dir) const {
 }
 
 String OS_Unix::get_executable_path() const {
-#ifdef __linux__
 	//fix for running from a symlink
 	char buf[PATH_MAX];
 	memset(buf, 0, PATH_MAX);
@@ -1053,41 +917,6 @@ String OS_Unix::get_executable_path() const {
 		return OS::get_executable_path();
 	}
 	return b;
-#elif defined(__OpenBSD__)
-	char resolved_path[MAXPATHLEN];
-
-	realpath(OS::get_executable_path().utf8().get_data(), resolved_path);
-
-	return String(resolved_path);
-#elif defined(__NetBSD__)
-	int mib[4] = { CTL_KERN, KERN_PROC_ARGS, -1, KERN_PROC_PATHNAME };
-	char buf[MAXPATHLEN];
-	size_t len = sizeof(buf);
-	if (sysctl(mib, 4, buf, &len, nullptr, 0) != 0) {
-		WARN_PRINT("Couldn't get executable path from sysctl");
-		return OS::get_executable_path();
-	}
-
-	// NetBSD does not always return a normalized path. For example if argv[0] is "./a.out" then executable path is "/home/netbsd/./a.out". Normalize with realpath:
-	char resolved_path[MAXPATHLEN];
-
-	realpath(buf, resolved_path);
-
-	return String(resolved_path);
-#elif defined(__FreeBSD__)
-	int mib[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PATHNAME, -1 };
-	char buf[MAXPATHLEN];
-	size_t len = sizeof(buf);
-	if (sysctl(mib, 4, buf, &len, nullptr, 0) != 0) {
-		WARN_PRINT("Couldn't get executable path from sysctl");
-		return OS::get_executable_path();
-	}
-
-	return String::utf8(buf);
-#else
-	ERR_PRINT("Warning, don't know how to obtain executable path on this OS! Please override this function properly.");
-	return OS::get_executable_path();
-#endif
 }
 
 String OS_Unix::expand_path(const String &p_path) const {
@@ -1204,7 +1033,7 @@ void UnixTerminalLogger::log_error(const char *p_function, const char *p_file, i
 UnixTerminalLogger::~UnixTerminalLogger() {}
 
 OS_Unix::OS_Unix() {
-#if !defined(__GLIBC__) && !defined(WEB_ENABLED)
+#if !defined(__GLIBC__)
 	_load_iconv();
 #endif
 

@@ -37,9 +37,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <sys/types.h>
-#if !defined(__FreeBSD__) && !defined(__OpenBSD__) && !defined(__NetBSD__) && !defined(WEB_ENABLED)
 #include <sys/xattr.h>
-#endif
 #include <unistd.h>
 
 #include <cerrno>
@@ -373,15 +371,6 @@ uint64_t FileAccessUnix::_get_modified_time(const String &p_file) {
 		if ((st.st_mode & S_IFMT) == S_IFLNK || (st.st_mode & S_IFMT) == S_IFREG || (st.st_mode & S_IFDIR) == S_IFDIR) {
 			modified_time = st.st_mtime;
 		}
-#ifdef ANDROID_ENABLED
-		// Workaround for GH-101007
-		//FIXME: After saving, all timestamps (st_mtime, st_ctime, st_atime) are set to the same value.
-		// After exporting or after some time, only 'modified_time' resets to a past timestamp.
-		uint64_t created_time = st.st_ctime;
-		if (modified_time < created_time) {
-			modified_time = created_time;
-		}
-#endif
 		return modified_time;
 	} else {
 		return 0;
@@ -438,80 +427,25 @@ Error FileAccessUnix::_set_unix_permissions(const String &p_file, BitField<FileA
 }
 
 bool FileAccessUnix::_get_hidden_attribute([[maybe_unused]] const String &p_file) {
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-	String file = fix_path(p_file);
-
-	struct stat st = {};
-	int err = stat(file.utf8().get_data(), &st);
-	ERR_FAIL_COND_V_MSG(err, false, "Failed to get attributes for: " + p_file);
-
-	return (st.st_flags & UF_HIDDEN);
-#else
 	return false;
-#endif
 }
 
 Error FileAccessUnix::_set_hidden_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_hidden) {
-#if defined(__FreeBSD__) || defined(__NetBSD__)
-	String file = fix_path(p_file);
-
-	struct stat st = {};
-	int err = stat(file.utf8().get_data(), &st);
-	ERR_FAIL_COND_V_MSG(err, FAILED, "Failed to get attributes for: " + p_file);
-
-	if (p_hidden) {
-		err = chflags(file.utf8().get_data(), st.st_flags | UF_HIDDEN);
-	} else {
-		err = chflags(file.utf8().get_data(), st.st_flags & ~UF_HIDDEN);
-	}
-	ERR_FAIL_COND_V_MSG(err, FAILED, "Failed to set attributes for: " + p_file);
-	return OK;
-#else
 	return ERR_UNAVAILABLE;
-#endif
 }
 
 bool FileAccessUnix::_get_read_only_attribute([[maybe_unused]] const String &p_file) {
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
-	String file = fix_path(p_file);
-
-	struct stat st = {};
-	int err = stat(file.utf8().get_data(), &st);
-	ERR_FAIL_COND_V_MSG(err, false, "Failed to get attributes for: " + p_file);
-
-	return st.st_flags & UF_IMMUTABLE;
-#else
 	return false;
-#endif
 }
 
 Error FileAccessUnix::_set_read_only_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_ro) {
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__)
-	String file = fix_path(p_file);
-
-	struct stat st = {};
-	int err = stat(file.utf8().get_data(), &st);
-	ERR_FAIL_COND_V_MSG(err, FAILED, "Failed to get attributes for: " + p_file);
-
-	if (p_ro) {
-		err = chflags(file.utf8().get_data(), st.st_flags | UF_IMMUTABLE);
-	} else {
-		err = chflags(file.utf8().get_data(), st.st_flags & ~UF_IMMUTABLE);
-	}
-	ERR_FAIL_COND_V_MSG(err, FAILED, "Failed to set attributes for: " + p_file);
-	return OK;
-#else
 	return ERR_UNAVAILABLE;
-#endif
 }
 
 PackedByteArray FileAccessUnix::_get_extended_attribute(const String &p_file, const String &p_attribute_name) {
 	ERR_FAIL_COND_V(p_attribute_name.is_empty(), PackedByteArray());
 
 	PackedByteArray data;
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
-	// Not supported.
-#else
 	String file = fix_path(p_file);
 	CharString attr_name = ("user." + p_attribute_name).utf8();
 	ssize_t attr_size = getxattr(file.utf8().get_data(), attr_name.get_data(), nullptr, 0);
@@ -522,45 +456,33 @@ PackedByteArray FileAccessUnix::_get_extended_attribute(const String &p_file, co
 	data.resize(attr_size);
 	attr_size = getxattr(file.utf8().get_data(), attr_name.get_data(), (void *)data.ptrw(), data.size());
 	ERR_FAIL_COND_V_MSG(attr_size != data.size(), PackedByteArray(), "Failed to set extended attributes for: " + p_file);
-#endif
 	return data;
 }
 
 Error FileAccessUnix::_set_extended_attribute(const String &p_file, const String &p_attribute_name, const PackedByteArray &p_data) {
 	ERR_FAIL_COND_V(p_attribute_name.is_empty(), FAILED);
 
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
-	// Not supported.
-#else
 	String file = fix_path(p_file);
 	int err = setxattr(file.utf8().get_data(), ("user." + p_attribute_name).utf8().get_data(), (const void *)p_data.ptr(), p_data.size(), 0);
 	if (err != 0) {
 		return FAILED;
 	}
-#endif
 	return OK;
 }
 
 Error FileAccessUnix::_remove_extended_attribute(const String &p_file, const String &p_attribute_name) {
 	ERR_FAIL_COND_V(p_attribute_name.is_empty(), FAILED);
 
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
-	// Not supported.
-#else
 	String file = fix_path(p_file);
 	int err = removexattr(file.utf8().get_data(), ("user." + p_attribute_name).utf8().get_data());
 	if (err != 0) {
 		return FAILED;
 	}
-#endif
 	return OK;
 }
 
 PackedStringArray FileAccessUnix::_get_extended_attributes_list(const String &p_file) {
 	PackedStringArray ret;
-#if defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__NetBSD__) || defined(WEB_ENABLED)
-	// Not supported.
-#else
 	String file = fix_path(p_file);
 	size_t size = listxattr(file.utf8().get_data(), nullptr, 0);
 	if (size > 0) {
@@ -578,7 +500,6 @@ PackedStringArray FileAccessUnix::_get_extended_attributes_list(const String &p_
 			}
 		}
 	}
-#endif
 	return ret;
 }
 

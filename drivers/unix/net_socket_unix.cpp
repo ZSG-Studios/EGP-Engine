@@ -49,18 +49,6 @@
 #include <cstdio>
 #include <cstdlib>
 
-#ifdef WEB_ENABLED
-#include <arpa/inet.h>
-#endif
-
-// BSD calls this flag IPV6_JOIN_GROUP
-#if !defined(IPV6_ADD_MEMBERSHIP) && defined(IPV6_JOIN_GROUP)
-#define IPV6_ADD_MEMBERSHIP IPV6_JOIN_GROUP
-#endif
-#if !defined(IPV6_DROP_MEMBERSHIP) && defined(IPV6_LEAVE_GROUP)
-#define IPV6_DROP_MEMBERSHIP IPV6_LEAVE_GROUP
-#endif
-
 size_t NetSocketUnix::_set_addr_storage(struct sockaddr_storage *p_addr, const IPAddress &p_ip, uint16_t p_port, IP::Type p_ip_type) {
 	memset(p_addr, 0, sizeof(struct sockaddr_storage));
 	if (p_ip_type == IP::TYPE_IPV6 || p_ip_type == IP::TYPE_ANY) { // IPv6 socket.
@@ -265,13 +253,6 @@ void NetSocketUnix::_set_close_exec_enabled(bool) {
 Error NetSocketUnix::_inet_open(Type p_sock_type, IP::Type &r_ip_type) {
 	ERR_FAIL_COND_V(r_ip_type > IP::TYPE_ANY || r_ip_type < IP::TYPE_NONE, ERR_INVALID_PARAMETER);
 
-#if defined(__OpenBSD__)
-	// OpenBSD does not support dual stacking, fallback to IPv4 only.
-	if (r_ip_type == IP::TYPE_ANY) {
-		r_ip_type = IP::TYPE_IPV4;
-	}
-#endif
-
 	int family = r_ip_type == IP::TYPE_IPV4 ? AF_INET : AF_INET6;
 	int protocol = p_sock_type == TYPE_TCP ? IPPROTO_TCP : IPPROTO_UDP;
 	int type = p_sock_type == TYPE_TCP ? SOCK_STREAM : SOCK_DGRAM;
@@ -305,13 +286,6 @@ Error NetSocketUnix::_inet_open(Type p_sock_type, IP::Type &r_ip_type) {
 	// Disable descriptor sharing with subprocesses.
 	_set_close_exec_enabled(true);
 
-#if defined(SO_NOSIGPIPE)
-	// Disable SIGPIPE (should only be relevant to stream sockets, but seems to affect UDP too on iOS).
-	int par = 1;
-	if (setsockopt(_sock, SOL_SOCKET, SO_NOSIGPIPE, &par, sizeof(int)) != 0) {
-		print_verbose("Unable to turn off SIGPIPE on socket.");
-	}
-#endif
 	return OK;
 }
 
@@ -323,13 +297,6 @@ Error NetSocketUnix::_unix_open() {
 
 	_set_close_exec_enabled(true);
 
-#if defined(SO_NOSIGPIPE)
-	// Disable SIGPIPE (should only be relevant to stream sockets, but seems to affect UDP too on iOS).
-	int par = 1;
-	if (setsockopt(_sock, SOL_SOCKET, SO_NOSIGPIPE, &par, sizeof(int)) != 0) {
-		print_verbose("Unable to turn off SIGPIPE on socket.");
-	}
-#endif
 
 	return OK;
 }
@@ -624,11 +591,9 @@ Error NetSocketUnix::send(const uint8_t *p_buffer, int p_len, int &r_sent) {
 	ERR_FAIL_COND_V(!is_open(), ERR_UNCONFIGURED);
 
 	int flags = 0;
-#ifdef MSG_NOSIGNAL
 	if (_is_stream || _family == Family::UNIX) {
 		flags = MSG_NOSIGNAL;
 	}
-#endif
 	r_sent = ::send(_sock, p_buffer, p_len, flags);
 
 	if (r_sent < 0) {
