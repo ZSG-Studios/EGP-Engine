@@ -65,7 +65,7 @@ namespace Godot.Bridge
                 }
 
                 var nameManaged = StringName.CreateTakingOwnershipOfDisposableValue(
-                    NativeFuncs.godotsharp_string_name_new_copy(CustomUnsafe.AsRef(name)));
+                    NativeFuncs.StringNameNewCopy(CustomUnsafe.AsRef(name)));
 
                 Variant valueManaged = Variant.CreateCopyingBorrowed(*value);
 
@@ -99,7 +99,7 @@ namespace Godot.Bridge
                 // Signals
                 if (godotObject.HasGodotClassSignal(CustomUnsafe.AsRef(name)))
                 {
-                    GodotSignal signal = new GodotSignal(NativeFuncs.godotsharp_string_name_new_copy(*name),
+                    GodotSignal signal = new GodotSignal(NativeFuncs.StringNameNewCopy(*name),
                         godotObject.GetInstanceId());
                     *outRet = VariantUtils.CreateFromSignalTakingOwnershipOfDisposableValue(signal);
                     return GodotBool.True;
@@ -108,7 +108,7 @@ namespace Godot.Bridge
                 // Methods
                 if (godotObject.HasGodotClassMethod(CustomUnsafe.AsRef(name)))
                 {
-                    GodotCallable method = new GodotCallable(NativeFuncs.godotsharp_string_name_new_copy(*name),
+                    GodotCallable method = new GodotCallable(NativeFuncs.StringNameNewCopy(*name),
                         godotObject.GetInstanceId());
                     *outRet = VariantUtils.CreateFromCallableTakingOwnershipOfDisposableValue(method);
                     return GodotBool.True;
@@ -120,7 +120,7 @@ namespace Godot.Bridge
                 }
 
                 var nameManaged = StringName.CreateTakingOwnershipOfDisposableValue(
-                    NativeFuncs.godotsharp_string_name_new_copy(CustomUnsafe.AsRef(name)));
+                    NativeFuncs.StringNameNewCopy(CustomUnsafe.AsRef(name)));
 
                 Variant ret = godotObject._Get(nameManaged);
 

@@ -34,7 +34,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static void Initialize()
         {
-            NativeFuncs.godotsharp_initialize_marshaling_information(out ulong refCountOffset, out ulong capacityOffset, out ulong sizeOffset, out ulong dataOffset);
+            NativeFuncs.InitializeMarshalingInformation(out ulong refCountOffset, out ulong capacityOffset, out ulong sizeOffset, out ulong dataOffset);
             RefCountOffset = refCountOffset;
             CapacityOffset = capacityOffset;
             SizeOffset = sizeOffset;
@@ -274,7 +274,7 @@ namespace Godot.NativeInterop
 
             fixed (char* methodChars = managedString)
             {
-                NativeFuncs.godotsharp_string_new_with_utf16_chars(out GodotString dest, methodChars);
+                NativeFuncs.StringNewWithUtf16Chars(out GodotString dest, methodChars);
                 return dest;
             }
         }
@@ -314,7 +314,7 @@ namespace Godot.NativeInterop
 
                 unsafe
                 {
-                    NativeFuncs.godotsharp_callable_new_with_delegate(
+                    NativeFuncs.CallableNewWithDelegate(
                         GCHandle.ToIntPtr(gcHandle), (IntPtr)managedCallable.Trampoline,
                         objectPtr, out GodotCallable callable);
 
@@ -328,7 +328,7 @@ namespace Godot.NativeInterop
                 if (managedCallable.Method != null && !managedCallable.Method.IsEmpty)
                 {
                     var src = (GodotStringName)managedCallable.Method.NativeValue;
-                    method = NativeFuncs.godotsharp_string_name_new_copy(src);
+                    method = NativeFuncs.StringNameNewCopy(src);
                 }
                 else
                 {
@@ -345,7 +345,7 @@ namespace Godot.NativeInterop
         /// </summary>
         public static Callable ConvertCallableToManaged(in GodotCallable nativeCallable)
         {
-            if (NativeFuncs.godotsharp_callable_get_data_for_marshalling(nativeCallable,
+            if (NativeFuncs.CallableGetDataForMarshalling(nativeCallable,
                     out IntPtr delegateGCHandle, out IntPtr trampoline,
                     out IntPtr godotObject, out GodotStringName name).ToBool())
             {
@@ -381,7 +381,7 @@ namespace Godot.NativeInterop
             if (managedSignal.Name != null && !managedSignal.Name.IsEmpty)
             {
                 var src = (GodotStringName)managedSignal.Name.NativeValue;
-                name = NativeFuncs.godotsharp_string_name_new_copy(src);
+                name = NativeFuncs.StringNameNewCopy(src);
             }
             else
             {
@@ -398,7 +398,7 @@ namespace Godot.NativeInterop
         {
             var owner = GodotObject.InstanceFromId(signal.ObjectId);
             var name = StringName.CreateTakingOwnershipOfDisposableValue(
-                NativeFuncs.godotsharp_string_name_new_copy(signal.Name));
+                NativeFuncs.StringNameNewCopy(signal.Name));
             return new Signal(owner, name);
         }
 
@@ -408,7 +408,7 @@ namespace Godot.NativeInterop
             where T : GodotObject
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
-                NativeFuncs.godotsharp_array_new_copy(nativeArray));
+                NativeFuncs.ArrayNewCopy(nativeArray));
 
             int length = array.Count;
             var ret = new T[length];
@@ -422,7 +422,7 @@ namespace Godot.NativeInterop
         internal static StringName[] ConvertNativeGodotArrayToSystemArrayOfStringName(in GodotArray nativeArray)
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
-                NativeFuncs.godotsharp_array_new_copy(nativeArray));
+                NativeFuncs.ArrayNewCopy(nativeArray));
 
             int length = array.Count;
             var ret = new StringName[length];
@@ -436,7 +436,7 @@ namespace Godot.NativeInterop
         internal static NodePath[] ConvertNativeGodotArrayToSystemArrayOfNodePath(in GodotArray nativeArray)
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
-                NativeFuncs.godotsharp_array_new_copy(nativeArray));
+                NativeFuncs.ArrayNewCopy(nativeArray));
 
             int length = array.Count;
             var ret = new NodePath[length];
@@ -450,7 +450,7 @@ namespace Godot.NativeInterop
         internal static Rid[] ConvertNativeGodotArrayToSystemArrayOfRid(in GodotArray nativeArray)
         {
             var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
-                NativeFuncs.godotsharp_array_new_copy(nativeArray));
+                NativeFuncs.ArrayNewCopy(nativeArray));
 
             int length = array.Count;
             var ret = new Rid[length];
@@ -494,7 +494,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedByteArray();
             fixed (byte* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_byte_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedByteArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedInt32Array
@@ -531,7 +531,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedInt32Array();
             fixed (int* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_int32_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedInt32ArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedInt64Array
@@ -568,7 +568,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedInt64Array();
             fixed (long* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_int64_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedInt64ArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedFloat32Array
@@ -605,7 +605,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedFloat32Array();
             fixed (float* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_float32_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedFloat32ArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedFloat64Array
@@ -642,7 +642,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedFloat64Array();
             fixed (double* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_float64_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedFloat64ArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedStringArray
@@ -680,13 +680,13 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return dest;
 
-            /* TODO: Replace godotsharp_packed_string_array_add with a single internal call to
+            /* TODO: Replace PackedStringArrayAdd with a single internal call to
              get the write address. We can't use `dest._ptr` directly for writing due to COW. */
 
             for (int i = 0; i < nativeArray.Length; i++)
             {
                 using GodotString godotStrElem = ConvertStringToNative(nativeArray[i]);
-                NativeFuncs.godotsharp_packed_string_array_add(ref dest, godotStrElem);
+                NativeFuncs.PackedStringArrayAdd(ref dest, godotStrElem);
             }
 
             return dest;
@@ -726,7 +726,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedVector2Array();
             fixed (Vector2* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_vector2_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedVector2ArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedVector3Array
@@ -763,7 +763,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedVector3Array();
             fixed (Vector3* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_vector3_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedVector3ArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedVector4Array
@@ -800,7 +800,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedVector4Array();
             fixed (Vector4* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_vector4_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedVector4ArrayNewMemCopy(src, nativeArray.Length);
         }
 
         // PackedColorArray
@@ -837,7 +837,7 @@ namespace Godot.NativeInterop
             if (nativeArray.IsEmpty)
                 return new GodotPackedColorArray();
             fixed (Color* src = nativeArray)
-                return NativeFuncs.godotsharp_packed_color_array_new_mem_copy(src, nativeArray.Length);
+                return NativeFuncs.PackedColorArrayNewMemCopy(src, nativeArray.Length);
         }
     }
 }

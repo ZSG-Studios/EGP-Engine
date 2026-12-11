@@ -124,7 +124,7 @@ namespace Godot
 
             if (NativePtr != IntPtr.Zero)
             {
-                IntPtr gcHandleToFree = NativeFuncs.godotsharp_internal_object_get_associated_gchandle(NativePtr);
+                IntPtr gcHandleToFree = NativeFuncs.InternalObjectGetAssociatedGchandle(NativePtr);
 
                 if (gcHandleToFree != IntPtr.Zero)
                 {
@@ -137,12 +137,12 @@ namespace Godot
 
                 if (_memoryOwn)
                 {
-                    NativeFuncs.godotsharp_internal_refcounted_disposed(NativePtr, gcHandleToFree,
+                    NativeFuncs.InternalRefcountedDisposed(NativePtr, gcHandleToFree,
                         (!disposing).ToGodotBool());
                 }
                 else
                 {
-                    NativeFuncs.godotsharp_internal_object_disposed(NativePtr, gcHandleToFree);
+                    NativeFuncs.InternalObjectDisposed(NativePtr, gcHandleToFree);
                 }
 
                 NativePtr = IntPtr.Zero;
@@ -160,7 +160,7 @@ namespace Godot
         /// <returns>A string representation of this object.</returns>
         public override string ToString()
         {
-            NativeFuncs.godotsharp_object_to_string(GetPtr(this), out GodotString str);
+            NativeFuncs.ObjectToString(GetPtr(this), out GodotString str);
             using (str)
                 return Marshaling.ConvertStringToManaged(str);
         }
@@ -295,7 +295,7 @@ namespace Godot
         {
             var typeSelf = (GodotStringName)type.NativeValue;
             var methodSelf = (GodotStringName)method.NativeValue;
-            IntPtr methodBind = NativeFuncs.godotsharp_method_bind_get_method(typeSelf, methodSelf);
+            IntPtr methodBind = NativeFuncs.MethodBindGetMethod(typeSelf, methodSelf);
 
             if (methodBind == IntPtr.Zero)
                 throw new NativeMethodBindNotFoundException(type + "." + method);
@@ -307,7 +307,7 @@ namespace Godot
         {
             var typeSelf = (GodotStringName)type.NativeValue;
             var methodSelf = (GodotStringName)method.NativeValue;
-            IntPtr methodBind = NativeFuncs.godotsharp_method_bind_get_method_with_compatibility(typeSelf, methodSelf, hash);
+            IntPtr methodBind = NativeFuncs.MethodBindGetMethodWithCompatibility(typeSelf, methodSelf, hash);
 
             if (methodBind == IntPtr.Zero)
                 throw new NativeMethodBindNotFoundException(type + "." + method);
@@ -319,7 +319,7 @@ namespace Godot
         {
             // for some reason the '??' operator doesn't support 'delegate*'
             var typeSelf = (GodotStringName)type.NativeValue;
-            var nativeConstructor = NativeFuncs.godotsharp_get_class_constructor(typeSelf);
+            var nativeConstructor = NativeFuncs.GetClassConstructor(typeSelf);
 
             if (nativeConstructor == null)
                 throw new NativeConstructorNotFoundException(type);

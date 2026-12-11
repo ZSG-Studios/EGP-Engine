@@ -20,7 +20,7 @@ namespace Godot
         public static Variant BytesToVar(Span<byte> bytes)
         {
             using var varBytes = Marshaling.ConvertSystemArrayToNativePackedByteArray(bytes);
-            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.False, out GodotVariant ret);
+            NativeFuncs.BytesToVar(varBytes, GodotBool.False, out GodotVariant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -35,7 +35,7 @@ namespace Godot
         public static Variant BytesToVarWithObjects(Span<byte> bytes)
         {
             using var varBytes = Marshaling.ConvertSystemArrayToNativePackedByteArray(bytes);
-            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.True, out GodotVariant ret);
+            NativeFuncs.BytesToVar(varBytes, GodotBool.True, out GodotVariant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -56,7 +56,7 @@ namespace Godot
         /// <returns>The <c>Variant</c> converted to the given <paramref name="type"/>.</returns>
         public static Variant Convert(Variant what, Variant.Type type)
         {
-            NativeFuncs.godotsharp_convert((GodotVariant)what.NativeVar, (int)type, out GodotVariant ret);
+            NativeFuncs.Convert((GodotVariant)what.NativeVar, (int)type, out GodotVariant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -72,7 +72,7 @@ namespace Godot
         /// <returns>Hash of the variable passed.</returns>
         public static int Hash(Variant var)
         {
-            return NativeFuncs.godotsharp_hash((GodotVariant)var.NativeVar);
+            return NativeFuncs.Hash((GodotVariant)var.NativeVar);
         }
 
         /// <summary>
@@ -173,7 +173,7 @@ namespace Godot
         public static void Print(string what)
         {
             using var godotStr = Marshaling.ConvertStringToNative(what);
-            NativeFuncs.godotsharp_print(godotStr);
+            NativeFuncs.Print(godotStr);
         }
 
         /// <summary>
@@ -218,7 +218,7 @@ namespace Godot
         public static void PrintRich(string what)
         {
             using var godotStr = Marshaling.ConvertStringToNative(what);
-            NativeFuncs.godotsharp_print_rich(godotStr);
+            NativeFuncs.PrintRich(godotStr);
         }
 
         /// <summary>
@@ -257,7 +257,7 @@ namespace Godot
         public static void PrintErr(string what)
         {
             using var godotStr = Marshaling.ConvertStringToNative(what);
-            NativeFuncs.godotsharp_printerr(godotStr);
+            NativeFuncs.Printerr(godotStr);
         }
 
         /// <summary>
@@ -282,7 +282,7 @@ namespace Godot
         public static void PrintRaw(string what)
         {
             using var godotStr = Marshaling.ConvertStringToNative(what);
-            NativeFuncs.godotsharp_printraw(godotStr);
+            NativeFuncs.Printraw(godotStr);
         }
 
         /// <summary>
@@ -316,7 +316,7 @@ namespace Godot
         {
             string message = AppendPrintParams(' ', what);
             using var godotStr = Marshaling.ConvertStringToNative(message);
-            NativeFuncs.godotsharp_prints(godotStr);
+            NativeFuncs.Prints(godotStr);
         }
 
         /// <summary>
@@ -332,7 +332,7 @@ namespace Godot
         {
             string message = AppendPrintParams('\t', what);
             using var godotStr = Marshaling.ConvertStringToNative(message);
-            NativeFuncs.godotsharp_printt(godotStr);
+            NativeFuncs.Printt(godotStr);
         }
 
         [StackTraceHidden]
@@ -356,7 +356,7 @@ namespace Godot
             using GodotString messageStr = Marshaling.ConvertStringToNative(message);
             using GodotString callerNameStr = Marshaling.ConvertStringToNative(callerName);
             using GodotString callerFilePathStr = Marshaling.ConvertStringToNative(callerFilePath);
-            NativeFuncs.godotsharp_err_print_error(callerNameStr, callerFilePathStr, callerLineNumber, messageStr, type: type);
+            NativeFuncs.ErrPrintError(callerNameStr, callerFilePathStr, callerLineNumber, messageStr, type: type);
         }
 
         /// <summary>
@@ -434,7 +434,7 @@ namespace Godot
         /// <returns>A random <see langword="float"/> number.</returns>
         public static float Randf()
         {
-            return NativeFuncs.godotsharp_randf();
+            return NativeFuncs.Randf();
         }
 
         /// <summary>
@@ -446,7 +446,7 @@ namespace Godot
         /// <returns>A random normally-distributed <see langword="float"/> number.</returns>
         public static double Randfn(double mean, double deviation)
         {
-            return NativeFuncs.godotsharp_randfn(mean, deviation);
+            return NativeFuncs.Randfn(mean, deviation);
         }
 
         /// <summary>
@@ -465,7 +465,7 @@ namespace Godot
         /// <returns>A random <see langword="uint"/> number.</returns>
         public static uint Randi()
         {
-            return NativeFuncs.godotsharp_randi();
+            return NativeFuncs.Randi();
         }
 
         /// <summary>
@@ -478,7 +478,7 @@ namespace Godot
         /// </summary>
         public static void Randomize()
         {
-            NativeFuncs.godotsharp_randomize();
+            NativeFuncs.Randomize();
         }
 
         /// <summary>
@@ -494,7 +494,7 @@ namespace Godot
         /// <returns>A random <see langword="double"/> number inside the given range.</returns>
         public static double RandRange(double from, double to)
         {
-            return NativeFuncs.godotsharp_randf_range(from, to);
+            return NativeFuncs.RandfRange(from, to);
         }
 
         /// <summary>
@@ -511,7 +511,7 @@ namespace Godot
         /// <returns>A random <see langword="int"/> number inside the given range.</returns>
         public static int RandRange(int from, int to)
         {
-            return NativeFuncs.godotsharp_randi_range(from, to);
+            return NativeFuncs.RandiRange(from, to);
         }
 
         /// <summary>
@@ -534,7 +534,7 @@ namespace Godot
         /// <returns>A random <see langword="uint"/> number.</returns>
         public static uint RandFromSeed(ref ulong seed)
         {
-            return NativeFuncs.godotsharp_rand_from_seed(seed, out seed);
+            return NativeFuncs.RandFromSeed(seed, out seed);
         }
 
         /// <summary>
@@ -613,7 +613,7 @@ namespace Godot
         /// <param name="seed">Seed that will be used.</param>
         public static void Seed(ulong seed)
         {
-            NativeFuncs.godotsharp_seed(seed);
+            NativeFuncs.Seed(seed);
         }
 
         /// <summary>
@@ -632,7 +632,7 @@ namespace Godot
         public static Variant StrToVar(string str)
         {
             using var godotStr = Marshaling.ConvertStringToNative(str);
-            NativeFuncs.godotsharp_str_to_var(godotStr, out GodotVariant ret);
+            NativeFuncs.StrToVar(godotStr, out GodotVariant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -645,7 +645,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as an array of bytes.</returns>
         public static byte[] VarToBytes(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_bytes((GodotVariant)var.NativeVar, GodotBool.False, out var varBytes);
+            NativeFuncs.VarToBytes((GodotVariant)var.NativeVar, GodotBool.False, out var varBytes);
             using (varBytes)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
         }
@@ -658,7 +658,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as an array of bytes.</returns>
         public static byte[] VarToBytesWithObjects(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_bytes((GodotVariant)var.NativeVar, GodotBool.True, out var varBytes);
+            NativeFuncs.VarToBytes((GodotVariant)var.NativeVar, GodotBool.True, out var varBytes);
             using (varBytes)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
         }
@@ -682,7 +682,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as a string.</returns>
         public static string VarToStr(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_str((GodotVariant)var.NativeVar, out GodotString ret);
+            NativeFuncs.VarToStr((GodotVariant)var.NativeVar, out GodotString ret);
             using (ret)
                 return Marshaling.ConvertStringToManaged(ret);
         }
@@ -705,7 +705,7 @@ namespace Godot
         public static byte[] Compress(this byte[] instance, FileAccess.CompressionMode compressionMode = 0)
         {
             using GodotPackedByteArray src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
-            NativeFuncs.godotsharp_packed_byte_array_compress(src, (int)compressionMode, out var ret);
+            NativeFuncs.PackedByteArrayCompress(src, (int)compressionMode, out var ret);
             using (ret)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(ret);
         }
@@ -721,7 +721,7 @@ namespace Godot
         public static byte[] Decompress(this byte[] instance, long bufferSize, FileAccess.CompressionMode compressionMode = 0)
         {
             using GodotPackedByteArray src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
-            NativeFuncs.godotsharp_packed_byte_array_decompress(src, bufferSize, (int)compressionMode, out var ret);
+            NativeFuncs.PackedByteArrayDecompress(src, bufferSize, (int)compressionMode, out var ret);
             using (ret)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(ret);
         }
@@ -739,7 +739,7 @@ namespace Godot
         public static byte[] DecompressDynamic(this byte[] instance, long maxOutputSize, FileAccess.CompressionMode compressionMode = 0)
         {
             using GodotPackedByteArray src = Marshaling.ConvertSystemArrayToNativePackedByteArray(instance);
-            NativeFuncs.godotsharp_packed_byte_array_decompress_dynamic(src, maxOutputSize, (int)compressionMode, out var ret);
+            NativeFuncs.PackedByteArrayDecompressDynamic(src, maxOutputSize, (int)compressionMode, out var ret);
             using (ret)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(ret);
         }

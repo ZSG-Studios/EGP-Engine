@@ -130,7 +130,7 @@ namespace Godot
         {
             if (!string.IsNullOrEmpty(path))
             {
-                NativeValue = (GodotNodePath.Movable)NativeFuncs.godotsharp_node_path_new_from_string(path);
+                NativeValue = (GodotNodePath.Movable)NativeFuncs.NodePathNewFromString(path);
                 _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
             }
         }
@@ -158,7 +158,7 @@ namespace Godot
                 return string.Empty;
 
             var src = (GodotNodePath)NativeValue;
-            NativeFuncs.godotsharp_node_path_as_string(out GodotString dest, src);
+            NativeFuncs.NodePathAsString(out GodotString dest, src);
             using (dest)
                 return Marshaling.ConvertStringToManaged(dest);
         }
@@ -182,7 +182,7 @@ namespace Godot
         {
             GodotNodePath propertyPath = default;
             var self = (GodotNodePath)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_as_property_path(self, ref propertyPath);
+            NativeFuncs.NodePathGetAsPropertyPath(self, ref propertyPath);
             return CreateTakingOwnershipOfDisposableValue(propertyPath);
         }
 
@@ -199,7 +199,7 @@ namespace Godot
         public string GetConcatenatedNames()
         {
             var self = (GodotNodePath)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_concatenated_names(self, out GodotString names);
+            NativeFuncs.NodePathGetConcatenatedNames(self, out GodotString names);
             using (names)
                 return Marshaling.ConvertStringToManaged(names);
         }
@@ -218,7 +218,7 @@ namespace Godot
         public string GetConcatenatedSubNames()
         {
             var self = (GodotNodePath)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_concatenated_subnames(self, out GodotString subNames);
+            NativeFuncs.NodePathGetConcatenatedSubnames(self, out GodotString subNames);
             using (subNames)
                 return Marshaling.ConvertStringToManaged(subNames);
         }
@@ -239,7 +239,7 @@ namespace Godot
         public string GetName(int idx)
         {
             var self = (GodotNodePath)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_name(self, idx, out GodotString name);
+            NativeFuncs.NodePathGetName(self, idx, out GodotString name);
             using (name)
                 return Marshaling.ConvertStringToManaged(name);
         }
@@ -253,7 +253,7 @@ namespace Godot
         public int GetNameCount()
         {
             var self = (GodotNodePath)NativeValue;
-            return NativeFuncs.godotsharp_node_path_get_name_count(self);
+            return NativeFuncs.NodePathGetNameCount(self);
         }
 
         /// <summary>
@@ -264,7 +264,7 @@ namespace Godot
         public string GetSubName(int idx)
         {
             var self = (GodotNodePath)NativeValue;
-            NativeFuncs.godotsharp_node_path_get_subname(self, idx, out GodotString subName);
+            NativeFuncs.NodePathGetSubname(self, idx, out GodotString subName);
             using (subName)
                 return Marshaling.ConvertStringToManaged(subName);
         }
@@ -278,7 +278,7 @@ namespace Godot
         public int GetSubNameCount()
         {
             var self = (GodotNodePath)NativeValue;
-            return NativeFuncs.godotsharp_node_path_get_subname_count(self);
+            return NativeFuncs.NodePathGetSubnameCount(self);
         }
 
         /// <summary>
@@ -291,7 +291,7 @@ namespace Godot
         public bool IsAbsolute()
         {
             var self = (GodotNodePath)NativeValue;
-            return NativeFuncs.godotsharp_node_path_is_absolute(self).ToBool();
+            return NativeFuncs.NodePathIsAbsolute(self).ToBool();
         }
 
         /// <summary>
@@ -327,7 +327,7 @@ namespace Godot
                 return false;
             var self = (GodotNodePath)NativeValue;
             var otherNative = (GodotNodePath)other.NativeValue;
-            return NativeFuncs.godotsharp_node_path_equals(self, otherNative).ToBool();
+            return NativeFuncs.NodePathEquals(self, otherNative).ToBool();
         }
 
         /// <summary>
@@ -344,7 +344,7 @@ namespace Godot
         public override int GetHashCode()
         {
             var self = (GodotNodePath)NativeValue;
-            return NativeFuncs.godotsharp_node_path_hash(self);
+            return NativeFuncs.NodePathHash(self);
         }
     }
 }

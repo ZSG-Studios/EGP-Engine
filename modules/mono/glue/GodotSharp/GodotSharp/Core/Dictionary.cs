@@ -31,7 +31,7 @@ namespace Godot.Collections
         /// </summary>
         public Dictionary()
         {
-            NativeValue = (GodotDictionary.Movable)NativeFuncs.godotsharp_dictionary_new();
+            NativeValue = (GodotDictionary.Movable)NativeFuncs.DictionaryNew();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
@@ -39,7 +39,7 @@ namespace Godot.Collections
         {
             NativeValue = (GodotDictionary.Movable)(nativeValueToOwn.IsAllocated ?
                 nativeValueToOwn :
-                NativeFuncs.godotsharp_dictionary_new());
+                NativeFuncs.DictionaryNew());
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
@@ -96,7 +96,7 @@ namespace Godot.Collections
         {
             GodotDictionary newDictionary;
             var self = (GodotDictionary)NativeValue;
-            NativeFuncs.godotsharp_dictionary_duplicate(ref self, deep.ToGodotBool(), out newDictionary);
+            NativeFuncs.DictionaryDuplicate(ref self, deep.ToGodotBool(), out newDictionary);
             return CreateTakingOwnershipOfDisposableValue(newDictionary);
         }
 
@@ -116,7 +116,7 @@ namespace Godot.Collections
 
             var self = (GodotDictionary)NativeValue;
             var other = (GodotDictionary)dictionary.NativeValue;
-            NativeFuncs.godotsharp_dictionary_merge(ref self, in other, overwrite.ToGodotBool());
+            NativeFuncs.DictionaryMerge(ref self, in other, overwrite.ToGodotBool());
         }
 
         /// <summary>
@@ -135,7 +135,7 @@ namespace Godot.Collections
         {
             var self = (GodotDictionary)NativeValue;
             var otherVariant = (GodotDictionary)other.NativeValue;
-            return NativeFuncs.godotsharp_dictionary_recursive_equal(ref self, otherVariant).ToBool();
+            return NativeFuncs.DictionaryRecursiveEqual(ref self, otherVariant).ToBool();
         }
 
         // IDictionary
@@ -149,7 +149,7 @@ namespace Godot.Collections
             {
                 GodotArray keysArray;
                 var self = (GodotDictionary)NativeValue;
-                NativeFuncs.godotsharp_dictionary_keys(ref self, out keysArray);
+                NativeFuncs.DictionaryKeys(ref self, out keysArray);
                 return Array.CreateTakingOwnershipOfDisposableValue(keysArray);
             }
         }
@@ -163,7 +163,7 @@ namespace Godot.Collections
             {
                 GodotArray valuesArray;
                 var self = (GodotDictionary)NativeValue;
-                NativeFuncs.godotsharp_dictionary_values(ref self, out valuesArray);
+                NativeFuncs.DictionaryValues(ref self, out valuesArray);
                 return Array.CreateTakingOwnershipOfDisposableValue(valuesArray);
             }
         }
@@ -177,14 +177,14 @@ namespace Godot.Collections
             var self = (GodotDictionary)NativeValue;
 
             GodotArray keysArray;
-            NativeFuncs.godotsharp_dictionary_keys(ref self, out keysArray);
+            NativeFuncs.DictionaryKeys(ref self, out keysArray);
             var keys = Array.CreateTakingOwnershipOfDisposableValue(keysArray);
 
             GodotArray valuesArray;
-            NativeFuncs.godotsharp_dictionary_values(ref self, out valuesArray);
+            NativeFuncs.DictionaryValues(ref self, out valuesArray);
             var values = Array.CreateTakingOwnershipOfDisposableValue(valuesArray);
 
-            int count = NativeFuncs.godotsharp_dictionary_count(ref self);
+            int count = NativeFuncs.DictionaryCount(ref self);
 
             return (keys, values, count);
         }
@@ -206,7 +206,7 @@ namespace Godot.Collections
             {
                 var self = (GodotDictionary)NativeValue;
 
-                if (NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+                if (NativeFuncs.DictionaryTryGetValue(ref self,
                         (GodotVariant)key.NativeVar, out GodotVariant value).ToBool())
                 {
                     return Variant.CreateTakingOwnershipOfDisposableValue(value);
@@ -221,7 +221,7 @@ namespace Godot.Collections
                 ThrowIfReadOnly();
 
                 var self = (GodotDictionary)NativeValue;
-                NativeFuncs.godotsharp_dictionary_set_value(ref self,
+                NativeFuncs.DictionarySetValue(ref self,
                     (GodotVariant)key.NativeVar, (GodotVariant)value.NativeVar);
             }
         }
@@ -245,11 +245,11 @@ namespace Godot.Collections
             var variantKey = (GodotVariant)key.NativeVar;
             var self = (GodotDictionary)NativeValue;
 
-            if (NativeFuncs.godotsharp_dictionary_contains_key(ref self, variantKey).ToBool())
+            if (NativeFuncs.DictionaryContainsKey(ref self, variantKey).ToBool())
                 throw new ArgumentException("An element with the same key already exists.", nameof(key));
 
             GodotVariant variantValue = (GodotVariant)value.NativeVar;
-            NativeFuncs.godotsharp_dictionary_add(ref self, variantKey, variantValue);
+            NativeFuncs.DictionaryAdd(ref self, variantKey, variantValue);
         }
 
         void ICollection<KeyValuePair<Variant, Variant>>.Add(KeyValuePair<Variant, Variant> item)
@@ -266,7 +266,7 @@ namespace Godot.Collections
             ThrowIfReadOnly();
 
             var self = (GodotDictionary)NativeValue;
-            NativeFuncs.godotsharp_dictionary_clear(ref self);
+            NativeFuncs.DictionaryClear(ref self);
         }
 
         /// <summary>
@@ -277,14 +277,14 @@ namespace Godot.Collections
         public bool ContainsKey(Variant key)
         {
             var self = (GodotDictionary)NativeValue;
-            return NativeFuncs.godotsharp_dictionary_contains_key(ref self, (GodotVariant)key.NativeVar).ToBool();
+            return NativeFuncs.DictionaryContainsKey(ref self, (GodotVariant)key.NativeVar).ToBool();
         }
 
         bool ICollection<KeyValuePair<Variant, Variant>>.Contains(KeyValuePair<Variant, Variant> item)
         {
             GodotVariant variantKey = (GodotVariant)item.Key.NativeVar;
             var self = (GodotDictionary)NativeValue;
-            bool found = NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+            bool found = NativeFuncs.DictionaryTryGetValue(ref self,
                 variantKey, out GodotVariant retValue).ToBool();
 
             using (retValue)
@@ -293,7 +293,7 @@ namespace Godot.Collections
                     return false;
 
                 GodotVariant variantValue = (GodotVariant)item.Value.NativeVar;
-                return NativeFuncs.godotsharp_variant_equals(variantValue, retValue).ToBool();
+                return NativeFuncs.VariantEquals(variantValue, retValue).ToBool();
             }
         }
 
@@ -309,7 +309,7 @@ namespace Godot.Collections
             ThrowIfReadOnly();
 
             var self = (GodotDictionary)NativeValue;
-            return NativeFuncs.godotsharp_dictionary_remove_key(ref self, (GodotVariant)key.NativeVar).ToBool();
+            return NativeFuncs.DictionaryRemoveKey(ref self, (GodotVariant)key.NativeVar).ToBool();
         }
 
         bool ICollection<KeyValuePair<Variant, Variant>>.Remove(KeyValuePair<Variant, Variant> item)
@@ -318,7 +318,7 @@ namespace Godot.Collections
 
             GodotVariant variantKey = (GodotVariant)item.Key.NativeVar;
             var self = (GodotDictionary)NativeValue;
-            bool found = NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+            bool found = NativeFuncs.DictionaryTryGetValue(ref self,
                 variantKey, out GodotVariant retValue).ToBool();
 
             using (retValue)
@@ -327,9 +327,9 @@ namespace Godot.Collections
                     return false;
 
                 GodotVariant variantValue = (GodotVariant)item.Value.NativeVar;
-                if (NativeFuncs.godotsharp_variant_equals(variantValue, retValue).ToBool())
+                if (NativeFuncs.VariantEquals(variantValue, retValue).ToBool())
                 {
-                    return NativeFuncs.godotsharp_dictionary_remove_key(
+                    return NativeFuncs.DictionaryRemoveKey(
                         ref self, variantKey).ToBool();
                 }
 
@@ -347,7 +347,7 @@ namespace Godot.Collections
             get
             {
                 var self = (GodotDictionary)NativeValue;
-                return NativeFuncs.godotsharp_dictionary_count(ref self);
+                return NativeFuncs.DictionaryCount(ref self);
             }
         }
 
@@ -371,7 +371,7 @@ namespace Godot.Collections
             }
 
             var self = (GodotDictionary)NativeValue;
-            NativeFuncs.godotsharp_dictionary_make_read_only(ref self);
+            NativeFuncs.DictionaryMakeReadOnly(ref self);
         }
 
         /// <summary>
@@ -385,7 +385,7 @@ namespace Godot.Collections
         public bool TryGetValue(Variant key, out Variant value)
         {
             var self = (GodotDictionary)NativeValue;
-            bool found = NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+            bool found = NativeFuncs.DictionaryTryGetValue(ref self,
                 (GodotVariant)key.NativeVar, out GodotVariant retValue).ToBool();
 
             value = found ? Variant.CreateTakingOwnershipOfDisposableValue(retValue) : default;
@@ -449,7 +449,7 @@ namespace Godot.Collections
         private KeyValuePair<Variant, Variant> GetKeyValuePair(int index)
         {
             var self = (GodotDictionary)NativeValue;
-            NativeFuncs.godotsharp_dictionary_key_value_pair_at(ref self, index,
+            NativeFuncs.DictionaryKeyValuePairAt(ref self, index,
                 out GodotVariant key,
                 out GodotVariant value);
             return new KeyValuePair<Variant, Variant>(Variant.CreateTakingOwnershipOfDisposableValue(key),
@@ -463,7 +463,7 @@ namespace Godot.Collections
         public override string ToString()
         {
             var self = (GodotDictionary)NativeValue;
-            NativeFuncs.godotsharp_dictionary_to_string(ref self, out GodotString str);
+            NativeFuncs.DictionaryToString(ref self, out GodotString str);
             using (str)
                 return Marshaling.ConvertStringToManaged(str);
         }
@@ -519,7 +519,7 @@ namespace Godot.Collections
             using (keyScriptRef)
             using (valueScriptRef)
             {
-                NativeFuncs.godotsharp_dictionary_set_typed(
+                NativeFuncs.DictionarySetTyped(
                     ref self,
                     (uint)keyVariantType,
                     keyClassName,
@@ -702,7 +702,7 @@ namespace Godot.Collections
                 using var variantKey = VariantUtils.CreateFrom(key);
                 var self = (GodotDictionary)_underlyingDict.NativeValue;
 
-                if (NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+                if (NativeFuncs.DictionaryTryGetValue(ref self,
                         variantKey, out GodotVariant value).ToBool())
                 {
                     using (value)
@@ -720,7 +720,7 @@ namespace Godot.Collections
                 using var variantKey = VariantUtils.CreateFrom(key);
                 using var variantValue = VariantUtils.CreateFrom(value);
                 var self = (GodotDictionary)_underlyingDict.NativeValue;
-                NativeFuncs.godotsharp_dictionary_set_value(ref self,
+                NativeFuncs.DictionarySetValue(ref self,
                     variantKey, variantValue);
             }
         }
@@ -734,7 +734,7 @@ namespace Godot.Collections
             {
                 GodotArray keyArray;
                 var self = (GodotDictionary)_underlyingDict.NativeValue;
-                NativeFuncs.godotsharp_dictionary_keys(ref self, out keyArray);
+                NativeFuncs.DictionaryKeys(ref self, out keyArray);
                 return Array<TKey>.CreateTakingOwnershipOfDisposableValue(keyArray);
             }
         }
@@ -748,7 +748,7 @@ namespace Godot.Collections
             {
                 GodotArray valuesArray;
                 var self = (GodotDictionary)_underlyingDict.NativeValue;
-                NativeFuncs.godotsharp_dictionary_values(ref self, out valuesArray);
+                NativeFuncs.DictionaryValues(ref self, out valuesArray);
                 return Array<TValue>.CreateTakingOwnershipOfDisposableValue(valuesArray);
             }
         }
@@ -760,7 +760,7 @@ namespace Godot.Collections
         private KeyValuePair<TKey, TValue> GetKeyValuePair(int index)
         {
             var self = (GodotDictionary)_underlyingDict.NativeValue;
-            NativeFuncs.godotsharp_dictionary_key_value_pair_at(ref self, index,
+            NativeFuncs.DictionaryKeyValuePairAt(ref self, index,
                 out GodotVariant key,
                 out GodotVariant value);
             using (key)
@@ -791,11 +791,11 @@ namespace Godot.Collections
             using var variantKey = VariantUtils.CreateFrom(key);
             var self = (GodotDictionary)_underlyingDict.NativeValue;
 
-            if (NativeFuncs.godotsharp_dictionary_contains_key(ref self, variantKey).ToBool())
+            if (NativeFuncs.DictionaryContainsKey(ref self, variantKey).ToBool())
                 throw new ArgumentException("An element with the same key already exists.", nameof(key));
 
             using var variantValue = VariantUtils.CreateFrom(value);
-            NativeFuncs.godotsharp_dictionary_add(ref self, variantKey, variantValue);
+            NativeFuncs.DictionaryAdd(ref self, variantKey, variantValue);
         }
 
         /// <summary>
@@ -807,7 +807,7 @@ namespace Godot.Collections
         {
             using var variantKey = VariantUtils.CreateFrom(key);
             var self = (GodotDictionary)_underlyingDict.NativeValue;
-            return NativeFuncs.godotsharp_dictionary_contains_key(ref self, variantKey).ToBool();
+            return NativeFuncs.DictionaryContainsKey(ref self, variantKey).ToBool();
         }
 
         /// <summary>
@@ -823,7 +823,7 @@ namespace Godot.Collections
 
             using var variantKey = VariantUtils.CreateFrom(key);
             var self = (GodotDictionary)_underlyingDict.NativeValue;
-            return NativeFuncs.godotsharp_dictionary_remove_key(ref self, variantKey).ToBool();
+            return NativeFuncs.DictionaryRemoveKey(ref self, variantKey).ToBool();
         }
 
         /// <summary>
@@ -838,7 +838,7 @@ namespace Godot.Collections
         {
             using var variantKey = VariantUtils.CreateFrom(key);
             var self = (GodotDictionary)_underlyingDict.NativeValue;
-            bool found = NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+            bool found = NativeFuncs.DictionaryTryGetValue(ref self,
                 variantKey, out GodotVariant retValue).ToBool();
 
             using (retValue)
@@ -887,7 +887,7 @@ namespace Godot.Collections
         {
             using var variantKey = VariantUtils.CreateFrom(item.Key);
             var self = (GodotDictionary)_underlyingDict.NativeValue;
-            bool found = NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+            bool found = NativeFuncs.DictionaryTryGetValue(ref self,
                 variantKey, out GodotVariant retValue).ToBool();
 
             using (retValue)
@@ -896,7 +896,7 @@ namespace Godot.Collections
                     return false;
 
                 using var variantValue = VariantUtils.CreateFrom(item.Value);
-                return NativeFuncs.godotsharp_variant_equals(variantValue, retValue).ToBool();
+                return NativeFuncs.VariantEquals(variantValue, retValue).ToBool();
             }
         }
 
@@ -943,7 +943,7 @@ namespace Godot.Collections
 
             using var variantKey = VariantUtils.CreateFrom(item.Key);
             var self = (GodotDictionary)_underlyingDict.NativeValue;
-            bool found = NativeFuncs.godotsharp_dictionary_try_get_value(ref self,
+            bool found = NativeFuncs.DictionaryTryGetValue(ref self,
                 variantKey, out GodotVariant retValue).ToBool();
 
             using (retValue)
@@ -952,9 +952,9 @@ namespace Godot.Collections
                     return false;
 
                 using var variantValue = VariantUtils.CreateFrom(item.Value);
-                if (NativeFuncs.godotsharp_variant_equals(variantValue, retValue).ToBool())
+                if (NativeFuncs.VariantEquals(variantValue, retValue).ToBool())
                 {
-                    return NativeFuncs.godotsharp_dictionary_remove_key(
+                    return NativeFuncs.DictionaryRemoveKey(
                         ref self, variantKey).ToBool();
                 }
 
