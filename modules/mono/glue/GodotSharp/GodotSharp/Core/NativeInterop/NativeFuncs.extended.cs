@@ -1,5 +1,3 @@
-// ReSharper disable InconsistentNaming
-
 namespace Godot.NativeInterop
 {
     /// <summary>
@@ -10,7 +8,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a copy of <paramref name="src"/>. Values stored inline (Nil, bool, int, float, vectors, rects, Plane, Quaternion, Color, RID) are copied directly; other types go through the native copy. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotVariant godotsharp_variant_new_copy(scoped in GodotVariant src)
+        public static GodotVariant VariantNewCopy(scoped in GodotVariant src)
         {
             switch (src.Type)
             {
@@ -48,85 +46,85 @@ namespace Godot.NativeInterop
                     return new GodotVariant() { Rid = src.Rid, Type = Variant.Type.Rid };
             }
 
-            godotsharp_variant_new_copy(out GodotVariant ret, src);
+            VariantNewCopy(out GodotVariant ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a native StringName that refers to the same name as <paramref name="src"/>; an empty name gives an empty result without a native call. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotStringName godotsharp_string_name_new_copy(scoped in GodotStringName src)
+        public static GodotStringName StringNameNewCopy(scoped in GodotStringName src)
         {
             if (src.IsEmpty)
                 return default;
-            godotsharp_string_name_new_copy(out GodotStringName ret, src);
+            StringNameNewCopy(out GodotStringName ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a copy of the native NodePath <paramref name="src"/>; an empty path gives an empty result without a native call. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotNodePath godotsharp_node_path_new_copy(scoped in GodotNodePath src)
+        public static GodotNodePath NodePathNewCopy(scoped in GodotNodePath src)
         {
             if (src.IsEmpty)
                 return default;
-            godotsharp_node_path_new_copy(out GodotNodePath ret, src);
+            NodePathNewCopy(out GodotNodePath ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a new empty native Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotArray godotsharp_array_new()
+        public static GodotArray ArrayNew()
         {
-            godotsharp_array_new(out GodotArray ret);
+            ArrayNew(out GodotArray ret);
             return ret;
         }
 
         /// <summary>
         /// Returns a native Array that refers to the same array as <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotArray godotsharp_array_new_copy(scoped in GodotArray src)
+        public static GodotArray ArrayNewCopy(scoped in GodotArray src)
         {
-            godotsharp_array_new_copy(out GodotArray ret, src);
+            ArrayNewCopy(out GodotArray ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a new empty native Dictionary. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotDictionary godotsharp_dictionary_new()
+        public static GodotDictionary DictionaryNew()
         {
-            godotsharp_dictionary_new(out GodotDictionary ret);
+            DictionaryNew(out GodotDictionary ret);
             return ret;
         }
 
         /// <summary>
         /// Returns a native Dictionary that refers to the same dictionary as <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotDictionary godotsharp_dictionary_new_copy(scoped in GodotDictionary src)
+        public static GodotDictionary DictionaryNewCopy(scoped in GodotDictionary src)
         {
-            godotsharp_dictionary_new_copy(out GodotDictionary ret, src);
+            DictionaryNewCopy(out GodotDictionary ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a native StringName for the text <paramref name="name"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotStringName godotsharp_string_name_new_from_string(string name)
+        public static GodotStringName StringNameNewFromString(string name)
         {
             using GodotString src = Marshaling.ConvertStringToNative(name);
-            godotsharp_string_name_new_from_string(out GodotStringName ret, src);
+            StringNameNewFromString(out GodotStringName ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a native NodePath parsed from the text <paramref name="name"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static GodotNodePath godotsharp_node_path_new_from_string(string name)
+        public static GodotNodePath NodePathNewFromString(string name)
         {
             using GodotString src = Marshaling.ConvertStringToNative(name);
-            godotsharp_node_path_new_from_string(out GodotNodePath ret, src);
+            NodePathNewFromString(out GodotNodePath ret, src);
             return ret;
         }
     }

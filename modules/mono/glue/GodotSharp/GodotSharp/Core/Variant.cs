@@ -93,14 +93,14 @@ public partial struct Variant : IDisposable
     /// </summary>
     // Explicit name to make it very clear
     public static Variant CreateCopyingBorrowed(in GodotVariant nativeValueToOwn) =>
-        new(NativeFuncs.godotsharp_variant_new_copy(nativeValueToOwn));
+        new(NativeFuncs.VariantNewCopy(nativeValueToOwn));
 
     /// <summary>
     /// Constructs a new <see cref="Godot.NativeInterop.GodotVariant"/> from this instance.
     /// The caller is responsible of disposing the new instance to avoid memory leaks.
     /// </summary>
     public GodotVariant CopyNativeVariant() =>
-        NativeFuncs.godotsharp_variant_new_copy((GodotVariant)NativeVar);
+        NativeFuncs.VariantNewCopy((GodotVariant)NativeVar);
 
     /// <summary>
     /// Releases the native value this <see cref="Variant"/> holds and leaves it as <see cref="Type.Nil"/>.

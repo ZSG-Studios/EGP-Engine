@@ -2,8 +2,6 @@ using System;
 using System.Runtime.InteropServices;
 using Godot.Bridge;
 
-// ReSharper disable InconsistentNaming
-
 namespace Godot.NativeInterop
 {
     internal static class InteropUtils
@@ -19,7 +17,7 @@ namespace Godot.NativeInterop
 
             // First try to get the tied managed instance from a CSharpInstance script instance
 
-            gcHandlePtr = NativeFuncs.godotsharp_internal_unmanaged_get_script_instance_managed(
+            gcHandlePtr = NativeFuncs.InternalUnmanagedGetScriptInstanceManaged(
                 unmanaged, out hasCsScriptInstance);
 
             if (gcHandlePtr != IntPtr.Zero)
@@ -32,7 +30,7 @@ namespace Godot.NativeInterop
 
             // If it doesn't have a CSharpInstance script instance, try with native instance bindings
 
-            gcHandlePtr = NativeFuncs.godotsharp_internal_unmanaged_get_instance_binding_managed(unmanaged);
+            gcHandlePtr = NativeFuncs.InternalUnmanagedGetInstanceBindingManaged(unmanaged);
 
             object target = gcHandlePtr != IntPtr.Zero ? GCHandle.FromIntPtr(gcHandlePtr).Target : null;
 
@@ -41,7 +39,7 @@ namespace Godot.NativeInterop
 
             // If the native instance binding GC handle target was collected, create a new one
 
-            gcHandlePtr = NativeFuncs.godotsharp_internal_unmanaged_instance_binding_create_managed(
+            gcHandlePtr = NativeFuncs.InternalUnmanagedInstanceBindingCreateManaged(
                 unmanaged, gcHandlePtr);
 
             return gcHandlePtr != IntPtr.Zero ? (GodotObject)GCHandle.FromIntPtr(gcHandlePtr).Target : null;
@@ -57,7 +55,7 @@ namespace Godot.NativeInterop
             if (type == nativeType)
             {
                 var nativeNameSelf = (GodotStringName)nativeName.NativeValue;
-                NativeFuncs.godotsharp_internal_tie_native_managed_to_unmanaged(
+                NativeFuncs.InternalTieNativeManagedToUnmanaged(
                     GCHandle.ToIntPtr(gcHandle), unmanaged, nativeNameSelf, refCounted.ToGodotBool());
             }
             else
@@ -70,7 +68,7 @@ namespace Godot.NativeInterop
                     ScriptManagerBridge.GetOrLoadOrCreateScriptForType(type, &script);
 
                     // IMPORTANT: This must be called after GetOrCreateScriptBridgeForType
-                    NativeFuncs.godotsharp_internal_tie_user_managed_to_unmanaged(
+                    NativeFuncs.InternalTieUserManagedToUnmanaged(
                         GCHandle.ToIntPtr(gcHandle), unmanaged, &script, refCounted.ToGodotBool());
                 }
             }
@@ -83,14 +81,14 @@ namespace Godot.NativeInterop
                 return;
 
             var strongGCHandle = CustomGCHandle.AllocStrong(managed);
-            NativeFuncs.godotsharp_internal_tie_managed_to_unmanaged_with_pre_setup(
+            NativeFuncs.InternalTieManagedToUnmanagedWithPreSetup(
                 GCHandle.ToIntPtr(strongGCHandle), unmanaged);
         }
 
         public static GodotObject EngineGetSingleton(string name)
         {
             using GodotString src = Marshaling.ConvertStringToNative(name);
-            return UnmanagedGetManaged(NativeFuncs.godotsharp_engine_get_singleton(src));
+            return UnmanagedGetManaged(NativeFuncs.EngineGetSingleton(src));
         }
     }
 }

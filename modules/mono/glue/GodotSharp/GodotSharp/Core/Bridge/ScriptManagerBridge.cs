@@ -106,7 +106,7 @@ namespace Godot.Bridge
             try
             {
                 using var stringName = StringName.CreateTakingOwnershipOfDisposableValue(
-                    NativeFuncs.godotsharp_string_name_new_copy(CustomUnsafe.AsRef(nativeTypeName)));
+                    NativeFuncs.StringNameNewCopy(CustomUnsafe.AsRef(nativeTypeName)));
                 string nativeTypeNameStr = stringName.ToString();
 
                 var instance = Constructors.Invoke(nativeTypeNameStr, godotObject);
@@ -201,7 +201,7 @@ namespace Godot.Bridge
                     return;
                 }
 
-                *outRes = NativeFuncs.godotsharp_string_name_new_copy((GodotStringName)nativeName.NativeValue);
+                *outRes = NativeFuncs.StringNameNewCopy((GodotStringName)nativeName.NativeValue);
             }
             catch (Exception e)
             {
@@ -375,7 +375,7 @@ namespace Godot.Bridge
             }
 
             // This method may be called before initialization.
-            if (NativeFuncs.godotsharp_dotnet_module_is_initialized().ToBool() && Engine.IsEditorHint())
+            if (NativeFuncs.DotnetModuleIsInitialized().ToBool() && Engine.IsEditorHint())
             {
                 if (_pathTypeBiMap.Paths.Count > 0)
                 {
@@ -384,7 +384,7 @@ namespace Godot.Bridge
                         string[] scriptPaths = _pathTypeBiMap.Paths.ToArray();
                         using GodotPackedStringArray scriptPathsNative =
                             Marshaling.ConvertSystemArrayToNativePackedStringArray(scriptPaths);
-                        NativeFuncs.godotsharp_internal_editor_file_system_update_files(scriptPathsNative);
+                        NativeFuncs.InternalEditorFileSystemUpdateFiles(scriptPathsNative);
                     }).CallDeferred();
                 }
             }
@@ -514,7 +514,7 @@ namespace Godot.Bridge
 
             if (!_pathTypeBiMap.TryGetScriptType(scriptPathStr, out Type? scriptType))
             {
-                NativeFuncs.godotsharp_internal_new_csharp_script(outScript);
+                NativeFuncs.InternalNewCsharpScript(outScript);
                 return;
             }
 
@@ -532,7 +532,7 @@ namespace Godot.Bridge
                 if (_scriptTypeBiMap.TryGetScriptPtr(scriptType, out IntPtr scriptPtr))
                 {
                     // Use existing
-                    NativeFuncs.godotsharp_ref_new_from_ref_counted_ptr(out *outScript, scriptPtr);
+                    NativeFuncs.RefNewFromRefCountedPtr(out *outScript, scriptPtr);
                     return;
                 }
 
@@ -544,7 +544,7 @@ namespace Godot.Bridge
                 _scriptTypeLock.ExitUpgradeableReadLock();
             }
 
-            NativeFuncs.godotsharp_internal_reload_registered_script(outScript->Reference);
+            NativeFuncs.InternalReloadRegisteredScript(outScript->Reference);
         }
 
         internal static unsafe void GetOrLoadOrCreateScriptForType(Type scriptType, GodotRef* outScript)
@@ -558,7 +558,7 @@ namespace Godot.Bridge
                     if (_scriptTypeBiMap.TryGetScriptPtr(scriptType, out IntPtr scriptPtr))
                     {
                         // Use existing
-                        NativeFuncs.godotsharp_ref_new_from_ref_counted_ptr(out *outScript, scriptPtr);
+                        NativeFuncs.RefNewFromRefCountedPtr(out *outScript, scriptPtr);
                         scriptPath = null;
                         return false;
                     }
@@ -585,7 +585,7 @@ namespace Godot.Bridge
                     _scriptTypeLock.ExitUpgradeableReadLock();
                 }
 
-                NativeFuncs.godotsharp_internal_reload_registered_script(outScript->Reference);
+                NativeFuncs.InternalReloadRegisteredScript(outScript->Reference);
                 return false;
             }
 
@@ -631,7 +631,7 @@ namespace Godot.Bridge
 
                 // This must be done outside the read-write lock, as the script resource loading can lock it
                 using GodotString scriptPathIn = Marshaling.ConvertStringToNative(scriptPath);
-                if (!NativeFuncs.godotsharp_internal_script_load(scriptPathIn, outScript).ToBool())
+                if (!NativeFuncs.InternalScriptLoad(scriptPathIn, outScript).ToBool())
                 {
                     GD.PushError($"Cannot load script for type '{scriptType.FullName}'. Path: '{scriptPath}'.");
 
@@ -653,7 +653,7 @@ namespace Godot.Bridge
         }
 
         /// <summary>
-        /// WARNING: We need to make sure that after unlocking the bimap, we call godotsharp_internal_reload_registered_script
+        /// WARNING: We need to make sure that after unlocking the bimap, we call InternalReloadRegisteredScript
         /// </summary>
         private static unsafe void CreateScriptBridgeForType(Type scriptType, GodotRef* outScript)
         {
@@ -663,7 +663,7 @@ namespace Godot.Bridge
             _scriptTypeLock.EnterWriteLock();
             try
             {
-                NativeFuncs.godotsharp_internal_new_csharp_script(outScript);
+                NativeFuncs.InternalNewCsharpScript(outScript);
                 IntPtr scriptPtr = outScript->Reference;
 
                 _scriptTypeBiMap.Add(scriptPtr, scriptType);
@@ -703,7 +703,7 @@ namespace Godot.Bridge
                     // NOTE:
                     // Currently, we reload all scripts, not only the ones from the unloaded ALC.
                     // As such, we need to handle this case instead of treating it as an error.
-                    NativeFuncs.godotsharp_internal_reload_registered_script(scriptPtr);
+                    NativeFuncs.InternalReloadRegisteredScript(scriptPtr);
                     return GodotBool.True;
                 }
 
@@ -747,7 +747,7 @@ namespace Godot.Bridge
                     _scriptTypeLock.ExitWriteLock();
                 }
 
-                NativeFuncs.godotsharp_internal_reload_registered_script(scriptPtr);
+                NativeFuncs.InternalReloadRegisteredScript(scriptPtr);
 
                 return GodotBool.True;
             }
@@ -769,7 +769,7 @@ namespace Godot.Bridge
             StringName? nativeBase = GodotObject.InternalGetClassNativeBaseName(scriptType);
 
             GodotStringName nativeBaseName = nativeBase != null
-                ? NativeFuncs.godotsharp_string_name_new_copy((GodotStringName)nativeBase.NativeValue)
+                ? NativeFuncs.StringNameNewCopy((GodotStringName)nativeBase.NativeValue)
                 : default;
 
             bool isTool = scriptType.IsDefined(typeof(ToolAttribute), inherit: false);
@@ -954,7 +954,7 @@ namespace Godot.Bridge
                     }
                 }
 
-                *outMethodsDest = NativeFuncs.godotsharp_array_new_copy(
+                *outMethodsDest = NativeFuncs.ArrayNewCopy(
                     (GodotArray)methods.NativeValue);
 
                 // Event signals
@@ -1001,7 +1001,7 @@ namespace Godot.Bridge
                     }
                 }
 
-                *outEventSignalsDest = NativeFuncs.godotsharp_dictionary_new_copy(
+                *outEventSignalsDest = NativeFuncs.DictionaryNewCopy(
                     (GodotDictionary)signals.NativeValue);
 
                 // Base script
@@ -1020,8 +1020,8 @@ namespace Godot.Bridge
             {
                 ExceptionUtils.LogException(e);
                 *outTypeInfo = default;
-                *outMethodsDest = NativeFuncs.godotsharp_array_new();
-                *outEventSignalsDest = NativeFuncs.godotsharp_dictionary_new();
+                *outMethodsDest = NativeFuncs.ArrayNew();
+                *outEventSignalsDest = NativeFuncs.DictionaryNew();
                 *outBaseScript = default;
             }
         }

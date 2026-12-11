@@ -1,5 +1,3 @@
-// ReSharper disable InconsistentNaming
-
 using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
@@ -68,7 +66,7 @@ namespace Godot.NativeInterop
         {
             if (_reference == IntPtr.Zero)
                 return;
-            NativeFuncs.godotsharp_ref_destroy(ref this);
+            NativeFuncs.RefDestroy(ref this);
             _reference = IntPtr.Zero;
         }
 
@@ -681,7 +679,7 @@ namespace Godot.NativeInterop
                     return;
             }
 
-            NativeFuncs.godotsharp_variant_destroy(ref this);
+            NativeFuncs.VariantDestroy(ref this);
             Type = Variant.Type.Nil;
         }
 
@@ -725,7 +723,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == IntPtr.Zero)
                 return;
-            NativeFuncs.godotsharp_string_destroy(ref this);
+            NativeFuncs.StringDestroy(ref this);
             _ptr = IntPtr.Zero;
         }
 
@@ -768,7 +766,7 @@ namespace Godot.NativeInterop
         {
             if (_data == IntPtr.Zero)
                 return;
-            NativeFuncs.godotsharp_string_name_destroy(ref this);
+            NativeFuncs.StringNameDestroy(ref this);
             _data = IntPtr.Zero;
         }
 
@@ -866,7 +864,7 @@ namespace Godot.NativeInterop
         {
             if (_data == IntPtr.Zero)
                 return;
-            NativeFuncs.godotsharp_node_path_destroy(ref this);
+            NativeFuncs.NodePathDestroy(ref this);
             _data = IntPtr.Zero;
         }
 
@@ -957,7 +955,7 @@ namespace Godot.NativeInterop
         {
             if (!_name.IsAllocated)
                 return;
-            NativeFuncs.godotsharp_signal_destroy(ref this);
+            NativeFuncs.SignalDestroy(ref this);
             _name = default;
         }
     }
@@ -999,7 +997,7 @@ namespace Godot.NativeInterop
             // _custom needs freeing as well
             if (!_method.IsAllocated && _custom == IntPtr.Zero)
                 return;
-            NativeFuncs.godotsharp_callable_destroy(ref this);
+            NativeFuncs.CallableDestroy(ref this);
             _method = default;
             _custom = IntPtr.Zero;
         }
@@ -1100,7 +1098,7 @@ namespace Godot.NativeInterop
         {
             if (_p == null)
                 return;
-            NativeFuncs.godotsharp_array_destroy(ref this);
+            NativeFuncs.ArrayDestroy(ref this);
             _p = null;
         }
 
@@ -1179,7 +1177,7 @@ namespace Godot.NativeInterop
         {
             if (_p == null)
                 return;
-            NativeFuncs.godotsharp_dictionary_destroy(ref this);
+            NativeFuncs.DictionaryDestroy(ref this);
             _p = null;
         }
 
@@ -1219,7 +1217,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_byte_array_destroy(ref this);
+            NativeFuncs.PackedByteArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1262,7 +1260,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_int32_array_destroy(ref this);
+            NativeFuncs.PackedInt32ArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1305,7 +1303,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_int64_array_destroy(ref this);
+            NativeFuncs.PackedInt64ArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1348,7 +1346,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_float32_array_destroy(ref this);
+            NativeFuncs.PackedFloat32ArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1391,7 +1389,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_float64_array_destroy(ref this);
+            NativeFuncs.PackedFloat64ArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1434,7 +1432,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_string_array_destroy(ref this);
+            NativeFuncs.PackedStringArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1477,7 +1475,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_vector2_array_destroy(ref this);
+            NativeFuncs.PackedVector2ArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1520,7 +1518,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_vector3_array_destroy(ref this);
+            NativeFuncs.PackedVector3ArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1547,7 +1545,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedVector4Array, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    // ReSharper disable once InconsistentNaming
     public ref struct GodotPackedVector4Array
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1564,7 +1561,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_vector4_array_destroy(ref this);
+            NativeFuncs.PackedVector4ArrayDestroy(ref this);
             _ptr = null;
         }
 
@@ -1591,7 +1588,6 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native PackedColorArray, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Sequential)]
-    // ReSharper disable once InconsistentNaming
     public ref struct GodotPackedColorArray
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -1608,7 +1604,7 @@ namespace Godot.NativeInterop
         {
             if (_ptr == null)
                 return;
-            NativeFuncs.godotsharp_packed_color_array_destroy(ref this);
+            NativeFuncs.PackedColorArrayDestroy(ref this);
             _ptr = null;
         }
 

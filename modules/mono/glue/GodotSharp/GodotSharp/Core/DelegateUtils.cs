@@ -222,7 +222,7 @@ namespace Godot
 
                                 static byte[] VarToBytes(in GodotVariant var)
                                 {
-                                    NativeFuncs.godotsharp_var_to_bytes(var, GodotBool.True, out var varBytes);
+                                    NativeFuncs.VarToBytes(var, GodotBool.True, out var varBytes);
                                     using (varBytes)
                                         return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
                                 }
@@ -324,7 +324,7 @@ namespace Godot
             try
             {
                 var serializedData = Collections.Array.CreateTakingOwnershipOfDisposableValue(
-                    NativeFuncs.godotsharp_array_new_copy(*nSerializedData));
+                    NativeFuncs.ArrayNewCopy(*nSerializedData));
 
                 var @delegate = (Delegate)GCHandle.FromIntPtr(delegateGCHandle).Target!;
 
@@ -345,7 +345,7 @@ namespace Godot
             try
             {
                 var serializedData = Collections.Array.CreateTakingOwnershipOfDisposableValue(
-                    NativeFuncs.godotsharp_array_new_copy(*nSerializedData));
+                    NativeFuncs.ArrayNewCopy(*nSerializedData));
 
                 if (TryDeserializeDelegate(serializedData, out Delegate? @delegate))
                 {
@@ -820,7 +820,7 @@ namespace Godot
                     static GodotObject[] ConvertToSystemArrayOfGodotObject(in GodotArray nativeArray, Type type)
                     {
                         var array = Collections.Array.CreateTakingOwnershipOfDisposableValue(
-                            NativeFuncs.godotsharp_array_new_copy(nativeArray));
+                            NativeFuncs.ArrayNewCopy(nativeArray));
 
                         int length = array.Count;
                         var ret = (GodotObject[])Activator.CreateInstance(type, length)!;
@@ -831,7 +831,7 @@ namespace Godot
                         return ret;
                     }
 
-                    using var godotArray = NativeFuncs.godotsharp_variant_as_array(variant);
+                    using var godotArray = NativeFuncs.VariantAsArray(variant);
                     return ConvertToSystemArrayOfGodotObject(godotArray, type);
                 }
 

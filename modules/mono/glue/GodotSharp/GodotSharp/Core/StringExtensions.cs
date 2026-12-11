@@ -315,7 +315,7 @@ namespace Godot
         public static string Capitalize(this string instance)
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
-            NativeFuncs.godotsharp_string_capitalize(instanceStr, out GodotString capitalized);
+            NativeFuncs.StringCapitalize(instanceStr, out GodotString capitalized);
             using (capitalized)
                 return Marshaling.ConvertStringToManaged(capitalized);
         }
@@ -328,7 +328,7 @@ namespace Godot
         public static string ToCamelCase(this string instance)
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
-            NativeFuncs.godotsharp_string_to_camel_case(instanceStr, out GodotString camelCase);
+            NativeFuncs.StringToCamelCase(instanceStr, out GodotString camelCase);
             using (camelCase)
                 return Marshaling.ConvertStringToManaged(camelCase);
         }
@@ -341,7 +341,7 @@ namespace Godot
         public static string ToPascalCase(this string instance)
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
-            NativeFuncs.godotsharp_string_to_pascal_case(instanceStr, out GodotString pascalCase);
+            NativeFuncs.StringToPascalCase(instanceStr, out GodotString pascalCase);
             using (pascalCase)
                 return Marshaling.ConvertStringToManaged(pascalCase);
         }
@@ -354,7 +354,7 @@ namespace Godot
         public static string ToSnakeCase(this string instance)
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
-            NativeFuncs.godotsharp_string_to_snake_case(instanceStr, out GodotString snakeCase);
+            NativeFuncs.StringToSnakeCase(instanceStr, out GodotString snakeCase);
             using (snakeCase)
                 return Marshaling.ConvertStringToManaged(snakeCase);
         }
@@ -367,7 +367,7 @@ namespace Godot
         public static string ToKebabCase(this string instance)
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
-            NativeFuncs.godotsharp_string_to_kebab_case(instanceStr, out GodotString kebabCase);
+            NativeFuncs.StringToKebabCase(instanceStr, out GodotString kebabCase);
             using (kebabCase)
                 return Marshaling.ConvertStringToManaged(kebabCase);
         }
@@ -388,7 +388,7 @@ namespace Godot
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
             using GodotString toStr = Marshaling.ConvertStringToNative(to);
-            return NativeFuncs.godotsharp_string_casecmp_to(instanceStr, toStr);
+            return NativeFuncs.StringCasecmpTo(instanceStr, toStr);
         }
 
         /// <summary>
@@ -1228,7 +1228,7 @@ namespace Godot
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
             using GodotString toStr = Marshaling.ConvertStringToNative(to);
-            return NativeFuncs.godotsharp_string_nocasecmp_to(instanceStr, toStr);
+            return NativeFuncs.StringNocasecmpTo(instanceStr, toStr);
         }
 
         /// <summary>
@@ -1519,7 +1519,7 @@ namespace Godot
         public static string SimplifyPath(this string instance)
         {
             using GodotString instanceStr = Marshaling.ConvertStringToNative(instance);
-            NativeFuncs.godotsharp_string_simplify_path(instanceStr, out GodotString simplifiedPath);
+            NativeFuncs.StringSimplifyPath(instanceStr, out GodotString simplifiedPath);
             using (simplifiedPath)
                 return Marshaling.ConvertStringToManaged(simplifiedPath);
         }
