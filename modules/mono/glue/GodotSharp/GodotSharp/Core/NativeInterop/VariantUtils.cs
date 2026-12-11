@@ -160,7 +160,7 @@ namespace Godot.NativeInterop
         /// Creates a native Variant that holds <paramref name="from"/> as its Callable, taking ownership: the Variant now releases it, so the caller must not dispose it. The caller owns the returned native value and must dispose it.
         /// </summary>
         // Explicit name to make it very clear
-        public static godot_variant CreateFromCallableTakingOwnershipOfDisposableValue(GodotCallable from)
+        public static godot_variant CreateFromCallableTakingOwnershipOfDisposableValue(godot_callable from)
             => new() { Type = Variant.Type.Callable, Callable = from };
 
         /// <summary>
@@ -175,7 +175,7 @@ namespace Godot.NativeInterop
         /// Creates a native Variant that holds <paramref name="from"/> as its Signal, taking ownership: the Variant now releases it, so the caller must not dispose it. The caller owns the returned native value and must dispose it.
         /// </summary>
         // Explicit name to make it very clear
-        public static godot_variant CreateFromSignalTakingOwnershipOfDisposableValue(GodotSignal from)
+        public static godot_variant CreateFromSignalTakingOwnershipOfDisposableValue(godot_signal from)
             => new() { Type = Variant.Type.Signal, Signal = from };
 
         /// <summary>
@@ -838,7 +838,7 @@ namespace Godot.NativeInterop
         /// Returns a native Callable from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static GodotCallable ConvertToNativeCallable(scoped in godot_variant variant)
+        public static godot_callable ConvertToNativeCallable(scoped in godot_variant variant)
             => NativeFuncs.godotsharp_variant_as_callable(variant);
 
         /// <summary>
@@ -855,7 +855,7 @@ namespace Godot.NativeInterop
         /// Returns a native Signal from the native Variant <paramref name="variant"/>: a copy of the stored value if it is one, otherwise the result of Godot's Variant conversion. The caller owns the returned native value and must dispose it.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        public static GodotSignal ConvertToNativeSignal(scoped in godot_variant variant)
+        public static godot_signal ConvertToNativeSignal(scoped in godot_variant variant)
             => NativeFuncs.godotsharp_variant_as_signal(variant);
 
         /// <summary>

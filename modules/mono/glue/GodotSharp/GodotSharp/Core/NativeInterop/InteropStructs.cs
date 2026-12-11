@@ -321,8 +321,8 @@ namespace Godot.NativeInterop
             [FieldOffset(0)] public GodotNodePath _m_node_path;
             [FieldOffset(0)] public Rid _m_rid;
             [FieldOffset(0)] public godot_variant_obj_data _m_obj_data;
-            [FieldOffset(0)] public GodotCallable _m_callable;
-            [FieldOffset(0)] public GodotSignal _m_signal;
+            [FieldOffset(0)] public godot_callable _m_callable;
+            [FieldOffset(0)] public godot_signal _m_signal;
             [FieldOffset(0)] public godot_dictionary _m_dictionary;
             [FieldOffset(0)] public godot_array _m_array;
 
@@ -600,7 +600,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.Callable"/>.
         /// </summary>
-        public GodotCallable Callable
+        public godot_callable Callable
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_callable;
@@ -611,7 +611,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// The stored value if the type is <see cref="Variant.Type.Signal"/>.
         /// </summary>
-        public GodotSignal Signal
+        public godot_signal Signal
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             readonly get => _data._m_signal;
@@ -913,11 +913,13 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Signal, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    public ref struct GodotSignal
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_signal
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotSignal* GetUnsafeAddress()
-            => (GodotSignal*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
+        internal readonly unsafe godot_signal* GetUnsafeAddress()
+            => (godot_signal*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
 
         [FieldOffset(0)] private byte _getUnsafeAddressHelper;
 
@@ -930,7 +932,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a Signal that refers to the signal <paramref name="name"/> of the object with instance ID <paramref name="objectId"/>.
         /// </summary>
-        public GodotSignal(GodotStringName name, ulong objectId) : this()
+        public godot_signal(GodotStringName name, ulong objectId) : this()
         {
             _name = name;
             _objectId = objectId;
@@ -970,11 +972,13 @@ namespace Godot.NativeInterop
     /// The memory layout of the engine's native Callable, for interop. The caller must dispose values it owns.
     /// </summary>
     [StructLayout(LayoutKind.Explicit)]
-    public ref struct GodotCallable
+    [SuppressMessage("Naming", "CA1707", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    [SuppressMessage("Style", "IDE1006", Justification = "Keeps the engine's C interop name, which generated and user code bind to; see COMPAT_OVERLOADS.md.")]
+    public ref struct godot_callable
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
-        internal readonly unsafe GodotCallable* GetUnsafeAddress()
-            => (GodotCallable*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
+        internal readonly unsafe godot_callable* GetUnsafeAddress()
+            => (godot_callable*)Unsafe.AsPointer(ref Unsafe.AsRef(in _getUnsafeAddressHelper));
 
         [FieldOffset(0)] private byte _getUnsafeAddressHelper;
 
@@ -988,7 +992,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates a Callable that refers to the method <paramref name="method"/> of the object with instance ID <paramref name="objectId"/>.
         /// </summary>
-        public GodotCallable(GodotStringName method, ulong objectId) : this()
+        public godot_callable(GodotStringName method, ulong objectId) : this()
         {
             _method = method;
             _objectId = objectId;

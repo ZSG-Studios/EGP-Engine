@@ -99,7 +99,7 @@ namespace Godot.Bridge
                 // Signals
                 if (godotObject.HasGodotClassSignal(CustomUnsafe.AsRef(name)))
                 {
-                    GodotSignal signal = new GodotSignal(NativeFuncs.godotsharp_string_name_new_copy(*name),
+                    godot_signal signal = new godot_signal(NativeFuncs.godotsharp_string_name_new_copy(*name),
                         godotObject.GetInstanceId());
                     *outRet = VariantUtils.CreateFromSignalTakingOwnershipOfDisposableValue(signal);
                     return GodotBool.True;
@@ -108,7 +108,7 @@ namespace Godot.Bridge
                 // Methods
                 if (godotObject.HasGodotClassMethod(CustomUnsafe.AsRef(name)))
                 {
-                    GodotCallable method = new GodotCallable(NativeFuncs.godotsharp_string_name_new_copy(*name),
+                    godot_callable method = new godot_callable(NativeFuncs.godotsharp_string_name_new_copy(*name),
                         godotObject.GetInstanceId());
                     *outRet = VariantUtils.CreateFromCallableTakingOwnershipOfDisposableValue(method);
                     return GodotBool.True;
