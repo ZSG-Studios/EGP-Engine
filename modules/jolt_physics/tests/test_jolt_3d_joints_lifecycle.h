@@ -34,6 +34,7 @@
 
 #include "core/config/engine.h"
 #include "core/templates/list.h"
+#include "servers/rendering/rendering_server.h"
 
 // Joints, collision exceptions and object lifetimes of the Jolt Physics 3D server: the 3D side of the 2D tests T-J1 to
 // T-J6 (test_jolt_2d_joints.h) and of test_jolt_2d_lifecycle.h. Line numbers cite the upstream sources at 858acc2f0^:
@@ -832,6 +833,76 @@ TEST_CASE("[Modules][JoltPhysics] T-L3d 3D: a soft body's collision exception is
 	scope.server->soft_body_remove_collision_exception(soft, other);
 	CHECK(asleep());
 	CHECK(count() == 0);
+}
+
+TEST_CASE("[SceneTree][Modules][JoltPhysics] T-L3e 3D: a soft body in a space wakes with the body it names when its exception changes, and not otherwise") {
+	// T-L3d with the soft body in a space, so its own wake shows: JoltPhysicsServer3D::_wake_exception_pair wakes both
+	// sides when soft_body_add_collision_exception or soft_body_remove_collision_exception changes the exceptions, and
+	// those return early, waking nothing, when they do not (COMPAT_OVERLOADS.md, "changing a collision exception wakes
+	// both objects"). Godot Physics 3D's soft-body exception calls wake nothing (godot_physics_server_3d.cpp:1043-1055 at
+	// 858acc2f0^). The soft body reads its mesh through RenderingServer::mesh_surface_get_arrays
+	// (JoltSoftBody3D::_create_shared_settings), so this case runs with the [SceneTree] servers. Without gravity both
+	// bodies come to rest; each wait allows up to 10 s for both to fall asleep.
+	RenderingServer *rendering = RenderingServer::get_singleton();
+	REQUIRE_OR_RETURN(rendering != nullptr, "The [SceneTree] case has no RenderingServer.");
+	const RID mesh = rendering->mesh_create();
+	// Declared before the scope, so the mesh is freed after the soft body that uses it.
+	TestScopeExit free_mesh([&] { rendering->free_rid(mesh); });
+	{
+		Array arrays;
+		arrays.resize(RSE::ARRAY_MAX);
+		arrays[RSE::ARRAY_VERTEX] = PackedVector3Array({ Vector3(0, 0, 0), Vector3(1, 0, 0), Vector3(1, 0, 1), Vector3(0, 0, 1) });
+		arrays[RSE::ARRAY_INDEX] = PackedInt32Array({ 0, 1, 2, 0, 2, 3 });
+		rendering->mesh_add_surface_from_arrays(mesh, RSE::PRIMITIVE_TRIANGLES, arrays);
+	}
+
+	ServerScope scope;
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
+
+	const RID soft = scope.server->soft_body_create();
+	REQUIRE_OR_RETURN(soft.is_valid(), "The soft body was not made.");
+	scope.bodies.push_back(soft); // The scope frees it.
+	scope.server->soft_body_set_mesh(soft, mesh);
+	scope.server->soft_body_set_space(soft, scope.space);
+	const RID other = scope.add_body(PS3DE::BODY_MODE_RIGID, Transform3D(Basis(), Vector3(10, 0, 0)), scope.sphere(real_t(0.5)));
+
+	const auto soft_asleep = [&]() {
+		return static_cast<bool>(scope.server->soft_body_get_state(soft, PS3DE::BODY_STATE_SLEEPING));
+	};
+	const auto other_asleep = [&]() {
+		return static_cast<bool>(scope.server->body_get_state(other, PS3DE::BODY_STATE_SLEEPING));
+	};
+	const auto settle = [&]() {
+		for (int i = 0; i < 600 && !(soft_asleep() && other_asleep()); i++) {
+			scope.step();
+		}
+		return soft_asleep() && other_asleep();
+	};
+
+	scope.step();
+	REQUIRE_OR_RETURN(settle(), "The soft body and the still body did not fall asleep.");
+
+	scope.server->soft_body_add_collision_exception(soft, other);
+	CHECK_FALSE(soft_asleep());
+	CHECK_FALSE(other_asleep());
+
+	REQUIRE_OR_RETURN(settle(), "The bodies did not fall asleep again.");
+
+	// The same exception again changes nothing, so it wakes nothing.
+	scope.server->soft_body_add_collision_exception(soft, other);
+	CHECK(soft_asleep());
+	CHECK(other_asleep());
+
+	scope.server->soft_body_remove_collision_exception(soft, other);
+	CHECK_FALSE(soft_asleep());
+	CHECK_FALSE(other_asleep());
+
+	REQUIRE_OR_RETURN(settle(), "The bodies did not fall asleep a third time.");
+
+	// Removing an exception the soft body no longer has changes nothing.
+	scope.server->soft_body_remove_collision_exception(soft, other);
+	CHECK(soft_asleep());
+	CHECK(other_asleep());
 }
 
 TEST_CASE("[Modules][JoltPhysics] T-L4 3D: freeing a space before its bodies and joints leaves them usable") {
