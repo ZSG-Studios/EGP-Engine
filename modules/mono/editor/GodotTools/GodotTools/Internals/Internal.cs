@@ -60,7 +60,7 @@ namespace GodotTools.Internals
             string scriptFile)
         {
             using GodotString scriptFileIn = Marshaling.ConvertStringToNative(scriptFile);
-            IcallInternalCodeCompletionRequest((int)kind, scriptFileIn, out godot_packed_string_array res);
+            IcallInternalCodeCompletionRequest((int)kind, scriptFileIn, out GodotPackedStringArray res);
             using (res)
                 return Marshaling.ConvertNativePackedStringArrayToSystemArray(res);
         }
@@ -140,7 +140,7 @@ namespace GodotTools.Internals
         private static partial void IcallInternalScriptEditorDebuggerReloadScripts();
 
         private static partial void IcallInternalCodeCompletionRequest(int kind, in GodotString scriptFile,
-            out godot_packed_string_array res);
+            out GodotPackedStringArray res);
 
         public static partial float IcallGlobalsEditorScale();
 
