@@ -4544,11 +4544,7 @@ TEST_CASE("[SceneTree][CodeEdit] symbol lookup") {
 
 		SIGNAL_WATCH(code_edit, "symbol_validate");
 
-#ifdef MACOS_ENABLED
-		SEND_GUI_KEY_EVENT(Key::META);
-#else
 		SEND_GUI_KEY_EVENT(Key::CTRL);
-#endif
 
 		Array signal_args = { { "some" } };
 		SIGNAL_CHECK("symbol_validate", signal_args);

@@ -132,21 +132,11 @@ TEST_CASE("[InputEventKey] Key correctly converts itself to text") {
 	none_key.set_physical_keycode(Key::ENTER);
 	none_key.set_alt_pressed(true);
 	none_key.set_shift_pressed(true);
-#ifdef MACOS_ENABLED
-	CHECK(none_key.as_text() != "Ctrl+Shift+Option+Enter");
-	CHECK(none_key.as_text() == "Ctrl+Option+Shift+Enter");
-#else
 	CHECK(none_key.as_text() != "Ctrl+Shift+Alt+Enter");
 	CHECK(none_key.as_text() == "Ctrl+Alt+Shift+Enter");
-#endif
 	none_key.set_physical_keycode(Key::W);
-#ifdef MACOS_ENABLED
-	CHECK(none_key.as_text() != "Ctrl+Shift+Option+W - Physical");
-	CHECK(none_key.as_text() == "Ctrl+Option+Shift+W - Physical");
-#else
 	CHECK(none_key.as_text() != "Ctrl+Shift+Alt+W - Physical");
 	CHECK(none_key.as_text() == "Ctrl+Alt+Shift+W - Physical");
-#endif
 
 	InputEventKey none_key2;
 
@@ -176,13 +166,8 @@ TEST_CASE("[InputEventKey] Key correctly converts itself to text") {
 	// Key has keycode and multiple modifiers, checks for correct ordering.
 	key.set_alt_pressed(true);
 	key.set_shift_pressed(true);
-#ifdef MACOS_ENABLED
-	CHECK(key.as_text() != "Ctrl+Shift+Option+Space");
-	CHECK(key.as_text() == "Ctrl+Option+Shift+Space");
-#else
 	CHECK(key.as_text() != "Ctrl+Shift+Alt+Space");
 	CHECK(key.as_text() == "Ctrl+Alt+Shift+Space");
-#endif
 
 	// Since the keycode is set to Key::NONE upon initialization of the
 	// InputEventKey and you can only update it with another Key, the keycode
@@ -218,11 +203,7 @@ TEST_CASE("[InputEventKey] Key correctly converts its state to a string represen
 	// Press Ctrl and Alt.
 	key.set_ctrl_pressed(true);
 	key.set_alt_pressed(true);
-#ifdef MACOS_ENABLED
-	CHECK(key.to_string() == "InputEventKey: keycode=32 (Space), mods=Ctrl+Option, physical=false, location=right, pressed=true, echo=true");
-#else
 	CHECK(key.to_string() == "InputEventKey: keycode=32 (Space), mods=Ctrl+Alt, physical=false, location=right, pressed=true, echo=true");
-#endif
 }
 
 TEST_CASE("[InputEventKey] Key is correctly converted to reference") {
