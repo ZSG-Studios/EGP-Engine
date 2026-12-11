@@ -114,7 +114,7 @@ inline int32_t FindMinimumElement(const float* const d, float* const m, const in
     float min = (std::numeric_limits<float>::max)();
     for (size_t i = begin; i < size_t(end); ++i) {
         if (d[i] < min) {
-            idx = i;
+            idx = static_cast<int32_t>(i);
             min = d[i];
         }
     }
@@ -1071,11 +1071,11 @@ void VHACD::ComputeACD(const Parameters& params)
                 planes.Resize(0);
                 if (params.m_mode == 0) {
                     VoxelSet* vset = (VoxelSet*)pset;
-                    ComputeAxesAlignedClippingPlanes(*vset, params.m_planeDownsampling, planes);
+                    ComputeAxesAlignedClippingPlanes(*vset, static_cast<short>(params.m_planeDownsampling), planes);
                 }
                 else {
                     TetrahedronSet* tset = (TetrahedronSet*)pset;
-                    ComputeAxesAlignedClippingPlanes(*tset, params.m_planeDownsampling, planes);
+                    ComputeAxesAlignedClippingPlanes(*tset, static_cast<short>(params.m_planeDownsampling), planes);
                 }
 
                 if (params.m_logger) {
@@ -1104,11 +1104,11 @@ void VHACD::ComputeACD(const Parameters& params)
 
                     if (params.m_mode == 0) {
                         VoxelSet* vset = (VoxelSet*)pset;
-                        RefineAxesAlignedClippingPlanes(*vset, bestPlane, params.m_planeDownsampling, planesRef);
+                        RefineAxesAlignedClippingPlanes(*vset, bestPlane, static_cast<short>(params.m_planeDownsampling), planesRef);
                     }
                     else {
                         TetrahedronSet* tset = (TetrahedronSet*)pset;
-                        RefineAxesAlignedClippingPlanes(*tset, bestPlane, params.m_planeDownsampling, planesRef);
+                        RefineAxesAlignedClippingPlanes(*tset, bestPlane, static_cast<short>(params.m_planeDownsampling), planesRef);
                     }
 
                     if (params.m_logger) {
@@ -1308,11 +1308,11 @@ void VHACD::MergeConvexHulls(const Parameters& params)
         costMatrix.Resize(((nConvexHulls * nConvexHulls) - nConvexHulls) >> 1);
         for (size_t p1 = 1; p1 < nConvexHulls; ++p1) 
 		{
-            const float volume1 = m_convexHulls[p1]->ComputeVolume();
+            const float volume1 = static_cast<float>(m_convexHulls[p1]->ComputeVolume());
             for (size_t p2 = 0; p2 < p1; ++p2) 
 			{
                 ComputeConvexHull(m_convexHulls[p1], m_convexHulls[p2], pts, &combinedCH);
-                costMatrix[idx++] = ComputeConcavity(volume1 + m_convexHulls[p2]->ComputeVolume(), combinedCH.ComputeVolume(), m_volumeCH0);
+                costMatrix[idx++] = static_cast<float>(ComputeConcavity(volume1 + m_convexHulls[p2]->ComputeVolume(), combinedCH.ComputeVolume(), m_volumeCH0));
             }
         }
 
@@ -1326,7 +1326,7 @@ void VHACD::MergeConvexHulls(const Parameters& params)
 
             // Search for lowest cost
             float bestCost = (std::numeric_limits<float>::max)();
-            const size_t addr = FindMinimumElement(costMatrix.Data(), &bestCost, 0, costMatrix.Size());
+            const size_t addr = FindMinimumElement(costMatrix.Data(), &bestCost, 0, static_cast<int32_t>(costMatrix.Size()));
 			if ( (costSize-1) < params.m_maxConvexHulls)
 			{
 				break;
@@ -1361,18 +1361,18 @@ void VHACD::MergeConvexHulls(const Parameters& params)
 
             // Calculate costs versus the new hull
             size_t rowIdx = ((p2 - 1) * p2) >> 1;
-            const float volume1 = m_convexHulls[p2]->ComputeVolume();
+            const float volume1 = static_cast<float>(m_convexHulls[p2]->ComputeVolume());
             for (size_t i = 0; (i < p2) && (!m_cancel); ++i) 
 			{
                 ComputeConvexHull(m_convexHulls[p2], m_convexHulls[i], pts, &combinedCH);
-                costMatrix[rowIdx++] = ComputeConcavity(volume1 + m_convexHulls[i]->ComputeVolume(), combinedCH.ComputeVolume(), m_volumeCH0);
+                costMatrix[rowIdx++] = static_cast<float>(ComputeConcavity(volume1 + m_convexHulls[i]->ComputeVolume(), combinedCH.ComputeVolume(), m_volumeCH0));
             }
 
             rowIdx += p2;
             for (size_t i = p2 + 1; (i < costSize) && (!m_cancel); ++i) 
 			{
                 ComputeConvexHull(m_convexHulls[p2], m_convexHulls[i], pts, &combinedCH);
-                costMatrix[rowIdx] = ComputeConcavity(volume1 + m_convexHulls[i]->ComputeVolume(), combinedCH.ComputeVolume(), m_volumeCH0);
+                costMatrix[rowIdx] = static_cast<float>(ComputeConcavity(volume1 + m_convexHulls[i]->ComputeVolume(), combinedCH.ComputeVolume(), m_volumeCH0));
                 rowIdx += i;
                 assert(rowIdx >= 0);
             }
@@ -1423,7 +1423,7 @@ void VHACD::SimplifyConvexHull(Mesh* const ch, const size_t nvertices, const dou
         // surface of the original source mesh.
         // The first step is we need to compute the bounding box of the mesh we are trying to build a convex hull for.
         // From this bounding box, we compute the length of the diagonal to get a relative size and center for point projection
-        uint32_t nPoints = ch->GetNPoints();
+        uint32_t nPoints = static_cast<uint32_t>(ch->GetNPoints());
         Vec3<double> *inputPoints = ch->GetPointsBuffer();
         Vec3<double> bmin(inputPoints[0]);
         Vec3<double> bmax(inputPoints[1]);

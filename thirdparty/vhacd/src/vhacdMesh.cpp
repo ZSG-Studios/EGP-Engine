@@ -307,14 +307,31 @@ bool Mesh::SaveOFF(const std::string& fileName) const
     return false;
 }
 
+// MSVC's checked fscanf_s takes the same arguments as fscanf for numeric conversions.
+#ifdef _MSC_VER
+#define VHACD_FSCANF fscanf_s
+#else
+#define VHACD_FSCANF fscanf
+#endif
 bool Mesh::LoadOFF(const std::string& fileName, bool invert)
 {
-    FILE* fid = fopen(fileName.c_str(), "r");
+    FILE* fid = nullptr;
+#ifdef _MSC_VER
+    if (fopen_s(&fid, fileName.c_str(), "r") != 0) {
+        fid = nullptr;
+    }
+#else
+    fid = fopen(fileName.c_str(), "r");
+#endif
     if (fid) {
         const std::string strOFF("OFF");
         char temp[1024];
         // Bounded to the buffer: a longer first token used to overflow temp.
+#ifdef _MSC_VER
+        fscanf_s(fid, "%1023s", temp, static_cast<unsigned int>(sizeof(temp)));
+#else
         fscanf(fid, "%1023s", temp);
+#endif
         if (std::string(temp) != strOFF) {
             fclose(fid);
             return false;
@@ -323,28 +340,28 @@ bool Mesh::LoadOFF(const std::string& fileName, bool invert)
             int32_t nv = 0;
             int32_t nf = 0;
             int32_t ne = 0;
-            fscanf(fid, "%i", &nv);
-            fscanf(fid, "%i", &nf);
-            fscanf(fid, "%i", &ne);
+            VHACD_FSCANF(fid, "%i", &nv);
+            VHACD_FSCANF(fid, "%i", &nf);
+            VHACD_FSCANF(fid, "%i", &ne);
             m_points.Resize(nv);
             m_triangles.Resize(nf);
             Vec3<double> coord;
             float x, y, z;
             for (int32_t p = 0; p < nv; p++) {
-                fscanf(fid, "%f", &x);
-                fscanf(fid, "%f", &y);
-                fscanf(fid, "%f", &z);
+                VHACD_FSCANF(fid, "%f", &x);
+                VHACD_FSCANF(fid, "%f", &y);
+                VHACD_FSCANF(fid, "%f", &z);
                 m_points[p][0] = x;
                 m_points[p][1] = y;
                 m_points[p][2] = z;
             }
             int32_t i, j, k, s;
             for (int32_t t = 0; t < nf; ++t) {
-                fscanf(fid, "%i", &s);
+                VHACD_FSCANF(fid, "%i", &s);
                 if (s == 3) {
-                    fscanf(fid, "%i", &i);
-                    fscanf(fid, "%i", &j);
-                    fscanf(fid, "%i", &k);
+                    VHACD_FSCANF(fid, "%i", &i);
+                    VHACD_FSCANF(fid, "%i", &j);
+                    VHACD_FSCANF(fid, "%i", &k);
                     m_triangles[t][0] = i;
                     if (invert) {
                         m_triangles[t][1] = k;
@@ -358,7 +375,7 @@ bool Mesh::LoadOFF(const std::string& fileName, bool invert)
                 else // Fix me: support only triangular meshes
                 {
                     for (int32_t h = 0; h < s; ++h)
-                        fscanf(fid, "%i", &s);
+                        VHACD_FSCANF(fid, "%i", &s);
                 }
             }
             fclose(fid);
@@ -369,5 +386,6 @@ bool Mesh::LoadOFF(const std::string& fileName, bool invert)
     }
     return true;
 }
+#undef VHACD_FSCANF
 #endif // VHACD_DEBUG_MESH
 }
