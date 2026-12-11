@@ -250,16 +250,6 @@
 				Called to allow an extension to print additional information about its view configuration, if applicable. This will only be called if verbose output is enabled.
 			</description>
 		</method>
-		<method name="_set_android_surface_swapchain_create_info_and_get_next_pointer" qualifiers="virtual">
-			<return type="int" />
-			<param index="0" name="property_values" type="Dictionary" />
-			<param index="1" name="next_pointer" type="void*" />
-			<description>
-				Add additional data structures to surface swapchains created by [OpenXRCompositionLayer]. This method is never called on Windows and Linux.
-				[param property_values] contains the values of the properties returned by [method _get_viewport_composition_layer_extension_properties].
-				[b]Note:[/b] This virtual method will be called on the render thread.
-			</description>
-		</method>
 		<method name="_set_frame_end_info_and_get_next_pointer" qualifiers="virtual">
 			<return type="int" />
 			<param index="0" name="next_pointer" type="void*" />

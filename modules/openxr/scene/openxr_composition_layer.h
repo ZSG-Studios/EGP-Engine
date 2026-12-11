@@ -34,7 +34,6 @@
 
 #include <openxr/openxr.h>
 
-class JavaObject;
 class MeshInstance3D;
 class Mesh;
 class OpenXRAPI;
@@ -91,8 +90,6 @@ protected:
 
 private:
 	SubViewport *layer_viewport = nullptr;
-	bool use_android_surface = false;
-	Size2i android_surface_size = Size2i(1024, 1024);
 	bool enable_hole_punch = false;
 	bool alpha_blend = false;
 	int sort_order = 1;
@@ -138,7 +135,6 @@ protected:
 	void _get_property_list(List<PropertyInfo> *p_property_list) const;
 	bool _get(const StringName &p_property, Variant &r_value) const;
 	bool _set(const StringName &p_property, const Variant &p_value);
-	void _validate_property(PropertyInfo &p_property) const;
 
 	virtual void _on_openxr_session_begun();
 	virtual void _on_openxr_session_stopping();
@@ -160,12 +156,6 @@ public:
 	void set_layer_viewport(SubViewport *p_viewport);
 	SubViewport *get_layer_viewport() const;
 
-	void set_use_android_surface(bool p_use_android_surface);
-	bool get_use_android_surface() const;
-
-	void set_android_surface_size(Size2i p_size);
-	Size2i get_android_surface_size() const;
-
 	void set_enable_hole_punch(bool p_enable);
 	bool get_enable_hole_punch() const;
 
@@ -175,9 +165,6 @@ public:
 	void set_alpha_blend(bool p_alpha_blend);
 	bool get_alpha_blend() const;
 
-#ifdef ANDROID_ENABLED
-	Ref<JavaObject> get_android_surface();
-#endif // ANDROID_ENABLED
 	bool is_natively_supported() const;
 
 	void set_protected_content(bool p_protected_content);

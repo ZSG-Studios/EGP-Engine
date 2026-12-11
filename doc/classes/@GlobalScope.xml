@@ -1504,14 +1504,6 @@
 		<member name="InputMap" type="InputMap" setter="" getter="">
 			The [InputMap] singleton.
 		</member>
-		<member name="JavaClassWrapper" type="JavaClassWrapper" setter="" getter="">
-			The [JavaClassWrapper] singleton.
-			[b]Note:[/b] Only implemented on Android.
-		</member>
-		<member name="JavaScriptBridge" type="JavaScriptBridge" setter="" getter="">
-			The [JavaScriptBridge] singleton.
-			[b]Note:[/b] Only implemented on the Web platform.
-		</member>
 		<member name="Marshalls" type="Marshalls" setter="" getter="">
 			The [Marshalls] singleton.
 		</member>

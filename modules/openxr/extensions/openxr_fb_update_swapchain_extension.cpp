@@ -33,19 +33,6 @@
 // Always include this as late as possible.
 #include "../openxr_platform_inc.h"
 
-#ifndef GL_CUBIC_IMG
-#define GL_CUBIC_IMG 0x9139
-#endif
-#ifndef GL_CUBIC_MIPMAP_LINEAR_IMG
-#define GL_CUBIC_MIPMAP_LINEAR_IMG 0x913B
-#endif
-#ifndef GL_CUBIC_MIPMAP_NEAREST_IMG
-#define GL_CUBIC_MIPMAP_NEAREST_IMG 0x913A
-#endif
-#ifndef GL_CLAMP_TO_BORDER
-#define GL_CLAMP_TO_BORDER 0x812D
-#endif
-
 OpenXRFBUpdateSwapchainExtension *OpenXRFBUpdateSwapchainExtension::singleton = nullptr;
 
 OpenXRFBUpdateSwapchainExtension *OpenXRFBUpdateSwapchainExtension::get_singleton() {
@@ -71,14 +58,7 @@ HashMap<String, bool *> OpenXRFBUpdateSwapchainExtension::get_requested_extensio
 		request_extensions[XR_FB_SWAPCHAIN_UPDATE_STATE_VULKAN_EXTENSION_NAME] = &fb_swapchain_update_state_vulkan_ext;
 #endif
 	} else if (rendering_driver == "opengl3" || rendering_driver == "opengl3_es") {
-#ifdef XR_USE_GRAPHICS_API_OPENGL_ES
-		request_extensions[XR_FB_SWAPCHAIN_UPDATE_STATE_OPENGL_ES_EXTENSION_NAME] = &fb_swapchain_update_state_opengles_ext;
-#endif
 	}
-
-#ifdef ANDROID_ENABLED
-	request_extensions[XR_FB_SWAPCHAIN_UPDATE_STATE_ANDROID_SURFACE_EXTENSION_NAME] = &fb_swapchain_update_state_android_ext;
-#endif
 
 	return request_extensions;
 }
@@ -106,10 +86,6 @@ void OpenXRFBUpdateSwapchainExtension::on_instance_destroyed() {
 
 bool OpenXRFBUpdateSwapchainExtension::is_enabled() const {
 	return fb_swapchain_update_state_ext;
-}
-
-bool OpenXRFBUpdateSwapchainExtension::is_android_ext_enabled() const {
-	return fb_swapchain_update_state_android_ext;
 }
 
 void OpenXRFBUpdateSwapchainExtension::update_swapchain_state(XrSwapchain p_swapchain, const OpenXRCompositionLayerExtension::SwapchainState *p_swapchain_state) {
@@ -147,126 +123,21 @@ void OpenXRFBUpdateSwapchainExtension::update_swapchain_state(XrSwapchain p_swap
 		}
 #endif
 	} else if (rendering_driver == "opengl3" || rendering_driver == "opengl3_es") {
-#ifdef XR_USE_GRAPHICS_API_OPENGL_ES
-		if (!fb_swapchain_update_state_ext || !fb_swapchain_update_state_opengles_ext) {
-			return;
-		}
-
-		Color border_color = p_swapchain_state->border_color;
-		XrSwapchainStateSamplerOpenGLESFB swapchain_state = {
-			XR_TYPE_SWAPCHAIN_STATE_SAMPLER_OPENGL_ES_FB, // type
-			nullptr, // next
-			filter_to_gl(p_swapchain_state->min_filter, p_swapchain_state->mipmap_mode), // minFilter
-			filter_to_gl(p_swapchain_state->mag_filter), // magFilter
-			wrap_to_gl(p_swapchain_state->horizontal_wrap), // wrapModeS;
-			wrap_to_gl(p_swapchain_state->vertical_wrap), // wrapModeT
-			swizzle_to_gl(p_swapchain_state->red_swizzle), // swizzleRed
-			swizzle_to_gl(p_swapchain_state->green_swizzle), // swizzleGreen
-			swizzle_to_gl(p_swapchain_state->blue_swizzle), // swizzleBlue
-			swizzle_to_gl(p_swapchain_state->alpha_swizzle), // swizzleAlpha
-			p_swapchain_state->max_anisotropy, // maxAnisotropy
-			{ border_color.r, border_color.g, border_color.b, border_color.a } // borderColor
-		};
-
-		XrResult result = xrUpdateSwapchainFB(p_swapchain, (XrSwapchainStateBaseHeaderFB *)&swapchain_state);
-		if (XR_FAILED(result)) {
-			print_error(vformat("OpenXR: Failed to update swapchain [%s]", OpenXRAPI::get_singleton()->get_error_string(result)));
-			return;
-		}
-#endif
 	}
 }
 
 void OpenXRFBUpdateSwapchainExtension::update_swapchain_surface_size([[maybe_unused]] XrSwapchain p_swapchain, [[maybe_unused]] const Size2i &p_size) {
-#ifdef ANDROID_ENABLED
-	if (!fb_swapchain_update_state_ext || !fb_swapchain_update_state_android_ext) {
-		return;
-	}
-
-	XrSwapchainStateAndroidSurfaceDimensionsFB swapchain_state = {
-		XR_TYPE_SWAPCHAIN_STATE_ANDROID_SURFACE_DIMENSIONS_FB, // type
-		nullptr, // next
-		(uint32_t)p_size.width, // width
-		(uint32_t)p_size.height // height
-	};
-
-	XrResult result = xrUpdateSwapchainFB(p_swapchain, (XrSwapchainStateBaseHeaderFB *)&swapchain_state);
-	if (XR_FAILED(result)) {
-		print_error(vformat("OpenXR: Failed to update swapchain surface size [%s]", OpenXRAPI::get_singleton()->get_error_string(result)));
-	}
-#endif
 }
 
 uint32_t OpenXRFBUpdateSwapchainExtension::filter_to_gl([[maybe_unused]] OpenXRCompositionLayerExtension::Filter p_filter, [[maybe_unused]] OpenXRCompositionLayerExtension::MipmapMode p_mipmap_mode) {
-#ifdef XR_USE_GRAPHICS_API_OPENGL_ES
-	switch (p_mipmap_mode) {
-		case OpenXRCompositionLayerExtension::MipmapMode::MIPMAP_MODE_DISABLED:
-			switch (p_filter) {
-				case OpenXRCompositionLayerExtension::Filter::FILTER_NEAREST:
-					return GL_NEAREST;
-				case OpenXRCompositionLayerExtension::Filter::FILTER_LINEAR:
-					return GL_LINEAR;
-				case OpenXRCompositionLayerExtension::Filter::FILTER_CUBIC:
-					return GL_CUBIC_IMG;
-			}
-		case OpenXRCompositionLayerExtension::MipmapMode::MIPMAP_MODE_NEAREST:
-			switch (p_filter) {
-				case OpenXRCompositionLayerExtension::Filter::FILTER_NEAREST:
-					return GL_NEAREST_MIPMAP_NEAREST;
-				case OpenXRCompositionLayerExtension::Filter::FILTER_LINEAR:
-					return GL_LINEAR_MIPMAP_NEAREST;
-				case OpenXRCompositionLayerExtension::Filter::FILTER_CUBIC:
-					return GL_CUBIC_MIPMAP_NEAREST_IMG;
-			}
-		case OpenXRCompositionLayerExtension::MipmapMode::MIPMAP_MODE_LINEAR:
-			switch (p_filter) {
-				case OpenXRCompositionLayerExtension::Filter::FILTER_NEAREST:
-					return GL_NEAREST_MIPMAP_LINEAR;
-				case OpenXRCompositionLayerExtension::Filter::FILTER_LINEAR:
-					return GL_LINEAR_MIPMAP_LINEAR;
-				case OpenXRCompositionLayerExtension::Filter::FILTER_CUBIC:
-					return GL_CUBIC_MIPMAP_LINEAR_IMG;
-			}
-	}
-#endif
 	return 0;
 }
 
 uint32_t OpenXRFBUpdateSwapchainExtension::wrap_to_gl([[maybe_unused]] OpenXRCompositionLayerExtension::Wrap p_wrap) {
-#ifdef XR_USE_GRAPHICS_API_OPENGL_ES
-	switch (p_wrap) {
-		case OpenXRCompositionLayerExtension::Wrap::WRAP_CLAMP_TO_BORDER:
-			return GL_CLAMP_TO_BORDER;
-		case OpenXRCompositionLayerExtension::Wrap::WRAP_CLAMP_TO_EDGE:
-			return GL_CLAMP_TO_EDGE;
-		case OpenXRCompositionLayerExtension::Wrap::WRAP_REPEAT:
-			return GL_REPEAT;
-		case OpenXRCompositionLayerExtension::Wrap::WRAP_MIRRORED_REPEAT:
-			return GL_MIRRORED_REPEAT;
-		case OpenXRCompositionLayerExtension::Wrap::WRAP_MIRROR_CLAMP_TO_EDGE:
-			return GL_CLAMP_TO_EDGE;
-	}
-#endif
 	return 0;
 }
 
 uint32_t OpenXRFBUpdateSwapchainExtension::swizzle_to_gl([[maybe_unused]] OpenXRCompositionLayerExtension::Swizzle p_swizzle) {
-#ifdef XR_USE_GRAPHICS_API_OPENGL_ES
-	switch (p_swizzle) {
-		case OpenXRCompositionLayerExtension::Swizzle::SWIZZLE_RED:
-			return GL_RED;
-		case OpenXRCompositionLayerExtension::Swizzle::SWIZZLE_GREEN:
-			return GL_GREEN;
-		case OpenXRCompositionLayerExtension::Swizzle::SWIZZLE_BLUE:
-			return GL_BLUE;
-		case OpenXRCompositionLayerExtension::Swizzle::SWIZZLE_ALPHA:
-			return GL_ALPHA;
-		case OpenXRCompositionLayerExtension::Swizzle::SWIZZLE_ZERO:
-			return GL_ZERO;
-		case OpenXRCompositionLayerExtension::Swizzle::SWIZZLE_ONE:
-			return GL_ONE;
-	}
-#endif
 	return 0;
 }
 

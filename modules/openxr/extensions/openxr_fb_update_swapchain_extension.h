@@ -59,7 +59,6 @@ public:
 	virtual void on_instance_destroyed() override;
 
 	bool is_enabled() const;
-	bool is_android_ext_enabled() const;
 
 	void update_swapchain_state(XrSwapchain p_swapchain, const OpenXRCompositionLayerExtension::SwapchainState *p_swapchain_state);
 
@@ -73,7 +72,6 @@ private:
 	bool fb_swapchain_update_state_ext = false;
 	bool fb_swapchain_update_state_vulkan_ext = false;
 	bool fb_swapchain_update_state_opengles_ext = false;
-	bool fb_swapchain_update_state_android_ext = false;
 
 	uint32_t filter_to_gl(OpenXRCompositionLayerExtension::Filter p_filter, OpenXRCompositionLayerExtension::MipmapMode p_mipmap_mode = OpenXRCompositionLayerExtension::MipmapMode::MIPMAP_MODE_DISABLED);
 	uint32_t wrap_to_gl(OpenXRCompositionLayerExtension::Wrap p_wrap);

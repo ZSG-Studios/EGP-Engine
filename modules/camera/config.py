@@ -3,13 +3,7 @@ def can_build(env, platform):
 
     if sys.platform.startswith("freebsd") or sys.platform.startswith("openbsd"):
         return False
-    return (
-        platform == "windows"
-        or platform == "linuxbsd"
-        or platform == "android"
-        or platform == "ios"
-        or platform == "visionos"
-    )
+    return platform == "windows" or platform == "linuxbsd"
 
 
 def configure(env):

@@ -36,9 +36,6 @@
 #if defined(WINDOWS_ENABLED)
 #include "camera_win.h"
 #endif
-#if defined(ANDROID_ENABLED)
-#include "camera_android.h"
-#endif
 
 void initialize_camera_module(ModuleInitializationLevel p_level) {
 	if (p_level != MODULE_INITIALIZATION_LEVEL_SCENE) {
@@ -50,9 +47,6 @@ void initialize_camera_module(ModuleInitializationLevel p_level) {
 #endif
 #if defined(WINDOWS_ENABLED)
 	CameraServer::make_default<CameraWindows>();
-#endif
-#if defined(ANDROID_ENABLED)
-	CameraServer::make_default<CameraAndroid>();
 #endif
 }
 

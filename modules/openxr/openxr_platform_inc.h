@@ -43,9 +43,6 @@
 #include "drivers/vulkan/rendering_context_driver_vulkan.h"
 #endif
 
-
-
-
 #ifdef X11_ENABLED
 #include <X11/Xlib.h>
 #endif
@@ -54,11 +51,6 @@
 #define COM_NO_WINDOWS_H
 #include <objbase.h>
 #include <unknwn.h> // codespell:ignore unknwn
-#endif
-
-#ifdef ANDROID_ENABLED
-// The jobject type from jni.h is used by openxr_platform.h on Android.
-#include <jni.h>
 #endif
 
 // Include platform dependent structs.

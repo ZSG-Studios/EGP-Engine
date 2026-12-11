@@ -43,18 +43,11 @@
 #include "servers/rendering/rendering_server.h"
 #include "servers/rendering/rendering_server_globals.h"
 
-#ifdef ANDROID_ENABLED
-#include "core/os/os.h"
-#endif
-
 #include "openxr_platform_inc.h" // IWYU pragma: keep.
 
 #ifdef VULKAN_ENABLED
 #include "extensions/platform/openxr_vulkan_extension.h"
 #endif
-
-
-
 
 #include "extensions/openxr_composition_layer_depth_extension.h"
 #include "extensions/openxr_debug_utils_extension.h"
@@ -70,10 +63,6 @@
 #endif
 
 #include <thirdparty/openxr/src/common/xr_linear.h>
-
-#ifdef ANDROID_ENABLED
-#define OPENXR_LOADER_NAME "libopenxr_loader.so"
-#endif
 
 ////////////////////////////////////
 // OpenXRAPI::OpenXRSwapChainInfo
@@ -1657,20 +1646,6 @@ bool OpenXRAPI::is_running() {
 }
 
 bool OpenXRAPI::openxr_loader_init() {
-#ifdef ANDROID_ENABLED
-	ERR_FAIL_COND_V_MSG(openxr_loader_library_handle != nullptr, false, "OpenXR Loader library is already loaded.");
-
-	{
-		Error error_code = OS::get_singleton()->open_dynamic_library(OPENXR_LOADER_NAME, openxr_loader_library_handle);
-		ERR_FAIL_COND_V_MSG(error_code != OK, false, "OpenXR loader not found.");
-	}
-
-	{
-		Error error_code = OS::get_singleton()->get_dynamic_library_symbol_handle(openxr_loader_library_handle, "xrGetInstanceProcAddr", (void *&)xrGetInstanceProcAddr);
-		ERR_FAIL_COND_V_MSG(error_code != OK, false, "Symbol xrGetInstanceProcAddr not found in OpenXR Loader library.");
-	}
-#endif
-
 	// Resolve the symbols that don't require an instance
 	OPENXR_API_INIT_XR_FUNC_V(xrCreateInstance);
 	OPENXR_API_INIT_XR_FUNC_V(xrEnumerateApiLayerProperties);
@@ -3369,13 +3344,6 @@ OpenXRAPI::~OpenXRAPI() {
 	projection_layer_extensions.clear();
 	supported_extensions.clear();
 	layer_properties.clear();
-
-#ifdef ANDROID_ENABLED
-	if (openxr_loader_library_handle) {
-		OS::get_singleton()->close_dynamic_library(openxr_loader_library_handle);
-		openxr_loader_library_handle = nullptr;
-	}
-#endif
 
 	singleton = nullptr;
 }

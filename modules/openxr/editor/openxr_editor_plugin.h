@@ -41,9 +41,7 @@ class OpenXREditorPlugin : public EditorPlugin {
 
 	OpenXRActionMapEditor *action_map_editor = nullptr;
 	Ref<EditorInspectorPluginBindingModifier> binding_modifier_inspector_plugin = nullptr;
-#ifndef ANDROID_ENABLED
 	OpenXRSelectRuntime *select_runtime = nullptr;
-#endif
 
 public:
 	virtual String get_plugin_name() const override { return "OpenXRPlugin"; }

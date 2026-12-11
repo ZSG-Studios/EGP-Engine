@@ -197,7 +197,6 @@
 #include "editor/shader/shader_baker/shader_baker_export_plugin_platform_vulkan.h"
 #endif
 
-
 #endif
 
 #ifndef PHYSICS_2D_DISABLED
@@ -3774,9 +3773,7 @@ void EditorNode::_menu_option_confirm(int p_option, bool p_confirmed) {
 			export_template_manager->popup_manager();
 		} break;
 		case EDITOR_CONFIGURE_FBX_IMPORTER: {
-#ifndef WEB_ENABLED
 			fbx_importer_manager->show_dialog();
-#endif
 		} break;
 		case EDITOR_MANAGE_FEATURE_PROFILES: {
 			feature_profile_manager->popup_centered_clamped(Size2(900, 800) * EDSCALE, 0.8f);
@@ -8066,9 +8063,7 @@ void EditorNode::_build_settings_menu(bool p_dark_mode) {
 
 	settings_menu->add_item(TTRC("Manage Editor Features..."), EDITOR_MANAGE_FEATURE_PROFILES);
 	settings_menu->add_item(TTRC("Manage Export Templates..."), EDITOR_MANAGE_EXPORT_TEMPLATES);
-#ifndef WEB_ENABLED
 	settings_menu->add_item(TTRC("Configure FBX Importer..."), EDITOR_CONFIGURE_FBX_IMPORTER);
-#endif
 }
 
 void EditorNode::_build_help_menu(bool p_dark_mode) {
@@ -8865,10 +8860,6 @@ EditorNode::EditorNode() {
 	ED_SHORTCUT_AND_COMMAND("editor/upgrade_project", TTRC("Upgrade Project Files..."));
 	ED_SHORTCUT_AND_COMMAND("editor/clear_project_cache", TTRC("Clear Project Cache..."));
 
-#ifdef WEB_ENABLED
-	ED_SHORTCUT_AND_COMMAND("editor/download_project_source", TTRC("Download Project"));
-#endif
-
 	ED_SHORTCUT_AND_COMMAND("editor/reload_current_project", TTRC("Reload Current Project"));
 	ED_SHORTCUT_AND_COMMAND("editor/quit_to_project_list", TTRC("Quit to Project List"), KeyModifierMask::CTRL + KeyModifierMask::SHIFT + Key::Q);
 
@@ -8897,13 +8888,11 @@ EditorNode::EditorNode() {
 	ED_SHORTCUT_AND_COMMAND("editor/editor_game", TTRC("Open Game View"), KeyModifierMask::CTRL | Key::F4);
 	ED_SHORTCUT_AND_COMMAND("editor/editor_asset_store", TTRC("Open Asset Store"), KeyModifierMask::CTRL | Key::F5);
 
-
 	ED_SHORTCUT_AND_COMMAND("editor/editor_next", TTRC("Open the next Editor"));
 	ED_SHORTCUT_AND_COMMAND("editor/editor_prev", TTRC("Open the previous Editor"));
 
 	// Editor menu and toolbar.
 	bool can_expand = bool(EDITOR_GET("interface/editor/appearance/expand_to_title")) && DisplayServer::get_singleton()->has_feature(DisplayServerEnums::FEATURE_EXTEND_TO_TITLE);
-
 
 	if (can_expand) {
 		// Add spacer to avoid other controls under window minimize/maximize/close buttons (left side).
@@ -9198,7 +9187,7 @@ EditorNode::EditorNode() {
 	if (AssetLibraryEditorPlugin::is_available()) {
 		add_editor_plugin(memnew(AssetLibraryEditorPlugin));
 	} else {
-		print_verbose("Asset Store not available (due to using Web editor, or SSL support disabled).");
+		print_verbose("Asset Store not available (SSL support disabled).");
 	}
 
 	// More visually meaningful to have this later.
@@ -9299,8 +9288,6 @@ EditorNode::EditorNode() {
 	shader_baker_export_plugin_platform_vulkan.instantiate();
 	shader_baker_export_plugin->add_platform(shader_baker_export_plugin_platform_vulkan);
 #endif
-
-
 
 	EditorExport::get_singleton()->add_export_plugin(shader_baker_export_plugin);
 #endif

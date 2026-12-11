@@ -70,10 +70,8 @@ OpenXREditorPlugin::OpenXREditorPlugin() {
 		binding_modifier_inspector_plugin = Ref<EditorInspectorPluginBindingModifier>(memnew(EditorInspectorPluginBindingModifier));
 		EditorInspector::add_inspector_plugin(binding_modifier_inspector_plugin);
 
-#ifndef ANDROID_ENABLED
 		select_runtime = memnew(OpenXRSelectRuntime);
 		add_control_to_container(CONTAINER_TOOLBAR, select_runtime);
-#endif
 	}
 }
 

@@ -17,10 +17,9 @@ def make_default_controller_mappings(target, source, env):
         PLATFORM_VARIABLES = {
             "Linux": "LINUXBSD",
             "Windows": "WINDOWS",
-            "Android": "ANDROID",
-            "iOS": "APPLE_EMBEDDED",
-            "Web": "WEB",
         }
+        # Vendor sections for platforms EGP does not build (the SDL database keeps them).
+        EXCLUDED_PLATFORMS = {"Mac OS X", "Android", "iOS", "Web"}
 
         # ensure mappings have a consistent order
         platform_mappings = OrderedDict()
@@ -37,8 +36,8 @@ def make_default_controller_mappings(target, source, env):
                     continue
                 if line[0] == "#":
                     platform_or_header = line[1:].strip()
-                    if platform_or_header == "Mac OS X":
-                        current_platform = None  # Excluded vendor section, never inherit another platform.
+                    if platform_or_header in EXCLUDED_PLATFORMS:
+                        current_platform = None  # Excluded section, never inherit another platform.
                         continue
                     if platform_or_header not in PLATFORM_VARIABLES:
                         continue  # Header

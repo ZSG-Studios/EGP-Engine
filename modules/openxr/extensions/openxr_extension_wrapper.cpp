@@ -82,7 +82,6 @@ void OpenXRExtensionWrapper::_bind_methods() {
 	GDVIRTUAL_BIND(_get_viewport_composition_layer_extension_properties);
 	GDVIRTUAL_BIND(_get_viewport_composition_layer_extension_property_defaults);
 	GDVIRTUAL_BIND(_on_viewport_composition_layer_destroyed, "layer");
-	GDVIRTUAL_BIND(_set_android_surface_swapchain_create_info_and_get_next_pointer, "property_values", "next_pointer");
 
 	GDVIRTUAL_BIND(_get_camera_projections, "tracker_name", "aspect", "z_near", "z_far");
 	GDVIRTUAL_BIND(_get_camera_offsets, "tracker_name");
@@ -435,16 +434,6 @@ Dictionary OpenXRExtensionWrapper::get_viewport_composition_layer_extension_prop
 	Dictionary property_defaults;
 	GDVIRTUAL_CALL(_get_viewport_composition_layer_extension_property_defaults, property_defaults);
 	return property_defaults;
-}
-
-void *OpenXRExtensionWrapper::set_android_surface_swapchain_create_info_and_get_next_pointer(const Dictionary &p_property_values, void *p_next_pointer) {
-	uint64_t pointer = 0;
-
-	if (GDVIRTUAL_CALL(_set_android_surface_swapchain_create_info_and_get_next_pointer, p_property_values, GDExtensionPtr<void>(p_next_pointer), pointer)) {
-		return reinterpret_cast<void *>(pointer);
-	}
-
-	return p_next_pointer;
 }
 
 TypedArray<Projection> OpenXRExtensionWrapper::get_camera_projections(const StringName &p_tracker_name, double p_aspect, double p_z_near, double p_z_far) {
