@@ -33,7 +33,7 @@ partial class ScriptBoilerplate
     {
         public static void GetGodotMethodTrampolines(global::Godot.Bridge.MethodTrampolineCollector collector)
         {
-            static GodotVariant trampoline_1__Process(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
+            static godot_variant trampoline_1__Process(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 1) {
                     callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 1, provided: args.Count);
@@ -45,7 +45,7 @@ partial class ScriptBoilerplate
             var aux_delegate_1__Process = trampoline_1__Process;
             collector.TryAdd(new(MethodName.@_Process, 1), new(aux_delegate_1__Process.Method.MethodHandle.GetFunctionPointer(), isStatic: false));
             collector.TryAdd(new(global::Godot.Node.MethodName.@_Process, 1), new(aux_delegate_1__Process.Method.MethodHandle.GetFunctionPointer(), isStatic: false));
-            static GodotVariant trampoline_1_Bazz(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
+            static godot_variant trampoline_1_Bazz(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError)
             {
                 if (args.Count != 1) {
                     callError = GodotVariantCallError.CreateInvalidArgumentCountError(expected: 1, provided: args.Count);

@@ -20,21 +20,21 @@ partial class InheritanceChild
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static GodotVariant trampoline_get_MyString(object godotObject)
+            static godot_variant trampoline_get_MyString(object godotObject)
             {
                 var ret = ((global::InheritanceChild)godotObject).@MyString;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static void trampoline_set_MyString(object godotObject, in GodotVariant value)
+            static void trampoline_set_MyString(object godotObject, in godot_variant value)
             {
                 ((global::InheritanceChild)godotObject).@MyString = global::Godot.NativeInterop.VariantUtils.ConvertTo<string>(value);
             }
-            static GodotVariant trampoline_get_MyInteger(object godotObject)
+            static godot_variant trampoline_get_MyInteger(object godotObject)
             {
                 var ret = ((global::InheritanceChild)godotObject).@MyInteger;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int>(ret);
             }
-            static void trampoline_set_MyInteger(object godotObject, in GodotVariant value)
+            static void trampoline_set_MyInteger(object godotObject, in godot_variant value)
             {
                 ((global::InheritanceChild)godotObject).@MyInteger = global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(value);
             }

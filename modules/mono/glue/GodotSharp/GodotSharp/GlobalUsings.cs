@@ -8,13 +8,13 @@ global using unsafe MethodTrampolineDelegate = delegate* managed<
     /* godotObject: */ object,
     /* args: */ Godot.NativeInterop.NativeVariantPtrArgs,
     /* callError: */ ref Godot.NativeInterop.GodotVariantCallError,
-    /* return (value): */ Godot.NativeInterop.GodotVariant>;
+    /* return (value): */ Godot.NativeInterop.godot_variant>;
 global using unsafe PropertyGetterTrampolineDelegate = delegate* managed<
     /* godotObject: */ object,
-    /* return (value): */ Godot.NativeInterop.GodotVariant>;
+    /* return (value): */ Godot.NativeInterop.godot_variant>;
 global using unsafe PropertySetterTrampolineDelegate = delegate* managed<
     /* godotObject: */ object,
-    /* value: */ in Godot.NativeInterop.GodotVariant,
+    /* value: */ in Godot.NativeInterop.godot_variant,
     /* return: */ void>;
 global using unsafe RaiseSignalTrampolineDelegate = delegate* managed<
     /* godotObject: */ object,

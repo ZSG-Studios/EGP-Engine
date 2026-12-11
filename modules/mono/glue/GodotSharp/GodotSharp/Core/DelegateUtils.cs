@@ -70,7 +70,7 @@ namespace Godot
 
         [UnmanagedCallersOnly]
         internal static unsafe void InvokeWithVariantArgs(IntPtr delegateGCHandle, void* trampoline,
-            GodotVariant** args, int argc, GodotVariant* outRet)
+            godot_variant** args, int argc, godot_variant* outRet)
         {
             try
             {
@@ -81,9 +81,9 @@ namespace Godot
                 }
 
                 var @delegate = (Delegate)GCHandle.FromIntPtr(delegateGCHandle).Target!;
-                var trampolineFn = (delegate* managed<object, NativeVariantPtrArgs, out GodotVariant, void>)trampoline;
+                var trampolineFn = (delegate* managed<object, NativeVariantPtrArgs, out godot_variant, void>)trampoline;
 
-                trampolineFn(@delegate, new NativeVariantPtrArgs(args, argc), out GodotVariant ret);
+                trampolineFn(@delegate, new NativeVariantPtrArgs(args, argc), out godot_variant ret);
 
                 *outRet = ret;
             }
@@ -219,7 +219,7 @@ namespace Godot
                                 if (variantType == Variant.Type.Nil)
                                     return false;
 
-                                static byte[] VarToBytes(in GodotVariant var)
+                                static byte[] VarToBytes(in godot_variant var)
                                 {
                                     NativeFuncs.godotsharp_var_to_bytes(var, GodotBool.True, out var varBytes);
                                     using (varBytes)
@@ -490,7 +490,7 @@ namespace Godot
                             {
                                 var variantValue = GD.BytesToVarWithObjects(valueBuffer);
                                 object? managedValue = RuntimeTypeConversionHelper.ConvertToObjectOfType(
-                                    (GodotVariant)variantValue.NativeVar, fieldInfo.FieldType);
+                                    (godot_variant)variantValue.NativeVar, fieldInfo.FieldType);
                                 fieldInfo.SetValue(recreatedTarget, managedValue);
                             }
                         }
@@ -626,7 +626,7 @@ namespace Godot
 
         internal static class RuntimeTypeConversionHelper
         {
-            public static GodotVariant ConvertToVariant(object? obj)
+            public static godot_variant ConvertToVariant(object? obj)
             {
                 if (obj == null)
                     return default;
@@ -745,68 +745,68 @@ namespace Godot
 
                 GD.PushError("Attempted to convert an unmarshallable managed type to Variant. Name: '" +
                              obj.GetType().FullName + ".");
-                return new GodotVariant();
+                return new godot_variant();
             }
 
-            private delegate object? ConvertToSystemObjectFunc(in GodotVariant managed);
+            private delegate object? ConvertToSystemObjectFunc(in godot_variant managed);
 
             private static readonly System.Collections.Generic.Dictionary<Type, ConvertToSystemObjectFunc>
                 _toSystemObjectFuncByType = new()
                 {
-                    [typeof(bool)] = (in GodotVariant variant) => VariantUtils.ConvertTo<bool>(variant),
-                    [typeof(char)] = (in GodotVariant variant) => VariantUtils.ConvertTo<char>(variant),
-                    [typeof(sbyte)] = (in GodotVariant variant) => VariantUtils.ConvertTo<sbyte>(variant),
-                    [typeof(short)] = (in GodotVariant variant) => VariantUtils.ConvertTo<short>(variant),
-                    [typeof(int)] = (in GodotVariant variant) => VariantUtils.ConvertTo<int>(variant),
-                    [typeof(long)] = (in GodotVariant variant) => VariantUtils.ConvertTo<long>(variant),
-                    [typeof(byte)] = (in GodotVariant variant) => VariantUtils.ConvertTo<byte>(variant),
-                    [typeof(ushort)] = (in GodotVariant variant) => VariantUtils.ConvertTo<ushort>(variant),
-                    [typeof(uint)] = (in GodotVariant variant) => VariantUtils.ConvertTo<uint>(variant),
-                    [typeof(ulong)] = (in GodotVariant variant) => VariantUtils.ConvertTo<ulong>(variant),
-                    [typeof(float)] = (in GodotVariant variant) => VariantUtils.ConvertTo<float>(variant),
-                    [typeof(double)] = (in GodotVariant variant) => VariantUtils.ConvertTo<double>(variant),
-                    [typeof(Vector2)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector2>(variant),
-                    [typeof(Vector2I)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector2I>(variant),
-                    [typeof(Rect2)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Rect2>(variant),
-                    [typeof(Rect2I)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Rect2I>(variant),
-                    [typeof(Transform2D)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Transform2D>(variant),
-                    [typeof(Vector3)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector3>(variant),
-                    [typeof(Vector3I)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector3I>(variant),
-                    [typeof(Basis)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Basis>(variant),
-                    [typeof(Quaternion)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Quaternion>(variant),
-                    [typeof(Transform3D)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Transform3D>(variant),
-                    [typeof(Vector4)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector4>(variant),
-                    [typeof(Vector4I)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector4I>(variant),
-                    [typeof(Aabb)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Aabb>(variant),
-                    [typeof(Color)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Color>(variant),
-                    [typeof(Plane)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Plane>(variant),
-                    [typeof(Callable)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Callable>(variant),
-                    [typeof(Signal)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Signal>(variant),
-                    [typeof(string)] = (in GodotVariant variant) => VariantUtils.ConvertTo<string>(variant),
-                    [typeof(byte[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<byte[]>(variant),
-                    [typeof(int[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<int[]>(variant),
-                    [typeof(long[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<long[]>(variant),
-                    [typeof(float[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<float[]>(variant),
-                    [typeof(double[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<double[]>(variant),
-                    [typeof(string[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<string[]>(variant),
-                    [typeof(Vector2[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector2[]>(variant),
-                    [typeof(Vector3[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<Vector3[]>(variant),
-                    [typeof(Color[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<Color[]>(variant),
+                    [typeof(bool)] = (in godot_variant variant) => VariantUtils.ConvertTo<bool>(variant),
+                    [typeof(char)] = (in godot_variant variant) => VariantUtils.ConvertTo<char>(variant),
+                    [typeof(sbyte)] = (in godot_variant variant) => VariantUtils.ConvertTo<sbyte>(variant),
+                    [typeof(short)] = (in godot_variant variant) => VariantUtils.ConvertTo<short>(variant),
+                    [typeof(int)] = (in godot_variant variant) => VariantUtils.ConvertTo<int>(variant),
+                    [typeof(long)] = (in godot_variant variant) => VariantUtils.ConvertTo<long>(variant),
+                    [typeof(byte)] = (in godot_variant variant) => VariantUtils.ConvertTo<byte>(variant),
+                    [typeof(ushort)] = (in godot_variant variant) => VariantUtils.ConvertTo<ushort>(variant),
+                    [typeof(uint)] = (in godot_variant variant) => VariantUtils.ConvertTo<uint>(variant),
+                    [typeof(ulong)] = (in godot_variant variant) => VariantUtils.ConvertTo<ulong>(variant),
+                    [typeof(float)] = (in godot_variant variant) => VariantUtils.ConvertTo<float>(variant),
+                    [typeof(double)] = (in godot_variant variant) => VariantUtils.ConvertTo<double>(variant),
+                    [typeof(Vector2)] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector2>(variant),
+                    [typeof(Vector2I)] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector2I>(variant),
+                    [typeof(Rect2)] = (in godot_variant variant) => VariantUtils.ConvertTo<Rect2>(variant),
+                    [typeof(Rect2I)] = (in godot_variant variant) => VariantUtils.ConvertTo<Rect2I>(variant),
+                    [typeof(Transform2D)] = (in godot_variant variant) => VariantUtils.ConvertTo<Transform2D>(variant),
+                    [typeof(Vector3)] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector3>(variant),
+                    [typeof(Vector3I)] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector3I>(variant),
+                    [typeof(Basis)] = (in godot_variant variant) => VariantUtils.ConvertTo<Basis>(variant),
+                    [typeof(Quaternion)] = (in godot_variant variant) => VariantUtils.ConvertTo<Quaternion>(variant),
+                    [typeof(Transform3D)] = (in godot_variant variant) => VariantUtils.ConvertTo<Transform3D>(variant),
+                    [typeof(Vector4)] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector4>(variant),
+                    [typeof(Vector4I)] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector4I>(variant),
+                    [typeof(Aabb)] = (in godot_variant variant) => VariantUtils.ConvertTo<Aabb>(variant),
+                    [typeof(Color)] = (in godot_variant variant) => VariantUtils.ConvertTo<Color>(variant),
+                    [typeof(Plane)] = (in godot_variant variant) => VariantUtils.ConvertTo<Plane>(variant),
+                    [typeof(Callable)] = (in godot_variant variant) => VariantUtils.ConvertTo<Callable>(variant),
+                    [typeof(Signal)] = (in godot_variant variant) => VariantUtils.ConvertTo<Signal>(variant),
+                    [typeof(string)] = (in godot_variant variant) => VariantUtils.ConvertTo<string>(variant),
+                    [typeof(byte[])] = (in godot_variant variant) => VariantUtils.ConvertTo<byte[]>(variant),
+                    [typeof(int[])] = (in godot_variant variant) => VariantUtils.ConvertTo<int[]>(variant),
+                    [typeof(long[])] = (in godot_variant variant) => VariantUtils.ConvertTo<long[]>(variant),
+                    [typeof(float[])] = (in godot_variant variant) => VariantUtils.ConvertTo<float[]>(variant),
+                    [typeof(double[])] = (in godot_variant variant) => VariantUtils.ConvertTo<double[]>(variant),
+                    [typeof(string[])] = (in godot_variant variant) => VariantUtils.ConvertTo<string[]>(variant),
+                    [typeof(Vector2[])] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector2[]>(variant),
+                    [typeof(Vector3[])] = (in godot_variant variant) => VariantUtils.ConvertTo<Vector3[]>(variant),
+                    [typeof(Color[])] = (in godot_variant variant) => VariantUtils.ConvertTo<Color[]>(variant),
                     [typeof(StringName[])] =
-                        (in GodotVariant variant) => VariantUtils.ConvertTo<StringName[]>(variant),
-                    [typeof(NodePath[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<NodePath[]>(variant),
-                    [typeof(Rid[])] = (in GodotVariant variant) => VariantUtils.ConvertTo<Rid[]>(variant),
-                    [typeof(StringName)] = (in GodotVariant variant) => VariantUtils.ConvertTo<StringName>(variant),
-                    [typeof(NodePath)] = (in GodotVariant variant) => VariantUtils.ConvertTo<NodePath>(variant),
-                    [typeof(Rid)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Rid>(variant),
-                    [typeof(Godot.Collections.Dictionary)] = (in GodotVariant variant) =>
+                        (in godot_variant variant) => VariantUtils.ConvertTo<StringName[]>(variant),
+                    [typeof(NodePath[])] = (in godot_variant variant) => VariantUtils.ConvertTo<NodePath[]>(variant),
+                    [typeof(Rid[])] = (in godot_variant variant) => VariantUtils.ConvertTo<Rid[]>(variant),
+                    [typeof(StringName)] = (in godot_variant variant) => VariantUtils.ConvertTo<StringName>(variant),
+                    [typeof(NodePath)] = (in godot_variant variant) => VariantUtils.ConvertTo<NodePath>(variant),
+                    [typeof(Rid)] = (in godot_variant variant) => VariantUtils.ConvertTo<Rid>(variant),
+                    [typeof(Godot.Collections.Dictionary)] = (in godot_variant variant) =>
                         VariantUtils.ConvertTo<Godot.Collections.Dictionary>(variant),
                     [typeof(Godot.Collections.Array)] =
-                        (in GodotVariant variant) => VariantUtils.ConvertTo<Godot.Collections.Array>(variant),
-                    [typeof(Variant)] = (in GodotVariant variant) => VariantUtils.ConvertTo<Variant>(variant),
+                        (in godot_variant variant) => VariantUtils.ConvertTo<Godot.Collections.Array>(variant),
+                    [typeof(Variant)] = (in godot_variant variant) => VariantUtils.ConvertTo<Variant>(variant),
                 };
 
-            public static object? ConvertToObjectOfType(in GodotVariant variant, Type type)
+            public static object? ConvertToObjectOfType(in godot_variant variant, Type type)
             {
                 if (_toSystemObjectFuncByType.TryGetValue(type, out var func))
                     return func(variant);

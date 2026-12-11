@@ -28,22 +28,22 @@ partial class AllReadOnly
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static GodotVariant trampoline_get_ReadOnlyAutoProperty(object godotObject)
+            static godot_variant trampoline_get_ReadOnlyAutoProperty(object godotObject)
             {
                 var ret = ((global::AllReadOnly)godotObject).@ReadOnlyAutoProperty;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static GodotVariant trampoline_get_ReadOnlyProperty(object godotObject)
+            static godot_variant trampoline_get_ReadOnlyProperty(object godotObject)
             {
                 var ret = ((global::AllReadOnly)godotObject).@ReadOnlyProperty;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static GodotVariant trampoline_get_InitOnlyAutoProperty(object godotObject)
+            static godot_variant trampoline_get_InitOnlyAutoProperty(object godotObject)
             {
                 var ret = ((global::AllReadOnly)godotObject).@InitOnlyAutoProperty;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static GodotVariant trampoline_get_ReadOnlyField(object godotObject)
+            static godot_variant trampoline_get_ReadOnlyField(object godotObject)
             {
                 var ret = ((global::AllReadOnly)godotObject).@ReadOnlyField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);

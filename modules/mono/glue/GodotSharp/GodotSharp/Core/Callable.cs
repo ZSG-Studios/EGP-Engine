@@ -31,7 +31,7 @@ namespace Godot
         private readonly GodotObject _target;
         private readonly StringName _method;
         private readonly Delegate _delegate;
-        private readonly unsafe delegate* managed<object, NativeVariantPtrArgs, out GodotVariant, void> _trampoline;
+        private readonly unsafe delegate* managed<object, NativeVariantPtrArgs, out godot_variant, void> _trampoline;
 
         /// <summary>
         /// Object that contains the method.
@@ -51,7 +51,7 @@ namespace Godot
         /// <summary>
         /// Trampoline function pointer for dynamically invoking <see cref="Callable.Delegate"/>.
         /// </summary>
-        public unsafe delegate* managed<object, NativeVariantPtrArgs, out GodotVariant, void> Trampoline
+        public unsafe delegate* managed<object, NativeVariantPtrArgs, out godot_variant, void> Trampoline
             => _trampoline;
 
         /// <summary>
@@ -69,7 +69,7 @@ namespace Godot
         }
 
         private unsafe Callable(Delegate @delegate,
-            delegate* managed<object, NativeVariantPtrArgs, out GodotVariant, void> trampoline)
+            delegate* managed<object, NativeVariantPtrArgs, out godot_variant, void> trampoline)
         {
             _target = @delegate?.Target as GodotObject;
             _method = null;
@@ -97,26 +97,26 @@ namespace Godot
 
             int argc = args.Length;
 
-            Span<GodotVariant.Movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
-                stackalloc GodotVariant.Movable[VarArgsSpanThreshold] :
-                new GodotVariant.Movable[argc];
+            Span<godot_variant.Movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
+                stackalloc godot_variant.Movable[VarArgsSpanThreshold] :
+                new godot_variant.Movable[argc];
 
             Span<IntPtr> argsSpan = argc <= VarArgsSpanThreshold ?
                 stackalloc IntPtr[VarArgsSpanThreshold] :
                 new IntPtr[argc];
 
-            fixed (GodotVariant* varargs = &MemoryMarshal.GetReference(argsStoreSpan).DangerousSelfRef)
+            fixed (godot_variant* varargs = &MemoryMarshal.GetReference(argsStoreSpan).DangerousSelfRef)
             fixed (IntPtr* argsPtr = &MemoryMarshal.GetReference(argsSpan))
             {
                 for (int i = 0; i < argc; i++)
                 {
-                    varargs[i] = (GodotVariant)args[i].NativeVar;
+                    varargs[i] = (godot_variant)args[i].NativeVar;
                     argsPtr[i] = new IntPtr(&varargs[i]);
                 }
 
-                GodotVariant ret = NativeFuncs.godotsharp_callable_call(callable,
-                    (GodotVariant**)argsPtr, argc, out GodotVariantCallError vcall_error);
-                ExceptionUtils.DebugCheckCallError(callable, (GodotVariant**)argsPtr, argc, vcall_error);
+                godot_variant ret = NativeFuncs.godotsharp_callable_call(callable,
+                    (godot_variant**)argsPtr, argc, out GodotVariantCallError vcall_error);
+                ExceptionUtils.DebugCheckCallError(callable, (godot_variant**)argsPtr, argc, vcall_error);
                 return Variant.CreateTakingOwnershipOfDisposableValue(ret);
             }
         }
@@ -138,24 +138,24 @@ namespace Godot
 
             int argc = args.Length;
 
-            Span<GodotVariant.Movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
-                stackalloc GodotVariant.Movable[VarArgsSpanThreshold] :
-                new GodotVariant.Movable[argc];
+            Span<godot_variant.Movable> argsStoreSpan = argc <= VarArgsSpanThreshold ?
+                stackalloc godot_variant.Movable[VarArgsSpanThreshold] :
+                new godot_variant.Movable[argc];
 
             Span<IntPtr> argsSpan = argc <= VarArgsSpanThreshold ?
                 stackalloc IntPtr[VarArgsSpanThreshold] :
                 new IntPtr[argc];
 
-            fixed (GodotVariant* varargs = &MemoryMarshal.GetReference(argsStoreSpan).DangerousSelfRef)
+            fixed (godot_variant* varargs = &MemoryMarshal.GetReference(argsStoreSpan).DangerousSelfRef)
             fixed (IntPtr* argsPtr = &MemoryMarshal.GetReference(argsSpan))
             {
                 for (int i = 0; i < argc; i++)
                 {
-                    varargs[i] = (GodotVariant)args[i].NativeVar;
+                    varargs[i] = (godot_variant)args[i].NativeVar;
                     argsPtr[i] = new IntPtr(&varargs[i]);
                 }
 
-                NativeFuncs.godotsharp_callable_call_deferred(callable, (GodotVariant**)argsPtr, argc);
+                NativeFuncs.godotsharp_callable_call_deferred(callable, (godot_variant**)argsPtr, argc);
             }
         }
 
@@ -174,11 +174,11 @@ namespace Godot
         ///    </item>
         ///    <item>
         ///        <term>args</term>
-        ///        <description>Array of <see cref="GodotVariant"/> arguments.</description>
+        ///        <description>Array of <see cref="godot_variant"/> arguments.</description>
         ///    </item>
         ///    <item>
         ///        <term>ret</term>
-        ///        <description>Return value of type <see cref="GodotVariant"/>.</description>
+        ///        <description>Return value of type <see cref="godot_variant"/>.</description>
         ///    </item>
         ///</list>
         /// <para>
@@ -189,7 +189,7 @@ namespace Godot
         /// Usage example:
         ///
         /// <code>
-        ///     static void Trampoline(object delegateObj, NativeVariantPtrArgs args, out GodotVariant ret)
+        ///     static void Trampoline(object delegateObj, NativeVariantPtrArgs args, out godot_variant ret)
         ///     {
         ///         if (args.Count != 1)
         ///             throw new ArgumentException($&quot;Callable expected {1} argument but received {args.Count}.&quot;);
@@ -210,7 +210,7 @@ namespace Godot
         /// <param name="trampoline">Trampoline function pointer for invoking the delegate.</param>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static unsafe Callable CreateWithUnsafeTrampoline(Delegate @delegate,
-            delegate* managed<object, NativeVariantPtrArgs, out GodotVariant, void> trampoline)
+            delegate* managed<object, NativeVariantPtrArgs, out godot_variant, void> trampoline)
             => new(@delegate, trampoline);
     }
 }

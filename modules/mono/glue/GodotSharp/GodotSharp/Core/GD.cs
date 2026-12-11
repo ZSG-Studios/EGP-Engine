@@ -20,7 +20,7 @@ namespace Godot
         public static Variant BytesToVar(Span<byte> bytes)
         {
             using var varBytes = Marshaling.ConvertSystemArrayToNativePackedByteArray(bytes);
-            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.False, out GodotVariant ret);
+            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.False, out godot_variant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -35,7 +35,7 @@ namespace Godot
         public static Variant BytesToVarWithObjects(Span<byte> bytes)
         {
             using var varBytes = Marshaling.ConvertSystemArrayToNativePackedByteArray(bytes);
-            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.True, out GodotVariant ret);
+            NativeFuncs.godotsharp_bytes_to_var(varBytes, GodotBool.True, out godot_variant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -56,7 +56,7 @@ namespace Godot
         /// <returns>The <c>Variant</c> converted to the given <paramref name="type"/>.</returns>
         public static Variant Convert(Variant what, Variant.Type type)
         {
-            NativeFuncs.godotsharp_convert((GodotVariant)what.NativeVar, (int)type, out GodotVariant ret);
+            NativeFuncs.godotsharp_convert((godot_variant)what.NativeVar, (int)type, out godot_variant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -72,7 +72,7 @@ namespace Godot
         /// <returns>Hash of the variable passed.</returns>
         public static int Hash(Variant var)
         {
-            return NativeFuncs.godotsharp_hash((GodotVariant)var.NativeVar);
+            return NativeFuncs.godotsharp_hash((godot_variant)var.NativeVar);
         }
 
         /// <summary>
@@ -632,7 +632,7 @@ namespace Godot
         public static Variant StrToVar(string str)
         {
             using var godotStr = Marshaling.ConvertStringToNative(str);
-            NativeFuncs.godotsharp_str_to_var(godotStr, out GodotVariant ret);
+            NativeFuncs.godotsharp_str_to_var(godotStr, out godot_variant ret);
             return Variant.CreateTakingOwnershipOfDisposableValue(ret);
         }
 
@@ -645,7 +645,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as an array of bytes.</returns>
         public static byte[] VarToBytes(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_bytes((GodotVariant)var.NativeVar, GodotBool.False, out var varBytes);
+            NativeFuncs.godotsharp_var_to_bytes((godot_variant)var.NativeVar, GodotBool.False, out var varBytes);
             using (varBytes)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
         }
@@ -658,7 +658,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as an array of bytes.</returns>
         public static byte[] VarToBytesWithObjects(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_bytes((GodotVariant)var.NativeVar, GodotBool.True, out var varBytes);
+            NativeFuncs.godotsharp_var_to_bytes((godot_variant)var.NativeVar, GodotBool.True, out var varBytes);
             using (varBytes)
                 return Marshaling.ConvertNativePackedByteArrayToSystemArray(varBytes);
         }
@@ -682,7 +682,7 @@ namespace Godot
         /// <returns>The <see cref="Variant"/> encoded as a string.</returns>
         public static string VarToStr(Variant var)
         {
-            NativeFuncs.godotsharp_var_to_str((GodotVariant)var.NativeVar, out GodotString ret);
+            NativeFuncs.godotsharp_var_to_str((godot_variant)var.NativeVar, out GodotString ret);
             using (ret)
                 return Marshaling.ConvertStringToManaged(ret);
         }

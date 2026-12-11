@@ -49,7 +49,7 @@ namespace Godot
         public IAwaiter<Variant[]> GetAwaiter() => this;
 
         [UnmanagedCallersOnly]
-        internal static unsafe void SignalCallback(IntPtr awaiterGCHandlePtr, GodotVariant** args, int argCount,
+        internal static unsafe void SignalCallback(IntPtr awaiterGCHandlePtr, godot_variant** args, int argCount,
             GodotBool* outAwaiterIsNull)
         {
             try

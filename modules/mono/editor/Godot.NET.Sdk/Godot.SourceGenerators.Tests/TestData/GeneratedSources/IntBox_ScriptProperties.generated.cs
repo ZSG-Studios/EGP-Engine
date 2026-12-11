@@ -16,12 +16,12 @@ partial class IntBox
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static GodotVariant trampoline_get_Count(object godotObject)
+            static godot_variant trampoline_get_Count(object godotObject)
             {
                 var ret = ((global::IntBox)godotObject).@Count;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int>(ret);
             }
-            static void trampoline_set_Count(object godotObject, in GodotVariant value)
+            static void trampoline_set_Count(object godotObject, in godot_variant value)
             {
                 ((global::IntBox)godotObject).@Count = global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(value);
             }

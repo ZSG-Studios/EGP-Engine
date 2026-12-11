@@ -12,13 +12,13 @@ public partial class VariantUtils
 
     internal static class GenericConversion<T>
     {
-        internal delegate GodotVariant ToVariantConverter(scoped in T from);
-        internal delegate T FromVariantConverter(in GodotVariant from);
+        internal delegate godot_variant ToVariantConverter(scoped in T from);
+        internal delegate T FromVariantConverter(in godot_variant from);
 
-        public static unsafe GodotVariant ToVariant(scoped in T from) =>
+        public static unsafe godot_variant ToVariant(scoped in T from) =>
              ToVariantCb != null ? ToVariantCb(from) : throw UnsupportedType<T>();
 
-        public static unsafe T FromVariant(in GodotVariant variant) =>
+        public static unsafe T FromVariant(in godot_variant variant) =>
             FromVariantCb != null ? FromVariantCb(variant) : throw UnsupportedType<T>();
 
         internal static ToVariantConverter? ToVariantCb;
@@ -37,7 +37,7 @@ public partial class VariantUtils
     /// value and must dispose it. Throws for a type Variant cannot hold.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-    public static GodotVariant CreateFrom<[MustBeVariant] T>(scoped in T from)
+    public static godot_variant CreateFrom<[MustBeVariant] T>(scoped in T from)
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static TTo UnsafeAs<TTo>(in T f) => Unsafe.As<T, TTo>(ref Unsafe.AsRef(in f));
@@ -192,7 +192,7 @@ public partial class VariantUtils
             return CreateFromArray(UnsafeAs<Godot.Collections.Array>(from));
 
         if (typeof(T) == typeof(Variant))
-            return NativeFuncs.godotsharp_variant_new_copy((GodotVariant)UnsafeAs<Variant>(from).NativeVar);
+            return NativeFuncs.godotsharp_variant_new_copy((godot_variant)UnsafeAs<Variant>(from).NativeVar);
 
         // More complex checks here at the end, to avoid screwing the simple ones in case they're not optimized away.
 
@@ -244,7 +244,7 @@ public partial class VariantUtils
     /// for that type (the matching <c>ConvertTo*</c> method). Throws for a type Variant cannot hold.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining | MethodImplOptions.AggressiveOptimization)]
-    public static T ConvertTo<[MustBeVariant] T>(in GodotVariant variant)
+    public static T ConvertTo<[MustBeVariant] T>(in godot_variant variant)
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         static T UnsafeAsT<TFrom>(TFrom f) => Unsafe.As<TFrom, T>(ref Unsafe.AsRef(in f));

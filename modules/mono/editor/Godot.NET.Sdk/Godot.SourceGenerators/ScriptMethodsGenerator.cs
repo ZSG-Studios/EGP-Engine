@@ -470,7 +470,7 @@ namespace Godot.SourceGenerators
             bool isStaticMethod = method.Method.IsStatic;
 
             source
-                .Append("            static GodotVariant trampoline_")
+                .Append("            static godot_variant trampoline_")
                 .Append(parameterCount).Append("_").Append(methodName)
                 .Append("(object godotObject, NativeVariantPtrArgs args, ")
                 .Append("ref GodotVariantCallError callError)\n            {\n");

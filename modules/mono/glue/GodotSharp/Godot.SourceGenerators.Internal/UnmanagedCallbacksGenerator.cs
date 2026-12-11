@@ -450,7 +450,7 @@ using Godot.NativeInterop;
     {
         "Godot.NativeInterop.GodotRef",
         "Godot.NativeInterop.GodotVariantCallError",
-        "Godot.NativeInterop.GodotVariant",
+        "Godot.NativeInterop.godot_variant",
         "Godot.NativeInterop.GodotString",
         "Godot.NativeInterop.GodotStringName",
         "Godot.NativeInterop.GodotNodePath",

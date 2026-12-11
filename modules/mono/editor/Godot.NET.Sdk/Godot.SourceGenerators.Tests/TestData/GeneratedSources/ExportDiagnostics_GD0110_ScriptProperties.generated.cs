@@ -16,7 +16,7 @@ partial class ExportDiagnostics_GD0110
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static GodotVariant trampoline_get_MyButton(object godotObject)
+            static godot_variant trampoline_get_MyButton(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0110)godotObject).@MyButton;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int>(ret);

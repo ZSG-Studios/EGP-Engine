@@ -264,570 +264,570 @@ partial class ExportedFields
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static GodotVariant trampoline_get__fieldBoolean(object godotObject)
+            static godot_variant trampoline_get__fieldBoolean(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldBoolean;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<bool>(ret);
             }
-            static void trampoline_set__fieldBoolean(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldBoolean(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldBoolean = global::Godot.NativeInterop.VariantUtils.ConvertTo<bool>(value);
             }
-            static GodotVariant trampoline_get__fieldChar(object godotObject)
+            static godot_variant trampoline_get__fieldChar(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldChar;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<char>(ret);
             }
-            static void trampoline_set__fieldChar(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldChar(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldChar = global::Godot.NativeInterop.VariantUtils.ConvertTo<char>(value);
             }
-            static GodotVariant trampoline_get__fieldSByte(object godotObject)
+            static godot_variant trampoline_get__fieldSByte(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldSByte;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<sbyte>(ret);
             }
-            static void trampoline_set__fieldSByte(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldSByte(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldSByte = global::Godot.NativeInterop.VariantUtils.ConvertTo<sbyte>(value);
             }
-            static GodotVariant trampoline_get__fieldInt16(object godotObject)
+            static godot_variant trampoline_get__fieldInt16(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldInt16;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<short>(ret);
             }
-            static void trampoline_set__fieldInt16(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldInt16(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldInt16 = global::Godot.NativeInterop.VariantUtils.ConvertTo<short>(value);
             }
-            static GodotVariant trampoline_get__fieldInt32(object godotObject)
+            static godot_variant trampoline_get__fieldInt32(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldInt32;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int>(ret);
             }
-            static void trampoline_set__fieldInt32(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldInt32(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldInt32 = global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(value);
             }
-            static GodotVariant trampoline_get__fieldInt64(object godotObject)
+            static godot_variant trampoline_get__fieldInt64(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldInt64;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<long>(ret);
             }
-            static void trampoline_set__fieldInt64(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldInt64(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldInt64 = global::Godot.NativeInterop.VariantUtils.ConvertTo<long>(value);
             }
-            static GodotVariant trampoline_get__fieldByte(object godotObject)
+            static godot_variant trampoline_get__fieldByte(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldByte;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<byte>(ret);
             }
-            static void trampoline_set__fieldByte(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldByte(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldByte = global::Godot.NativeInterop.VariantUtils.ConvertTo<byte>(value);
             }
-            static GodotVariant trampoline_get__fieldUInt16(object godotObject)
+            static godot_variant trampoline_get__fieldUInt16(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldUInt16;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<ushort>(ret);
             }
-            static void trampoline_set__fieldUInt16(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldUInt16(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldUInt16 = global::Godot.NativeInterop.VariantUtils.ConvertTo<ushort>(value);
             }
-            static GodotVariant trampoline_get__fieldUInt32(object godotObject)
+            static godot_variant trampoline_get__fieldUInt32(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldUInt32;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<uint>(ret);
             }
-            static void trampoline_set__fieldUInt32(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldUInt32(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldUInt32 = global::Godot.NativeInterop.VariantUtils.ConvertTo<uint>(value);
             }
-            static GodotVariant trampoline_get__fieldUInt64(object godotObject)
+            static godot_variant trampoline_get__fieldUInt64(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldUInt64;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<ulong>(ret);
             }
-            static void trampoline_set__fieldUInt64(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldUInt64(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldUInt64 = global::Godot.NativeInterop.VariantUtils.ConvertTo<ulong>(value);
             }
-            static GodotVariant trampoline_get__fieldSingle(object godotObject)
+            static godot_variant trampoline_get__fieldSingle(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldSingle;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<float>(ret);
             }
-            static void trampoline_set__fieldSingle(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldSingle(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldSingle = global::Godot.NativeInterop.VariantUtils.ConvertTo<float>(value);
             }
-            static GodotVariant trampoline_get__fieldDouble(object godotObject)
+            static godot_variant trampoline_get__fieldDouble(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldDouble;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<double>(ret);
             }
-            static void trampoline_set__fieldDouble(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldDouble(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldDouble = global::Godot.NativeInterop.VariantUtils.ConvertTo<double>(value);
             }
-            static GodotVariant trampoline_get__fieldString(object godotObject)
+            static godot_variant trampoline_get__fieldString(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldString;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static void trampoline_set__fieldString(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldString(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldString = global::Godot.NativeInterop.VariantUtils.ConvertTo<string>(value);
             }
-            static GodotVariant trampoline_get__fieldStaticImport(object godotObject)
+            static godot_variant trampoline_get__fieldStaticImport(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldStaticImport;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<float>(ret);
             }
-            static void trampoline_set__fieldStaticImport(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldStaticImport(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldStaticImport = global::Godot.NativeInterop.VariantUtils.ConvertTo<float>(value);
             }
-            static GodotVariant trampoline_get__fieldVector2(object godotObject)
+            static godot_variant trampoline_get__fieldVector2(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector2;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector2>(ret);
             }
-            static void trampoline_set__fieldVector2(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector2(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector2 = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector2>(value);
             }
-            static GodotVariant trampoline_get__fieldVector2I(object godotObject)
+            static godot_variant trampoline_get__fieldVector2I(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector2I;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector2I>(ret);
             }
-            static void trampoline_set__fieldVector2I(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector2I(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector2I = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector2I>(value);
             }
-            static GodotVariant trampoline_get__fieldRect2(object godotObject)
+            static godot_variant trampoline_get__fieldRect2(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldRect2;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Rect2>(ret);
             }
-            static void trampoline_set__fieldRect2(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldRect2(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldRect2 = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Rect2>(value);
             }
-            static GodotVariant trampoline_get__fieldRect2I(object godotObject)
+            static godot_variant trampoline_get__fieldRect2I(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldRect2I;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Rect2I>(ret);
             }
-            static void trampoline_set__fieldRect2I(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldRect2I(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldRect2I = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Rect2I>(value);
             }
-            static GodotVariant trampoline_get__fieldTransform2D(object godotObject)
+            static godot_variant trampoline_get__fieldTransform2D(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldTransform2D;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Transform2D>(ret);
             }
-            static void trampoline_set__fieldTransform2D(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldTransform2D(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldTransform2D = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Transform2D>(value);
             }
-            static GodotVariant trampoline_get__fieldVector3(object godotObject)
+            static godot_variant trampoline_get__fieldVector3(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector3;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector3>(ret);
             }
-            static void trampoline_set__fieldVector3(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector3(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector3 = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector3>(value);
             }
-            static GodotVariant trampoline_get__fieldVector3I(object godotObject)
+            static godot_variant trampoline_get__fieldVector3I(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector3I;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector3I>(ret);
             }
-            static void trampoline_set__fieldVector3I(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector3I(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector3I = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector3I>(value);
             }
-            static GodotVariant trampoline_get__fieldBasis(object godotObject)
+            static godot_variant trampoline_get__fieldBasis(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldBasis;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Basis>(ret);
             }
-            static void trampoline_set__fieldBasis(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldBasis(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldBasis = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Basis>(value);
             }
-            static GodotVariant trampoline_get__fieldQuaternion(object godotObject)
+            static godot_variant trampoline_get__fieldQuaternion(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldQuaternion;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Quaternion>(ret);
             }
-            static void trampoline_set__fieldQuaternion(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldQuaternion(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldQuaternion = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Quaternion>(value);
             }
-            static GodotVariant trampoline_get__fieldTransform3D(object godotObject)
+            static godot_variant trampoline_get__fieldTransform3D(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldTransform3D;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Transform3D>(ret);
             }
-            static void trampoline_set__fieldTransform3D(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldTransform3D(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldTransform3D = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Transform3D>(value);
             }
-            static GodotVariant trampoline_get__fieldVector4(object godotObject)
+            static godot_variant trampoline_get__fieldVector4(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector4;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector4>(ret);
             }
-            static void trampoline_set__fieldVector4(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector4(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector4 = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector4>(value);
             }
-            static GodotVariant trampoline_get__fieldVector4I(object godotObject)
+            static godot_variant trampoline_get__fieldVector4I(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector4I;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector4I>(ret);
             }
-            static void trampoline_set__fieldVector4I(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector4I(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector4I = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector4I>(value);
             }
-            static GodotVariant trampoline_get__fieldProjection(object godotObject)
+            static godot_variant trampoline_get__fieldProjection(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldProjection;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Projection>(ret);
             }
-            static void trampoline_set__fieldProjection(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldProjection(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldProjection = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Projection>(value);
             }
-            static GodotVariant trampoline_get__fieldAabb(object godotObject)
+            static godot_variant trampoline_get__fieldAabb(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldAabb;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Aabb>(ret);
             }
-            static void trampoline_set__fieldAabb(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldAabb(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldAabb = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Aabb>(value);
             }
-            static GodotVariant trampoline_get__fieldColor(object godotObject)
+            static godot_variant trampoline_get__fieldColor(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldColor;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Color>(ret);
             }
-            static void trampoline_set__fieldColor(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldColor(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldColor = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Color>(value);
             }
-            static GodotVariant trampoline_get__fieldPlane(object godotObject)
+            static godot_variant trampoline_get__fieldPlane(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldPlane;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Plane>(ret);
             }
-            static void trampoline_set__fieldPlane(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldPlane(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldPlane = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Plane>(value);
             }
-            static GodotVariant trampoline_get__fieldCallable(object godotObject)
+            static godot_variant trampoline_get__fieldCallable(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldCallable;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static void trampoline_set__fieldCallable(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldCallable(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldCallable = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Callable>(value);
             }
-            static GodotVariant trampoline_get__fieldSignal(object godotObject)
+            static godot_variant trampoline_get__fieldSignal(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldSignal;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Signal>(ret);
             }
-            static void trampoline_set__fieldSignal(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldSignal(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldSignal = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Signal>(value);
             }
-            static GodotVariant trampoline_get__fieldEnum(object godotObject)
+            static godot_variant trampoline_get__fieldEnum(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldEnum;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::ExportedFields.MyEnum>(ret);
             }
-            static void trampoline_set__fieldEnum(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldEnum(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldEnum = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::ExportedFields.MyEnum>(value);
             }
-            static GodotVariant trampoline_get__fieldFlagsEnum(object godotObject)
+            static godot_variant trampoline_get__fieldFlagsEnum(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldFlagsEnum;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::ExportedFields.MyFlagsEnum>(ret);
             }
-            static void trampoline_set__fieldFlagsEnum(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldFlagsEnum(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldFlagsEnum = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::ExportedFields.MyFlagsEnum>(value);
             }
-            static GodotVariant trampoline_get__fieldByteArray(object godotObject)
+            static godot_variant trampoline_get__fieldByteArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldByteArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<byte[]>(ret);
             }
-            static void trampoline_set__fieldByteArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldByteArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldByteArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<byte[]>(value);
             }
-            static GodotVariant trampoline_get__fieldInt32Array(object godotObject)
+            static godot_variant trampoline_get__fieldInt32Array(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldInt32Array;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int[]>(ret);
             }
-            static void trampoline_set__fieldInt32Array(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldInt32Array(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldInt32Array = global::Godot.NativeInterop.VariantUtils.ConvertTo<int[]>(value);
             }
-            static GodotVariant trampoline_get__fieldInt64Array(object godotObject)
+            static godot_variant trampoline_get__fieldInt64Array(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldInt64Array;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<long[]>(ret);
             }
-            static void trampoline_set__fieldInt64Array(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldInt64Array(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldInt64Array = global::Godot.NativeInterop.VariantUtils.ConvertTo<long[]>(value);
             }
-            static GodotVariant trampoline_get__fieldSingleArray(object godotObject)
+            static godot_variant trampoline_get__fieldSingleArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldSingleArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<float[]>(ret);
             }
-            static void trampoline_set__fieldSingleArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldSingleArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldSingleArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<float[]>(value);
             }
-            static GodotVariant trampoline_get__fieldDoubleArray(object godotObject)
+            static godot_variant trampoline_get__fieldDoubleArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldDoubleArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<double[]>(ret);
             }
-            static void trampoline_set__fieldDoubleArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldDoubleArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldDoubleArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<double[]>(value);
             }
-            static GodotVariant trampoline_get__fieldStringArray(object godotObject)
+            static godot_variant trampoline_get__fieldStringArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldStringArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string[]>(ret);
             }
-            static void trampoline_set__fieldStringArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldStringArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldStringArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<string[]>(value);
             }
-            static GodotVariant trampoline_get__fieldStringArrayEnum(object godotObject)
+            static godot_variant trampoline_get__fieldStringArrayEnum(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldStringArrayEnum;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string[]>(ret);
             }
-            static void trampoline_set__fieldStringArrayEnum(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldStringArrayEnum(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldStringArrayEnum = global::Godot.NativeInterop.VariantUtils.ConvertTo<string[]>(value);
             }
-            static GodotVariant trampoline_get__fieldVector2Array(object godotObject)
+            static godot_variant trampoline_get__fieldVector2Array(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector2Array;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector2[]>(ret);
             }
-            static void trampoline_set__fieldVector2Array(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector2Array(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector2Array = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector2[]>(value);
             }
-            static GodotVariant trampoline_get__fieldVector3Array(object godotObject)
+            static godot_variant trampoline_get__fieldVector3Array(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVector3Array;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Vector3[]>(ret);
             }
-            static void trampoline_set__fieldVector3Array(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVector3Array(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVector3Array = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Vector3[]>(value);
             }
-            static GodotVariant trampoline_get__fieldColorArray(object godotObject)
+            static godot_variant trampoline_get__fieldColorArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldColorArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Color[]>(ret);
             }
-            static void trampoline_set__fieldColorArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldColorArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldColorArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Color[]>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotObjectOrDerivedArray(object godotObject)
+            static godot_variant trampoline_get__fieldGodotObjectOrDerivedArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotObjectOrDerivedArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFromSystemArrayOfGodotObject(ret);
             }
-            static void trampoline_set__fieldGodotObjectOrDerivedArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotObjectOrDerivedArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotObjectOrDerivedArray = global::Godot.NativeInterop.VariantUtils.ConvertToSystemArrayOfGodotObject<global::Godot.GodotObject>(value);
             }
-            static GodotVariant trampoline_get__fieldStringNameArray(object godotObject)
+            static godot_variant trampoline_get__fieldStringNameArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldStringNameArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.StringName[]>(ret);
             }
-            static void trampoline_set__fieldStringNameArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldStringNameArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldStringNameArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.StringName[]>(value);
             }
-            static GodotVariant trampoline_get__fieldNodePathArray(object godotObject)
+            static godot_variant trampoline_get__fieldNodePathArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldNodePathArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.NodePath[]>(ret);
             }
-            static void trampoline_set__fieldNodePathArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldNodePathArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldNodePathArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.NodePath[]>(value);
             }
-            static GodotVariant trampoline_get__fieldRidArray(object godotObject)
+            static godot_variant trampoline_get__fieldRidArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldRidArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Rid[]>(ret);
             }
-            static void trampoline_set__fieldRidArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldRidArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldRidArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Rid[]>(value);
             }
-            static GodotVariant trampoline_get__fieldEmptyInt32Array(object godotObject)
+            static godot_variant trampoline_get__fieldEmptyInt32Array(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldEmptyInt32Array;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int[]>(ret);
             }
-            static void trampoline_set__fieldEmptyInt32Array(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldEmptyInt32Array(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldEmptyInt32Array = global::Godot.NativeInterop.VariantUtils.ConvertTo<int[]>(value);
             }
-            static GodotVariant trampoline_get__fieldArrayFromList(object godotObject)
+            static godot_variant trampoline_get__fieldArrayFromList(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldArrayFromList;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int[]>(ret);
             }
-            static void trampoline_set__fieldArrayFromList(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldArrayFromList(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldArrayFromList = global::Godot.NativeInterop.VariantUtils.ConvertTo<int[]>(value);
             }
-            static GodotVariant trampoline_get__fieldVariant(object godotObject)
+            static godot_variant trampoline_get__fieldVariant(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldVariant;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Variant>(ret);
             }
-            static void trampoline_set__fieldVariant(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldVariant(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldVariant = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Variant>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotObjectOrDerived(object godotObject)
+            static godot_variant trampoline_get__fieldGodotObjectOrDerived(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotObjectOrDerived;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.GodotObject>(ret);
             }
-            static void trampoline_set__fieldGodotObjectOrDerived(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotObjectOrDerived(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotObjectOrDerived = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.GodotObject>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotResourceTexture(object godotObject)
+            static godot_variant trampoline_get__fieldGodotResourceTexture(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotResourceTexture;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Texture>(ret);
             }
-            static void trampoline_set__fieldGodotResourceTexture(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotResourceTexture(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotResourceTexture = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Texture>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotResourceTextureWithInitializer(object godotObject)
+            static godot_variant trampoline_get__fieldGodotResourceTextureWithInitializer(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotResourceTextureWithInitializer;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Texture>(ret);
             }
-            static void trampoline_set__fieldGodotResourceTextureWithInitializer(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotResourceTextureWithInitializer(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotResourceTextureWithInitializer = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Texture>(value);
             }
-            static GodotVariant trampoline_get__fieldStringName(object godotObject)
+            static godot_variant trampoline_get__fieldStringName(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldStringName;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.StringName>(ret);
             }
-            static void trampoline_set__fieldStringName(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldStringName(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldStringName = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.StringName>(value);
             }
-            static GodotVariant trampoline_get__fieldNodePath(object godotObject)
+            static godot_variant trampoline_get__fieldNodePath(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldNodePath;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.NodePath>(ret);
             }
-            static void trampoline_set__fieldNodePath(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldNodePath(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldNodePath = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.NodePath>(value);
             }
-            static GodotVariant trampoline_get__fieldRid(object godotObject)
+            static godot_variant trampoline_get__fieldRid(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldRid;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Rid>(ret);
             }
-            static void trampoline_set__fieldRid(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldRid(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldRid = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Rid>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotDictionary(object godotObject)
+            static godot_variant trampoline_get__fieldGodotDictionary(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotDictionary;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Collections.Dictionary>(ret);
             }
-            static void trampoline_set__fieldGodotDictionary(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotDictionary(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotDictionary = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Collections.Dictionary>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotArray(object godotObject)
+            static godot_variant trampoline_get__fieldGodotArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Collections.Array>(ret);
             }
-            static void trampoline_set__fieldGodotArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotArray = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Collections.Array>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotGenericDictionary(object godotObject)
+            static godot_variant trampoline_get__fieldGodotGenericDictionary(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotGenericDictionary;
                 return global::Godot.NativeInterop.VariantUtils.CreateFromDictionary(ret);
             }
-            static void trampoline_set__fieldGodotGenericDictionary(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotGenericDictionary(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotGenericDictionary = global::Godot.NativeInterop.VariantUtils.ConvertToDictionary<string, bool>(value);
             }
-            static GodotVariant trampoline_get__fieldGodotGenericArray(object godotObject)
+            static godot_variant trampoline_get__fieldGodotGenericArray(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldGodotGenericArray;
                 return global::Godot.NativeInterop.VariantUtils.CreateFromArray(ret);
             }
-            static void trampoline_set__fieldGodotGenericArray(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldGodotGenericArray(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldGodotGenericArray = global::Godot.NativeInterop.VariantUtils.ConvertToArray<int>(value);
             }
-            static GodotVariant trampoline_get__notIgnoredField(object godotObject)
+            static godot_variant trampoline_get__notIgnoredField(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_notIgnoredField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int>(ret);
             }
-            static void trampoline_set__notIgnoredField(object godotObject, in GodotVariant value)
+            static void trampoline_set__notIgnoredField(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_notIgnoredField = global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(value);
             }
-            static GodotVariant trampoline_get__fieldEmptyInt64Array(object godotObject)
+            static godot_variant trampoline_get__fieldEmptyInt64Array(object godotObject)
             {
                 var ret = ((global::ExportedFields)godotObject).@_fieldEmptyInt64Array;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<long[]>(ret);
             }
-            static void trampoline_set__fieldEmptyInt64Array(object godotObject, in GodotVariant value)
+            static void trampoline_set__fieldEmptyInt64Array(object godotObject, in godot_variant value)
             {
                 ((global::ExportedFields)godotObject).@_fieldEmptyInt64Array = global::Godot.NativeInterop.VariantUtils.ConvertTo<long[]>(value);
             }

@@ -13,17 +13,17 @@ namespace Godot;
 /// </summary>
 public partial struct Variant : IDisposable
 {
-    internal GodotVariant.Movable NativeVar;
+    internal godot_variant.Movable NativeVar;
     private object? _obj;
     private Disposer? _disposer;
 
     private sealed class Disposer : IDisposable
     {
-        private GodotVariant.Movable _native;
+        private godot_variant.Movable _native;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
-        public Disposer(in GodotVariant.Movable nativeVar)
+        public Disposer(in godot_variant.Movable nativeVar)
         {
             _native = nativeVar;
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
@@ -51,9 +51,9 @@ public partial struct Variant : IDisposable
         }
     }
 
-    private Variant(in GodotVariant nativeVar)
+    private Variant(in godot_variant nativeVar)
     {
-        NativeVar = (GodotVariant.Movable)nativeVar;
+        NativeVar = (godot_variant.Movable)nativeVar;
         _obj = null;
 
         _disposer = nativeVar.Type switch
@@ -84,7 +84,7 @@ public partial struct Variant : IDisposable
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     // Explicit name to make it very clear
-    public static Variant CreateTakingOwnershipOfDisposableValue(in GodotVariant nativeValueToOwn) =>
+    public static Variant CreateTakingOwnershipOfDisposableValue(in godot_variant nativeValueToOwn) =>
         new(nativeValueToOwn);
 
     /// <summary>
@@ -92,15 +92,15 @@ public partial struct Variant : IDisposable
     /// by the caller.
     /// </summary>
     // Explicit name to make it very clear
-    public static Variant CreateCopyingBorrowed(in GodotVariant nativeValueToOwn) =>
+    public static Variant CreateCopyingBorrowed(in godot_variant nativeValueToOwn) =>
         new(NativeFuncs.godotsharp_variant_new_copy(nativeValueToOwn));
 
     /// <summary>
-    /// Constructs a new <see cref="Godot.NativeInterop.GodotVariant"/> from this instance.
+    /// Constructs a new <see cref="Godot.NativeInterop.godot_variant"/> from this instance.
     /// The caller is responsible of disposing the new instance to avoid memory leaks.
     /// </summary>
-    public GodotVariant CopyNativeVariant() =>
-        NativeFuncs.godotsharp_variant_new_copy((GodotVariant)NativeVar);
+    public godot_variant CopyNativeVariant() =>
+        NativeFuncs.godotsharp_variant_new_copy((godot_variant)NativeVar);
 
     /// <summary>
     /// Releases the native value this <see cref="Variant"/> holds and leaves it as <see cref="Type.Nil"/>.
@@ -199,287 +199,287 @@ public partial struct Variant : IDisposable
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool AsBool() =>
-        VariantUtils.ConvertToBool((GodotVariant)NativeVar);
+        VariantUtils.ConvertToBool((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>char</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>char</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public char AsChar() =>
-        (char)VariantUtils.ConvertToUInt16((GodotVariant)NativeVar);
+        (char)VariantUtils.ConvertToUInt16((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>sbyte</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>sbyte</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public sbyte AsSByte() =>
-        VariantUtils.ConvertToInt8((GodotVariant)NativeVar);
+        VariantUtils.ConvertToInt8((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>short</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>short</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public short AsInt16() =>
-        VariantUtils.ConvertToInt16((GodotVariant)NativeVar);
+        VariantUtils.ConvertToInt16((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>int</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>int</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int AsInt32() =>
-        VariantUtils.ConvertToInt32((GodotVariant)NativeVar);
+        VariantUtils.ConvertToInt32((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>long</c>. A value of another type is converted by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public long AsInt64() =>
-        VariantUtils.ConvertToInt64((GodotVariant)NativeVar);
+        VariantUtils.ConvertToInt64((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>byte</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>byte</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte AsByte() =>
-        VariantUtils.ConvertToUInt8((GodotVariant)NativeVar);
+        VariantUtils.ConvertToUInt8((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>ushort</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>ushort</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ushort AsUInt16() =>
-        VariantUtils.ConvertToUInt16((GodotVariant)NativeVar);
+        VariantUtils.ConvertToUInt16((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>uint</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>uint</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public uint AsUInt32() =>
-        VariantUtils.ConvertToUInt32((GodotVariant)NativeVar);
+        VariantUtils.ConvertToUInt32((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>ulong</c>. A value of another type is converted to a 64-bit integer by Godot's Variant rules (a <see langword="float"/> is truncated, a <see langword="bool"/> becomes 0 or 1, a value with no conversion gives 0), then converted to <c>ulong</c>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public ulong AsUInt64() =>
-        VariantUtils.ConvertToUInt64((GodotVariant)NativeVar);
+        VariantUtils.ConvertToUInt64((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>float</c>. A value of another type is converted by Godot's Variant rules (an integer or <see langword="bool"/> becomes its numeric value, a value with no conversion gives 0).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public float AsSingle() =>
-        VariantUtils.ConvertToFloat32((GodotVariant)NativeVar);
+        VariantUtils.ConvertToFloat32((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <c>double</c>. A value of another type is converted by Godot's Variant rules (an integer or <see langword="bool"/> becomes its numeric value, a value with no conversion gives 0).
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double AsDouble() =>
-        VariantUtils.ConvertToFloat64((GodotVariant)NativeVar);
+        VariantUtils.ConvertToFloat64((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see langword="string"/>. A <see cref="Type.Nil"/> value gives an empty string; a value of another type gives its text form, as Godot's <c>str()</c> does.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string AsString() =>
-        VariantUtils.ConvertToString((GodotVariant)NativeVar);
+        VariantUtils.ConvertToString((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Vector2"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Vector2"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector2 AsVector2() =>
-        VariantUtils.ConvertToVector2((GodotVariant)NativeVar);
+        VariantUtils.ConvertToVector2((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Vector2I"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Vector2I"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector2I AsVector2I() =>
-        VariantUtils.ConvertToVector2I((GodotVariant)NativeVar);
+        VariantUtils.ConvertToVector2I((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Rect2"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Rect2"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Rect2 AsRect2() =>
-        VariantUtils.ConvertToRect2((GodotVariant)NativeVar);
+        VariantUtils.ConvertToRect2((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Rect2I"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Rect2I"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Rect2I AsRect2I() =>
-        VariantUtils.ConvertToRect2I((GodotVariant)NativeVar);
+        VariantUtils.ConvertToRect2I((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Transform2D"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Transform2D"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Transform2D AsTransform2D() =>
-        VariantUtils.ConvertToTransform2D((GodotVariant)NativeVar);
+        VariantUtils.ConvertToTransform2D((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Vector3"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Vector3"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector3 AsVector3() =>
-        VariantUtils.ConvertToVector3((GodotVariant)NativeVar);
+        VariantUtils.ConvertToVector3((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Vector3I"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Vector3I"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector3I AsVector3I() =>
-        VariantUtils.ConvertToVector3I((GodotVariant)NativeVar);
+        VariantUtils.ConvertToVector3I((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Basis"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Basis"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Basis AsBasis() =>
-        VariantUtils.ConvertToBasis((GodotVariant)NativeVar);
+        VariantUtils.ConvertToBasis((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Quaternion"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Quaternion"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Quaternion AsQuaternion() =>
-        VariantUtils.ConvertToQuaternion((GodotVariant)NativeVar);
+        VariantUtils.ConvertToQuaternion((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Transform3D"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Transform3D"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Transform3D AsTransform3D() =>
-        VariantUtils.ConvertToTransform3D((GodotVariant)NativeVar);
+        VariantUtils.ConvertToTransform3D((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Vector4"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Vector4"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector4 AsVector4() =>
-        VariantUtils.ConvertToVector4((GodotVariant)NativeVar);
+        VariantUtils.ConvertToVector4((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Vector4I"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Vector4I"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector4I AsVector4I() =>
-        VariantUtils.ConvertToVector4I((GodotVariant)NativeVar);
+        VariantUtils.ConvertToVector4I((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Projection"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Projection"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Projection AsProjection() =>
-        VariantUtils.ConvertToProjection((GodotVariant)NativeVar);
+        VariantUtils.ConvertToProjection((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Aabb"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Aabb"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Aabb AsAabb() =>
-        VariantUtils.ConvertToAabb((GodotVariant)NativeVar);
+        VariantUtils.ConvertToAabb((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Color"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Color"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color AsColor() =>
-        VariantUtils.ConvertToColor((GodotVariant)NativeVar);
+        VariantUtils.ConvertToColor((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Plane"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Plane"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Plane AsPlane() =>
-        VariantUtils.ConvertToPlane((GodotVariant)NativeVar);
+        VariantUtils.ConvertToPlane((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Callable"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Callable"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Callable AsCallable() =>
-        VariantUtils.ConvertToCallable((GodotVariant)NativeVar);
+        VariantUtils.ConvertToCallable((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Signal"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Signal"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Signal AsSignal() =>
-        VariantUtils.ConvertToSignal((GodotVariant)NativeVar);
+        VariantUtils.ConvertToSignal((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>byte[]</c>, copying the elements of a <c>PackedByteArray</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public byte[] AsByteArray() =>
-        VariantUtils.ConvertAsPackedByteArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedByteArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>int[]</c>, copying the elements of a <c>PackedInt32Array</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public int[] AsInt32Array() =>
-        VariantUtils.ConvertAsPackedInt32ArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedInt32ArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>long[]</c>, copying the elements of a <c>PackedInt64Array</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public long[] AsInt64Array() =>
-        VariantUtils.ConvertAsPackedInt64ArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedInt64ArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>float[]</c>, copying the elements of a <c>PackedFloat32Array</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public float[] AsFloat32Array() =>
-        VariantUtils.ConvertAsPackedFloat32ArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedFloat32ArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>double[]</c>, copying the elements of a <c>PackedFloat64Array</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public double[] AsFloat64Array() =>
-        VariantUtils.ConvertAsPackedFloat64ArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedFloat64ArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>string[]</c>, copying the elements of a <c>PackedStringArray</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public string[] AsStringArray() =>
-        VariantUtils.ConvertAsPackedStringArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedStringArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>Vector2[]</c>, copying the elements of a <c>PackedVector2Array</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector2[] AsVector2Array() =>
-        VariantUtils.ConvertAsPackedVector2ArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedVector2ArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>Vector3[]</c>, copying the elements of a <c>PackedVector3Array</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector3[] AsVector3Array() =>
-        VariantUtils.ConvertAsPackedVector3ArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedVector3ArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>Vector4[]</c>, copying the elements of a <c>PackedVector4Array</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Vector4[] AsVector4Array() =>
-        VariantUtils.ConvertAsPackedVector4ArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedVector4ArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to a new <c>Color[]</c>, copying the elements of a <c>PackedColorArray</c>. Another array type is converted by Godot's Variant rules; a value with no conversion gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Color[] AsColorArray() =>
-        VariantUtils.ConvertAsPackedColorArrayToSystemArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertAsPackedColorArrayToSystemArray((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/> of objects, to a new array of <typeparamref name="T"/>. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
@@ -488,84 +488,84 @@ public partial struct Variant : IDisposable
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public T[] AsGodotObjectArray<T>()
         where T : GodotObject =>
-        VariantUtils.ConvertToSystemArrayOfGodotObject<T>((GodotVariant)NativeVar);
+        VariantUtils.ConvertToSystemArrayOfGodotObject<T>((godot_variant)NativeVar);
 
     /// <summary>
     /// Returns the Godot dictionary this <see cref="Variant"/> holds, as <see cref="Collections.Dictionary{TKey, TValue}"/>. Godot dictionaries are shared by reference: the result and the Variant refer to the same dictionary. A value that is not a dictionary gives a new empty dictionary.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Dictionary<TKey, TValue> AsGodotDictionary<[MustBeVariant] TKey, [MustBeVariant] TValue>() =>
-        VariantUtils.ConvertToDictionary<TKey, TValue>((GodotVariant)NativeVar);
+        VariantUtils.ConvertToDictionary<TKey, TValue>((godot_variant)NativeVar);
 
     /// <summary>
     /// Returns the Godot array this <see cref="Variant"/> holds, as <see cref="Collections.Array{T}"/>. Godot arrays are shared by reference: the result and the Variant refer to the same array. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Array<T> AsGodotArray<[MustBeVariant] T>() =>
-        VariantUtils.ConvertToArray<T>((GodotVariant)NativeVar);
+        VariantUtils.ConvertToArray<T>((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>StringName[]</c> with a copy of its elements. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public StringName[] AsSystemArrayOfStringName() =>
-        VariantUtils.ConvertToSystemArrayOfStringName((GodotVariant)NativeVar);
+        VariantUtils.ConvertToSystemArrayOfStringName((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>NodePath[]</c> with a copy of its elements. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public NodePath[] AsSystemArrayOfNodePath() =>
-        VariantUtils.ConvertToSystemArrayOfNodePath((GodotVariant)NativeVar);
+        VariantUtils.ConvertToSystemArrayOfNodePath((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/>, which holds a Godot <see cref="Collections.Array"/>, to a new <c>Rid[]</c> with a copy of its elements. A packed array is converted through an array of its elements; any other value that is not an array gives an empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Rid[] AsSystemArrayOfRid() =>
-        VariantUtils.ConvertToSystemArrayOfRid((GodotVariant)NativeVar);
+        VariantUtils.ConvertToSystemArrayOfRid((godot_variant)NativeVar);
 
     /// <summary>
     /// Returns the <see cref="GodotObject"/> this <see cref="Variant"/> holds, or <see langword="null"/> if it holds no object or a freed one.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public GodotObject AsGodotObject() =>
-        VariantUtils.ConvertToGodotObject((GodotVariant)NativeVar);
+        VariantUtils.ConvertToGodotObject((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="StringName"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="StringName"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public StringName AsStringName() =>
-        VariantUtils.ConvertToStringName((GodotVariant)NativeVar);
+        VariantUtils.ConvertToStringName((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="NodePath"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="NodePath"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public NodePath AsNodePath() =>
-        VariantUtils.ConvertToNodePath((GodotVariant)NativeVar);
+        VariantUtils.ConvertToNodePath((godot_variant)NativeVar);
 
     /// <summary>
     /// Converts this <see cref="Variant"/> to <see cref="Rid"/>. A value of another type is converted by Godot's Variant rules where a conversion exists; otherwise the result is the default value of <see cref="Rid"/>.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Rid AsRid() =>
-        VariantUtils.ConvertToRid((GodotVariant)NativeVar);
+        VariantUtils.ConvertToRid((godot_variant)NativeVar);
 
     /// <summary>
     /// Returns the Godot dictionary this <see cref="Variant"/> holds, as <see cref="Collections.Dictionary"/>. Godot dictionaries are shared by reference: the result and the Variant refer to the same dictionary. A value that is not a dictionary gives a new empty dictionary.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Dictionary AsGodotDictionary() =>
-        VariantUtils.ConvertToDictionary((GodotVariant)NativeVar);
+        VariantUtils.ConvertToDictionary((godot_variant)NativeVar);
 
     /// <summary>
     /// Returns the Godot array this <see cref="Variant"/> holds, as <see cref="Collections.Array"/>. Godot arrays are shared by reference: the result and the Variant refer to the same array. A packed array gives a new array with its elements; any other value that is not an array gives a new empty array.
     /// </summary>
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public Collections.Array AsGodotArray() =>
-        VariantUtils.ConvertToArray((GodotVariant)NativeVar);
+        VariantUtils.ConvertToArray((godot_variant)NativeVar);
 
     // Explicit conversion operators to supported types
 
