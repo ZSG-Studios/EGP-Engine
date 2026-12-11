@@ -26,7 +26,7 @@ namespace Godot.Collections
         ICollection,
         IDisposable
     {
-        internal godot_array.Movable NativeValue;
+        internal GodotArray.Movable NativeValue;
 
         private WeakReference<IDisposable>? _weakReferenceToSelf;
 
@@ -35,7 +35,7 @@ namespace Godot.Collections
         /// </summary>
         public Array()
         {
-            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (GodotArray.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
@@ -67,7 +67,7 @@ namespace Godot.Collections
         {
             ArgumentNullException.ThrowIfNull(array);
 
-            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (GodotArray.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = array.Length;
@@ -87,7 +87,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<StringName> span)
         {
-            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (GodotArray.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -111,7 +111,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<NodePath> span)
         {
-            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (GodotArray.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -135,7 +135,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<Rid> span)
         {
-            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (GodotArray.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -159,7 +159,7 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array(scoped ReadOnlySpan<GodotObject> span)
         {
-            NativeValue = (godot_array.Movable)NativeFuncs.godotsharp_array_new();
+            NativeValue = (GodotArray.Movable)NativeFuncs.godotsharp_array_new();
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
 
             int length = span.Length;
@@ -170,16 +170,16 @@ namespace Godot.Collections
                 this[i] = span[i];
         }
 
-        private Array(godot_array nativeValueToOwn)
+        private Array(GodotArray nativeValueToOwn)
         {
-            NativeValue = (godot_array.Movable)(nativeValueToOwn.IsAllocated ?
+            NativeValue = (GodotArray.Movable)(nativeValueToOwn.IsAllocated ?
                 nativeValueToOwn :
                 NativeFuncs.godotsharp_array_new());
             _weakReferenceToSelf = DisposablesTracker.RegisterDisposable(this);
         }
 
         // Explicit name to make it very clear
-        internal static Array CreateTakingOwnershipOfDisposableValue(godot_array nativeValueToOwn)
+        internal static Array CreateTakingOwnershipOfDisposableValue(GodotArray nativeValueToOwn)
             => new Array(nativeValueToOwn);
 
         /// <summary>
@@ -229,8 +229,8 @@ namespace Godot.Collections
         /// <returns>A new Godot Array.</returns>
         public Array Duplicate(bool deep = false)
         {
-            godot_array newArray;
-            var self = (godot_array)NativeValue;
+            GodotArray newArray;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_duplicate(ref self, deep.ToGodotBool(), out newArray);
             return CreateTakingOwnershipOfDisposableValue(newArray);
         }
@@ -260,7 +260,7 @@ namespace Godot.Collections
             ThrowIfReadOnly();
 
             godot_variant variantValue = (godot_variant)value.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_fill(ref self, variantValue);
         }
 
@@ -273,7 +273,7 @@ namespace Godot.Collections
         public Variant Max()
         {
             godot_variant resVariant;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_max(ref self, out resVariant);
             return Variant.CreateTakingOwnershipOfDisposableValue(resVariant);
         }
@@ -287,7 +287,7 @@ namespace Godot.Collections
         public Variant Min()
         {
             godot_variant resVariant;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_min(ref self, out resVariant);
             return Variant.CreateTakingOwnershipOfDisposableValue(resVariant);
         }
@@ -305,7 +305,7 @@ namespace Godot.Collections
         public Variant PickRandom()
         {
             godot_variant resVariant;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_pick_random(ref self, out resVariant);
             return Variant.CreateTakingOwnershipOfDisposableValue(resVariant);
         }
@@ -323,8 +323,8 @@ namespace Godot.Collections
         /// </returns>
         public bool RecursiveEqual(Array other)
         {
-            var self = (godot_array)NativeValue;
-            var otherVariant = (godot_array)other.NativeValue;
+            var self = (GodotArray)NativeValue;
+            var otherVariant = (GodotArray)other.NativeValue;
             return NativeFuncs.godotsharp_array_recursive_equal(ref self, otherVariant).ToBool();
         }
 
@@ -342,7 +342,7 @@ namespace Godot.Collections
         {
             ThrowIfReadOnly();
 
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             return NativeFuncs.godotsharp_array_resize(ref self, newSize);
         }
 
@@ -356,7 +356,7 @@ namespace Godot.Collections
         {
             ThrowIfReadOnly();
 
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_reverse(ref self);
         }
 
@@ -374,7 +374,7 @@ namespace Godot.Collections
         {
             ThrowIfReadOnly();
 
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_shuffle(ref self);
         }
 
@@ -439,8 +439,8 @@ namespace Godot.Collections
         /// <returns>A new array that contains the elements inside the slice range.</returns>
         public Array GetSliceRange(int start, int end, int step = 1, bool deep = false)
         {
-            godot_array newArray;
-            var self = (godot_array)NativeValue;
+            GodotArray newArray;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_slice(ref self, start, end, step, deep.ToGodotBool(), out newArray);
             return CreateTakingOwnershipOfDisposableValue(newArray);
         }
@@ -469,7 +469,7 @@ namespace Godot.Collections
         {
             ThrowIfReadOnly();
 
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_sort(ref self);
         }
 
@@ -530,7 +530,7 @@ namespace Godot.Collections
                 if (index < 0 || index >= Count)
                     throw new ArgumentOutOfRangeException(nameof(index));
 
-                var self = (godot_array)NativeValue;
+                var self = (GodotArray)NativeValue;
                 godot_variant* ptrw = NativeFuncs.godotsharp_array_ptrw(ref self);
                 godot_variant* itemPtr = &ptrw[index];
                 (*itemPtr).Dispose();
@@ -551,7 +551,7 @@ namespace Godot.Collections
             ThrowIfReadOnly();
 
             godot_variant variantValue = (godot_variant)item.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             _ = NativeFuncs.godotsharp_array_add(ref self, variantValue);
         }
 
@@ -576,15 +576,15 @@ namespace Godot.Collections
             // with a single interop call.
             if (collection is Array array)
             {
-                var self = (godot_array)NativeValue;
-                var collectionNative = (godot_array)array.NativeValue;
+                var self = (GodotArray)NativeValue;
+                var collectionNative = (GodotArray)array.NativeValue;
                 _ = NativeFuncs.godotsharp_array_add_range(ref self, collectionNative);
                 return;
             }
             if (collection is Array<T> typedArray)
             {
-                var self = (godot_array)NativeValue;
-                var collectionNative = (godot_array)typedArray.NativeValue;
+                var self = (GodotArray)NativeValue;
+                var collectionNative = (GodotArray)typedArray.NativeValue;
                 _ = NativeFuncs.godotsharp_array_add_range(ref self, collectionNative);
                 return;
             }
@@ -690,7 +690,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = (godot_variant)item.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             return NativeFuncs.godotsharp_array_binary_search(ref self, index, count, variantValue);
         }
 
@@ -752,7 +752,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = (godot_variant)item.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             return NativeFuncs.godotsharp_array_index_of(ref self, variantValue);
         }
 
@@ -777,7 +777,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = (godot_variant)item.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             return NativeFuncs.godotsharp_array_index_of(ref self, variantValue, index);
         }
 
@@ -796,7 +796,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = (godot_variant)item.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             return NativeFuncs.godotsharp_array_last_index_of(ref self, variantValue, Count - 1);
         }
 
@@ -822,7 +822,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = (godot_variant)item.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             return NativeFuncs.godotsharp_array_last_index_of(ref self, variantValue, index);
         }
 
@@ -847,7 +847,7 @@ namespace Godot.Collections
                 throw new ArgumentOutOfRangeException(nameof(index));
 
             godot_variant variantValue = (godot_variant)item.NativeVar;
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_insert(ref self, index, variantValue);
         }
 
@@ -892,7 +892,7 @@ namespace Godot.Collections
             if (index < 0 || index > Count)
                 throw new ArgumentOutOfRangeException(nameof(index));
 
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_remove_at(ref self, index);
         }
 
@@ -928,7 +928,7 @@ namespace Godot.Collections
                 return;
             }
 
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_make_read_only(ref self);
         }
 
@@ -1030,7 +1030,7 @@ namespace Godot.Collections
         /// <returns>A string representation of this array.</returns>
         public override string ToString()
         {
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
             NativeFuncs.godotsharp_array_to_string(ref self, out GodotString str);
             using (str)
                 return Marshaling.ConvertStringToManaged(str);
@@ -1103,7 +1103,7 @@ namespace Godot.Collections
         {
             Marshaling.GetTypedCollectionParameterInfo<T>(out var elemVariantType, out var elemClassName, out var elemScriptRef);
 
-            var self = (godot_array)NativeValue;
+            var self = (GodotArray)NativeValue;
 
             using (elemScriptRef)
             {
@@ -1125,7 +1125,7 @@ namespace Godot.Collections
 
         Array IGenericGodotArray.UnderlyingArray => _underlyingArray;
 
-        internal ref godot_array.Movable NativeValue
+        internal ref GodotArray.Movable NativeValue
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => ref _underlyingArray.NativeValue;
@@ -1195,7 +1195,7 @@ namespace Godot.Collections
         }
 
         // Explicit name to make it very clear
-        internal static Array<T> CreateTakingOwnershipOfDisposableValue(godot_array nativeValueToOwn)
+        internal static Array<T> CreateTakingOwnershipOfDisposableValue(GodotArray nativeValueToOwn)
             => new Array<T>(Array.CreateTakingOwnershipOfDisposableValue(nativeValueToOwn));
 
         /// <summary>
@@ -1257,7 +1257,7 @@ namespace Godot.Collections
             ThrowIfReadOnly();
 
             godot_variant variantValue = VariantUtils.CreateFrom(value);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             NativeFuncs.godotsharp_array_fill(ref self, variantValue);
         }
 
@@ -1270,7 +1270,7 @@ namespace Godot.Collections
         public T Max()
         {
             godot_variant resVariant;
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             NativeFuncs.godotsharp_array_max(ref self, out resVariant);
             return VariantUtils.ConvertTo<T>(resVariant);
         }
@@ -1284,7 +1284,7 @@ namespace Godot.Collections
         public T Min()
         {
             godot_variant resVariant;
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             NativeFuncs.godotsharp_array_min(ref self, out resVariant);
             return VariantUtils.ConvertTo<T>(resVariant);
         }
@@ -1302,7 +1302,7 @@ namespace Godot.Collections
         public T PickRandom()
         {
             godot_variant resVariant;
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             NativeFuncs.godotsharp_array_pick_random(ref self, out resVariant);
             return VariantUtils.ConvertTo<T>(resVariant);
         }
@@ -1492,7 +1492,7 @@ namespace Godot.Collections
                 if (index < 0 || index >= Count)
                     throw new ArgumentOutOfRangeException(nameof(index));
 
-                var self = (godot_array)_underlyingArray.NativeValue;
+                var self = (GodotArray)_underlyingArray.NativeValue;
                 godot_variant* ptrw = NativeFuncs.godotsharp_array_ptrw(ref self);
                 godot_variant* itemPtr = &ptrw[index];
                 (*itemPtr).Dispose();
@@ -1514,7 +1514,7 @@ namespace Godot.Collections
             }
 
             using var variantValue = VariantUtils.CreateFrom(item);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             return NativeFuncs.godotsharp_array_index_of(ref self, variantValue);
         }
 
@@ -1539,7 +1539,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = VariantUtils.CreateFrom(item);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             return NativeFuncs.godotsharp_array_index_of(ref self, variantValue, index);
         }
 
@@ -1558,7 +1558,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = VariantUtils.CreateFrom(item);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             return NativeFuncs.godotsharp_array_last_index_of(ref self, variantValue, Count - 1);
         }
 
@@ -1584,7 +1584,7 @@ namespace Godot.Collections
             }
 
             godot_variant variantValue = VariantUtils.CreateFrom(item);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             return NativeFuncs.godotsharp_array_last_index_of(ref self, variantValue, index);
         }
 
@@ -1609,7 +1609,7 @@ namespace Godot.Collections
                 throw new ArgumentOutOfRangeException(nameof(index));
 
             using var variantValue = VariantUtils.CreateFrom(item);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             NativeFuncs.godotsharp_array_insert(ref self, index, variantValue);
         }
 
@@ -1668,7 +1668,7 @@ namespace Godot.Collections
             ThrowIfReadOnly();
 
             using var variantValue = VariantUtils.CreateFrom(item);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             _ = NativeFuncs.godotsharp_array_add(ref self, variantValue);
         }
 
@@ -1693,15 +1693,15 @@ namespace Godot.Collections
             // with a single interop call.
             if (collection is Array array)
             {
-                var self = (godot_array)_underlyingArray.NativeValue;
-                var collectionNative = (godot_array)array.NativeValue;
+                var self = (GodotArray)_underlyingArray.NativeValue;
+                var collectionNative = (GodotArray)array.NativeValue;
                 _ = NativeFuncs.godotsharp_array_add_range(ref self, collectionNative);
                 return;
             }
             if (collection is Array<T> typedArray)
             {
-                var self = (godot_array)_underlyingArray.NativeValue;
-                var collectionNative = (godot_array)typedArray._underlyingArray.NativeValue;
+                var self = (GodotArray)_underlyingArray.NativeValue;
+                var collectionNative = (GodotArray)typedArray._underlyingArray.NativeValue;
                 _ = NativeFuncs.godotsharp_array_add_range(ref self, collectionNative);
                 return;
             }
@@ -1812,7 +1812,7 @@ namespace Godot.Collections
             }
 
             using var variantValue = VariantUtils.CreateFrom(item);
-            var self = (godot_array)_underlyingArray.NativeValue;
+            var self = (GodotArray)_underlyingArray.NativeValue;
             return NativeFuncs.godotsharp_array_binary_search(ref self, index, count, variantValue);
         }
 

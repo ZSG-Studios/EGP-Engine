@@ -396,7 +396,7 @@ namespace Godot.NativeInterop
             if (from.IsEmpty && Unsafe.IsNullRef(ref MemoryMarshal.GetReference(from)))
                 return default;
             using var fromGodot = new Collections.Array(from);
-            return CreateFromArray((godot_array)fromGodot.NativeValue);
+            return CreateFromArray((GodotArray)fromGodot.NativeValue);
         }
 
         /// <summary>
@@ -407,7 +407,7 @@ namespace Godot.NativeInterop
             if (from.IsEmpty && Unsafe.IsNullRef(ref MemoryMarshal.GetReference(from)))
                 return default;
             using var fromGodot = new Collections.Array(from);
-            return CreateFromArray((godot_array)fromGodot.NativeValue);
+            return CreateFromArray((GodotArray)fromGodot.NativeValue);
         }
 
         /// <summary>
@@ -418,7 +418,7 @@ namespace Godot.NativeInterop
             if (from.IsEmpty && Unsafe.IsNullRef(ref MemoryMarshal.GetReference(from)))
                 return default;
             using var fromGodot = new Collections.Array(from);
-            return CreateFromArray((godot_array)fromGodot.NativeValue);
+            return CreateFromArray((GodotArray)fromGodot.NativeValue);
         }
 
         /// <summary>
@@ -429,13 +429,13 @@ namespace Godot.NativeInterop
             if (from == null)
                 return default; // Nil
             using var fromGodot = new Collections.Array(from);
-            return CreateFromArray((godot_array)fromGodot.NativeValue);
+            return CreateFromArray((GodotArray)fromGodot.NativeValue);
         }
 
         /// <summary>
         /// Creates a native Variant that refers to the same Godot array as the native Array <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromArray(scoped in godot_array from)
+        public static godot_variant CreateFromArray(scoped in GodotArray from)
         {
             NativeFuncs.godotsharp_variant_new_array(out godot_variant ret, from);
             return ret;
@@ -446,19 +446,19 @@ namespace Godot.NativeInterop
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static godot_variant CreateFromArray(Collections.Array? from)
-            => from != null ? CreateFromArray((godot_array)from.NativeValue) : default;
+            => from != null ? CreateFromArray((GodotArray)from.NativeValue) : default;
 
         /// <summary>
         /// Creates a native Variant that refers to the same Godot array as <paramref name="from"/>, or a Nil Variant if it is <see langword="null"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static godot_variant CreateFromArray<[MustBeVariant] T>(Array<T>? from)
-            => from != null ? CreateFromArray((godot_array)((Collections.Array)from).NativeValue) : default;
+            => from != null ? CreateFromArray((GodotArray)((Collections.Array)from).NativeValue) : default;
 
         /// <summary>
         /// Creates a native Variant that refers to the same Godot dictionary as the native Dictionary <paramref name="from"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_variant CreateFromDictionary(scoped in godot_dictionary from)
+        public static godot_variant CreateFromDictionary(scoped in GodotDictionary from)
         {
             NativeFuncs.godotsharp_variant_new_dictionary(out godot_variant ret, from);
             return ret;
@@ -469,14 +469,14 @@ namespace Godot.NativeInterop
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static godot_variant CreateFromDictionary(Dictionary? from)
-            => from != null ? CreateFromDictionary((godot_dictionary)from.NativeValue) : default;
+            => from != null ? CreateFromDictionary((GodotDictionary)from.NativeValue) : default;
 
         /// <summary>
         /// Creates a native Variant that refers to the same Godot dictionary as <paramref name="from"/>, or a Nil Variant if it is <see langword="null"/>. The caller owns the returned native value and must dispose it.
         /// </summary>
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
         public static godot_variant CreateFromDictionary<[MustBeVariant] TKey, [MustBeVariant] TValue>(Dictionary<TKey, TValue>? from)
-            => from != null ? CreateFromDictionary((godot_dictionary)((Dictionary)from).NativeValue) : default;
+            => from != null ? CreateFromDictionary((GodotDictionary)((Dictionary)from).NativeValue) : default;
 
         /// <summary>
         /// Creates a native Variant holding a copy of the native StringName <paramref name="from"/>. The caller owns the returned native value and must dispose it.
@@ -869,7 +869,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a native Array from the native Variant <paramref name="variant"/>: a new reference to the same array if it holds one, otherwise the result of Godot's Variant conversion (a packed array gives a new array with its elements, any other value a new empty array). The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_array ConvertToNativeArray(scoped in godot_variant variant)
+        public static GodotArray ConvertToNativeArray(scoped in godot_variant variant)
             => variant.Type == Variant.Type.Array ?
                 NativeFuncs.godotsharp_array_new_copy(variant.Array) :
                 NativeFuncs.godotsharp_variant_as_array(variant);
@@ -891,7 +891,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a native Dictionary from the native Variant <paramref name="variant"/>: a new reference to the same dictionary if it holds one, otherwise a new empty dictionary. The caller owns the returned native value and must dispose it.
         /// </summary>
-        public static godot_dictionary ConvertToNativeDictionary(scoped in godot_variant variant)
+        public static GodotDictionary ConvertToNativeDictionary(scoped in godot_variant variant)
             => variant.Type == Variant.Type.Dictionary ?
                 NativeFuncs.godotsharp_dictionary_new_copy(variant.Dictionary) :
                 NativeFuncs.godotsharp_variant_as_dictionary(variant);

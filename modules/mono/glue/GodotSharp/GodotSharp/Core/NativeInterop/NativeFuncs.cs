@@ -122,10 +122,10 @@ namespace Godot.NativeInterop
         internal static partial void godotsharp_internal_reload_registered_script(IntPtr scriptPtr);
 
         internal static partial void godotsharp_array_filter_godot_objects_by_native(scoped in GodotStringName nativeName,
-            scoped in godot_array input, out godot_array output);
+            scoped in GodotArray input, out GodotArray output);
 
-        internal static partial void godotsharp_array_filter_godot_objects_by_non_native(scoped in godot_array input,
-            out godot_array output);
+        internal static partial void godotsharp_array_filter_godot_objects_by_non_native(scoped in GodotArray input,
+            out GodotArray output);
 
         /// <summary>
         /// Creates a native Ref that holds the RefCounted object <paramref name="refCountedPtr"/>, adding a reference.
@@ -312,12 +312,12 @@ namespace Godot.NativeInterop
         /// Creates a native Variant that refers to the same dictionary as a native Dictionary; dictionaries are shared by reference, not copied. The caller owns the result and must dispose it.
         /// </summary>
         public static partial void godotsharp_variant_new_dictionary(out godot_variant dest,
-            scoped in godot_dictionary dict);
+            scoped in GodotDictionary dict);
 
         /// <summary>
         /// Creates a native Variant that refers to the same array as a native Array; arrays are shared by reference, not copied. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_variant_new_array(out godot_variant dest, scoped in godot_array arr);
+        public static partial void godotsharp_variant_new_array(out godot_variant dest, scoped in GodotArray arr);
 
         /// <summary>
         /// Creates a native Variant holding a copy of a native PackedByteArray. The caller owns the result and must dispose it.
@@ -507,12 +507,12 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts a native Variant to Dictionary by Godot's Variant rules (the stored value if it is a Dictionary, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_dictionary godotsharp_variant_as_dictionary(scoped in godot_variant self);
+        public static partial GodotDictionary godotsharp_variant_as_dictionary(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to Array by Godot's Variant rules (the stored value if it is a Array, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_array godotsharp_variant_as_array(scoped in godot_variant self);
+        public static partial GodotArray godotsharp_variant_as_array(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to PackedByteArray by Godot's Variant rules (the stored value if it is a PackedByteArray, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
@@ -597,30 +597,30 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Creates an empty native Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_array_new(out godot_array dest);
+        public static partial void godotsharp_array_new(out GodotArray dest);
 
         /// <summary>
         /// Creates a native Array that refers to the same array as another (Godot arrays are shared by reference). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_array_new_copy(out godot_array dest, scoped in godot_array src);
+        public static partial void godotsharp_array_new_copy(out GodotArray dest, scoped in GodotArray src);
 
         /// <summary>
         /// Returns a writable pointer to the first element of a native Array.
         /// </summary>
-        public static partial godot_variant* godotsharp_array_ptrw(ref godot_array self);
+        public static partial godot_variant* godotsharp_array_ptrw(ref GodotArray self);
 
         // dictionary.h
 
         /// <summary>
         /// Creates an empty native Dictionary. The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_dictionary_new(out godot_dictionary dest);
+        public static partial void godotsharp_dictionary_new(out GodotDictionary dest);
 
         /// <summary>
         /// Creates a native Dictionary that refers to the same dictionary as another (Godot dictionaries are shared by reference). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial void godotsharp_dictionary_new_copy(out godot_dictionary dest,
-            scoped in godot_dictionary src);
+        public static partial void godotsharp_dictionary_new_copy(out GodotDictionary dest,
+            scoped in GodotDictionary src);
 
         // destroy functions
 
@@ -707,65 +707,65 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Releases a native Array and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_array_destroy(ref godot_array self);
+        public static partial void godotsharp_array_destroy(ref GodotArray self);
 
         /// <summary>
         /// Releases a native Dictionary and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_dictionary_destroy(ref godot_dictionary self);
+        public static partial void godotsharp_dictionary_destroy(ref GodotDictionary self);
 
         // Array
 
         /// <summary>
         /// Runs Godot's <c>Array.add()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_add(ref godot_array self, in godot_variant item);
+        public static partial int godotsharp_array_add(ref GodotArray self, in godot_variant item);
 
         /// <summary>
         /// Appends all elements of a native Array to another.
         /// </summary>
-        public static partial int godotsharp_array_add_range(ref godot_array self, in godot_array collection);
+        public static partial int godotsharp_array_add_range(ref GodotArray self, in GodotArray collection);
 
         /// <summary>
         /// Runs Godot's <c>Array.binary_search()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_binary_search(ref godot_array self, int index, int count, in godot_variant value);
+        public static partial int godotsharp_array_binary_search(ref GodotArray self, int index, int count, in godot_variant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.duplicate()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_duplicate(scoped ref godot_array self, GodotBool deep, out godot_array dest);
+        public static partial void godotsharp_array_duplicate(scoped ref GodotArray self, GodotBool deep, out GodotArray dest);
 
         /// <summary>
         /// Runs Godot's <c>Array.fill()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_fill(ref godot_array self, in godot_variant value);
+        public static partial void godotsharp_array_fill(ref GodotArray self, in godot_variant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.index_of()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_index_of(ref godot_array self, in godot_variant item, int index = 0);
+        public static partial int godotsharp_array_index_of(ref GodotArray self, in godot_variant item, int index = 0);
 
         /// <summary>
         /// Runs Godot's <c>Array.insert()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_insert(ref godot_array self, int index, in godot_variant item);
+        public static partial void godotsharp_array_insert(ref GodotArray self, int index, in godot_variant item);
 
         /// <summary>
         /// Runs Godot's <c>Array.last_index_of()</c> on a native Array.
         /// </summary>
-        public static partial int godotsharp_array_last_index_of(ref godot_array self, in godot_variant item, int index);
+        public static partial int godotsharp_array_last_index_of(ref GodotArray self, in godot_variant item, int index);
 
         /// <summary>
         /// Runs Godot's <c>Array.make_read_only()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_make_read_only(ref godot_array self);
+        public static partial void godotsharp_array_make_read_only(ref GodotArray self);
 
         /// <summary>
         /// Makes a native Array typed: its elements must be of the given Variant type, class and script.
         /// </summary>
         public static partial void godotsharp_array_set_typed(
-            ref godot_array self,
+            ref GodotArray self,
             uint elemType,
             in GodotStringName elemClassName,
             in GodotRef elemScript);
@@ -773,63 +773,63 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns whether a native Array is typed.
         /// </summary>
-        public static partial GodotBool godotsharp_array_is_typed(ref godot_array self);
+        public static partial GodotBool godotsharp_array_is_typed(ref GodotArray self);
 
         /// <summary>
         /// Runs Godot's <c>Array.max()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_max(scoped ref godot_array self, out godot_variant value);
+        public static partial void godotsharp_array_max(scoped ref GodotArray self, out godot_variant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.min()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_min(scoped ref godot_array self, out godot_variant value);
+        public static partial void godotsharp_array_min(scoped ref GodotArray self, out godot_variant value);
 
         /// <summary>
         /// Runs Godot's <c>Array.pick_random()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_pick_random(scoped ref godot_array self, out godot_variant value);
+        public static partial void godotsharp_array_pick_random(scoped ref GodotArray self, out godot_variant value);
 
         /// <summary>
         /// Returns whether two native Arrays have equal elements, comparing nested collections by content.
         /// </summary>
-        public static partial GodotBool godotsharp_array_recursive_equal(ref godot_array self, in godot_array other);
+        public static partial GodotBool godotsharp_array_recursive_equal(ref GodotArray self, in GodotArray other);
 
         /// <summary>
         /// Runs Godot's <c>Array.remove_at()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_remove_at(ref godot_array self, int index);
+        public static partial void godotsharp_array_remove_at(ref GodotArray self, int index);
 
         /// <summary>
         /// Runs Godot's <c>Array.resize()</c> on a native Array.
         /// </summary>
-        public static partial Error godotsharp_array_resize(ref godot_array self, int newSize);
+        public static partial Error godotsharp_array_resize(ref GodotArray self, int newSize);
 
         /// <summary>
         /// Runs Godot's <c>Array.reverse()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_reverse(ref godot_array self);
+        public static partial void godotsharp_array_reverse(ref GodotArray self);
 
         /// <summary>
         /// Runs Godot's <c>Array.shuffle()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_shuffle(ref godot_array self);
+        public static partial void godotsharp_array_shuffle(ref GodotArray self);
 
         /// <summary>
         /// Runs Godot's <c>Array.slice()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_slice(scoped ref godot_array self, int start, int end,
-            int step, GodotBool deep, out godot_array dest);
+        public static partial void godotsharp_array_slice(scoped ref GodotArray self, int start, int end,
+            int step, GodotBool deep, out GodotArray dest);
 
         /// <summary>
         /// Runs Godot's <c>Array.sort()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_sort(ref godot_array self);
+        public static partial void godotsharp_array_sort(ref GodotArray self);
 
         /// <summary>
         /// Runs Godot's <c>Array.to_string()</c> on a native Array.
         /// </summary>
-        public static partial void godotsharp_array_to_string(ref godot_array self, out GodotString str);
+        public static partial void godotsharp_array_to_string(ref GodotArray self, out GodotString str);
 
         /// <summary>
         /// Compresses a native PackedByteArray, as Godot's <c>PackedByteArray.compress()</c> does.
@@ -851,86 +851,86 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Looks up a key in a native Dictionary; returns whether it exists and writes its value to the out parameter.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_try_get_value(scoped ref godot_dictionary self,
+        public static partial GodotBool godotsharp_dictionary_try_get_value(scoped ref GodotDictionary self,
             scoped in godot_variant key,
             out godot_variant value);
 
         /// <summary>
         /// Sets the value of a key in a native Dictionary, adding the key if needed.
         /// </summary>
-        public static partial void godotsharp_dictionary_set_value(ref godot_dictionary self, in godot_variant key,
+        public static partial void godotsharp_dictionary_set_value(ref GodotDictionary self, in godot_variant key,
             in godot_variant value);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.keys()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_keys(scoped ref godot_dictionary self, out godot_array dest);
+        public static partial void godotsharp_dictionary_keys(scoped ref GodotDictionary self, out GodotArray dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.values()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_values(scoped ref godot_dictionary self, out godot_array dest);
+        public static partial void godotsharp_dictionary_values(scoped ref GodotDictionary self, out GodotArray dest);
 
         /// <summary>
         /// Returns the number of entries in a native Dictionary.
         /// </summary>
-        public static partial int godotsharp_dictionary_count(ref godot_dictionary self);
+        public static partial int godotsharp_dictionary_count(ref GodotDictionary self);
 
         /// <summary>
         /// Writes the key and value at an index of a native Dictionary's insertion order to the out parameters.
         /// </summary>
-        public static partial void godotsharp_dictionary_key_value_pair_at(scoped ref godot_dictionary self, int index,
+        public static partial void godotsharp_dictionary_key_value_pair_at(scoped ref GodotDictionary self, int index,
             out godot_variant key, out godot_variant value);
 
         /// <summary>
         /// Adds a key and value to a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_add(ref godot_dictionary self, in godot_variant key,
+        public static partial void godotsharp_dictionary_add(ref GodotDictionary self, in godot_variant key,
             in godot_variant value);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.clear()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_clear(ref godot_dictionary self);
+        public static partial void godotsharp_dictionary_clear(ref GodotDictionary self);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.contains_key()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_contains_key(ref godot_dictionary self,
+        public static partial GodotBool godotsharp_dictionary_contains_key(ref GodotDictionary self,
             in godot_variant key);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.duplicate()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_duplicate(scoped ref godot_dictionary self, GodotBool deep,
-            out godot_dictionary dest);
+        public static partial void godotsharp_dictionary_duplicate(scoped ref GodotDictionary self, GodotBool deep,
+            out GodotDictionary dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.merge()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_merge(ref godot_dictionary self, in godot_dictionary dictionary, GodotBool overwrite);
+        public static partial void godotsharp_dictionary_merge(ref GodotDictionary self, in GodotDictionary dictionary, GodotBool overwrite);
 
         /// <summary>
         /// Returns whether two native Dictionaries have equal entries, comparing nested collections by content.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_recursive_equal(ref godot_dictionary self, in godot_dictionary other);
+        public static partial GodotBool godotsharp_dictionary_recursive_equal(ref GodotDictionary self, in GodotDictionary other);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.remove_key()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_remove_key(ref godot_dictionary self,
+        public static partial GodotBool godotsharp_dictionary_remove_key(ref GodotDictionary self,
             in godot_variant key);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.make_read_only()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_make_read_only(ref godot_dictionary self);
+        public static partial void godotsharp_dictionary_make_read_only(ref GodotDictionary self);
 
         /// <summary>
         /// Makes a native Dictionary typed: its keys and values must be of the given Variant types, classes and scripts.
         /// </summary>
         public static partial void godotsharp_dictionary_set_typed(
-            ref godot_dictionary self,
+            ref GodotDictionary self,
             uint keyType,
             in GodotStringName keyClassName,
             in GodotRef keyScript,
@@ -941,47 +941,47 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Runs Godot's <c>Dictionary.is_typed_key()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_is_typed_key(ref godot_dictionary self);
+        public static partial GodotBool godotsharp_dictionary_is_typed_key(ref GodotDictionary self);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.is_typed_value()</c> on a native Dictionary.
         /// </summary>
-        public static partial GodotBool godotsharp_dictionary_is_typed_value(ref godot_dictionary self);
+        public static partial GodotBool godotsharp_dictionary_is_typed_value(ref GodotDictionary self);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_key_builtin()</c> on a native Dictionary.
         /// </summary>
-        public static partial uint godotsharp_dictionary_get_typed_key_builtin(ref godot_dictionary self);
+        public static partial uint godotsharp_dictionary_get_typed_key_builtin(ref GodotDictionary self);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_value_builtin()</c> on a native Dictionary.
         /// </summary>
-        public static partial uint godotsharp_dictionary_get_typed_value_builtin(ref godot_dictionary self);
+        public static partial uint godotsharp_dictionary_get_typed_value_builtin(ref GodotDictionary self);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_key_class_name()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_key_class_name(ref godot_dictionary self, out GodotStringName dest);
+        public static partial void godotsharp_dictionary_get_typed_key_class_name(ref GodotDictionary self, out GodotStringName dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_value_class_name()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_value_class_name(ref godot_dictionary self, out GodotStringName dest);
+        public static partial void godotsharp_dictionary_get_typed_value_class_name(ref GodotDictionary self, out GodotStringName dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_key_script()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_key_script(ref godot_dictionary self, out godot_variant dest);
+        public static partial void godotsharp_dictionary_get_typed_key_script(ref GodotDictionary self, out godot_variant dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.get_typed_value_script()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_get_typed_value_script(ref godot_dictionary self, out godot_variant dest);
+        public static partial void godotsharp_dictionary_get_typed_value_script(ref GodotDictionary self, out godot_variant dest);
 
         /// <summary>
         /// Runs Godot's <c>Dictionary.to_string()</c> on a native Dictionary.
         /// </summary>
-        public static partial void godotsharp_dictionary_to_string(scoped ref godot_dictionary self, out GodotString str);
+        public static partial void godotsharp_dictionary_to_string(scoped ref GodotDictionary self, out GodotString str);
 
         // StringExtensions
 

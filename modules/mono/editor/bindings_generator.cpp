@@ -5149,7 +5149,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype.cs_in_expr = "(%1)(%0 ?? new()).NativeValue";
 	itype.c_out = "%5%4 %0.CreateTakingOwnershipOfDisposableValue(%1);\n";
 	itype.c_arg_in = "&%s";
-	itype.c_type = "godot_array";
+	itype.c_type = "GodotArray";
 	itype.c_type_in = itype.c_type;
 	itype.c_type_out = itype.cs_type;
 	itype.c_type_is_disposable_struct = false; // [c_out] takes ownership
@@ -5176,7 +5176,7 @@ void BindingsGenerator::_populate_builtin_type_interfaces() {
 	itype.cs_in_expr = "(%1)(%0 ?? new()).NativeValue";
 	itype.c_out = "%5%4 %0.CreateTakingOwnershipOfDisposableValue(%1);\n";
 	itype.c_arg_in = "&%s";
-	itype.c_type = "godot_dictionary";
+	itype.c_type = "GodotDictionary";
 	itype.c_type_in = itype.c_type;
 	itype.c_type_out = itype.cs_type;
 	itype.c_type_is_disposable_struct = false; // [c_out] takes ownership
