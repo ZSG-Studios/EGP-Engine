@@ -319,7 +319,7 @@ Error FBXDocument::_parse_scenes(Ref<FBXState> p_state) {
 
 	// TODO: Append the root node directly if we use root-based space conversion
 	for (const ufbx_node *root_node : fbx_scene->root_node->children) {
-		p_state->root_nodes.push_back(int(root_node->typed_id));
+		p_state->root_nodes.push_back(int(root_node->element.typed_id));
 	}
 
 	return OK;
@@ -336,20 +336,20 @@ Error FBXDocument::_parse_nodes(Ref<FBXState> p_state) {
 
 		node->height = int(fbx_node->node_depth);
 
-		if (fbx_node->name.length > 0) {
-			node->set_name(_as_string(fbx_node->name));
+		if (fbx_node->element.name.length > 0) {
+			node->set_name(_as_string(fbx_node->element.name));
 			node->set_original_name(node->get_name());
 		} else if (fbx_node->is_root) {
 			node->set_name("RootNode");
 		}
 		if (fbx_node->camera) {
-			node->camera = fbx_node->camera->typed_id;
+			node->camera = fbx_node->camera->element.typed_id;
 		}
 		if (fbx_node->light) {
-			node->light = fbx_node->light->typed_id;
+			node->light = fbx_node->light->element.typed_id;
 		}
 		if (fbx_node->mesh) {
-			node->mesh = fbx_node->mesh->typed_id;
+			node->mesh = fbx_node->mesh->element.typed_id;
 		}
 
 		{
@@ -421,7 +421,7 @@ Error FBXDocument::_parse_nodes(Ref<FBXState> p_state) {
 		}
 
 		for (const ufbx_node *child : fbx_node->children) {
-			node->children.push_back(child->typed_id);
+			node->children.push_back(child->element.typed_id);
 		}
 
 		p_state->nodes.push_back(node);
@@ -458,7 +458,7 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 	}
 
 	for (const ufbx_mesh *fbx_mesh : fbx_scene->meshes) {
-		print_verbose("FBX: Parsing mesh: " + itos(int64_t(fbx_mesh->typed_id)));
+		print_verbose("FBX: Parsing mesh: " + itos(int64_t(fbx_mesh->element.typed_id)));
 
 		static const Mesh::PrimitiveType primitive_types[] = {
 			Mesh::PRIMITIVE_TRIANGLES,
@@ -470,11 +470,11 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 		import_mesh.instantiate();
 		String mesh_name = "mesh";
 		String original_name;
-		if (fbx_mesh->name.length > 0) {
-			mesh_name = _as_string(fbx_mesh->name);
+		if (fbx_mesh->element.name.length > 0) {
+			mesh_name = _as_string(fbx_mesh->element.name);
 			original_name = mesh_name;
-		} else if (fbx_mesh->typed_id < (unsigned)p_state->nodes.size() && nodes_by_mesh_id[fbx_mesh->typed_id] != -1) {
-			const Ref<GLTFNode> &node = p_state->nodes[nodes_by_mesh_id[fbx_mesh->typed_id]];
+		} else if (fbx_mesh->element.typed_id < (unsigned)p_state->nodes.size() && nodes_by_mesh_id[fbx_mesh->element.typed_id] != -1) {
+			const Ref<GLTFNode> &node = p_state->nodes[nodes_by_mesh_id[fbx_mesh->element.typed_id]];
 			original_name = node->get_original_name();
 			mesh_name = node->get_name();
 		}
@@ -498,15 +498,15 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 						continue;
 					}
 					String bs_name;
-					if (fbx_channel->name.length > 0) {
-						bs_name = _as_string(fbx_channel->name);
+					if (fbx_channel->element.name.length > 0) {
+						bs_name = _as_string(fbx_channel->element.name);
 					} else {
 						bs_name = String("morph_") + itos(blend_channels.size());
 					}
 					import_mesh->add_blend_shape(bs_name);
 					blend_weights.push_back(float(fbx_channel->weight));
-					ERR_FAIL_COND_V(fbx_channel->typed_id > INT32_MAX, ERR_PARSE_ERROR);
-					blend_channels.push_back(static_cast<int>(fbx_channel->typed_id));
+					ERR_FAIL_COND_V(fbx_channel->element.typed_id > INT32_MAX, ERR_PARSE_ERROR);
+					blend_channels.push_back(static_cast<int>(fbx_channel->element.typed_id));
 				}
 			}
 		}
@@ -699,14 +699,14 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 
 				// Find the first imported skin deformer
 				for (ufbx_skin_deformer *fbx_skin : fbx_mesh->skin_deformers) {
-					GLTFSkinIndex skin_i = p_state->original_skin_indices[fbx_skin->typed_id];
+					GLTFSkinIndex skin_i = p_state->original_skin_indices[fbx_skin->element.typed_id];
 					if (skin_i < 0) {
 						continue;
 					}
 
 					// Tag all nodes to use the skin
-					for (const ufbx_node *node : fbx_mesh->instances) {
-						p_state->nodes[node->typed_id]->skin = skin_i;
+					for (const ufbx_node *node : fbx_mesh->element.instances) {
+						p_state->nodes[node->element.typed_id]->skin = skin_i;
 					}
 
 					num_skin_weights = fbx_skin->max_weights_per_vertex > 4 ? 8 : 4;
@@ -866,7 +866,7 @@ Error FBXDocument::_parse_meshes(Ref<FBXState> p_state) {
 						fbx_material = fbx_mesh->materials[fbx_mesh_part.index];
 					}
 					if (fbx_material) {
-						const int material = int(fbx_material->typed_id);
+						const int material = int(fbx_material->element.typed_id);
 						ERR_FAIL_INDEX_V(material, p_state->materials.size(), ERR_FILE_CORRUPT);
 						Ref<Material> mat3d = p_state->materials[material];
 						ERR_FAIL_COND_V(mat3d.is_null(), ERR_FILE_CORRUPT);
@@ -1136,8 +1136,8 @@ Error FBXDocument::_parse_materials(Ref<FBXState> p_state) {
 
 		Ref<StandardMaterial3D> material;
 		material.instantiate();
-		if (fbx_material->name.length > 0) {
-			material->set_name(_as_string(fbx_material->name));
+		if (fbx_material->element.name.length > 0) {
+			material->set_name(_as_string(fbx_material->element.name));
 		} else {
 			material->set_name(vformat("material_%s", itos(material_i)));
 		}
@@ -1329,7 +1329,7 @@ Error FBXDocument::_parse_cameras(Ref<FBXState> p_state) {
 
 		Ref<GLTFCamera> camera;
 		camera.instantiate();
-		camera->set_name(_as_string(fbx_camera->name));
+		camera->set_name(_as_string(fbx_camera->element.name));
 		if (fbx_camera->projection_mode == UFBX_PROJECTION_MODE_PERSPECTIVE) {
 			camera->set_perspective(true);
 			camera->set_fov(Math::deg_to_rad(real_t(fbx_camera->field_of_view_deg.y)));
@@ -1359,8 +1359,8 @@ Error FBXDocument::_parse_animations(Ref<FBXState> p_state) {
 		Ref<GLTFAnimation> animation;
 		animation.instantiate();
 
-		if (fbx_anim_stack->name.length > 0) {
-			const String anim_name = _as_string(fbx_anim_stack->name);
+		if (fbx_anim_stack->element.name.length > 0) {
+			const String anim_name = _as_string(fbx_anim_stack->element.name);
 			const String anim_name_lower = anim_name.to_lower();
 			if (anim_name_lower.begins_with("loop") || anim_name_lower.ends_with("loop") || anim_name_lower.begins_with("cycle") || anim_name_lower.ends_with("cycle")) {
 				animation->set_loop(true);
@@ -1417,7 +1417,7 @@ Error FBXDocument::_parse_animations(Ref<FBXState> p_state) {
 				if (fbx_element->type == UFBX_ELEMENT_BLEND_CHANNEL && prop_name == UFBX_DeformPercent) {
 					const ufbx_blend_channel *fbx_blend_channel = ufbx_as_blend_channel(fbx_element);
 
-					int blend_i = fbx_blend_channel->typed_id;
+					int blend_i = fbx_blend_channel->element.typed_id;
 					Vector<real_t> track_times;
 					Vector<real_t> track_values;
 
@@ -2308,7 +2308,7 @@ Error FBXDocument::_parse_lights(Ref<FBXState> p_state) {
 		const ufbx_light *fbx_light = fbx_scene->lights.data[i];
 		Ref<GLTFLight> light;
 		light.instantiate();
-		light->set_name(_as_string(fbx_light->name));
+		light->set_name(_as_string(fbx_light->element.name));
 		light->set_color(Color(static_cast<float>(fbx_light->color.x), static_cast<float>(fbx_light->color.y), static_cast<float>(fbx_light->color.z)));
 		light->set_intensity(static_cast<float>(fbx_light->intensity));
 		switch (fbx_light->type) {
@@ -2411,25 +2411,25 @@ Error FBXDocument::_parse_skins(Ref<FBXState> p_state) {
 		for (int skin_i = 0; skin_i < static_cast<int>(fbx_skin->clusters.count); skin_i++) {
 			const ufbx_skin_cluster *fbx_cluster = fbx_skin->clusters[skin_i];
 			skin->inverse_binds.write[skin_i] = FBXDocument::_as_xform(fbx_cluster->geometry_to_bone);
-			const GLTFNodeIndex node = fbx_cluster->bone_node->typed_id;
+			const GLTFNodeIndex node = fbx_cluster->bone_node->element.typed_id;
 
 			skin->joints.push_back(node);
 			skin->joints_original.push_back(node);
 			p_state->nodes.write[node]->joint = true;
 		}
 
-		if (fbx_skin->name.length > 0) {
-			skin->set_name(FBXDocument::_as_string(fbx_skin->name));
+		if (fbx_skin->element.name.length > 0) {
+			skin->set_name(FBXDocument::_as_string(fbx_skin->element.name));
 		} else {
-			skin->set_name(vformat("skin_%s", itos(fbx_skin->typed_id)));
+			skin->set_name(vformat("skin_%s", itos(fbx_skin->element.typed_id)));
 		}
 		p_state->skin_indices.push_back(static_cast<GLTFSkinIndex>(p_state->skins.size()));
 		p_state->skins.push_back(skin);
 	}
 
 	for (const ufbx_bone *fbx_bone : fbx_scene->bones) {
-		for (const ufbx_node *fbx_node : fbx_bone->instances) {
-			const GLTFNodeIndex node = fbx_node->typed_id;
+		for (const ufbx_node *fbx_node : fbx_bone->element.instances) {
+			const GLTFNodeIndex node = fbx_node->element.typed_id;
 			if (!p_state->nodes.write[node]->joint) {
 				p_state->nodes.write[node]->joint = true;
 
