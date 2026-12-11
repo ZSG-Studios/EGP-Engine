@@ -313,7 +313,8 @@ bool Mesh::LoadOFF(const std::string& fileName, bool invert)
     if (fid) {
         const std::string strOFF("OFF");
         char temp[1024];
-        fscanf(fid, "%s", temp);
+        // Bounded to the buffer: a longer first token used to overflow temp.
+        fscanf(fid, "%1023s", temp);
         if (std::string(temp) != strOFF) {
             fclose(fid);
             return false;
