@@ -527,11 +527,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8f A sleeping body given its own pose wit
 	}
 }
 
-TEST_CASE("[Modules][JoltPhysics2D] T-B8g A body holding a scale from before it was rigid drops it when given a transform; a small scale is the same pose") {
+TEST_CASE("[Modules][JoltPhysics2D] T-B8g A body holding a scale from before it was rigid drops it when given a transform; a power-of-two scale is the same pose") {
 	// JoltBody2D::set_transform (COMPAT_OVERLOADS.md, "setting a sleeping body to its own pose does not wake it"): a body
 	// still holding a scale, kept through set_mode from a static pose, drops it and wakes when given any transform, as in
-	// Godot, whose rigid bodies hold no scale. A small scale such as 0.003 is the same pose: only a zero column or
-	// parallel columns count as a move.
+	// Godot, whose rigid bodies hold no scale. A power-of-two scale, here 2^-9, is the same pose: scaling both columns
+	// by it is exact, so the angle JoltMath2D::get_rotation takes from the x column (atan2 of its y and x) is unchanged,
+	// and only a zero column or parallel columns count as a move. Another scale can round the angle and count as a move.
 	ServerScope scope;
 	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 2D server is not registered.");
 	// No gravity; damping lets the bodies fall asleep where they are.
@@ -553,9 +554,11 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8g A body holding a scale from before it 
 		const Vector2 origin(real_t(10.0), real_t(-7.0));
 		const RID body = scope.add_body(PS2DE::BODY_MODE_STATIC, Transform2D(real_t(0.0), origin), scope.rectangle(Vector2(20, 10)));
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(2, 2), real_t(0.0), origin));
+		scope.step(); // Static, so the step keeps its scale.
+		// Made rigid, it is awake, and its first step awake would drop the scale; asleep at once, it keeps it.
 		scope.server->body_set_mode(body, PS2DE::BODY_MODE_RIGID);
-		scope.step(180);
-		REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
+		scope.server->body_set_state(body, PS2DE::BODY_STATE_SLEEPING, true);
+		REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body could not be put to sleep.");
 		// The rectangle reaches 40 px to the side at scale 2 and 20 px at scale 1.
 		REQUIRE_OR_RETURN(count_at(origin + Vector2(30, 0)) == 1, "The held scale does not show in the shape.");
 
@@ -570,15 +573,15 @@ TEST_CASE("[Modules][JoltPhysics2D] T-B8g A body holding a scale from before it 
 		CHECK(inside == 1);
 	}
 
-	SUBCASE("Its own pose times 0.003: it stays asleep, bit for bit where it was") {
+	SUBCASE("Its own pose times 2^-9: it stays asleep, bit for bit where it was") {
 		const RID body = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.3647), Vector2(real_t(10.3), real_t(-7.1))), scope.rectangle(Vector2(20, 10)));
 		scope.step(180);
 		REQUIRE_OR_RETURN(is_sleeping(scope, body), "The body did not fall asleep.");
 
 		const Transform2D asleep = scope.get_transform(body);
 		Transform2D small = asleep;
-		small.columns[0] = asleep.columns[0] * real_t(0.003);
-		small.columns[1] = asleep.columns[1] * real_t(0.003);
+		small.columns[0] = asleep.columns[0] * real_t(0.001953125);
+		small.columns[1] = asleep.columns[1] * real_t(0.001953125);
 		CAPTURE(asleep);
 		CAPTURE(small);
 		scope.server->body_set_state(body, PS2DE::BODY_STATE_TRANSFORM, small);

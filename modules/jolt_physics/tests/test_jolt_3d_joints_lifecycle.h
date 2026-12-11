@@ -771,6 +771,8 @@ TEST_CASE("[Modules][JoltPhysics] T-L3c 3D: an exception change leaves a body ou
 
 	scope.server->body_add_collision_exception(loose, other);
 	scope.server->body_set_space(loose, scope.space);
+	// Until a step adds it to the space, it reads as asleep whatever happened, so the check follows a step.
+	scope.step();
 	CHECK(static_cast<bool>(scope.server->body_get_state(loose, PS3DE::BODY_STATE_SLEEPING)));
 }
 
