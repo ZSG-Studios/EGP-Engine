@@ -11,18 +11,18 @@ namespace GodotTools.Internals
         public static Variant GlobalDef(string setting, Variant defaultValue, bool restartIfChanged = false)
         {
             using GodotString settingIn = Marshaling.ConvertStringToNative(setting);
-            using godot_variant defaultValueIn = defaultValue.CopyNativeVariant();
+            using GodotVariant defaultValueIn = defaultValue.CopyNativeVariant();
             Internal.IcallGlobalsGlobalDef(settingIn, defaultValueIn, restartIfChanged,
-                out godot_variant result);
+                out GodotVariant result);
             return Variant.CreateTakingOwnershipOfDisposableValue(result);
         }
 
         public static Variant EditorDef(string setting, Variant defaultValue, bool restartIfChanged = false)
         {
             using GodotString settingIn = Marshaling.ConvertStringToNative(setting);
-            using godot_variant defaultValueIn = defaultValue.CopyNativeVariant();
+            using GodotVariant defaultValueIn = defaultValue.CopyNativeVariant();
             Internal.IcallGlobalsEditorDef(settingIn, defaultValueIn, restartIfChanged,
-                out godot_variant result);
+                out GodotVariant result);
             return Variant.CreateTakingOwnershipOfDisposableValue(result);
         }
 
@@ -30,14 +30,14 @@ namespace GodotTools.Internals
         {
             using GodotString settingIn = Marshaling.ConvertStringToNative(setting);
             using GodotString nameIn = Marshaling.ConvertStringToNative(name);
-            Internal.IcallGlobalsEditorDefShortcut(settingIn, nameIn, keycode, physical.ToGodotBool(), out godot_variant result);
+            Internal.IcallGlobalsEditorDefShortcut(settingIn, nameIn, keycode, physical.ToGodotBool(), out GodotVariant result);
             return (Shortcut)Variant.CreateTakingOwnershipOfDisposableValue(result);
         }
 
         public static Shortcut EditorGetShortcut(string setting)
         {
             using GodotString settingIn = Marshaling.ConvertStringToNative(setting);
-            Internal.IcallGlobalsEditorGetShortcut(settingIn, out godot_variant result);
+            Internal.IcallGlobalsEditorGetShortcut(settingIn, out GodotVariant result);
             return (Shortcut)Variant.CreateTakingOwnershipOfDisposableValue(result);
         }
 

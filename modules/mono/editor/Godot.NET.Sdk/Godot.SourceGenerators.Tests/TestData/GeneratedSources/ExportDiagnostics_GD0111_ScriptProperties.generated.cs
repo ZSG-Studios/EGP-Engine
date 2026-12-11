@@ -44,55 +44,55 @@ partial class ExportDiagnostics_GD0111
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static godot_variant trampoline_get_MyButtonGet(object godotObject)
+            static GodotVariant trampoline_get_MyButtonGet(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonGet;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static godot_variant trampoline_get_MyButtonGetSet(object godotObject)
+            static GodotVariant trampoline_get_MyButtonGetSet(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonGetSet;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static void trampoline_set_MyButtonGetSet(object godotObject, in godot_variant value)
+            static void trampoline_set_MyButtonGetSet(object godotObject, in GodotVariant value)
             {
                 ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonGetSet = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Callable>(value);
             }
-            static godot_variant trampoline_get_MyButtonGetWithBackingField(object godotObject)
+            static GodotVariant trampoline_get_MyButtonGetWithBackingField(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonGetWithBackingField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static godot_variant trampoline_get_MyButtonGetSetWithBackingField(object godotObject)
+            static GodotVariant trampoline_get_MyButtonGetSetWithBackingField(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonGetSetWithBackingField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static void trampoline_set_MyButtonGetSetWithBackingField(object godotObject, in godot_variant value)
+            static void trampoline_set_MyButtonGetSetWithBackingField(object godotObject, in GodotVariant value)
             {
                 ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonGetSetWithBackingField = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Callable>(value);
             }
-            static godot_variant trampoline_get_MyButtonOkWithCallableCreationExpression(object godotObject)
+            static GodotVariant trampoline_get_MyButtonOkWithCallableCreationExpression(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonOkWithCallableCreationExpression;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static godot_variant trampoline_get_MyButtonOkWithImplicitCallableCreationExpression(object godotObject)
+            static GodotVariant trampoline_get_MyButtonOkWithImplicitCallableCreationExpression(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonOkWithImplicitCallableCreationExpression;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static godot_variant trampoline_get_MyButtonOkWithCallableFromExpression(object godotObject)
+            static GodotVariant trampoline_get_MyButtonOkWithCallableFromExpression(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@MyButtonOkWithCallableFromExpression;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static godot_variant trampoline_get__backingField(object godotObject)
+            static GodotVariant trampoline_get__backingField(object godotObject)
             {
                 var ret = ((global::ExportDiagnostics_GD0111)godotObject).@_backingField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.Callable>(ret);
             }
-            static void trampoline_set__backingField(object godotObject, in godot_variant value)
+            static void trampoline_set__backingField(object godotObject, in GodotVariant value)
             {
                 ((global::ExportDiagnostics_GD0111)godotObject).@_backingField = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.Callable>(value);
             }

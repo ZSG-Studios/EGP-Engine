@@ -10,10 +10,10 @@ namespace Godot.NativeInterop
     /// </summary>
     public unsafe ref struct NativeVariantPtrArgs
     {
-        private godot_variant** _args;
+        private GodotVariant** _args;
         private int _argc;
 
-        internal NativeVariantPtrArgs(godot_variant** args, int argc)
+        internal NativeVariantPtrArgs(GodotVariant** args, int argc)
         {
             _args = args;
             _argc = argc;
@@ -31,7 +31,7 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a reference to the argument at <paramref name="index"/>; the index is not checked against <see cref="Count"/>.
         /// </summary>
-        public ref godot_variant this[int index]
+        public ref GodotVariant this[int index]
         {
             [MethodImpl(MethodImplOptions.AggressiveInlining)]
             get => ref *_args[index];

@@ -36,36 +36,36 @@ partial class MixedReadOnlyWriteOnly
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static godot_variant trampoline_get_ReadOnlyAutoProperty(object godotObject)
+            static GodotVariant trampoline_get_ReadOnlyAutoProperty(object godotObject)
             {
                 var ret = ((global::MixedReadOnlyWriteOnly)godotObject).@ReadOnlyAutoProperty;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static godot_variant trampoline_get_ReadOnlyProperty(object godotObject)
+            static GodotVariant trampoline_get_ReadOnlyProperty(object godotObject)
             {
                 var ret = ((global::MixedReadOnlyWriteOnly)godotObject).@ReadOnlyProperty;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static godot_variant trampoline_get_InitOnlyAutoProperty(object godotObject)
+            static GodotVariant trampoline_get_InitOnlyAutoProperty(object godotObject)
             {
                 var ret = ((global::MixedReadOnlyWriteOnly)godotObject).@InitOnlyAutoProperty;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static void trampoline_set_WriteOnlyProperty(object godotObject, in godot_variant value)
+            static void trampoline_set_WriteOnlyProperty(object godotObject, in GodotVariant value)
             {
                 ((global::MixedReadOnlyWriteOnly)godotObject).@WriteOnlyProperty = global::Godot.NativeInterop.VariantUtils.ConvertTo<bool>(value);
             }
-            static godot_variant trampoline_get_ReadOnlyField(object godotObject)
+            static GodotVariant trampoline_get_ReadOnlyField(object godotObject)
             {
                 var ret = ((global::MixedReadOnlyWriteOnly)godotObject).@ReadOnlyField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<string>(ret);
             }
-            static godot_variant trampoline_get__writeOnlyBackingField(object godotObject)
+            static GodotVariant trampoline_get__writeOnlyBackingField(object godotObject)
             {
                 var ret = ((global::MixedReadOnlyWriteOnly)godotObject).@_writeOnlyBackingField;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<bool>(ret);
             }
-            static void trampoline_set__writeOnlyBackingField(object godotObject, in godot_variant value)
+            static void trampoline_set__writeOnlyBackingField(object godotObject, in GodotVariant value)
             {
                 ((global::MixedReadOnlyWriteOnly)godotObject).@_writeOnlyBackingField = global::Godot.NativeInterop.VariantUtils.ConvertTo<bool>(value);
             }

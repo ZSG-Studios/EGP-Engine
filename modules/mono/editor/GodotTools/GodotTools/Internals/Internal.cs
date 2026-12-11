@@ -144,17 +144,17 @@ namespace GodotTools.Internals
 
         public static partial float IcallGlobalsEditorScale();
 
-        public static partial void IcallGlobalsGlobalDef(in GodotString setting, in godot_variant defaultValue,
-            bool restartIfChanged, out godot_variant result);
+        public static partial void IcallGlobalsGlobalDef(in GodotString setting, in GodotVariant defaultValue,
+            bool restartIfChanged, out GodotVariant result);
 
-        public static partial void IcallGlobalsEditorDef(in GodotString setting, in godot_variant defaultValue,
-            bool restartIfChanged, out godot_variant result);
-
-        public static partial void
-            IcallGlobalsEditorDefShortcut(in GodotString setting, in GodotString name, Key keycode, GodotBool physical, out godot_variant result);
+        public static partial void IcallGlobalsEditorDef(in GodotString setting, in GodotVariant defaultValue,
+            bool restartIfChanged, out GodotVariant result);
 
         public static partial void
-            IcallGlobalsEditorGetShortcut(in GodotString setting, out godot_variant result);
+            IcallGlobalsEditorDefShortcut(in GodotString setting, in GodotString name, Key keycode, GodotBool physical, out GodotVariant result);
+
+        public static partial void
+            IcallGlobalsEditorGetShortcut(in GodotString setting, out GodotVariant result);
 
         public static partial void
             IcallGlobalsEditorShortcutOverride(in GodotString setting, in GodotString feature, Key keycode, GodotBool physical);

@@ -8,7 +8,7 @@ namespace Godot.Bridge
     {
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool Call(IntPtr godotObjectGCHandle, GodotStringName* method,
-            godot_variant** args, int argCount, GodotVariantCallError* refCallError, godot_variant* outRet)
+            GodotVariant** args, int argCount, GodotVariantCallError* refCallError, GodotVariant* outRet)
         {
             try
             {
@@ -22,7 +22,7 @@ namespace Godot.Bridge
                 }
 
                 bool methodInvoked = godotObject.InvokeGodotClassMethod(CustomUnsafe.AsRef(method),
-                    new NativeVariantPtrArgs(args, argCount), out godot_variant retValue);
+                    new NativeVariantPtrArgs(args, argCount), out GodotVariant retValue);
 
                 if (!methodInvoked)
                 {
@@ -45,7 +45,7 @@ namespace Godot.Bridge
         }
 
         [UnmanagedCallersOnly]
-        internal static unsafe GodotBool Set(IntPtr godotObjectGCHandle, GodotStringName* name, godot_variant* value)
+        internal static unsafe GodotBool Set(IntPtr godotObjectGCHandle, GodotStringName* name, GodotVariant* value)
         {
             try
             {
@@ -80,7 +80,7 @@ namespace Godot.Bridge
 
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool Get(IntPtr godotObjectGCHandle, GodotStringName* name,
-            godot_variant* outRet)
+            GodotVariant* outRet)
         {
             try
             {
@@ -90,7 +90,7 @@ namespace Godot.Bridge
                     throw new InvalidOperationException("Godot Object instance is null.");
 
                 // Properties
-                if (godotObject.GetGodotClassPropertyValue(CustomUnsafe.AsRef(name), out godot_variant outRetValue))
+                if (godotObject.GetGodotClassPropertyValue(CustomUnsafe.AsRef(name), out GodotVariant outRetValue))
                 {
                     *outRet = outRetValue;
                     return GodotBool.True;
@@ -144,8 +144,8 @@ namespace Godot.Bridge
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool CallViaTrampoline(
             MethodTrampolineDelegate methodTrampoline,
-            IntPtr godotObjectGCHandle, godot_variant** args, int argCount,
-            GodotVariantCallError* refCallError, godot_variant* outRet)
+            IntPtr godotObjectGCHandle, GodotVariant** args, int argCount,
+            GodotVariantCallError* refCallError, GodotVariant* outRet)
         {
             try
             {
@@ -172,7 +172,7 @@ namespace Godot.Bridge
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool SetViaTrampoline(
             PropertySetterTrampolineDelegate setterTrampoline,
-            IntPtr godotObjectGCHandle, godot_variant* value)
+            IntPtr godotObjectGCHandle, GodotVariant* value)
         {
             try
             {
@@ -194,7 +194,7 @@ namespace Godot.Bridge
         [UnmanagedCallersOnly]
         internal static unsafe GodotBool GetViaTrampoline(
             PropertyGetterTrampolineDelegate getterTrampoline,
-            IntPtr godotObjectGCHandle, godot_variant* outRet)
+            IntPtr godotObjectGCHandle, GodotVariant* outRet)
         {
             try
             {

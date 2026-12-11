@@ -397,7 +397,7 @@ namespace Godot.SourceGenerators
         )
         {
             source
-                .Append("            static godot_variant trampoline_get_").Append(propertyMemberName)
+                .Append("            static GodotVariant trampoline_get_").Append(propertyMemberName)
                 .Append("(object godotObject)\n            {\n");
 
             source
@@ -422,7 +422,7 @@ namespace Godot.SourceGenerators
         {
             source
                 .Append("            static void trampoline_set_").Append(propertyMemberName)
-                .Append("(object godotObject, in godot_variant value)\n            {\n");
+                .Append("(object godotObject, in GodotVariant value)\n            {\n");
 
             source
                 .Append("                ((").Append(classSymbol.FullQualifiedNameIncludeGlobal())

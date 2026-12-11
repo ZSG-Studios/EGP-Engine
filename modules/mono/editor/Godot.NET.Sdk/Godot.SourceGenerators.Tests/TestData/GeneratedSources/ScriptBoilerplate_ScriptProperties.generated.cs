@@ -20,21 +20,21 @@ partial class ScriptBoilerplate
     {
         public static void GetGodotPropertyTrampolines(global::Godot.Bridge.PropertyTrampolineCollector collector)
         {
-            static godot_variant trampoline_get__nodePath(object godotObject)
+            static GodotVariant trampoline_get__nodePath(object godotObject)
             {
                 var ret = ((global::ScriptBoilerplate)godotObject).@_nodePath;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<global::Godot.NodePath>(ret);
             }
-            static void trampoline_set__nodePath(object godotObject, in godot_variant value)
+            static void trampoline_set__nodePath(object godotObject, in GodotVariant value)
             {
                 ((global::ScriptBoilerplate)godotObject).@_nodePath = global::Godot.NativeInterop.VariantUtils.ConvertTo<global::Godot.NodePath>(value);
             }
-            static godot_variant trampoline_get__velocity(object godotObject)
+            static GodotVariant trampoline_get__velocity(object godotObject)
             {
                 var ret = ((global::ScriptBoilerplate)godotObject).@_velocity;
                 return global::Godot.NativeInterop.VariantUtils.CreateFrom<int>(ret);
             }
-            static void trampoline_set__velocity(object godotObject, in godot_variant value)
+            static void trampoline_set__velocity(object godotObject, in GodotVariant value)
             {
                 ((global::ScriptBoilerplate)godotObject).@_velocity = global::Godot.NativeInterop.VariantUtils.ConvertTo<int>(value);
             }

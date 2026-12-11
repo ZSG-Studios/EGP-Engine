@@ -8,7 +8,7 @@ namespace Godot.Bridge;
 /// Struct representing a method trampoline, containing a delegate to the trampoline function.
 /// The trampoline is a <c>delegate* managed</c> with a signature equivalent to the following C# delegate:
 /// <code>
-/// delegate godot_variant MethodTrampoline(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError);
+/// delegate GodotVariant MethodTrampoline(object godotObject, NativeVariantPtrArgs args, ref GodotVariantCallError callError);
 /// </code>
 /// </summary>
 public readonly struct MethodTrampoline
@@ -46,7 +46,7 @@ public readonly struct MethodTrampoline
 /// Struct representing a property getter trampoline, containing a delegate to the trampoline function.
 /// The trampoline is a <c>delegate* managed</c> with a signature equivalent to the following C# delegate:
 /// <code>
-/// delegate godot_variant PropertyGetterTrampoline(object godotObject);
+/// delegate GodotVariant PropertyGetterTrampoline(object godotObject);
 /// </code>
 /// </summary>
 public readonly struct PropertyGetterTrampoline
@@ -73,7 +73,7 @@ public readonly struct PropertyGetterTrampoline
 /// Struct representing a property setter trampoline, containing a delegate to the trampoline function.
 /// The trampoline is a <c>delegate* managed</c> with a signature equivalent to the following C# delegate:
 /// <code>
-/// delegate void PropertySetterTrampoline(object godotObject, in godot_variant value);
+/// delegate void PropertySetterTrampoline(object godotObject, in GodotVariant value);
 /// </code>
 /// </summary>
 public readonly struct PropertySetterTrampoline
