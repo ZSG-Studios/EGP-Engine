@@ -2198,7 +2198,7 @@ ShaderLanguage::Scalar ShaderLanguage::_eval_unary_scalar(const Scalar &p_a, Ope
 				// Intentionally wrap the unsigned int value, because GLSL does.
 				scalar.uint = 0 - p_a.uint;
 			} else { // float types
-				scalar.real = -scalar.real;
+				scalar.real = -p_a.real;
 			}
 		} break;
 		case OP_BIT_INVERT: {

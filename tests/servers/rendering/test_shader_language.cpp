@@ -100,4 +100,18 @@ TEST_CASE("[ShaderLanguage] Folding the negation of INT32_MIN wraps as GLSL does
 	}
 }
 
+TEST_CASE("[ShaderLanguage] Folding the negation of a float constant negates its value") {
+	ShaderLanguage language;
+	// -F negates a constant identifier, so it is folded by _eval_unary_scalar, not while reducing a literal.
+	const String code = "shader_type spatial;\nconst float F = 2.5;\nconst float G = -F;\nvoid fragment() {}\n";
+	REQUIRE_OR_RETURN(compile_spatial(language, code) == OK, language.get_error_text());
+
+	ShaderLanguage::ShaderNode *shader = language.get_shader();
+	REQUIRE_OR_RETURN(shader != nullptr, "The shader was parsed.");
+	REQUIRE_OR_RETURN(shader->constants.has("G") && shader->constants["G"].initializer != nullptr, "G has an initializer.");
+	const Vector<ShaderLanguage::Scalar> g = shader->constants["G"].initializer->get_values();
+	REQUIRE_OR_RETURN(g.size() == 1, vformat("G has %d values.", g.size()));
+	CHECK(g[0].real == -2.5f);
+}
+
 } // namespace TestShaderLanguage
