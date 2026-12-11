@@ -23,14 +23,14 @@ public sealed class GodotSerializationInfo : IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private GodotSerializationInfo(in godot_dictionary properties, in godot_dictionary signalEvents)
+    private GodotSerializationInfo(in GodotDictionary properties, in GodotDictionary signalEvents)
     {
         _properties = Collections.Dictionary.CreateTakingOwnershipOfDisposableValue(properties);
         _signalEvents = Collections.Dictionary.CreateTakingOwnershipOfDisposableValue(signalEvents);
     }
 
     internal static GodotSerializationInfo CreateCopyingBorrowed(
-        in godot_dictionary properties, in godot_dictionary signalEvents)
+        in GodotDictionary properties, in GodotDictionary signalEvents)
     {
         return new(NativeFuncs.godotsharp_dictionary_new_copy(properties),
             NativeFuncs.godotsharp_dictionary_new_copy(signalEvents));

@@ -77,36 +77,36 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Returns a new empty native Array. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_array godotsharp_array_new()
+        public static GodotArray godotsharp_array_new()
         {
-            godotsharp_array_new(out godot_array ret);
+            godotsharp_array_new(out GodotArray ret);
             return ret;
         }
 
         /// <summary>
         /// Returns a native Array that refers to the same array as <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_array godotsharp_array_new_copy(scoped in godot_array src)
+        public static GodotArray godotsharp_array_new_copy(scoped in GodotArray src)
         {
-            godotsharp_array_new_copy(out godot_array ret, src);
+            godotsharp_array_new_copy(out GodotArray ret, src);
             return ret;
         }
 
         /// <summary>
         /// Returns a new empty native Dictionary. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_dictionary godotsharp_dictionary_new()
+        public static GodotDictionary godotsharp_dictionary_new()
         {
-            godotsharp_dictionary_new(out godot_dictionary ret);
+            godotsharp_dictionary_new(out GodotDictionary ret);
             return ret;
         }
 
         /// <summary>
         /// Returns a native Dictionary that refers to the same dictionary as <paramref name="src"/>. The caller owns the result and must dispose it.
         /// </summary>
-        public static godot_dictionary godotsharp_dictionary_new_copy(scoped in godot_dictionary src)
+        public static GodotDictionary godotsharp_dictionary_new_copy(scoped in GodotDictionary src)
         {
-            godotsharp_dictionary_new_copy(out godot_dictionary ret, src);
+            godotsharp_dictionary_new_copy(out GodotDictionary ret, src);
             return ret;
         }
 
