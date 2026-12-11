@@ -2441,11 +2441,11 @@ static bool hufBuildEncTable(
     // frq, and remove the smallest frq value from fHeap.
     //
 
-    int mm = fHeap[0] - frq;
+    int mm = static_cast<int>(fHeap[0] - frq);
     std::pop_heap(&fHeap[0], &fHeap[nf], FHeapCompare());
     --nf;
 
-    int m = fHeap[0] - frq;
+    int m = static_cast<int>(fHeap[0] - frq);
     std::pop_heap(&fHeap[0], &fHeap[nf], FHeapCompare());
 
     frq[m] += frq[mm];
@@ -2541,7 +2541,7 @@ static void hufPackEncTable(
   int lc = 0;
 
   for (; im <= iM; im++) {
-    int l = hufLength(hcode[im]);
+    int l = static_cast<int>(hufLength(hcode[im]));
 
     if (l == 0) {
       int zerun = 1;
@@ -2600,7 +2600,7 @@ static bool hufUnpackEncTable(
         return false;
       }
 
-      int zerun = getBits(8, c, lc, p) + SHORTEST_LONG_RUN;
+      int zerun = static_cast<int>(getBits(8, c, lc, p) + SHORTEST_LONG_RUN);
 
       if (im + zerun > iM + 1) {
         return false;
@@ -2610,7 +2610,7 @@ static bool hufUnpackEncTable(
 
       im--;
     } else if (l >= (long long)SHORT_ZEROCODE_RUN) {
-      int zerun = l - SHORT_ZEROCODE_RUN + 2;
+      int zerun = static_cast<int>(l - SHORT_ZEROCODE_RUN + 2);
 
       if (im + zerun > iM + 1) {
         return false;
@@ -2669,7 +2669,7 @@ static bool hufBuildDecTable(const long long *hcode,  // i : encoding table
 
   for (; im <= iM; im++) {
     long long c = hufCode(hcode[im]);
-    int l = hufLength(hcode[im]);
+    int l = static_cast<int>(hufLength(hcode[im]));
 
     if (c >> l) {
       //
@@ -2759,7 +2759,7 @@ static void hufFreeDecTable(HufDec *hdecod)  // io: Decoding table
 //
 
 inline void outputCode(long long code, long long &c, int &lc, char *&out) {
-  outputBits(hufLength(code), hufCode(code), c, lc, out);
+  outputBits(static_cast<int>(hufLength(code)), hufCode(code), c, lc, out);
 }
 
 inline void sendCode(long long sCode, int runCount, long long runCode,
@@ -2824,7 +2824,7 @@ static int hufEncode            // return: output size (in bits)
 
   if (lc) *out = (c << (8 - lc)) & 0xff;
 
-  return (out - outStart) * 8 + lc;
+  return static_cast<int>((out - outStart) * 8 + lc);
 }
 
 //
@@ -2895,7 +2895,7 @@ static bool getCode(int po, int rlc, unsigned long long &c, int &lc,
 
     while (cs-- > 0) *out++ = s;
   } else if (out < oe) {
-    *out++ = po;
+    *out++ = static_cast<unsigned short>(po);
   } else {
     return false;
   }
@@ -2964,7 +2964,7 @@ static bool hufDecode(const long long *hcode,  // i : encoding table
         unsigned int j;
 
         for (j = 0; j < pl.lit; j++) {
-          int l = hufLength(hcode[pl.p[j]]);
+          int l = static_cast<int>(hufLength(hcode[pl.p[j]]));
 
           while (lc < l && in < ie)  // get more bits
             getChar(c, lc, in);
@@ -3065,7 +3065,7 @@ static int hufCompress(const unsigned short raw[], int nRaw,
   char *tableStart = compressed + 20;
   char *tableEnd = tableStart;
   hufPackEncTable(freq.data(), im, iM, &tableEnd);
-  int tableLength = tableEnd - tableStart;
+  int tableLength = static_cast<int>(tableEnd - tableStart);
 
   char *dataStart = tableEnd;
   int nBits = hufEncode(freq.data(), raw, nRaw, iM, dataStart);
@@ -3077,7 +3077,7 @@ static int hufCompress(const unsigned short raw[], int nRaw,
   writeUInt(compressed + 12, nBits);
   writeUInt(compressed + 16, 0);  // room for future extensions
 
-  return dataStart + data_length - compressed;
+  return static_cast<int>(dataStart + data_length - compressed);
 }
 
 static bool hufUncompress(const char compressed[], int nCompressed,
@@ -3115,7 +3115,7 @@ static bool hufUncompress(const char compressed[], int nCompressed,
 
     hufClearDecTable(&hdec.at(0));
 
-    hufUnpackEncTable(&ptr, nCompressed - (ptr - compressed), im, iM,
+    hufUnpackEncTable(&ptr, static_cast<int>(nCompressed - (ptr - compressed)), im, iM,
                       &freq.at(0));
 
     {
@@ -3124,7 +3124,7 @@ static bool hufUncompress(const char compressed[], int nCompressed,
       }
 
       hufBuildDecTable(&freq.at(0), im, iM, &hdec.at(0));
-      hufDecode(&freq.at(0), &hdec.at(0), ptr, nBits, iM, raw->size(),
+      hufDecode(&freq.at(0), &hdec.at(0), ptr, nBits, iM, static_cast<int>(raw->size()),
                 raw->data());
     }
     // catch (...)
@@ -3174,12 +3174,12 @@ static unsigned short forwardLutFromBitmap(
 
   for (int i = 0; i < USHORT_RANGE; ++i) {
     if ((i == 0) || (bitmap[i >> 3] & (1 << (i & 7))))
-      lut[i] = k++;
+      lut[i] = static_cast<unsigned short>(k++);
     else
       lut[i] = 0;
   }
 
-  return k - 1;  // maximum value stored in lut[],
+  return static_cast<unsigned short>(k - 1);  // maximum value stored in lut[],
 }  // i.e. number of ones in bitmap minus 1
 
 static unsigned short reverseLutFromBitmap(
@@ -3187,14 +3187,14 @@ static unsigned short reverseLutFromBitmap(
   int k = 0;
 
   for (int i = 0; i < USHORT_RANGE; ++i) {
-    if ((i == 0) || (bitmap[i >> 3] & (1 << (i & 7)))) lut[k++] = i;
+    if ((i == 0) || (bitmap[i >> 3] & (1 << (i & 7)))) lut[k++] = static_cast<unsigned short>(i);
   }
 
   int n = k - 1;
 
   while (k < USHORT_RANGE) lut[k++] = 0;
 
-  return n;  // maximum k where lut[k] is non-zero,
+  return static_cast<unsigned short>(n);  // maximum k where lut[k] is non-zero,
 }  // i.e. number of ones in bitmap minus 1
 
 static void applyLut(const unsigned short lut[USHORT_RANGE],
