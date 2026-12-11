@@ -777,14 +777,14 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 	prevrow = 0;
 	for (j = 0; j <= subdivide_h + 1; j++) {
 		float v = static_cast<float>(j);
-		float v2 = v / (subdivide_w + 1.0f);
-		v /= (2.0f * (subdivide_h + 1.0f));
+		float v2 = static_cast<float>(v / (subdivide_w + 1.0));
+		v = static_cast<float>(v / (2.0 * (subdivide_h + 1.0)));
 
 		x = start_pos.x;
 		for (i = 0; i <= subdivide_w + 1; i++) {
 			float u = static_cast<float>(i);
-			float u2 = u / (subdivide_w + 1.0f);
-			u /= (3.0f * (subdivide_w + 1.0f));
+			float u2 = static_cast<float>(u / (subdivide_w + 1.0));
+			u = static_cast<float>(u / (3.0 * (subdivide_w + 1.0)));
 
 			// front
 			points.push_back(Vector3(x, -y, -start_pos.z)); // double negative on the Z!
@@ -840,14 +840,14 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_h + 1); j++) {
 		float v = static_cast<float>(j);
-		float v2 = v / (subdivide_h + 1.0f);
-		v /= (2.0f * (subdivide_h + 1.0f));
+		float v2 = static_cast<float>(v / (subdivide_h + 1.0));
+		v = static_cast<float>(v / (2.0 * (subdivide_h + 1.0)));
 
 		z = start_pos.z;
 		for (i = 0; i <= (subdivide_d + 1); i++) {
 			float u = static_cast<float>(i);
-			float u2 = u / (subdivide_d + 1.0f);
-			u /= (3.0f * (subdivide_d + 1.0f));
+			float u2 = static_cast<float>(u / (subdivide_d + 1.0));
+			u = static_cast<float>(u / (3.0 * (subdivide_d + 1.0)));
 
 			// right
 			points.push_back(Vector3(-start_pos.x, -y, -z));
@@ -903,14 +903,14 @@ void BoxMesh::create_mesh_array(Array &p_arr, Vector3 size, int subdivide_w, int
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_d + 1); j++) {
 		float v = static_cast<float>(j);
-		float v2 = v / (subdivide_d + 1.0f);
-		v /= (2.0f * (subdivide_d + 1.0f));
+		float v2 = static_cast<float>(v / (subdivide_d + 1.0));
+		v = static_cast<float>(v / (2.0 * (subdivide_d + 1.0)));
 
 		x = start_pos.x;
 		for (i = 0; i <= (subdivide_w + 1); i++) {
 			float u = static_cast<float>(i);
-			float u2 = u / (subdivide_w + 1.0f);
-			u /= (3.0f * (subdivide_w + 1.0f));
+			float u2 = static_cast<float>(u / (subdivide_w + 1.0));
+			u = static_cast<float>(u / (3.0 * (subdivide_w + 1.0)));
 
 			// top
 			points.push_back(Vector3(-x, -start_pos.y, -z));
@@ -1459,8 +1459,8 @@ void PlaneMesh::_create_mesh_array(Array &p_arr) const {
 		for (i = 0; i <= (subdivide_w + 1); i++) {
 			float u = static_cast<float>(i);
 			float v = static_cast<float>(j);
-			u /= (subdivide_w + 1.0f);
-			v /= (subdivide_d + 1.0f);
+			u = static_cast<float>(u / (subdivide_w + 1.0));
+			v = static_cast<float>(v / (subdivide_d + 1.0));
 
 			if (orientation == FACE_X) {
 				points.push_back(Vector3(0.0, z, x) + center_offset);
@@ -1670,7 +1670,7 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	thisrow = point;
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_h + 1); j++) {
-		float scale = j / (subdivide_h + 1.0f);
+		float scale = static_cast<float>(j / (subdivide_h + 1.0));
 		float scaled_size_x = size.x * scale;
 		float start_x = static_cast<float>(start_pos.x + (1.0 - scale) * size.x * left_to_right);
 		float offset_front = static_cast<float>((1.0 - scale) * onethird * left_to_right);
@@ -1678,13 +1678,13 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 
 		float v = static_cast<float>(j);
 		float v2 = scale;
-		v /= 2.0f * (subdivide_h + 1.0f);
+		v = static_cast<float>(v / (2.0 * (subdivide_h + 1.0)));
 
 		x = 0.0;
 		for (i = 0; i <= (subdivide_w + 1); i++) {
 			float u = static_cast<float>(i);
-			float u2 = i / (subdivide_w + 1.0f);
-			u /= (3.0f * (subdivide_w + 1.0f));
+			float u2 = static_cast<float>(i / (subdivide_w + 1.0));
+			u = static_cast<float>(u / (3.0 * (subdivide_w + 1.0)));
 
 			u *= scale;
 
@@ -1761,20 +1761,20 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_h + 1); j++) {
 		float left, right;
-		float scale = j / (subdivide_h + 1.0f);
+		float scale = static_cast<float>(j / (subdivide_h + 1.0));
 
 		left = static_cast<float>(start_pos.x + (size.x * (1.0 - scale) * left_to_right));
 		right = left + (size.x * scale);
 
 		float v = static_cast<float>(j);
 		float v2 = scale;
-		v /= 2.0f * (subdivide_h + 1.0f);
+		v = static_cast<float>(v / (2.0 * (subdivide_h + 1.0)));
 
 		z = start_pos.z;
 		for (i = 0; i <= (subdivide_d + 1); i++) {
 			float u = static_cast<float>(i);
-			float u2 = u / (subdivide_d + 1.0f);
-			u /= (3.0f * (subdivide_d + 1.0f));
+			float u2 = static_cast<float>(u / (subdivide_d + 1.0));
+			u = static_cast<float>(u / (3.0 * (subdivide_d + 1.0)));
 
 			/* right */
 			points.push_back(Vector3(right, -y, -z));
@@ -1830,14 +1830,14 @@ void PrismMesh::_create_mesh_array(Array &p_arr) const {
 	prevrow = 0;
 	for (j = 0; j <= (subdivide_d + 1); j++) {
 		float v = static_cast<float>(j);
-		float v2 = v / (subdivide_d + 1.0f);
-		v /= (2.0f * (subdivide_d + 1.0f));
+		float v2 = static_cast<float>(v / (subdivide_d + 1.0));
+		v = static_cast<float>(v / (2.0 * (subdivide_d + 1.0)));
 
 		x = start_pos.x;
 		for (i = 0; i <= (subdivide_w + 1); i++) {
 			float u = static_cast<float>(i);
-			float u2 = u / (subdivide_w + 1.0f);
-			u /= (3.0f * (subdivide_w + 1.0f));
+			float u2 = static_cast<float>(u / (subdivide_w + 1.0));
+			u = static_cast<float>(u / (3.0 * (subdivide_w + 1.0)));
 
 			/* bottom */
 			points.push_back(Vector3(x, start_pos.y, -z));
