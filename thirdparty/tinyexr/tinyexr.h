@@ -1935,8 +1935,8 @@ inline void wenc14(unsigned short a, unsigned short b, unsigned short &l,
   short as = static_cast<short>(a);
   short bs = static_cast<short>(b);
 
-  short ms = (as + bs) >> 1;
-  short ds = as - bs;
+  short ms = static_cast<short>((as + bs) >> 1);
+  short ds = static_cast<short>(as - bs);
 
   l = static_cast<unsigned short>(ms);
   h = static_cast<unsigned short>(ds);
@@ -3031,12 +3031,12 @@ static void countFrequencies(std::vector<long long> &freq,
 }
 
 static void writeUInt(char buf[4], unsigned int i) {
-  unsigned char *b = (unsigned char *)buf;
+  unsigned char *b = reinterpret_cast<unsigned char *>(buf);
 
-  b[0] = i;
-  b[1] = i >> 8;
-  b[2] = i >> 16;
-  b[3] = i >> 24;
+  b[0] = static_cast<unsigned char>(i);
+  b[1] = static_cast<unsigned char>(i >> 8);
+  b[2] = static_cast<unsigned char>(i >> 16);
+  b[3] = static_cast<unsigned char>(i >> 24);
 }
 
 static unsigned int readUInt(const char buf[4]) {
@@ -3162,8 +3162,8 @@ static void bitmapFromData(const unsigned short data[/*nData*/], int nData,
 
   for (int i = 0; i < BITMAP_SIZE; ++i) {
     if (bitmap[i]) {
-      if (minNonZero > i) minNonZero = i;
-      if (maxNonZero < i) maxNonZero = i;
+      if (minNonZero > i) minNonZero = static_cast<unsigned short>(i);
+      if (maxNonZero < i) maxNonZero = static_cast<unsigned short>(i);
     }
   }
 }
