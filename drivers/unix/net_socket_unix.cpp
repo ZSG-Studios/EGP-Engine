@@ -297,7 +297,6 @@ Error NetSocketUnix::_unix_open() {
 
 	_set_close_exec_enabled(true);
 
-
 	return OK;
 }
 

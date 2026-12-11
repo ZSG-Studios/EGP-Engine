@@ -426,19 +426,19 @@ Error FileAccessUnix::_set_unix_permissions(const String &p_file, BitField<FileA
 	return FAILED;
 }
 
-bool FileAccessUnix::_get_hidden_attribute([[maybe_unused]] const String &p_file) {
+bool FileAccessUnix::_get_hidden_attribute(const String &) {
 	return false;
 }
 
-Error FileAccessUnix::_set_hidden_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_hidden) {
+Error FileAccessUnix::_set_hidden_attribute(const String &, bool) {
 	return ERR_UNAVAILABLE;
 }
 
-bool FileAccessUnix::_get_read_only_attribute([[maybe_unused]] const String &p_file) {
+bool FileAccessUnix::_get_read_only_attribute(const String &) {
 	return false;
 }
 
-Error FileAccessUnix::_set_read_only_attribute([[maybe_unused]] const String &p_file, [[maybe_unused]] bool p_ro) {
+Error FileAccessUnix::_set_read_only_attribute(const String &, bool) {
 	return ERR_UNAVAILABLE;
 }
 
