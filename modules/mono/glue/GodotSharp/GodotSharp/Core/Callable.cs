@@ -93,7 +93,7 @@ namespace Godot
         /// <returns>The value returned by the method.</returns>
         public unsafe Variant Call(scoped ReadOnlySpan<Variant> args)
         {
-            using godot_callable callable = Marshaling.ConvertCallableToNative(this);
+            using GodotCallable callable = Marshaling.ConvertCallableToNative(this);
 
             int argc = args.Length;
 
@@ -134,7 +134,7 @@ namespace Godot
         /// <param name="args">Arguments that will be passed to the method call.</param>
         public unsafe void CallDeferred(scoped ReadOnlySpan<Variant> args)
         {
-            using godot_callable callable = Marshaling.ConvertCallableToNative(this);
+            using GodotCallable callable = Marshaling.ConvertCallableToNative(this);
 
             int argc = args.Length;
 

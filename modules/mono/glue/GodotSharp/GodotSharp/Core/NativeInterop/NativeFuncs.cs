@@ -225,15 +225,15 @@ namespace Godot.NativeInterop
         /// Creates a native Callable that calls the managed delegate behind <paramref name="delegateHandle"/>.
         /// </summary>
         public static partial void godotsharp_callable_new_with_delegate(IntPtr delegateHandle, IntPtr trampoline,
-            IntPtr godotObject, out godot_callable nativeCallable);
+            IntPtr godotObject, out GodotCallable nativeCallable);
 
-        internal static partial GodotBool godotsharp_callable_get_data_for_marshalling(scoped in godot_callable nativeCallable,
+        internal static partial GodotBool godotsharp_callable_get_data_for_marshalling(scoped in GodotCallable nativeCallable,
             out IntPtr delegateHandle, out IntPtr trampoline, out IntPtr godotObject, out GodotStringName name);
 
-        internal static partial godot_variant godotsharp_callable_call(scoped in godot_callable nativeCallable,
+        internal static partial godot_variant godotsharp_callable_call(scoped in GodotCallable nativeCallable,
             godot_variant** args, int argCount, out GodotVariantCallError callError);
 
-        internal static partial void godotsharp_callable_call_deferred(in godot_callable nativeCallable,
+        internal static partial void godotsharp_callable_call_deferred(in GodotCallable nativeCallable,
             godot_variant** args, int argCount);
 
         internal static partial Color godotsharp_color_from_ok_hsl(float h, float s, float l, float alpha);
@@ -497,12 +497,12 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Converts a native Variant to Callable by Godot's Variant rules (the stored value if it is a Callable, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_callable godotsharp_variant_as_callable(scoped in godot_variant self);
+        public static partial GodotCallable godotsharp_variant_as_callable(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to Signal by Godot's Variant rules (the stored value if it is a Signal, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
         /// </summary>
-        public static partial godot_signal godotsharp_variant_as_signal(scoped in godot_variant self);
+        public static partial GodotSignal godotsharp_variant_as_signal(scoped in godot_variant self);
 
         /// <summary>
         /// Converts a native Variant to Dictionary by Godot's Variant rules (the stored value if it is a Dictionary, a converted value where a conversion exists, otherwise the default value). The caller owns the result and must dispose it.
@@ -697,12 +697,12 @@ namespace Godot.NativeInterop
         /// <summary>
         /// Releases a native Signal and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_signal_destroy(ref godot_signal self);
+        public static partial void godotsharp_signal_destroy(ref GodotSignal self);
 
         /// <summary>
         /// Releases a native Callable and the memory it owns.
         /// </summary>
-        public static partial void godotsharp_callable_destroy(ref godot_callable self);
+        public static partial void godotsharp_callable_destroy(ref GodotCallable self);
 
         /// <summary>
         /// Releases a native Array and the memory it owns.
