@@ -313,7 +313,6 @@ namespace Godot.Bridge
         /// Registers the script classes of <paramref name="assembly"/> with the engine. GodotPlugins calls it for the project assembly.
         /// </summary>
         // Called from GodotPlugins
-        // ReSharper disable once UnusedMember.Local
         public static void LookupScriptsInAssembly(Assembly assembly)
         {
             static void LookupScriptForClass(Type type)
@@ -1104,7 +1103,6 @@ namespace Godot.Bridge
             getGodotClassTrampolines.Invoke(null, collectorPool.TwoArgumentArray);
         }
 
-        // ReSharper disable once NotAccessedField.Local
         [StructLayout(LayoutKind.Sequential)]
         private ref struct GodotSharpPropertyInfo
         {
@@ -1225,7 +1223,6 @@ namespace Godot.Bridge
             }
         }
 
-        // ReSharper disable once NotAccessedField.Local
         [StructLayout(LayoutKind.Sequential)]
         private ref struct GodotSharpPropertyDefValPair
         {

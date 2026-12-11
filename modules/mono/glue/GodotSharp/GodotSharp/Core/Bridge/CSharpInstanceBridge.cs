@@ -301,7 +301,6 @@ namespace Godot.Bridge
 
                 // Call OnBeforeSerialize
 
-                // ReSharper disable once SuspiciousTypeConversion.Global
                 if (godotObject is ISerializationListener serializationListener)
                     serializationListener.OnBeforeSerialize();
 
@@ -341,7 +340,6 @@ namespace Godot.Bridge
 
                 // Call OnAfterDeserialize
 
-                // ReSharper disable once SuspiciousTypeConversion.Global
                 if (godotObject is ISerializationListener serializationListener)
                     serializationListener.OnAfterDeserialize();
             }

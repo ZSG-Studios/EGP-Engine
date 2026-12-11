@@ -3,9 +3,6 @@ using System.Runtime.InteropServices;
 using Godot.Collections;
 using Array = System.Array;
 
-// We want to use full name qualifiers here even if redundant for clarity
-// ReSharper disable RedundantNameQualifier
-
 #nullable enable
 
 namespace Godot.NativeInterop

@@ -86,7 +86,6 @@ namespace GodotPlugins
 
         // Right now we do it this way for simplicity as hot-reload is disabled. It will need to be changed later.
         [UnmanagedCallersOnly]
-        // ReSharper disable once UnusedMember.Local
         private static unsafe GodotBool InitializeFromEngine(IntPtr godotDllHandle, GodotBool editorHint,
             PluginsCallbacks* pluginsCallbacks, ManagedCallbacks* managedCallbacks,
             IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)

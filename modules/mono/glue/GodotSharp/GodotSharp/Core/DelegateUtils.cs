@@ -176,8 +176,7 @@ namespace Godot
                     using (var writer = new BinaryWriter(stream))
                     {
                         writer.Write((ulong)TargetKind.GodotObject);
-                        // ReSharper disable once RedundantCast
-                        writer.Write((ulong)godotObject.GetInstanceId());
+                        writer.Write(godotObject.GetInstanceId());
 
                         SerializeType(writer, @delegate.GetType());
 

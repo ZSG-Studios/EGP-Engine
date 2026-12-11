@@ -976,7 +976,6 @@ namespace Godot.NativeInterop
 
         // There's padding here on 32-bit
 
-        // ReSharper disable once PrivateFieldCanBeConvertedToLocalVariable
         [FieldOffset(8)] private ulong _objectId;
         [FieldOffset(8)] private IntPtr _custom;
 

@@ -27,7 +27,6 @@ namespace Godot.NativeInterop
         /// Stores the table of native functions the engine passes at startup. Called once by the engine; a second
         /// call, or a table whose size does not match, throws.
         /// </summary>
-        // ReSharper disable once ParameterOnlyUsedForPreconditionCheck.Global
         public static void Initialize(IntPtr unmanagedCallbacks, int unmanagedCallbacksSize)
         {
             if (initialized)

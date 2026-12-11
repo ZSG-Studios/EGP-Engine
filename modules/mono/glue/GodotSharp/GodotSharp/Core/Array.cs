@@ -1086,7 +1086,6 @@ namespace Godot.Collections
     /// </remarks>
     [DebuggerTypeProxy(typeof(ArrayDebugView<>))]
     [DebuggerDisplay("Count = {Count}")]
-    [SuppressMessage("ReSharper", "RedundantExtendsListEntry")]
     [SuppressMessage("Naming", "CA1710", Justification = "Keeps Godot's public name Array, which every Godot C# project uses; see COMPAT_OVERLOADS.md.")]
     public sealed class Array<[MustBeVariant] T> :
         IList<T>,

@@ -249,7 +249,6 @@ namespace Godot
             return name;
         }
 
-        // ReSharper disable once VirtualMemberNeverOverridden.Global
         /// <summary>
         /// Set the value of a property contained in this class.
         /// This method is used by Godot to assign property values.
@@ -264,7 +263,6 @@ namespace Godot
             return false;
         }
 
-        // ReSharper disable once VirtualMemberNeverOverridden.Global
         /// <summary>
         /// Get the value of a property contained in this class.
         /// This method is used by Godot to retrieve property values.
@@ -280,7 +278,6 @@ namespace Godot
             return false;
         }
 
-        // ReSharper disable once VirtualMemberNeverOverridden.Global
         /// <summary>
         /// Raises the signal with the given name, using the given arguments.
         /// This method is used by Godot to raise signals from the engine side.\n"
