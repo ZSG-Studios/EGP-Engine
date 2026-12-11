@@ -48,11 +48,11 @@
  **/
 
 static void
-hb_cairo_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_cairo_move_to (hb_draw_funcs_t * /*dfuncs*/,
 		  void *draw_data,
-		  hb_draw_state_t *st HB_UNUSED,
+		  hb_draw_state_t * /*st*/,
 		  float to_x, float to_y,
-		  void *user_data HB_UNUSED)
+		  void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) draw_data;
   if (unlikely (!c->spend (HB_BUDGET_1)))
@@ -62,11 +62,11 @@ hb_cairo_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_cairo_line_to (hb_draw_funcs_t * /*dfuncs*/,
 		  void *draw_data,
-		  hb_draw_state_t *st HB_UNUSED,
+		  hb_draw_state_t * /*st*/,
 		  float to_x, float to_y,
-		  void *user_data HB_UNUSED)
+		  void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) draw_data;
   if (unlikely (!c->spend (HB_BUDGET_1)))
@@ -76,13 +76,13 @@ hb_cairo_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_cairo_cubic_to (hb_draw_funcs_t * /*dfuncs*/,
 		   void *draw_data,
-		   hb_draw_state_t *st HB_UNUSED,
+		   hb_draw_state_t * /*st*/,
 		   float control1_x, float control1_y,
 		   float control2_x, float control2_y,
 		   float to_x, float to_y,
-		   void *user_data HB_UNUSED)
+		   void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) draw_data;
   if (unlikely (!c->spend (HB_BUDGET_1)))
@@ -95,10 +95,10 @@ hb_cairo_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_close_path (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_cairo_close_path (hb_draw_funcs_t * /*dfuncs*/,
 		     void *draw_data,
-		     hb_draw_state_t *st HB_UNUSED,
-		     void *user_data HB_UNUSED)
+		     hb_draw_state_t * /*st*/,
+		     void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) draw_data;
   if (unlikely (!c->spend (HB_BUDGET_1)))
@@ -108,26 +108,26 @@ hb_cairo_close_path (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_cairo_draw_set_budget (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_cairo_draw_set_budget (hb_draw_funcs_t * /*dfuncs*/,
 			  void *draw_data,
 			  int64_t budget,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   return ((hb_cairo_context_t *) draw_data)->set_budget (budget);
 }
 
 static int64_t
-hb_cairo_draw_get_budget (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_cairo_draw_get_budget (hb_draw_funcs_t * /*dfuncs*/,
 			  void *draw_data,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   return ((hb_cairo_context_t *) draw_data)->get_budget ();
 }
 
 static int64_t *
-hb_cairo_draw_get_budget_remaining (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_cairo_draw_get_budget_remaining (hb_draw_funcs_t * /*dfuncs*/,
 				    void *draw_data,
-				    void *user_data HB_UNUSED)
+				    void * /*user_data*/)
 {
   return ((hb_cairo_context_t *) draw_data)->get_budget_remaining ();
 }
@@ -172,12 +172,12 @@ hb_cairo_draw_get_funcs ()
 #ifdef HAVE_CAIRO_USER_FONT_FACE_SET_RENDER_COLOR_GLYPH_FUNC
 
 static void
-hb_cairo_push_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_push_transform (hb_paint_funcs_t * /*pfuncs*/,
 			 void *paint_data,
 			 float xx, float yx,
 			 float xy, float yy,
 			 float dx, float dy,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -192,9 +192,9 @@ hb_cairo_push_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_pop_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_pop_transform (hb_paint_funcs_t * /*pfuncs*/,
 		        void *paint_data,
-		        void *user_data HB_UNUSED)
+		        void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -203,13 +203,13 @@ hb_cairo_pop_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_fill_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_fill_glyph (hb_paint_funcs_t * /*pfuncs*/,
 		     void *paint_data,
 		     hb_codepoint_t glyph,
 		     hb_font_t *font,
 		     hb_bool_t use_foreground,
 		     hb_color_t color,
-		     void *user_data HB_UNUSED)
+		     void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -226,11 +226,11 @@ hb_cairo_fill_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_cairo_paint_color_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_color_glyph (hb_paint_funcs_t * /*pfuncs*/,
 			    void *paint_data,
 			    hb_codepoint_t glyph,
 			    hb_font_t *font,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -255,11 +255,11 @@ hb_cairo_paint_color_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_push_clip_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_push_clip_glyph (hb_paint_funcs_t * /*pfuncs*/,
 			  void *paint_data,
 			  hb_codepoint_t glyph,
 			  hb_font_t *font,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -274,10 +274,10 @@ hb_cairo_push_clip_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_push_clip_rectangle (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_push_clip_rectangle (hb_paint_funcs_t * /*pfuncs*/,
 			      void *paint_data,
 			      float xmin, float ymin, float xmax, float ymax,
-			      void *user_data HB_UNUSED)
+			      void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -290,10 +290,10 @@ hb_cairo_push_clip_rectangle (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static hb_draw_funcs_t *
-hb_cairo_push_clip_path_start (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_push_clip_path_start (hb_paint_funcs_t * /*pfuncs*/,
 			       void *paint_data,
 			       void **draw_data,
-			       void *user_data HB_UNUSED)
+			       void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -305,9 +305,9 @@ hb_cairo_push_clip_path_start (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_push_clip_path_end (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_push_clip_path_end (hb_paint_funcs_t * /*pfuncs*/,
 			     void *paint_data,
-			     void *user_data HB_UNUSED)
+			     void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -317,9 +317,9 @@ hb_cairo_push_clip_path_end (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_pop_clip (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_pop_clip (hb_paint_funcs_t * /*pfuncs*/,
 		   void *paint_data,
-		   void *user_data HB_UNUSED)
+		   void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -328,9 +328,9 @@ hb_cairo_pop_clip (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_push_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_push_group (hb_paint_funcs_t * /*pfuncs*/,
 		     void *paint_data,
-		     void *user_data HB_UNUSED)
+		     void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -340,10 +340,10 @@ hb_cairo_push_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_pop_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_pop_group (hb_paint_funcs_t * /*pfuncs*/,
 		    void *paint_data,
 		    hb_paint_composite_mode_t mode,
-		    void *user_data HB_UNUSED)
+		    void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -356,11 +356,11 @@ hb_cairo_pop_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_paint_color (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_color (hb_paint_funcs_t * /*pfuncs*/,
 		      void *paint_data,
 		      hb_bool_t use_foreground,
 		      hb_color_t color,
-		      void *user_data HB_UNUSED)
+		      void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
   cairo_t *cr = c->cr;
@@ -370,7 +370,7 @@ hb_cairo_paint_color (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_cairo_paint_image (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_image (hb_paint_funcs_t * /*pfuncs*/,
 		      void *paint_data,
 		      hb_blob_t *blob,
 		      unsigned width,
@@ -378,7 +378,7 @@ hb_cairo_paint_image (hb_paint_funcs_t *pfuncs HB_UNUSED,
 		      hb_tag_t format,
 		      float slant,
 		      hb_glyph_extents_t *extents,
-		      void *user_data HB_UNUSED)
+		      void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
 
@@ -386,13 +386,13 @@ hb_cairo_paint_image (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_paint_linear_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_linear_gradient (hb_paint_funcs_t * /*pfuncs*/,
 				void *paint_data,
 				hb_color_line_t *color_line,
 				float x0, float y0,
 				float x1, float y1,
 				float x2, float y2,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
 
@@ -400,12 +400,12 @@ hb_cairo_paint_linear_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_paint_radial_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_radial_gradient (hb_paint_funcs_t * /*pfuncs*/,
 				void *paint_data,
 				hb_color_line_t *color_line,
 				float x0, float y0, float r0,
 				float x1, float y1, float r1,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
 
@@ -413,12 +413,12 @@ hb_cairo_paint_radial_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_cairo_paint_sweep_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_sweep_gradient (hb_paint_funcs_t * /*pfuncs*/,
 			       void *paint_data,
 			       hb_color_line_t *color_line,
 			       float x0, float y0,
 			       float start_angle, float end_angle,
-			       void *user_data HB_UNUSED)
+			       void * /*user_data*/)
 {
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
 
@@ -438,7 +438,7 @@ hb_cairo_paint_custom_palette_color (hb_paint_funcs_t *funcs,
                                      void *paint_data,
                                      unsigned int color_index,
                                      hb_color_t *color,
-                                     void *user_data HB_UNUSED)
+                                     void * /*user_data*/)
 {
 #ifdef HAVE_CAIRO_FONT_OPTIONS_GET_CUSTOM_PALETTE_COLOR
   hb_cairo_context_t *c = (hb_cairo_context_t *) paint_data;
@@ -489,26 +489,26 @@ hb_cairo_paint_custom_palette_color (hb_paint_funcs_t *funcs,
 }
 
 static hb_bool_t
-hb_cairo_paint_set_budget (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_set_budget (hb_paint_funcs_t * /*pfuncs*/,
 			   void *paint_data,
 			   int64_t budget,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   return ((hb_cairo_context_t *) paint_data)->set_budget (budget);
 }
 
 static int64_t
-hb_cairo_paint_get_budget (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_get_budget (hb_paint_funcs_t * /*pfuncs*/,
 			   void *paint_data,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   return ((hb_cairo_context_t *) paint_data)->get_budget ();
 }
 
 static int64_t *
-hb_cairo_paint_get_budget_remaining (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_cairo_paint_get_budget_remaining (hb_paint_funcs_t * /*pfuncs*/,
 				     void *paint_data,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   return ((hb_cairo_context_t *) paint_data)->get_budget_remaining ();
 }
@@ -582,7 +582,7 @@ hb_cairo_budget_destroy (void *p)
 
 static cairo_status_t
 hb_cairo_init_scaled_font (cairo_scaled_font_t  *scaled_font,
-			   cairo_t              *cr HB_UNUSED,
+			   cairo_t              * /*cr*/,
 			   cairo_font_extents_t *extents)
 {
   cairo_font_face_t *font_face = cairo_scaled_font_get_font_face (scaled_font);

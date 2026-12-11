@@ -1041,7 +1041,7 @@ struct CmapSubtableFormat13 : CmapSubtableLongSegmented<CmapSubtableFormat13>
   static constexpr int formatNumber = 13;
 
   static hb_codepoint_t group_get_glyph (const CmapSubtableLongGroup &group,
-					 hb_codepoint_t u HB_UNUSED)
+					 hb_codepoint_t /*u*/)
   { return group.glyphID; }
 };
 

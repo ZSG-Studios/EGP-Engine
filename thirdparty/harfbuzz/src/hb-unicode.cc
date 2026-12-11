@@ -58,63 +58,63 @@
  */
 
 static hb_unicode_combining_class_t
-hb_unicode_combining_class_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
-				hb_codepoint_t      unicode   HB_UNUSED,
-				void               *user_data HB_UNUSED)
+hb_unicode_combining_class_nil (hb_unicode_funcs_t * /*ufuncs*/,
+				hb_codepoint_t      /*unicode*/,
+				void               * /*user_data*/)
 {
   return HB_UNICODE_COMBINING_CLASS_NOT_REORDERED;
 }
 
 #ifndef HB_DISABLE_DEPRECATED
 static unsigned int
-hb_unicode_eastasian_width_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
-				hb_codepoint_t      unicode   HB_UNUSED,
-				void               *user_data HB_UNUSED)
+hb_unicode_eastasian_width_nil (hb_unicode_funcs_t * /*ufuncs*/,
+				hb_codepoint_t      /*unicode*/,
+				void               * /*user_data*/)
 {
   return 1;
 }
 #endif
 
 static hb_unicode_general_category_t
-hb_unicode_general_category_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
-				 hb_codepoint_t      unicode   HB_UNUSED,
-				 void               *user_data HB_UNUSED)
+hb_unicode_general_category_nil (hb_unicode_funcs_t * /*ufuncs*/,
+				 hb_codepoint_t      /*unicode*/,
+				 void               * /*user_data*/)
 {
   return HB_UNICODE_GENERAL_CATEGORY_OTHER_LETTER;
 }
 
 static hb_codepoint_t
-hb_unicode_mirroring_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
+hb_unicode_mirroring_nil (hb_unicode_funcs_t * /*ufuncs*/,
 			  hb_codepoint_t      unicode,
-			  void               *user_data HB_UNUSED)
+			  void               * /*user_data*/)
 {
   return unicode;
 }
 
 static hb_script_t
-hb_unicode_script_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
-		       hb_codepoint_t      unicode   HB_UNUSED,
-		       void               *user_data HB_UNUSED)
+hb_unicode_script_nil (hb_unicode_funcs_t * /*ufuncs*/,
+		       hb_codepoint_t      /*unicode*/,
+		       void               * /*user_data*/)
 {
   return HB_SCRIPT_UNKNOWN;
 }
 
 static hb_bool_t
-hb_unicode_compose_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
-			hb_codepoint_t      a         HB_UNUSED,
-			hb_codepoint_t      b         HB_UNUSED,
-			hb_codepoint_t     *ab        HB_UNUSED,
-			void               *user_data HB_UNUSED)
+hb_unicode_compose_nil (hb_unicode_funcs_t * /*ufuncs*/,
+			hb_codepoint_t      /*a*/,
+			hb_codepoint_t      /*b*/,
+			hb_codepoint_t     * /*ab*/,
+			void               * /*user_data*/)
 {
   return false;
 }
 
 static hb_bool_t
-hb_unicode_decompose_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
-			  hb_codepoint_t      ab        HB_UNUSED,
-			  hb_codepoint_t     *a         HB_UNUSED,
-			  hb_codepoint_t     *b         HB_UNUSED,
-			  void               *user_data HB_UNUSED)
+hb_unicode_decompose_nil (hb_unicode_funcs_t * /*ufuncs*/,
+			  hb_codepoint_t      /*ab*/,
+			  hb_codepoint_t     * /*a*/,
+			  hb_codepoint_t     * /*b*/,
+			  void               * /*user_data*/)
 {
   return false;
 }
@@ -122,10 +122,10 @@ hb_unicode_decompose_nil (hb_unicode_funcs_t *ufuncs    HB_UNUSED,
 
 #ifndef HB_DISABLE_DEPRECATED
 static unsigned int
-hb_unicode_decompose_compatibility_nil (hb_unicode_funcs_t *ufuncs     HB_UNUSED,
-					hb_codepoint_t      u          HB_UNUSED,
-					hb_codepoint_t     *decomposed HB_UNUSED,
-					void               *user_data  HB_UNUSED)
+hb_unicode_decompose_compatibility_nil (hb_unicode_funcs_t * /*ufuncs*/,
+					hb_codepoint_t      /*u*/,
+					hb_codepoint_t     * /*decomposed*/,
+					void               * /*user_data*/)
 {
   return 0;
 }

@@ -88,10 +88,10 @@
  */
 
 static hb_bool_t
-hb_font_get_font_h_extents_nil (hb_font_t         *font HB_UNUSED,
-				void              *font_data HB_UNUSED,
+hb_font_get_font_h_extents_nil (hb_font_t         * /*font*/,
+				void              * /*font_data*/,
 				hb_font_extents_t *extents,
-				void              *user_data HB_UNUSED)
+				void              * /*user_data*/)
 {
   hb_memset (extents, 0, sizeof (*extents));
   return false;
@@ -99,9 +99,9 @@ hb_font_get_font_h_extents_nil (hb_font_t         *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_font_h_extents_default (hb_font_t         *font,
-				    void              *font_data HB_UNUSED,
+				    void              * /*font_data*/,
 				    hb_font_extents_t *extents,
-				    void              *user_data HB_UNUSED)
+				    void              * /*user_data*/)
 {
   hb_bool_t ret = font->parent->get_font_h_extents (extents, false);
   if (ret) {
@@ -113,10 +113,10 @@ hb_font_get_font_h_extents_default (hb_font_t         *font,
 }
 
 static hb_bool_t
-hb_font_get_font_v_extents_nil (hb_font_t         *font HB_UNUSED,
-				void              *font_data HB_UNUSED,
+hb_font_get_font_v_extents_nil (hb_font_t         * /*font*/,
+				void              * /*font_data*/,
 				hb_font_extents_t *extents,
-				void              *user_data HB_UNUSED)
+				void              * /*user_data*/)
 {
   hb_memset (extents, 0, sizeof (*extents));
   return false;
@@ -124,9 +124,9 @@ hb_font_get_font_v_extents_nil (hb_font_t         *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_font_v_extents_default (hb_font_t         *font,
-				    void              *font_data HB_UNUSED,
+				    void              * /*font_data*/,
 				    hb_font_extents_t *extents,
-				    void              *user_data HB_UNUSED)
+				    void              * /*user_data*/)
 {
   hb_bool_t ret = font->parent->get_font_v_extents (extents, false);
   if (ret) {
@@ -138,11 +138,11 @@ hb_font_get_font_v_extents_default (hb_font_t         *font,
 }
 
 static hb_bool_t
-hb_font_get_nominal_glyph_nil (hb_font_t      *font HB_UNUSED,
-			       void           *font_data HB_UNUSED,
-			       hb_codepoint_t  unicode HB_UNUSED,
+hb_font_get_nominal_glyph_nil (hb_font_t      * /*font*/,
+			       void           * /*font_data*/,
+			       hb_codepoint_t  /*unicode*/,
 			       hb_codepoint_t *glyph,
-			       void           *user_data HB_UNUSED)
+			       void           * /*user_data*/)
 {
   *glyph = 0;
   return false;
@@ -150,10 +150,10 @@ hb_font_get_nominal_glyph_nil (hb_font_t      *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_nominal_glyph_default (hb_font_t      *font,
-				   void           *font_data HB_UNUSED,
+				   void           * /*font_data*/,
 				   hb_codepoint_t  unicode,
 				   hb_codepoint_t *glyph,
-				   void           *user_data HB_UNUSED)
+				   void           * /*user_data*/)
 {
   if (font->has_nominal_glyphs_func_set ())
   {
@@ -166,13 +166,13 @@ hb_font_get_nominal_glyph_default (hb_font_t      *font,
 
 static unsigned int
 hb_font_get_nominal_glyphs_default (hb_font_t            *font,
-				    void                 *font_data HB_UNUSED,
+				    void                 * /*font_data*/,
 				    unsigned int          count,
 				    const hb_codepoint_t *first_unicode,
 				    unsigned int          unicode_stride,
 				    hb_codepoint_t       *first_glyph,
 				    unsigned int          glyph_stride,
-				    void                 *user_data HB_UNUSED)
+				    void                 * /*user_data*/)
 {
   if (font->has_nominal_glyph_func_set ())
   {
@@ -193,12 +193,12 @@ hb_font_get_nominal_glyphs_default (hb_font_t            *font,
 }
 
 static hb_bool_t
-hb_font_get_variation_glyph_nil (hb_font_t      *font HB_UNUSED,
-				 void           *font_data HB_UNUSED,
-				 hb_codepoint_t  unicode HB_UNUSED,
-				 hb_codepoint_t  variation_selector HB_UNUSED,
+hb_font_get_variation_glyph_nil (hb_font_t      * /*font*/,
+				 void           * /*font_data*/,
+				 hb_codepoint_t  /*unicode*/,
+				 hb_codepoint_t  /*variation_selector*/,
 				 hb_codepoint_t *glyph,
-				 void           *user_data HB_UNUSED)
+				 void           * /*user_data*/)
 {
   *glyph = 0;
   return false;
@@ -206,11 +206,11 @@ hb_font_get_variation_glyph_nil (hb_font_t      *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_variation_glyph_default (hb_font_t      *font,
-				     void           *font_data HB_UNUSED,
+				     void           * /*font_data*/,
 				     hb_codepoint_t  unicode,
 				     hb_codepoint_t  variation_selector,
 				     hb_codepoint_t *glyph,
-				     void           *user_data HB_UNUSED)
+				     void           * /*user_data*/)
 {
   return font->parent->get_variation_glyph (unicode, variation_selector, glyph);
 }
@@ -218,18 +218,18 @@ hb_font_get_variation_glyph_default (hb_font_t      *font,
 
 static hb_position_t
 hb_font_get_glyph_h_advance_nil (hb_font_t      *font,
-				 void           *font_data HB_UNUSED,
-				 hb_codepoint_t  glyph HB_UNUSED,
-				 void           *user_data HB_UNUSED)
+				 void           * /*font_data*/,
+				 hb_codepoint_t  /*glyph*/,
+				 void           * /*user_data*/)
 {
   return font->x_scale;
 }
 
 static hb_position_t
 hb_font_get_glyph_h_advance_default (hb_font_t      *font,
-				     void           *font_data HB_UNUSED,
+				     void           * /*font_data*/,
 				     hb_codepoint_t  glyph,
-				     void           *user_data HB_UNUSED)
+				     void           * /*user_data*/)
 {
   if (font->has_glyph_h_advances_func_set ())
   {
@@ -242,18 +242,18 @@ hb_font_get_glyph_h_advance_default (hb_font_t      *font,
 
 static hb_position_t
 hb_font_get_glyph_v_advance_nil (hb_font_t      *font,
-				 void           *font_data HB_UNUSED,
-				 hb_codepoint_t  glyph HB_UNUSED,
-				 void           *user_data HB_UNUSED)
+				 void           * /*font_data*/,
+				 hb_codepoint_t  /*glyph*/,
+				 void           * /*user_data*/)
 {
   return -font->y_scale;
 }
 
 static hb_position_t
 hb_font_get_glyph_v_advance_default (hb_font_t      *font,
-				     void           *font_data HB_UNUSED,
+				     void           * /*font_data*/,
 				     hb_codepoint_t  glyph,
-				     void           *user_data HB_UNUSED)
+				     void           * /*user_data*/)
 {
   if (font->has_glyph_v_advances_func_set ())
   {
@@ -268,13 +268,13 @@ hb_font_get_glyph_v_advance_default (hb_font_t      *font,
 
 static void
 hb_font_get_glyph_h_advances_default (hb_font_t*            font,
-				      void*                 font_data HB_UNUSED,
+				      void*                 /*font_data*/,
 				      unsigned int          count,
 				      const hb_codepoint_t *first_glyph,
 				      unsigned int          glyph_stride,
 				      hb_position_t        *first_advance,
 				      unsigned int          advance_stride,
-				      void                 *user_data HB_UNUSED)
+				      void                 * /*user_data*/)
 {
   if (font->has_glyph_h_advance_func_set ())
   {
@@ -301,13 +301,13 @@ hb_font_get_glyph_h_advances_default (hb_font_t*            font,
 #define hb_font_get_glyph_v_advances_nil hb_font_get_glyph_v_advances_default
 static void
 hb_font_get_glyph_v_advances_default (hb_font_t*            font,
-				      void*                 font_data HB_UNUSED,
+				      void*                 /*font_data*/,
 				      unsigned int          count,
 				      const hb_codepoint_t *first_glyph,
 				      unsigned int          glyph_stride,
 				      hb_position_t        *first_advance,
 				      unsigned int          advance_stride,
-				      void                 *user_data HB_UNUSED)
+				      void                 * /*user_data*/)
 {
   if (font->has_glyph_v_advance_func_set ())
   {
@@ -332,12 +332,12 @@ hb_font_get_glyph_v_advances_default (hb_font_t*            font,
 }
 
 static hb_bool_t
-hb_font_get_glyph_h_origin_nil (hb_font_t      *font HB_UNUSED,
-				void           *font_data HB_UNUSED,
-				hb_codepoint_t  glyph HB_UNUSED,
+hb_font_get_glyph_h_origin_nil (hb_font_t      * /*font*/,
+				void           * /*font_data*/,
+				hb_codepoint_t  /*glyph*/,
 				hb_position_t  *x,
 				hb_position_t  *y,
-				void           *user_data HB_UNUSED)
+				void           * /*user_data*/)
 {
   *x = *y = 0;
   return true;
@@ -345,11 +345,11 @@ hb_font_get_glyph_h_origin_nil (hb_font_t      *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_glyph_h_origin_default (hb_font_t      *font,
-				    void           *font_data HB_UNUSED,
+				    void           * /*font_data*/,
 				    hb_codepoint_t  glyph,
 				    hb_position_t  *x,
 				    hb_position_t  *y,
-				    void           *user_data HB_UNUSED)
+				    void           * /*user_data*/)
 {
   if (font->has_glyph_h_origins_func_set ())
   {
@@ -362,23 +362,23 @@ hb_font_get_glyph_h_origin_default (hb_font_t      *font,
 }
 
 static hb_bool_t
-hb_font_get_glyph_v_origin_nil (hb_font_t      *font HB_UNUSED,
-				void           *font_data HB_UNUSED,
-				hb_codepoint_t  glyph HB_UNUSED,
+hb_font_get_glyph_v_origin_nil (hb_font_t      * /*font*/,
+				void           * /*font_data*/,
+				hb_codepoint_t  /*glyph*/,
 				hb_position_t  *x,
 				hb_position_t  *y,
-				void           *user_data HB_UNUSED)
+				void           * /*user_data*/)
 {
   return false;
 }
 
 static hb_bool_t
 hb_font_get_glyph_v_origin_default (hb_font_t      *font,
-				    void           *font_data HB_UNUSED,
+				    void           * /*font_data*/,
 				    hb_codepoint_t  glyph,
 				    hb_position_t  *x,
 				    hb_position_t  *y,
-				    void           *user_data HB_UNUSED)
+				    void           * /*user_data*/)
 {
   if (font->has_glyph_v_origins_func_set ())
   {
@@ -393,16 +393,16 @@ hb_font_get_glyph_v_origin_default (hb_font_t      *font,
 #define hb_font_get_glyph_h_origins_nil hb_font_get_glyph_h_origins_default
 
 static hb_bool_t
-hb_font_get_glyph_h_origins_default (hb_font_t *font HB_UNUSED,
-				     void *font_data HB_UNUSED,
+hb_font_get_glyph_h_origins_default (hb_font_t *font,
+				     void * /*font_data*/,
 				     unsigned int count,
-				     const hb_codepoint_t *first_glyph HB_UNUSED,
-				     unsigned glyph_stride HB_UNUSED,
+				     const hb_codepoint_t *first_glyph,
+				     unsigned glyph_stride,
 				     hb_position_t *first_x,
 				     unsigned x_stride,
 				     hb_position_t *first_y,
 				     unsigned y_stride,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   if (font->has_glyph_h_origin_func_set ())
   {
@@ -436,16 +436,16 @@ hb_font_get_glyph_h_origins_default (hb_font_t *font HB_UNUSED,
 #define hb_font_get_glyph_v_origins_nil hb_font_get_glyph_v_origins_default
 
 static hb_bool_t
-hb_font_get_glyph_v_origins_default (hb_font_t *font HB_UNUSED,
-				     void *font_data HB_UNUSED,
+hb_font_get_glyph_v_origins_default (hb_font_t *font,
+				     void * /*font_data*/,
 				     unsigned int count,
-				     const hb_codepoint_t *first_glyph HB_UNUSED,
-				     unsigned glyph_stride HB_UNUSED,
+				     const hb_codepoint_t *first_glyph,
+				     unsigned glyph_stride,
 				     hb_position_t *first_x,
 				     unsigned x_stride,
 				     hb_position_t *first_y,
 				     unsigned y_stride,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   if (font->has_glyph_v_origin_func_set ())
   {
@@ -477,53 +477,53 @@ hb_font_get_glyph_v_origins_default (hb_font_t *font HB_UNUSED,
 }
 
 static hb_position_t
-hb_font_get_glyph_h_kerning_nil (hb_font_t      *font HB_UNUSED,
-				 void           *font_data HB_UNUSED,
-				 hb_codepoint_t  left_glyph HB_UNUSED,
-				 hb_codepoint_t  right_glyph HB_UNUSED,
-				 void           *user_data HB_UNUSED)
+hb_font_get_glyph_h_kerning_nil (hb_font_t      * /*font*/,
+				 void           * /*font_data*/,
+				 hb_codepoint_t  /*left_glyph*/,
+				 hb_codepoint_t  /*right_glyph*/,
+				 void           * /*user_data*/)
 {
   return 0;
 }
 
 static hb_position_t
 hb_font_get_glyph_h_kerning_default (hb_font_t      *font,
-				     void           *font_data HB_UNUSED,
+				     void           * /*font_data*/,
 				     hb_codepoint_t  left_glyph,
 				     hb_codepoint_t  right_glyph,
-				     void           *user_data HB_UNUSED)
+				     void           * /*user_data*/)
 {
   return font->parent_scale_x_distance (font->parent->get_glyph_h_kerning (left_glyph, right_glyph));
 }
 
 #ifndef HB_DISABLE_DEPRECATED
 static hb_position_t
-hb_font_get_glyph_v_kerning_nil (hb_font_t      *font HB_UNUSED,
-				 void           *font_data HB_UNUSED,
-				 hb_codepoint_t  top_glyph HB_UNUSED,
-				 hb_codepoint_t  bottom_glyph HB_UNUSED,
-				 void           *user_data HB_UNUSED)
+hb_font_get_glyph_v_kerning_nil (hb_font_t      * /*font*/,
+				 void           * /*font_data*/,
+				 hb_codepoint_t  /*top_glyph*/,
+				 hb_codepoint_t  /*bottom_glyph*/,
+				 void           * /*user_data*/)
 {
   return 0;
 }
 
 static hb_position_t
 hb_font_get_glyph_v_kerning_default (hb_font_t      *font,
-				     void           *font_data HB_UNUSED,
+				     void           * /*font_data*/,
 				     hb_codepoint_t  top_glyph,
 				     hb_codepoint_t  bottom_glyph,
-				     void           *user_data HB_UNUSED)
+				     void           * /*user_data*/)
 {
   return font->parent_scale_y_distance (font->parent->get_glyph_v_kerning (top_glyph, bottom_glyph));
 }
 #endif
 
 static hb_bool_t
-hb_font_get_glyph_extents_nil (hb_font_t          *font HB_UNUSED,
-			       void               *font_data HB_UNUSED,
-			       hb_codepoint_t      glyph HB_UNUSED,
+hb_font_get_glyph_extents_nil (hb_font_t          * /*font*/,
+			       void               * /*font_data*/,
+			       hb_codepoint_t      /*glyph*/,
 			       hb_glyph_extents_t *extents,
-			       void               *user_data HB_UNUSED)
+			       void               * /*user_data*/)
 {
   hb_memset (extents, 0, sizeof (*extents));
   return false;
@@ -531,10 +531,10 @@ hb_font_get_glyph_extents_nil (hb_font_t          *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_glyph_extents_default (hb_font_t          *font,
-				   void               *font_data HB_UNUSED,
+				   void               * /*font_data*/,
 				   hb_codepoint_t      glyph,
 				   hb_glyph_extents_t *extents,
-				   void               *user_data HB_UNUSED)
+				   void               * /*user_data*/)
 {
   hb_bool_t ret = font->parent->get_glyph_extents (glyph, extents, false);
   if (ret) {
@@ -545,13 +545,13 @@ hb_font_get_glyph_extents_default (hb_font_t          *font,
 }
 
 static hb_bool_t
-hb_font_get_glyph_contour_point_nil (hb_font_t      *font HB_UNUSED,
-				     void           *font_data HB_UNUSED,
-				     hb_codepoint_t  glyph HB_UNUSED,
-				     unsigned int    point_index HB_UNUSED,
+hb_font_get_glyph_contour_point_nil (hb_font_t      * /*font*/,
+				     void           * /*font_data*/,
+				     hb_codepoint_t  /*glyph*/,
+				     unsigned int    /*point_index*/,
 				     hb_position_t  *x,
 				     hb_position_t  *y,
-				     void           *user_data HB_UNUSED)
+				     void           * /*user_data*/)
 {
   *x = *y = 0;
   return false;
@@ -559,12 +559,12 @@ hb_font_get_glyph_contour_point_nil (hb_font_t      *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_glyph_contour_point_default (hb_font_t      *font,
-					 void           *font_data HB_UNUSED,
+					 void           * /*font_data*/,
 					 hb_codepoint_t  glyph,
 					 unsigned int    point_index,
 					 hb_position_t  *x,
 					 hb_position_t  *y,
-					 void           *user_data HB_UNUSED)
+					 void           * /*user_data*/)
 {
   hb_bool_t ret = font->parent->get_glyph_contour_point (glyph, point_index, x, y, false);
   if (ret)
@@ -573,12 +573,12 @@ hb_font_get_glyph_contour_point_default (hb_font_t      *font,
 }
 
 static hb_bool_t
-hb_font_get_glyph_name_nil (hb_font_t      *font HB_UNUSED,
-			    void           *font_data HB_UNUSED,
-			    hb_codepoint_t  glyph HB_UNUSED,
+hb_font_get_glyph_name_nil (hb_font_t      * /*font*/,
+			    void           * /*font_data*/,
+			    hb_codepoint_t  /*glyph*/,
 			    char           *name,
 			    unsigned int    size,
-			    void           *user_data HB_UNUSED)
+			    void           * /*user_data*/)
 {
   if (size) *name = '\0';
   return false;
@@ -586,22 +586,22 @@ hb_font_get_glyph_name_nil (hb_font_t      *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_glyph_name_default (hb_font_t      *font,
-				void           *font_data HB_UNUSED,
+				void           * /*font_data*/,
 				hb_codepoint_t  glyph,
 				char           *name,
 				unsigned int    size,
-				void           *user_data HB_UNUSED)
+				void           * /*user_data*/)
 {
   return font->parent->get_glyph_name (glyph, name, size);
 }
 
 static hb_bool_t
-hb_font_get_glyph_from_name_nil (hb_font_t      *font HB_UNUSED,
-				 void           *font_data HB_UNUSED,
-				 const char     *name HB_UNUSED,
-				 int             len HB_UNUSED, /* -1 means nul-terminated */
+hb_font_get_glyph_from_name_nil (hb_font_t      * /*font*/,
+				 void           * /*font_data*/,
+				 const char     * /*name*/,
+				 int             /*len*/, /* -1 means nul-terminated */
 				 hb_codepoint_t *glyph,
-				 void           *user_data HB_UNUSED)
+				 void           * /*user_data*/)
 {
   *glyph = 0;
   return false;
@@ -609,35 +609,35 @@ hb_font_get_glyph_from_name_nil (hb_font_t      *font HB_UNUSED,
 
 static hb_bool_t
 hb_font_get_glyph_from_name_default (hb_font_t      *font,
-				     void           *font_data HB_UNUSED,
+				     void           * /*font_data*/,
 				     const char     *name,
 				     int             len, /* -1 means nul-terminated */
 				     hb_codepoint_t *glyph,
-				     void           *user_data HB_UNUSED)
+				     void           * /*user_data*/)
 {
   return font->parent->get_glyph_from_name (name, len, glyph);
 }
 
 static hb_bool_t
-hb_font_draw_glyph_or_fail_nil (hb_font_t       *font HB_UNUSED,
-				void            *font_data HB_UNUSED,
+hb_font_draw_glyph_or_fail_nil (hb_font_t       * /*font*/,
+				void            * /*font_data*/,
 				hb_codepoint_t   glyph,
 				hb_draw_funcs_t *draw_funcs,
 				void            *draw_data,
-				void            *user_data HB_UNUSED)
+				void            * /*user_data*/)
 {
   return false;
 }
 
 static hb_bool_t
-hb_font_paint_glyph_or_fail_nil (hb_font_t *font HB_UNUSED,
-				 void *font_data HB_UNUSED,
-				 hb_codepoint_t glyph HB_UNUSED,
-				 hb_paint_funcs_t *paint_funcs HB_UNUSED,
-				 void *paint_data HB_UNUSED,
-				 unsigned int palette HB_UNUSED,
-				 hb_color_t foreground HB_UNUSED,
-				 void *user_data HB_UNUSED)
+hb_font_paint_glyph_or_fail_nil (hb_font_t * /*font*/,
+				 void * /*font_data*/,
+				 hb_codepoint_t /*glyph*/,
+				 hb_paint_funcs_t * /*paint_funcs*/,
+				 void * /*paint_data*/,
+				 unsigned int /*palette*/,
+				 hb_color_t /*foreground*/,
+				 void * /*user_data*/)
 {
   return false;
 }
@@ -650,11 +650,11 @@ typedef struct hb_font_draw_glyph_default_adaptor_t {
 } hb_font_draw_glyph_default_adaptor_t;
 
 static void
-hb_draw_move_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_draw_move_to_default (hb_draw_funcs_t * /*dfuncs*/,
 			 void *draw_data,
 			 hb_draw_state_t *st,
 			 float to_x, float to_y,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
   float x_scale = adaptor->x_scale;
@@ -665,10 +665,10 @@ hb_draw_move_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_draw_line_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
+hb_draw_line_to_default (hb_draw_funcs_t * /*dfuncs*/, void *draw_data,
 			 hb_draw_state_t *st,
 			 float to_x, float to_y,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
   float x_scale = adaptor->x_scale;
@@ -682,11 +682,11 @@ hb_draw_line_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
 }
 
 static void
-hb_draw_quadratic_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
+hb_draw_quadratic_to_default (hb_draw_funcs_t * /*dfuncs*/, void *draw_data,
 			      hb_draw_state_t *st,
 			      float control_x, float control_y,
 			      float to_x, float to_y,
-			      void *user_data HB_UNUSED)
+			      void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
   float x_scale = adaptor->x_scale;
@@ -701,12 +701,12 @@ hb_draw_quadratic_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data
 }
 
 static void
-hb_draw_cubic_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
+hb_draw_cubic_to_default (hb_draw_funcs_t * /*dfuncs*/, void *draw_data,
 			  hb_draw_state_t *st,
 			  float control1_x, float control1_y,
 			  float control2_x, float control2_y,
 			  float to_x, float to_y,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
   float x_scale = adaptor->x_scale;
@@ -722,9 +722,9 @@ hb_draw_cubic_to_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
 }
 
 static void
-hb_draw_close_path_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
+hb_draw_close_path_default (hb_draw_funcs_t * /*dfuncs*/, void *draw_data,
 			    hb_draw_state_t *st,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
 
@@ -732,25 +732,25 @@ hb_draw_close_path_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
 }
 
 static hb_bool_t
-hb_draw_set_budget_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
+hb_draw_set_budget_default (hb_draw_funcs_t * /*dfuncs*/, void *draw_data,
 			    int64_t budget,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
   return adaptor->draw_funcs->set_budget (adaptor->draw_data, budget);
 }
 
 static int64_t
-hb_draw_get_budget_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
-			    void *user_data HB_UNUSED)
+hb_draw_get_budget_default (hb_draw_funcs_t * /*dfuncs*/, void *draw_data,
+			    void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
   return adaptor->draw_funcs->get_budget (adaptor->draw_data);
 }
 
 static int64_t *
-hb_draw_get_budget_remaining_default (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data,
-				      void *user_data HB_UNUSED)
+hb_draw_get_budget_remaining_default (hb_draw_funcs_t * /*dfuncs*/, void *draw_data,
+				      void * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t *adaptor = (hb_font_draw_glyph_default_adaptor_t *) draw_data;
   return adaptor->draw_funcs->get_budget_remaining_ptr (adaptor->draw_data);
@@ -768,11 +768,11 @@ static const hb_draw_funcs_t _hb_draw_funcs_default = {
 
 static hb_bool_t
 hb_font_draw_glyph_or_fail_default (hb_font_t       *font,
-				    void            *font_data HB_UNUSED,
+				    void            * /*font_data*/,
 				    hb_codepoint_t   glyph,
 				    hb_draw_funcs_t *draw_funcs,
 				    void            *draw_data,
-				    void            *user_data HB_UNUSED)
+				    void            * /*user_data*/)
 {
   hb_font_draw_glyph_default_adaptor_t adaptor = {
     draw_funcs,

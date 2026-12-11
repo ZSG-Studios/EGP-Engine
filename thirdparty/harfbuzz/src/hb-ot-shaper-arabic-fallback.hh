@@ -51,7 +51,7 @@ static const hb_tag_t arabic_fallback_features[] =
 };
 
 static OT::SubstLookup *
-arabic_fallback_synthesize_lookup_single (const hb_ot_shape_plan_t *plan HB_UNUSED,
+arabic_fallback_synthesize_lookup_single (const hb_ot_shape_plan_t * /*plan*/,
 					  hb_font_t *font,
 					  unsigned int feature_index)
 {
@@ -103,7 +103,7 @@ arabic_fallback_synthesize_lookup_single (const hb_ot_shape_plan_t *plan HB_UNUS
 
 template <typename T>
 static OT::SubstLookup *
-arabic_fallback_synthesize_lookup_ligature (const hb_ot_shape_plan_t *plan HB_UNUSED,
+arabic_fallback_synthesize_lookup_ligature (const hb_ot_shape_plan_t * /*plan*/,
 					    hb_font_t *font,
 					    const T &ligature_table,
 					    unsigned lookup_flags)

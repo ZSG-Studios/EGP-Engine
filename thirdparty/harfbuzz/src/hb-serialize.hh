@@ -653,7 +653,7 @@ struct hb_serialize_context_t
 
   template <typename Type = void>
   __attribute__((returns_nonnull))
-  Type *start_embed (const Type *obj HB_UNUSED = nullptr) const
+  Type *start_embed (const Type * /*obj*/ = nullptr) const
   { return reinterpret_cast<Type *> (this->head); }
   template <typename Type>
   __attribute__((returns_nonnull))

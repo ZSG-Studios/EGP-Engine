@@ -21,33 +21,33 @@
 #include "hb-ucd-table.hh"
 
 static hb_unicode_combining_class_t
-hb_ucd_combining_class (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_ucd_combining_class (hb_unicode_funcs_t * /*ufuncs*/,
 			hb_codepoint_t unicode,
-			void *user_data HB_UNUSED)
+			void * /*user_data*/)
 {
   return (hb_unicode_combining_class_t) _hb_ucd_ccc (unicode);
 }
 
 static hb_unicode_general_category_t
-hb_ucd_general_category (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_ucd_general_category (hb_unicode_funcs_t * /*ufuncs*/,
 			 hb_codepoint_t unicode,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   return (hb_unicode_general_category_t) _hb_ucd_gc (unicode);
 }
 
 static hb_codepoint_t
-hb_ucd_mirroring (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_ucd_mirroring (hb_unicode_funcs_t * /*ufuncs*/,
 		  hb_codepoint_t unicode,
-		  void *user_data HB_UNUSED)
+		  void * /*user_data*/)
 {
   return unicode + _hb_ucd_bmg (unicode);
 }
 
 static hb_script_t
-hb_ucd_script (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_ucd_script (hb_unicode_funcs_t * /*ufuncs*/,
 	       hb_codepoint_t unicode,
-	       void *user_data HB_UNUSED)
+	       void * /*user_data*/)
 {
   return _hb_ucd_sc_map[_hb_ucd_sc (unicode)];
 }
@@ -125,9 +125,9 @@ _cmp_pair_11_7_14 (const void *_key, const void *_item)
 }
 
 static hb_bool_t
-hb_ucd_compose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_ucd_compose (hb_unicode_funcs_t * /*ufuncs*/,
 		hb_codepoint_t a, hb_codepoint_t b, hb_codepoint_t *ab,
-		void *user_data HB_UNUSED)
+		void * /*user_data*/)
 {
   // Hangul is handled algorithmically.
   if (_hb_ucd_compose_hangul (a, b, ab)) return true;
@@ -168,9 +168,9 @@ hb_ucd_compose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_ucd_decompose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_ucd_decompose (hb_unicode_funcs_t * /*ufuncs*/,
 		  hb_codepoint_t ab, hb_codepoint_t *a, hb_codepoint_t *b,
-		  void *user_data HB_UNUSED)
+		  void * /*user_data*/)
 {
   if (_hb_ucd_decompose_hangul (ab, a, b)) return true;
 

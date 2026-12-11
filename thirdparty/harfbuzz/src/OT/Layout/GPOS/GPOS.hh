@@ -147,7 +147,7 @@ propagate_attachment_offsets (hb_glyph_position_t *pos,
 }
 
 void
-GPOS::position_start (hb_font_t *font HB_UNUSED, hb_buffer_t *buffer)
+GPOS::position_start (hb_font_t * /*font*/, hb_buffer_t *buffer)
 {
   unsigned int count = buffer->len;
   for (unsigned int i = 0; i < count; i++)
@@ -155,7 +155,7 @@ GPOS::position_start (hb_font_t *font HB_UNUSED, hb_buffer_t *buffer)
 }
 
 void
-GPOS::position_finish_advances (hb_font_t *font HB_UNUSED, hb_buffer_t *buffer HB_UNUSED)
+GPOS::position_finish_advances (hb_font_t * /*font*/, hb_buffer_t * /*buffer*/)
 {
   //_hb_buffer_assert_gsubgpos_vars (buffer);
 }

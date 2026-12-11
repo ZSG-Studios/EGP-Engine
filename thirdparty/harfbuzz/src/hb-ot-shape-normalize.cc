@@ -203,7 +203,7 @@ decompose_current_character (const hb_ot_shape_normalize_context_t *c, bool shor
 static inline void
 handle_variation_selector_cluster (const hb_ot_shape_normalize_context_t *c,
 				   unsigned int end,
-				   bool short_circuit HB_UNUSED)
+				   bool /*short_circuit*/)
 {
   /* Currently if there's a variation-selector we give-up on normalization, it's just too hard. */
   hb_buffer_t * const buffer = c->buffer;

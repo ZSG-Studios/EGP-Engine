@@ -171,9 +171,9 @@ data_destroy_khmer (void *data)
 }
 
 static void
-setup_masks_khmer (const hb_ot_shape_plan_t *plan HB_UNUSED,
+setup_masks_khmer (const hb_ot_shape_plan_t * /*plan*/,
 		   hb_buffer_t              *buffer,
-		   hb_font_t                *font HB_UNUSED)
+		   hb_font_t                * /*font*/)
 {
   HB_BUFFER_ALLOCATE_VAR (buffer, khmer_category);
 
@@ -187,8 +187,8 @@ setup_masks_khmer (const hb_ot_shape_plan_t *plan HB_UNUSED,
 }
 
 static bool
-setup_syllables_khmer (const hb_ot_shape_plan_t *plan HB_UNUSED,
-		       hb_font_t *font HB_UNUSED,
+setup_syllables_khmer (const hb_ot_shape_plan_t * /*plan*/,
+		       hb_font_t * /*font*/,
 		       hb_buffer_t *buffer)
 {
   HB_BUFFER_ALLOCATE_VAR (buffer, syllable);
@@ -204,7 +204,7 @@ setup_syllables_khmer (const hb_ot_shape_plan_t *plan HB_UNUSED,
 
 static void
 reorder_consonant_syllable (const hb_ot_shape_plan_t *plan,
-			    hb_face_t *face HB_UNUSED,
+			    hb_face_t * /*face*/,
 			    hb_buffer_t *buffer,
 			    unsigned int start, unsigned int end)
 {

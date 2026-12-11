@@ -318,7 +318,7 @@ struct IndexSubtable
     }
   }
 
-  bool get_extents (hb_glyph_extents_t *extents HB_UNUSED, bool scale HB_UNUSED) const
+  bool get_extents (hb_glyph_extents_t * /*extents*/, bool /*scale*/) const
   {
     switch (u.header.indexFormat)
     {

@@ -182,7 +182,7 @@ _hb_face_for_data_closure_destroy (void *data)
 }
 
 static hb_blob_t *
-_hb_face_for_data_reference_table (hb_face_t *face HB_UNUSED, hb_tag_t tag, void *user_data)
+_hb_face_for_data_reference_table (hb_face_t * /*face*/, hb_tag_t tag, void *user_data)
 {
   hb_face_for_data_closure_t *data = (hb_face_for_data_closure_t *) user_data;
 
@@ -201,7 +201,7 @@ _hb_face_for_data_reference_table (hb_face_t *face HB_UNUSED, hb_tag_t tag, void
 }
 
 static unsigned
-_hb_face_for_data_get_table_tags (const hb_face_t *face HB_UNUSED,
+_hb_face_for_data_get_table_tags (const hb_face_t * /*face*/,
 				  unsigned int start_offset,
 				  unsigned int *table_count,
 				  hb_tag_t *table_tags,

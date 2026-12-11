@@ -165,12 +165,12 @@ ensure_initialized (hb_raster_paint_t *c)
 }
 
 static void
-hb_raster_paint_push_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_push_transform (hb_paint_funcs_t * /*pfuncs*/,
 				void *paint_data,
 				float xx, float yx,
 				float xy, float yy,
 				float dx, float dy,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -182,9 +182,9 @@ hb_raster_paint_push_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_pop_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_pop_transform (hb_paint_funcs_t * /*pfuncs*/,
 			       void *paint_data,
-			       void *user_data HB_UNUSED)
+			       void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
   if (c->transform_stack.length)
@@ -192,11 +192,11 @@ hb_raster_paint_pop_transform (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_raster_paint_color_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
-			     void *paint_data HB_UNUSED,
-			     hb_codepoint_t glyph HB_UNUSED,
-			     hb_font_t *font HB_UNUSED,
-			     void *user_data HB_UNUSED)
+hb_raster_paint_color_glyph (hb_paint_funcs_t * /*pfuncs*/,
+			     void * /*paint_data*/,
+			     hb_codepoint_t /*glyph*/,
+			     hb_font_t * /*font*/,
+			     void * /*user_data*/)
 {
   return false;
 }
@@ -459,11 +459,11 @@ hb_raster_paint_emit_clip_glyph_mask (hb_raster_draw_t *rdr, void *user_data)
 }
 
 static void
-hb_raster_paint_push_clip_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_push_clip_glyph (hb_paint_funcs_t * /*pfuncs*/,
 				 void *paint_data,
 				 hb_codepoint_t glyph,
 				 hb_font_t *font,
-				 void *user_data HB_UNUSED)
+				 void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
   hb_raster_paint_glyph_clip_data_t data = {glyph, font};
@@ -471,11 +471,11 @@ hb_raster_paint_push_clip_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_push_clip_rectangle (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_push_clip_rectangle (hb_paint_funcs_t * /*pfuncs*/,
 				     void *paint_data,
 				     float xmin, float ymin,
 				     float xmax, float ymax,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -714,10 +714,10 @@ hb_raster_paint_push_clip_rectangle (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static hb_draw_funcs_t *
-hb_raster_paint_push_clip_path_start (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_push_clip_path_start (hb_paint_funcs_t * /*pfuncs*/,
 				      void *paint_data,
 				      void **draw_data,
-				      void *user_data HB_UNUSED)
+				      void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -745,9 +745,9 @@ hb_raster_paint_push_clip_path_start (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_push_clip_path_end (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_push_clip_path_end (hb_paint_funcs_t * /*pfuncs*/,
 				    void *paint_data,
-				    void *user_data HB_UNUSED)
+				    void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -769,9 +769,9 @@ hb_raster_paint_push_clip_path_end (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_pop_clip (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_pop_clip (hb_paint_funcs_t * /*pfuncs*/,
 			  void *paint_data,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
   if (!c->clip_stack.length) return;
@@ -779,9 +779,9 @@ hb_raster_paint_pop_clip (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_push_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_push_group (hb_paint_funcs_t * /*pfuncs*/,
 			    void *paint_data,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -798,10 +798,10 @@ hb_raster_paint_push_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_pop_group (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_pop_group (hb_paint_funcs_t * /*pfuncs*/,
 			   void *paint_data,
 			   hb_paint_composite_mode_t mode,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -908,11 +908,11 @@ hb_raster_paint_solid (hb_raster_paint_t *c,
 }
 
 static void
-hb_raster_paint_color (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_color (hb_paint_funcs_t * /*pfuncs*/,
 		       void *paint_data,
-		       hb_bool_t is_foreground HB_UNUSED,
+		       hb_bool_t /*is_foreground*/,
 		       hb_color_t color,
-		       void *user_data HB_UNUSED)
+		       void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -925,13 +925,13 @@ hb_raster_paint_color (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_fill_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_fill_glyph (hb_paint_funcs_t * /*pfuncs*/,
 			    void *paint_data,
 			    hb_codepoint_t glyph,
 			    hb_font_t *font,
-			    hb_bool_t is_foreground HB_UNUSED,
+			    hb_bool_t /*is_foreground*/,
 			    hb_color_t color,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -972,15 +972,15 @@ hb_raster_paint_fill_glyph (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_raster_paint_image (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_image (hb_paint_funcs_t * /*pfuncs*/,
 		       void *paint_data,
 		       hb_blob_t *blob,
 		       unsigned width,
 		       unsigned height,
 		       hb_tag_t format,
-		       float slant HB_UNUSED,
+		       float /*slant*/,
 		       hb_glyph_extents_t *extents,
-		       void *user_data HB_UNUSED)
+		       void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -1273,13 +1273,13 @@ lookup_gradient_lut (const uint32_t *lut,
  */
 
 static void
-hb_raster_paint_linear_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_linear_gradient (hb_paint_funcs_t * /*pfuncs*/,
 				 void *paint_data,
 				 hb_color_line_t *color_line,
 				 float x0, float y0,
 				 float x1, float y1,
 				 float x2, float y2,
-				 void *user_data HB_UNUSED)
+				 void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -1425,12 +1425,12 @@ hb_raster_paint_linear_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_radial_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_radial_gradient (hb_paint_funcs_t * /*pfuncs*/,
 				 void *paint_data,
 				 hb_color_line_t *color_line,
 				 float x0, float y0, float r0,
 				 float x1, float y1, float r1,
-				 void *user_data HB_UNUSED)
+				 void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -1702,13 +1702,13 @@ hb_raster_paint_radial_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_paint_sweep_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_raster_paint_sweep_gradient (hb_paint_funcs_t * /*pfuncs*/,
 				void *paint_data,
 				hb_color_line_t *color_line,
 				float cx, float cy,
 				float start_angle,
 				float end_angle,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
 
@@ -1852,11 +1852,11 @@ hb_raster_paint_sweep_gradient (hb_paint_funcs_t *pfuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_raster_paint_custom_palette_color (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_raster_paint_custom_palette_color (hb_paint_funcs_t * /*funcs*/,
 				      void *paint_data,
 				      unsigned int color_index,
 				      hb_color_t *color,
-				      void *user_data HB_UNUSED)
+				      void * /*user_data*/)
 {
   hb_raster_paint_t *c = (hb_raster_paint_t *) paint_data;
   if (likely (c->custom_palette && hb_map_has (c->custom_palette, color_index)))
@@ -2440,7 +2440,7 @@ hb_raster_paint_set_custom_palette_color (hb_raster_paint_t *paint,
  * Since: 14.2.0
  **/
 hb_paint_funcs_t *
-hb_raster_paint_get_funcs (const hb_raster_paint_t *paint HB_UNUSED)
+hb_raster_paint_get_funcs (const hb_raster_paint_t * /*paint*/)
 {
   return static_raster_paint_funcs.get_unconst ();
 }

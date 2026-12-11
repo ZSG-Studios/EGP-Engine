@@ -96,7 +96,7 @@ struct hb_raster_png_read_blob_t
 
 static void
 hb_raster_png_error (png_structp png,
-		     png_const_charp msg HB_UNUSED)
+		     png_const_charp /*msg*/)
 {
 #ifdef PNG_SETJMP_SUPPORTED
   longjmp (png_jmpbuf (png), 1);
@@ -104,8 +104,8 @@ hb_raster_png_error (png_structp png,
 }
 
 static void
-hb_raster_png_warning (png_structp png HB_UNUSED,
-		       png_const_charp msg HB_UNUSED)
+hb_raster_png_warning (png_structp /*png*/,
+		       png_const_charp /*msg*/)
 {}
 
 static void
@@ -178,7 +178,7 @@ hb_raster_png_write_blob (png_structp png, png_bytep in, png_size_t length)
 }
 
 static void
-hb_raster_png_flush_blob (png_structp png HB_UNUSED)
+hb_raster_png_flush_blob (png_structp /*png*/)
 {}
 
 static void

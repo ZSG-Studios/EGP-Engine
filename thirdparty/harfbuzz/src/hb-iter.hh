@@ -113,10 +113,10 @@ struct hb_iter_t
 
   protected:
   hb_iter_t () = default;
-  hb_iter_t (const hb_iter_t &o HB_UNUSED) = default;
-  hb_iter_t (hb_iter_t &&o HB_UNUSED) = default;
-  hb_iter_t& operator = (const hb_iter_t &o HB_UNUSED) = default;
-  hb_iter_t& operator = (hb_iter_t &&o HB_UNUSED) = default;
+  hb_iter_t (const hb_iter_t & /*o*/) = default;
+  hb_iter_t (hb_iter_t && /*o*/) = default;
+  hb_iter_t& operator = (const hb_iter_t & /*o*/) = default;
+  hb_iter_t& operator = (hb_iter_t && /*o*/) = default;
 };
 
 #define HB_ITER_USING(Name) \
@@ -227,10 +227,10 @@ struct hb_iter_fallback_mixin_t
 
   protected:
   hb_iter_fallback_mixin_t () = default;
-  hb_iter_fallback_mixin_t (const hb_iter_fallback_mixin_t &o HB_UNUSED) = default;
-  hb_iter_fallback_mixin_t (hb_iter_fallback_mixin_t &&o HB_UNUSED) = default;
-  hb_iter_fallback_mixin_t& operator = (const hb_iter_fallback_mixin_t &o HB_UNUSED) = default;
-  hb_iter_fallback_mixin_t& operator = (hb_iter_fallback_mixin_t &&o HB_UNUSED) = default;
+  hb_iter_fallback_mixin_t (const hb_iter_fallback_mixin_t & /*o*/) = default;
+  hb_iter_fallback_mixin_t (hb_iter_fallback_mixin_t && /*o*/) = default;
+  hb_iter_fallback_mixin_t& operator = (const hb_iter_fallback_mixin_t & /*o*/) = default;
+  hb_iter_fallback_mixin_t& operator = (hb_iter_fallback_mixin_t && /*o*/) = default;
 };
 
 template <typename iter_t, typename item_t = typename iter_t::__item_t__>
@@ -240,10 +240,10 @@ struct hb_iter_with_fallback_t :
 {
   protected:
   hb_iter_with_fallback_t () = default;
-  hb_iter_with_fallback_t (const hb_iter_with_fallback_t &o HB_UNUSED) = default;
-  hb_iter_with_fallback_t (hb_iter_with_fallback_t &&o HB_UNUSED) = default;
-  hb_iter_with_fallback_t& operator = (const hb_iter_with_fallback_t &o HB_UNUSED) = default;
-  hb_iter_with_fallback_t& operator = (hb_iter_with_fallback_t &&o HB_UNUSED) = default;
+  hb_iter_with_fallback_t (const hb_iter_with_fallback_t & /*o*/) = default;
+  hb_iter_with_fallback_t (hb_iter_with_fallback_t && /*o*/) = default;
+  hb_iter_with_fallback_t& operator = (const hb_iter_with_fallback_t & /*o*/) = default;
+  hb_iter_with_fallback_t& operator = (hb_iter_with_fallback_t && /*o*/) = default;
 };
 
 /*

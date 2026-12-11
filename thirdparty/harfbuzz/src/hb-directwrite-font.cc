@@ -56,13 +56,13 @@ hb_directwrite_scale_y (hb_font_t *font, int64_t value)
 
 static unsigned int
 hb_directwrite_get_nominal_glyphs (hb_font_t *font,
-				   void *font_data HB_UNUSED,
+				   void * /*font_data*/,
 				   unsigned int count,
 				   const hb_codepoint_t *first_unicode,
 				   unsigned int unicode_stride,
 				   hb_codepoint_t *first_glyph,
 				   unsigned int glyph_stride,
-				   void *user_data HB_UNUSED)
+				   void * /*user_data*/)
 {
   IDWriteFontFace *dw_face = (IDWriteFontFace *) (const void *) font->data.directwrite;
 
@@ -98,9 +98,9 @@ hb_directwrite_get_nominal_glyphs (hb_font_t *font,
 
 static hb_bool_t
 hb_directwrite_get_font_h_extents (hb_font_t *font,
-				   void *font_data HB_UNUSED,
+				   void * /*font_data*/,
 				   hb_font_extents_t *metrics,
-				   void *user_data HB_UNUSED)
+				   void * /*user_data*/)
 {
   IDWriteFontFace *dw_face = (IDWriteFontFace *) (const void *) font->data.directwrite;
 
@@ -116,13 +116,13 @@ hb_directwrite_get_font_h_extents (hb_font_t *font,
 
 static void
 hb_directwrite_get_glyph_h_advances (hb_font_t* font,
-				     void* font_data HB_UNUSED,
+				     void* /*font_data*/,
 				     unsigned count,
 				     const hb_codepoint_t *first_glyph,
 				     unsigned glyph_stride,
 				     hb_position_t *first_advance,
 				     unsigned advance_stride,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   IDWriteFontFace *dw_face = (IDWriteFontFace *) (const void *) font->data.directwrite;
 
@@ -162,13 +162,13 @@ hb_directwrite_get_glyph_h_advances (hb_font_t* font,
 
 static void
 hb_directwrite_get_glyph_v_advances (hb_font_t* font,
-				     void* font_data HB_UNUSED,
+				     void* /*font_data*/,
 				     unsigned count,
 				     const hb_codepoint_t *first_glyph,
 				     unsigned glyph_stride,
 				     hb_position_t *first_advance,
 				     unsigned advance_stride,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   IDWriteFontFace *dw_face = (IDWriteFontFace *) (const void *) font->data.directwrite;
 
@@ -202,11 +202,11 @@ hb_directwrite_get_glyph_v_advances (hb_font_t* font,
 
 static hb_bool_t
 hb_directwrite_get_glyph_v_origin (hb_font_t *font,
-				   void *font_data HB_UNUSED,
+				   void * /*font_data*/,
 				   hb_codepoint_t glyph,
 				   hb_position_t *x,
 				   hb_position_t *y,
-				   void *user_data HB_UNUSED)
+				   void * /*user_data*/)
 {
   IDWriteFontFace *dw_face = (IDWriteFontFace *) (const void *) font->data.directwrite;
 
@@ -225,10 +225,10 @@ hb_directwrite_get_glyph_v_origin (hb_font_t *font,
 
 static hb_bool_t
 hb_directwrite_get_glyph_extents (hb_font_t *font,
-				  void *font_data HB_UNUSED,
+				  void * /*font_data*/,
 				  hb_codepoint_t glyph,
 				  hb_glyph_extents_t *extents,
-				  void *user_data HB_UNUSED)
+				  void * /*user_data*/)
 {
   IDWriteFontFace *dw_face = (IDWriteFontFace *) (const void *) font->data.directwrite;
 
@@ -300,7 +300,7 @@ public:
 
 static hb_bool_t
 hb_directwrite_draw_glyph_or_fail (hb_font_t *font,
-				   void *font_data HB_UNUSED,
+				   void * /*font_data*/,
 				   hb_codepoint_t glyph,
 				   hb_draw_funcs_t *draw_funcs, void *draw_data,
 				   void *user_data)

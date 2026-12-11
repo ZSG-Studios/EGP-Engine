@@ -214,7 +214,7 @@ _hb_directwrite_get_file_blob (IDWriteFontFace *dw_face)
 }
 
 static hb_blob_t *
-_hb_directwrite_reference_table (hb_face_t *face HB_UNUSED, hb_tag_t tag, void *user_data)
+_hb_directwrite_reference_table (hb_face_t * /*face*/, hb_tag_t tag, void *user_data)
 {
   IDWriteFontFace *dw_face = ((IDWriteFontFace *) user_data);
   const void *data;

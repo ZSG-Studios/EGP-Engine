@@ -103,18 +103,18 @@ hb_icu_script_from_script (hb_script_t script)
 
 
 static hb_unicode_combining_class_t
-hb_icu_unicode_combining_class (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_icu_unicode_combining_class (hb_unicode_funcs_t * /*ufuncs*/,
 				hb_codepoint_t      unicode,
-				void               *user_data HB_UNUSED)
+				void               * /*user_data*/)
 
 {
   return (hb_unicode_combining_class_t) u_getCombiningClass (unicode);
 }
 
 static hb_unicode_general_category_t
-hb_icu_unicode_general_category (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_icu_unicode_general_category (hb_unicode_funcs_t * /*ufuncs*/,
 				 hb_codepoint_t      unicode,
-				 void               *user_data HB_UNUSED)
+				 void               * /*user_data*/)
 {
   switch (u_getIntPropertyValue(unicode, UCHAR_GENERAL_CATEGORY))
   {
@@ -163,17 +163,17 @@ hb_icu_unicode_general_category (hb_unicode_funcs_t *ufuncs HB_UNUSED,
 }
 
 static hb_codepoint_t
-hb_icu_unicode_mirroring (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_icu_unicode_mirroring (hb_unicode_funcs_t * /*ufuncs*/,
 			  hb_codepoint_t      unicode,
-			  void               *user_data HB_UNUSED)
+			  void               * /*user_data*/)
 {
   return u_charMirror(unicode);
 }
 
 static hb_script_t
-hb_icu_unicode_script (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_icu_unicode_script (hb_unicode_funcs_t * /*ufuncs*/,
 		       hb_codepoint_t      unicode,
-		       void               *user_data HB_UNUSED)
+		       void               * /*user_data*/)
 {
   UErrorCode status = U_ZERO_ERROR;
   UScriptCode scriptCode = uscript_getScript(unicode, &status);
@@ -185,7 +185,7 @@ hb_icu_unicode_script (hb_unicode_funcs_t *ufuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_icu_unicode_compose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_icu_unicode_compose (hb_unicode_funcs_t * /*ufuncs*/,
 			hb_codepoint_t      a,
 			hb_codepoint_t      b,
 			hb_codepoint_t     *ab,
@@ -199,7 +199,7 @@ hb_icu_unicode_compose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_icu_unicode_decompose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_icu_unicode_decompose (hb_unicode_funcs_t * /*ufuncs*/,
 			  hb_codepoint_t      ab,
 			  hb_codepoint_t     *a,
 			  hb_codepoint_t     *b,

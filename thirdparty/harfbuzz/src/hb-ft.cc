@@ -410,7 +410,7 @@ hb_ft_get_nominal_glyph (hb_font_t *font,
 			 void *font_data,
 			 hb_codepoint_t unicode,
 			 hb_codepoint_t *glyph,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   hb_lock_t lock (ft_font->lock);
@@ -453,14 +453,14 @@ hb_ft_get_nominal_glyph (hb_font_t *font,
 }
 
 static unsigned int
-hb_ft_get_nominal_glyphs (hb_font_t *font HB_UNUSED,
+hb_ft_get_nominal_glyphs (hb_font_t * /*font*/,
 			  void *font_data,
 			  unsigned int count,
 			  const hb_codepoint_t *first_unicode,
 			  unsigned int unicode_stride,
 			  hb_codepoint_t *first_glyph,
 			  unsigned int glyph_stride,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   hb_lock_t lock (ft_font->lock);
@@ -479,12 +479,12 @@ hb_ft_get_nominal_glyphs (hb_font_t *font HB_UNUSED,
 
 
 static hb_bool_t
-hb_ft_get_variation_glyph (hb_font_t *font HB_UNUSED,
+hb_ft_get_variation_glyph (hb_font_t * /*font*/,
 			   void *font_data,
 			   hb_codepoint_t unicode,
 			   hb_codepoint_t variation_selector,
 			   hb_codepoint_t *glyph,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   hb_lock_t lock (ft_font->lock);
@@ -504,7 +504,7 @@ hb_ft_get_glyph_h_advances (hb_font_t* font, void* font_data,
 			    unsigned glyph_stride,
 			    hb_position_t *first_advance,
 			    unsigned advance_stride,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   _hb_ft_hb_font_check_changed (font, ft_font);
@@ -557,7 +557,7 @@ static hb_position_t
 hb_ft_get_glyph_v_advance (hb_font_t *font,
 			   void *font_data,
 			   hb_codepoint_t glyph,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   _hb_ft_hb_font_check_changed (font, ft_font);
@@ -597,7 +597,7 @@ hb_ft_get_glyph_v_origin (hb_font_t *font,
 			  hb_codepoint_t glyph,
 			  hb_position_t *x,
 			  hb_position_t *y,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   _hb_ft_hb_font_check_changed (font, ft_font);
@@ -644,7 +644,7 @@ hb_ft_get_glyph_h_kerning (hb_font_t *font,
 			   void *font_data,
 			   hb_codepoint_t left_glyph,
 			   hb_codepoint_t right_glyph,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   _hb_ft_hb_font_check_changed (font, ft_font);
@@ -700,7 +700,7 @@ hb_ft_get_glyph_extents (hb_font_t *font,
 			 void *font_data,
 			 hb_codepoint_t glyph,
 			 hb_glyph_extents_t *extents,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   // FreeType doesn't return COLR glyph extents.
   if (hb_ft_is_colr_glyph (font, font_data, glyph))
@@ -754,13 +754,13 @@ hb_ft_get_glyph_extents (hb_font_t *font,
 }
 
 static hb_bool_t
-hb_ft_get_glyph_contour_point (hb_font_t *font HB_UNUSED,
+hb_ft_get_glyph_contour_point (hb_font_t *font,
 			       void *font_data,
 			       hb_codepoint_t glyph,
 			       unsigned int point_index,
 			       hb_position_t *x,
 			       hb_position_t *y,
-			       void *user_data HB_UNUSED)
+			       void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   _hb_ft_hb_font_check_changed (font, ft_font);
@@ -784,11 +784,11 @@ hb_ft_get_glyph_contour_point (hb_font_t *font HB_UNUSED,
 }
 
 static hb_bool_t
-hb_ft_get_glyph_name (hb_font_t *font HB_UNUSED,
+hb_ft_get_glyph_name (hb_font_t * /*font*/,
 		      void *font_data,
 		      hb_codepoint_t glyph,
 		      char *name, unsigned int size,
-		      void *user_data HB_UNUSED)
+		      void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   hb_lock_t lock (ft_font->lock);
@@ -808,11 +808,11 @@ hb_ft_get_glyph_name (hb_font_t *font HB_UNUSED,
 }
 
 static hb_bool_t
-hb_ft_get_glyph_from_name (hb_font_t *font HB_UNUSED,
+hb_ft_get_glyph_from_name (hb_font_t * /*font*/,
 			   void *font_data,
 			   const char *name, int len, /* -1 means nul-terminated */
 			   hb_codepoint_t *glyph,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   hb_lock_t lock (ft_font->lock);
@@ -847,10 +847,10 @@ hb_ft_get_glyph_from_name (hb_font_t *font HB_UNUSED,
 }
 
 static hb_bool_t
-hb_ft_get_font_h_extents (hb_font_t *font HB_UNUSED,
+hb_ft_get_font_h_extents (hb_font_t *font,
 			  void *font_data,
 			  hb_font_extents_t *metrics,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   _hb_ft_hb_font_check_changed (font, ft_font);
@@ -944,7 +944,7 @@ hb_ft_draw_glyph_or_fail (hb_font_t *font,
 			  void *font_data,
 			  hb_codepoint_t glyph,
 			  hb_draw_funcs_t *draw_funcs, void *draw_data,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   const hb_ft_font_t *ft_font = (const hb_ft_font_t *) font_data;
   _hb_ft_hb_font_check_changed (font, ft_font);
@@ -1139,7 +1139,7 @@ _hb_ft_font_set_funcs (hb_font_t *font, FT_Face ft_face, bool unref,
 
 
 static hb_blob_t *
-_hb_ft_reference_table (hb_face_t *face HB_UNUSED, hb_tag_t tag, void *user_data)
+_hb_ft_reference_table (hb_face_t * /*face*/, hb_tag_t tag, void *user_data)
 {
   FT_Face ft_face = (FT_Face) user_data;
   FT_Byte *buffer;
@@ -1172,7 +1172,7 @@ _hb_ft_reference_table (hb_face_t *face HB_UNUSED, hb_tag_t tag, void *user_data
 }
 
 static unsigned
-_hb_ft_get_table_tags (const hb_face_t *face HB_UNUSED,
+_hb_ft_get_table_tags (const hb_face_t * /*face*/,
 		       unsigned int start_offset,
 		       unsigned int *table_count,
 		       hb_tag_t *table_tags,

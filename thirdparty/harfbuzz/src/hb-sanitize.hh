@@ -136,7 +136,7 @@ struct hb_sanitize_context_t :
 
   const char *get_name () { return "SANITIZE"; }
   template <typename T, typename F>
-  bool may_dispatch (const T *obj HB_UNUSED, const F *format)
+  bool may_dispatch (const T * /*obj*/, const F *format)
   {
     return format->sanitize (this) &&
 	   hb_barrier ();

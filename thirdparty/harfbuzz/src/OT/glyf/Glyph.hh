@@ -115,7 +115,7 @@ struct Glyph
       int lsb = 0;
       face->table.hmtx->get_leading_bearing_without_var_unscaled (gid, &lsb);
       int h_delta = (int) header->xMin - lsb;
-      HB_UNUSED int tsb = 0;
+      int tsb = 0;
 #ifndef HB_NO_VERTICAL
       face->table.vmtx->get_leading_bearing_without_var_unscaled (gid, &tsb);
 #endif
@@ -399,7 +399,7 @@ struct Glyph
       int lsb = 0;
       glyf_accelerator.hmtx->get_leading_bearing_without_var_unscaled (gid, &lsb);
       int h_delta = (int) header->xMin - lsb;
-      HB_UNUSED int tsb = 0;
+      int tsb = 0;
 #ifndef HB_NO_VERTICAL
       glyf_accelerator.vmtx->get_leading_bearing_without_var_unscaled (gid, &tsb);
 #endif

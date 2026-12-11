@@ -230,7 +230,7 @@ struct SVG
                             unsigned *start,
                             unsigned *end) const;
 
-    bool paint_glyph (hb_font_t *font HB_UNUSED, hb_codepoint_t glyph, hb_paint_funcs_t *funcs, void *data) const
+    bool paint_glyph (hb_font_t * /*font*/, hb_codepoint_t glyph, hb_paint_funcs_t *funcs, void *data) const
     {
       if (!has_data ())
         return false;

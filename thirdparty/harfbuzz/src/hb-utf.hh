@@ -296,7 +296,7 @@ struct hb_utf32_xe_t
 
   static inline const TCodepoint *
   next (const TCodepoint *text,
-	const TCodepoint *end HB_UNUSED,
+	const TCodepoint * /*end*/,
 	hb_codepoint_t *unicode,
 	hb_codepoint_t replacement)
   {
@@ -308,7 +308,7 @@ struct hb_utf32_xe_t
 
   static inline const TCodepoint *
   prev (const TCodepoint *text,
-	const TCodepoint *start HB_UNUSED,
+	const TCodepoint * /*start*/,
 	hb_codepoint_t *unicode,
 	hb_codepoint_t replacement)
   {
@@ -327,14 +327,14 @@ struct hb_utf32_xe_t
   }
 
   static unsigned int
-  encode_len (hb_codepoint_t unicode HB_UNUSED)
+  encode_len (hb_codepoint_t /*unicode*/)
   {
     return 1;
   }
 
   static codepoint_t *
   encode (codepoint_t *text,
-	  const codepoint_t *end HB_UNUSED,
+	  const codepoint_t * /*end*/,
 	  hb_codepoint_t unicode)
   {
     if (validate && unlikely (unicode >= 0xD800u && (unicode <= 0xDFFFu || unicode > 0x10FFFFu)))
@@ -355,9 +355,9 @@ struct hb_latin1_t
 
   static inline const codepoint_t *
   next (const codepoint_t *text,
-	const codepoint_t *end HB_UNUSED,
+	const codepoint_t * /*end*/,
 	hb_codepoint_t *unicode,
-	hb_codepoint_t replacement HB_UNUSED)
+	hb_codepoint_t /*replacement*/)
   {
     *unicode = *text++;
     return text;
@@ -365,9 +365,9 @@ struct hb_latin1_t
 
   static inline const codepoint_t *
   prev (const codepoint_t *text,
-	const codepoint_t *start HB_UNUSED,
+	const codepoint_t * /*start*/,
 	hb_codepoint_t *unicode,
-	hb_codepoint_t replacement HB_UNUSED)
+	hb_codepoint_t /*replacement*/)
   {
     *unicode = *--text;
     return text;
@@ -382,14 +382,14 @@ struct hb_latin1_t
   }
 
   static unsigned int
-  encode_len (hb_codepoint_t unicode HB_UNUSED)
+  encode_len (hb_codepoint_t /*unicode*/)
   {
     return 1;
   }
 
   static codepoint_t *
   encode (codepoint_t *text,
-	  const codepoint_t *end HB_UNUSED,
+	  const codepoint_t * /*end*/,
 	  hb_codepoint_t unicode)
   {
     if (unlikely (unicode >= 0x0100u))
@@ -407,7 +407,7 @@ struct hb_ascii_t
 
   static inline const codepoint_t *
   next (const codepoint_t *text,
-	const codepoint_t *end HB_UNUSED,
+	const codepoint_t * /*end*/,
 	hb_codepoint_t *unicode,
 	hb_codepoint_t replacement)
   {
@@ -419,7 +419,7 @@ struct hb_ascii_t
 
   static inline const codepoint_t *
   prev (const codepoint_t *text,
-	const codepoint_t *start HB_UNUSED,
+	const codepoint_t * /*start*/,
 	hb_codepoint_t *unicode,
 	hb_codepoint_t replacement)
   {
@@ -438,14 +438,14 @@ struct hb_ascii_t
   }
 
   static unsigned int
-  encode_len (hb_codepoint_t unicode HB_UNUSED)
+  encode_len (hb_codepoint_t /*unicode*/)
   {
     return 1;
   }
 
   static codepoint_t *
   encode (codepoint_t *text,
-	  const codepoint_t *end HB_UNUSED,
+	  const codepoint_t * /*end*/,
 	  hb_codepoint_t unicode)
   {
     if (unlikely (unicode >= 0x0080u))

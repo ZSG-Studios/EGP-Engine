@@ -724,7 +724,7 @@ struct PaintColrLayers
   HB_INTERNAL void closurev1 (hb_colrv1_closure_context_t* c) const;
 
   bool subset (hb_subset_context_t *c,
-               const ItemVarStoreInstancer &instancer HB_UNUSED) const
+               const ItemVarStoreInstancer & /*instancer*/) const
   {
     TRACE_SUBSET (this);
     auto *out = c->serializer->embed (this);
@@ -1225,7 +1225,7 @@ struct PaintColrGlyph
   HB_INTERNAL void closurev1 (hb_colrv1_closure_context_t* c) const;
 
   bool subset (hb_subset_context_t *c,
-               const ItemVarStoreInstancer &instancer HB_UNUSED) const
+               const ItemVarStoreInstancer & /*instancer*/) const
   {
     TRACE_SUBSET (this);
     auto *out = c->serializer->embed (this);
@@ -1945,7 +1945,7 @@ struct ClipBoxFormat1
     return_trace (c->check_struct (this));
   }
 
-  void get_clip_box (ClipBoxData &clip_box, const ItemVarStoreInstancer &instancer HB_UNUSED) const
+  void get_clip_box (ClipBoxData &clip_box, const ItemVarStoreInstancer & /*instancer*/) const
   {
     clip_box.xMin = xMin;
     clip_box.yMin = yMin;

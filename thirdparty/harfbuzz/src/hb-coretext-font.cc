@@ -47,10 +47,10 @@
 
 static hb_bool_t
 hb_coretext_get_nominal_glyph (hb_font_t *font,
-			       void *font_data HB_UNUSED,
+			       void * /*font_data*/,
 			       hb_codepoint_t unicode,
 			       hb_codepoint_t *glyph,
-			       void *user_data HB_UNUSED)
+			       void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -86,7 +86,7 @@ hb_coretext_get_nominal_glyphs (hb_font_t *font,
 				unsigned int unicode_stride,
 				hb_codepoint_t *first_glyph,
 				unsigned int glyph_stride,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -147,11 +147,11 @@ hb_coretext_get_nominal_glyphs (hb_font_t *font,
 
 static hb_bool_t
 hb_coretext_get_variation_glyph (hb_font_t *font,
-				 void *font_data HB_UNUSED,
+				 void * /*font_data*/,
 				 hb_codepoint_t unicode,
 				 hb_codepoint_t variation_selector,
 				 hb_codepoint_t *glyph,
-				 void *user_data HB_UNUSED)
+				 void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -198,13 +198,13 @@ hb_coretext_get_variation_glyph (hb_font_t *font,
 
 static void
 hb_coretext_get_glyph_h_advances (hb_font_t* font,
-				  void* font_data HB_UNUSED,
+				  void* /*font_data*/,
 				  unsigned count,
 				  const hb_codepoint_t *first_glyph,
 				  unsigned glyph_stride,
 				  hb_position_t *first_advance,
 				  unsigned advance_stride,
-				  void *user_data HB_UNUSED)
+				  void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -235,13 +235,13 @@ hb_coretext_get_glyph_h_advances (hb_font_t* font,
 #ifndef HB_NO_VERTICAL
 static void
 hb_coretext_get_glyph_v_advances (hb_font_t* font,
-				  void* font_data HB_UNUSED,
+				  void* /*font_data*/,
 				  unsigned count,
 				  const hb_codepoint_t *first_glyph,
 				  unsigned glyph_stride,
 				  hb_position_t *first_advance,
 				  unsigned advance_stride,
-				  void *user_data HB_UNUSED)
+				  void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -271,11 +271,11 @@ hb_coretext_get_glyph_v_advances (hb_font_t* font,
 
 static hb_bool_t
 hb_coretext_get_glyph_v_origin (hb_font_t *font,
-				void *font_data HB_UNUSED,
+				void * /*font_data*/,
 				hb_codepoint_t glyph,
 				hb_position_t *x,
 				hb_position_t *y,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -296,10 +296,10 @@ hb_coretext_get_glyph_v_origin (hb_font_t *font,
 
 static hb_bool_t
 hb_coretext_get_glyph_extents (hb_font_t *font,
-			       void *font_data HB_UNUSED,
+			       void * /*font_data*/,
 			       hb_codepoint_t glyph,
 			       hb_glyph_extents_t *extents,
-			       void *user_data HB_UNUSED)
+			       void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -323,9 +323,9 @@ hb_coretext_get_glyph_extents (hb_font_t *font,
 
 static hb_bool_t
 hb_coretext_get_font_h_extents (hb_font_t *font,
-				void *font_data HB_UNUSED,
+				void * /*font_data*/,
 				hb_font_extents_t *metrics,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 
@@ -371,7 +371,7 @@ ct_apply_func (void *info, const CGPathElement *element)
 
 static hb_bool_t
 hb_coretext_draw_glyph_or_fail (hb_font_t *font,
-				void *font_data HB_UNUSED,
+				void * /*font_data*/,
 				hb_codepoint_t glyph,
 				hb_draw_funcs_t *draw_funcs, void *draw_data,
 				void *user_data)
@@ -399,10 +399,10 @@ hb_coretext_draw_glyph_or_fail (hb_font_t *font,
 
 static hb_bool_t
 hb_coretext_get_glyph_name (hb_font_t *font,
-			    void *font_data HB_UNUSED,
+			    void * /*font_data*/,
 			    hb_codepoint_t glyph,
 			    char *name, unsigned int size,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   CGFontRef cg_font = (CGFontRef) (const void *) font->face->data.coretext;
 
@@ -429,10 +429,10 @@ hb_coretext_get_glyph_name (hb_font_t *font,
 
 static hb_bool_t
 hb_coretext_get_glyph_from_name (hb_font_t *font,
-				 void *font_data HB_UNUSED,
+				 void * /*font_data*/,
 				 const char *name, int len,
 				 hb_codepoint_t *glyph,
-				 void *user_data HB_UNUSED)
+				 void * /*user_data*/)
 {
   CTFontRef ct_font = (CTFontRef) (const void *) font->data.coretext;
 

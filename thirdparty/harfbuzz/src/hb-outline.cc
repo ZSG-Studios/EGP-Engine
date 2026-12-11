@@ -234,11 +234,11 @@ void hb_outline_t::embolden (float x_strength, float y_strength,
 }
 
 static void
-hb_outline_recording_pen_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_outline_recording_pen_move_to (hb_draw_funcs_t * /*dfuncs*/,
 				  void *data,
 				  hb_draw_state_t *st,
 				  float to_x, float to_y,
-				  void *user_data HB_UNUSED)
+				  void * /*user_data*/)
 {
   hb_outline_t *c = (hb_outline_t *) data;
 
@@ -246,11 +246,11 @@ hb_outline_recording_pen_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_outline_recording_pen_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_outline_recording_pen_line_to (hb_draw_funcs_t * /*dfuncs*/,
 				  void *data,
 				  hb_draw_state_t *st,
 				  float to_x, float to_y,
-				  void *user_data HB_UNUSED)
+				  void * /*user_data*/)
 {
   hb_outline_t *c = (hb_outline_t *) data;
 
@@ -258,12 +258,12 @@ hb_outline_recording_pen_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_outline_recording_pen_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_outline_recording_pen_quadratic_to (hb_draw_funcs_t * /*dfuncs*/,
 				       void *data,
 				       hb_draw_state_t *st,
 				       float control_x, float control_y,
 				       float to_x, float to_y,
-				       void *user_data HB_UNUSED)
+				       void * /*user_data*/)
 {
   hb_outline_t *c = (hb_outline_t *) data;
 
@@ -272,13 +272,13 @@ hb_outline_recording_pen_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_outline_recording_pen_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_outline_recording_pen_cubic_to (hb_draw_funcs_t * /*dfuncs*/,
 				   void *data,
 				   hb_draw_state_t *st,
 				   float control1_x, float control1_y,
 				   float control2_x, float control2_y,
 				   float to_x, float to_y,
-				   void *user_data HB_UNUSED)
+				   void * /*user_data*/)
 {
   hb_outline_t *c = (hb_outline_t *) data;
 
@@ -288,10 +288,10 @@ hb_outline_recording_pen_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_outline_recording_pen_close_path (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_outline_recording_pen_close_path (hb_draw_funcs_t * /*dfuncs*/,
 				     void *data,
 				     hb_draw_state_t *st,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   hb_outline_t *c = (hb_outline_t *) data;
 
@@ -299,9 +299,9 @@ hb_outline_recording_pen_close_path (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static int64_t *
-hb_outline_recording_pen_get_budget_remaining (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_outline_recording_pen_get_budget_remaining (hb_draw_funcs_t * /*dfuncs*/,
 					       void *data,
-					       void *user_data HB_UNUSED)
+					       void * /*user_data*/)
 {
   hb_outline_t *c = (hb_outline_t *) data;
 

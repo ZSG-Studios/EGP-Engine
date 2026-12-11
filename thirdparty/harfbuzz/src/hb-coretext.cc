@@ -52,7 +52,7 @@ release_table_data (void *user_data)
 }
 
 static hb_blob_t *
-_hb_cg_reference_table (hb_face_t *face HB_UNUSED, hb_tag_t tag, void *user_data)
+_hb_cg_reference_table (hb_face_t * /*face*/, hb_tag_t tag, void *user_data)
 {
   CGFontRef cg_font = reinterpret_cast<CGFontRef> (user_data);
   if (unlikely (!cg_font))
@@ -73,7 +73,7 @@ _hb_cg_reference_table (hb_face_t *face HB_UNUSED, hb_tag_t tag, void *user_data
 }
 
 static unsigned
-_hb_cg_get_table_tags (const hb_face_t *face HB_UNUSED,
+_hb_cg_get_table_tags (const hb_face_t * /*face*/,
 		       unsigned int start_offset,
 		       unsigned int *table_count,
 		       hb_tag_t *table_tags,

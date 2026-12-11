@@ -1258,7 +1258,7 @@ struct hb_ot_apply_context_t :
     return buffer->random_state;
   }
 
-  static void buffer_changed_trampoline (hb_buffer_t *buffer HB_UNUSED, void *user_data)
+  static void buffer_changed_trampoline (hb_buffer_t * /*buffer*/, void *user_data)
   {
     ((hb_ot_apply_context_t *) user_data)->buffer_changed ();
   }
@@ -1404,7 +1404,7 @@ struct hb_accelerate_subtables_context_t :
 					     hb_set_digest_t *digest,
 					     hb_priority<1>) HB_RETURN (void, obj.collect_second_glyphs (digest) )
   template <typename T>
-  static inline void collect_second_glyphs_ (const T &obj HB_UNUSED,
+  static inline void collect_second_glyphs_ (const T & /*obj*/,
 					     hb_set_digest_t *digest,
 					     hb_priority<0>)
   { *digest = hb_set_digest_t::full (); }
@@ -1440,7 +1440,7 @@ struct hb_accelerate_subtables_context_t :
 				  hb_priority<1>) HB_RETURN (bool, T::cache_func (c, op) )
   template <typename T=void>
   static inline bool cache_func_ (hb_ot_apply_context_t *c,
-				  hb_ot_subtable_cache_op_t op HB_UNUSED,
+				  hb_ot_subtable_cache_op_t /*op*/,
 				  hb_priority<0>) { return false; }
   template <typename Type>
   static inline bool cache_func_to (hb_ot_apply_context_t *c,
@@ -1634,7 +1634,7 @@ struct ChainContextApplyFuncs
 };
 
 
-static inline bool intersects_glyph (const hb_set_t *glyphs, unsigned value, const void *data HB_UNUSED, void *cache HB_UNUSED)
+static inline bool intersects_glyph (const hb_set_t *glyphs, unsigned value, const void * /*data*/, void * /*cache*/)
 {
   return glyphs->has (value);
 }
@@ -1652,7 +1652,7 @@ static inline bool intersects_class (const hb_set_t *glyphs, unsigned value, con
 
   return v;
 }
-static inline bool intersects_coverage (const hb_set_t *glyphs, unsigned value, const void *data, void *cache HB_UNUSED)
+static inline bool intersects_coverage (const hb_set_t *glyphs, unsigned value, const void *data, void * /*cache*/)
 {
   Offset32To<Coverage> coverage;
   coverage = value;
@@ -1660,7 +1660,7 @@ static inline bool intersects_coverage (const hb_set_t *glyphs, unsigned value, 
 }
 
 
-static inline void intersected_glyph (const hb_set_t *glyphs HB_UNUSED, const void *data, unsigned value, hb_set_t *intersected_glyphs, HB_UNUSED void *cache)
+static inline void intersected_glyph (const hb_set_t * /*glyphs*/, const void *data, unsigned value, hb_set_t *intersected_glyphs, void * /*cache*/)
 {
   unsigned g = reinterpret_cast<const HBUINT16 *>(data)[value];
   intersected_glyphs->add (g);
@@ -1689,7 +1689,7 @@ static inline void intersected_class_glyphs (const hb_set_t *glyphs, const void 
   map->set (value, std::move (v));
 }
 
-static inline void intersected_coverage_glyphs (const hb_set_t *glyphs, const void *data, unsigned value, hb_set_t *intersected_glyphs, HB_UNUSED void *cache)
+static inline void intersected_coverage_glyphs (const hb_set_t *glyphs, const void *data, unsigned value, hb_set_t *intersected_glyphs, void * /*cache*/)
 {
   Offset32To<Coverage> coverage;
   coverage = value;
@@ -1710,7 +1710,7 @@ static inline bool array_is_subset_of (const hb_set_t *glyphs,
 }
 
 
-static inline void collect_glyph (hb_set_t *glyphs, unsigned value, const void *data HB_UNUSED)
+static inline void collect_glyph (hb_set_t *glyphs, unsigned value, const void * /*data*/)
 {
   glyphs->add (value);
 }
@@ -1788,7 +1788,7 @@ hb_depend_context_t::find_or_create_cached_context_set (const hb_set_t *set)
   return index;
 }
 
-static inline void collect_array (hb_collect_glyphs_context_t *c HB_UNUSED,
+static inline void collect_array (hb_collect_glyphs_context_t * /*c*/,
 				  hb_set_t *glyphs,
 				  unsigned int count,
 				  glyph_data_t values,
@@ -1800,11 +1800,11 @@ static inline void collect_array (hb_collect_glyphs_context_t *c HB_UNUSED,
 }
 
 
-static inline bool match_always (hb_glyph_info_t &info HB_UNUSED, unsigned value HB_UNUSED, const void *data HB_UNUSED)
+static inline bool match_always (hb_glyph_info_t & /*info*/, unsigned /*value*/, const void * /*data*/)
 {
   return true;
 }
-static inline bool match_glyph (hb_glyph_info_t &info, unsigned value, const void *data HB_UNUSED)
+static inline bool match_glyph (hb_glyph_info_t &info, unsigned value, const void * /*data*/)
 {
   return info.codepoint == value;
 }
@@ -3009,8 +3009,8 @@ static inline void context_collect_glyphs_lookup (hb_collect_glyphs_context_t *c
 static inline bool context_would_apply_lookup (hb_would_apply_context_t *c,
 					       unsigned int inputCount, /* Including the first glyph (not matched) */
 					       glyph_data_t input, /* Array of input values--start with second glyph */
-					       unsigned int lookupCount HB_UNUSED,
-					       const LookupRecord lookupRecord[] HB_UNUSED,
+					       unsigned int /*lookupCount*/,
+					       const LookupRecord /*lookupRecord*/[],
 					       const ContextApplyLookupContext &lookup_context)
 {
   return would_match_input (c,
@@ -4526,13 +4526,13 @@ static inline void chain_context_collect_glyphs_lookup (hb_collect_glyphs_contex
 
 static inline bool chain_context_would_apply_lookup (hb_would_apply_context_t *c,
 						     unsigned int backtrackCount,
-						     glyph_data_t backtrack HB_UNUSED,
+						     glyph_data_t /*backtrack*/,
 						     unsigned int inputCount, /* Including the first glyph (not matched) */
 						     glyph_data_t input, /* Array of input values--start with second glyph */
 						     unsigned int lookaheadCount,
-						     glyph_data_t lookahead HB_UNUSED,
-						     unsigned int lookupCount HB_UNUSED,
-						     const LookupRecord lookupRecord[] HB_UNUSED,
+						     glyph_data_t /*lookahead*/,
+						     unsigned int /*lookupCount*/,
+						     const LookupRecord /*lookupRecord*/[],
 						     const ChainContextApplyLookupContext &lookup_context)
 {
   return (c->zero_context ? !backtrackCount && !lookaheadCount : true)

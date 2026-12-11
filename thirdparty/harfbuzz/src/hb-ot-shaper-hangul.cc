@@ -141,7 +141,7 @@ is_zero_width_char (hb_font_t *font,
 }
 
 static void
-preprocess_text_hangul (const hb_ot_shape_plan_t *plan HB_UNUSED,
+preprocess_text_hangul (const hb_ot_shape_plan_t * /*plan*/,
 			hb_buffer_t              *buffer,
 			hb_font_t                *font)
 {
@@ -407,7 +407,7 @@ preprocess_text_hangul (const hb_ot_shape_plan_t *plan HB_UNUSED,
 static void
 setup_masks_hangul (const hb_ot_shape_plan_t *plan,
 		    hb_buffer_t              *buffer,
-		    hb_font_t                *font HB_UNUSED)
+		    hb_font_t                * /*font*/)
 {
   const hangul_shape_plan_t *hangul_plan = (const hangul_shape_plan_t *) plan->data;
 

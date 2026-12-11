@@ -389,9 +389,9 @@ consonant_position_from_face (const indic_shape_plan_t *indic_plan,
 }
 
 static void
-setup_masks_indic (const hb_ot_shape_plan_t *plan HB_UNUSED,
+setup_masks_indic (const hb_ot_shape_plan_t * /*plan*/,
 		   hb_buffer_t              *buffer,
-		   hb_font_t                *font HB_UNUSED)
+		   hb_font_t                * /*font*/)
 {
   HB_BUFFER_ALLOCATE_VAR (buffer, indic_category);
   HB_BUFFER_ALLOCATE_VAR (buffer, indic_position);
@@ -406,8 +406,8 @@ setup_masks_indic (const hb_ot_shape_plan_t *plan HB_UNUSED,
 }
 
 static bool
-setup_syllables_indic (const hb_ot_shape_plan_t *plan HB_UNUSED,
-		       hb_font_t *font HB_UNUSED,
+setup_syllables_indic (const hb_ot_shape_plan_t * /*plan*/,
+		       hb_font_t * /*font*/,
 		       hb_buffer_t *buffer)
 {
   HB_BUFFER_ALLOCATE_VAR (buffer, syllable);
@@ -1437,7 +1437,7 @@ final_reordering_syllable_indic (const hb_ot_shape_plan_t *plan,
 
 static bool
 final_reordering_indic (const hb_ot_shape_plan_t *plan,
-			hb_font_t *font HB_UNUSED,
+			hb_font_t *font,
 			hb_buffer_t *buffer)
 {
   unsigned int count = buffer->len;

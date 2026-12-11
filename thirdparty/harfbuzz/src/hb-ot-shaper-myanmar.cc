@@ -135,9 +135,9 @@ collect_features_myanmar (hb_ot_shape_planner_t *plan)
 }
 
 static void
-setup_masks_myanmar (const hb_ot_shape_plan_t *plan HB_UNUSED,
+setup_masks_myanmar (const hb_ot_shape_plan_t * /*plan*/,
 		     hb_buffer_t              *buffer,
-		     hb_font_t                *font HB_UNUSED)
+		     hb_font_t                * /*font*/)
 {
   HB_BUFFER_ALLOCATE_VAR (buffer, myanmar_category);
   HB_BUFFER_ALLOCATE_VAR (buffer, myanmar_position);
@@ -151,8 +151,8 @@ setup_masks_myanmar (const hb_ot_shape_plan_t *plan HB_UNUSED,
 }
 
 static bool
-setup_syllables_myanmar (const hb_ot_shape_plan_t *plan HB_UNUSED,
-			 hb_font_t *font HB_UNUSED,
+setup_syllables_myanmar (const hb_ot_shape_plan_t * /*plan*/,
+			 hb_font_t * /*font*/,
 			 hb_buffer_t *buffer)
 {
   HB_BUFFER_ALLOCATE_VAR (buffer, syllable);
@@ -301,8 +301,8 @@ initial_reordering_consonant_syllable (hb_buffer_t *buffer,
 }
 
 static void
-reorder_syllable_myanmar (const hb_ot_shape_plan_t *plan HB_UNUSED,
-			  hb_face_t *face HB_UNUSED,
+reorder_syllable_myanmar (const hb_ot_shape_plan_t * /*plan*/,
+			  hb_face_t * /*face*/,
 			  hb_buffer_t *buffer,
 			  unsigned int start, unsigned int end)
 {

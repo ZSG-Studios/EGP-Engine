@@ -411,7 +411,7 @@ hb_ot_layout_get_ligature_carets (hb_font_t      *font,
  */
 
 bool
-GSUB::is_blocklisted (hb_blob_t *blob HB_UNUSED,
+GSUB::is_blocklisted (hb_blob_t * /*blob*/,
 			  hb_face_t *face) const
 {
 #ifdef HB_NO_OT_LAYOUT_BLOCKLIST
@@ -421,8 +421,8 @@ GSUB::is_blocklisted (hb_blob_t *blob HB_UNUSED,
 }
 
 bool
-GPOS::is_blocklisted (hb_blob_t *blob HB_UNUSED,
-			  hb_face_t *face HB_UNUSED) const
+GPOS::is_blocklisted (hb_blob_t * /*blob*/,
+			  hb_face_t * /*face*/) const
 {
 #ifdef HB_NO_OT_LAYOUT_BLOCKLIST
   return false;

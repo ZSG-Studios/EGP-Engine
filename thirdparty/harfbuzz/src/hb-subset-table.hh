@@ -71,7 +71,7 @@ _hb_subset_table_try (const TableType *table,
   return _hb_subset_table_try (table, buf, c);
 }
 
-static HB_UNUSED unsigned
+HB_UNUSED static unsigned
 _hb_subset_estimate_table_size (hb_subset_plan_t *plan,
 				unsigned table_len,
 				hb_tag_t table_tag)
@@ -110,7 +110,7 @@ _hb_subset_estimate_table_size (hb_subset_plan_t *plan,
 /*
  * Repack the serialization buffer if any offset overflows exist.
  */
-static HB_UNUSED hb_blob_t*
+HB_UNUSED static hb_blob_t*
 _hb_subset_repack (hb_tag_t tag, const hb_serialize_context_t& c)
 {
   if (!c.offset_overflow ())
@@ -129,10 +129,10 @@ _hb_subset_repack (hb_tag_t tag, const hb_serialize_context_t& c)
 }
 
 template <typename T>
-static HB_UNUSED auto _hb_do_destroy (T &t, hb_priority<1>) HB_RETURN (void, t.destroy ())
+HB_UNUSED static auto _hb_do_destroy (T &t, hb_priority<1>) HB_RETURN (void, t.destroy ())
 
 template <typename T>
-static HB_UNUSED void _hb_do_destroy (T &t, hb_priority<0>) {}
+HB_UNUSED static void _hb_do_destroy (T &t, hb_priority<0>) {}
 
 template<typename TableType>
 static bool
@@ -197,7 +197,7 @@ _hb_subset_table (hb_subset_plan_t *plan, hb_vector_t<char> &buf)
   return result;
 }
 
-static inline HB_UNUSED bool
+HB_UNUSED static inline bool
 _hb_subset_table_passthrough (hb_subset_plan_t *plan, hb_tag_t tag)
 {
   hb_blob_t *source_table = hb_face_reference_table (plan->source, tag);

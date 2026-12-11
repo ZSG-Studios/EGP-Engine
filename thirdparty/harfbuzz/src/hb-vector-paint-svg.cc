@@ -289,11 +289,11 @@ static void hb_vector_paint_push_group (hb_paint_funcs_t *, void *, void *);
 static void hb_vector_paint_pop_group (hb_paint_funcs_t *, void *, hb_paint_composite_mode_t, void *);
 static hb_bool_t hb_vector_paint_color_glyph (hb_paint_funcs_t *, void *, hb_codepoint_t, hb_font_t *, void *);
 static hb_bool_t
-hb_vector_paint_custom_palette_color (hb_paint_funcs_t *pfuncs HB_UNUSED,
+hb_vector_paint_custom_palette_color (hb_paint_funcs_t * /*pfuncs*/,
 				      void *paint_data,
 				      unsigned color_index,
 				      hb_color_t *color,
-				      void *user_data HB_UNUSED)
+				      void * /*user_data*/)
 {
   hb_vector_paint_t *paint = (hb_vector_paint_t *) paint_data;
   if (!color)
@@ -632,7 +632,7 @@ hb_vector_paint_image (hb_paint_funcs_t *,
                        unsigned width,
                        unsigned height,
                        hb_tag_t format,
-                       float slant HB_UNUSED,
+                       float /*slant*/,
                        hb_glyph_extents_t *extents,
                        void *)
 {

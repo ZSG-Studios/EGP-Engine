@@ -712,7 +712,7 @@ hb_pdf_paint_image (hb_paint_funcs_t *,
 		    unsigned width,
 		    unsigned height,
 		    hb_tag_t format,
-		    float slant HB_UNUSED,
+		    float /*slant*/,
 		    hb_glyph_extents_t *extents,
 		    void *)
 {
@@ -1029,7 +1029,7 @@ hb_pdf_paint_linear_gradient (hb_paint_funcs_t *,
 			      hb_color_line_t *color_line,
 			      float x0, float y0,
 			      float x1, float y1,
-			      float x2 HB_UNUSED, float y2 HB_UNUSED,
+			      float /*x2*/, float /*y2*/,
 			      void *)
 {
   auto *paint = (hb_vector_paint_t *) paint_data;
@@ -1578,7 +1578,7 @@ hb_pdf_paint_push_group_for (hb_paint_funcs_t *,
 static void
 hb_pdf_paint_pop_group (hb_paint_funcs_t *,
 			void *paint_data,
-			hb_paint_composite_mode_t mode HB_UNUSED,
+			hb_paint_composite_mode_t /*mode*/,
 			void *)
 {
   auto *paint = (hb_vector_paint_t *) paint_data;

@@ -161,17 +161,17 @@ hb_paint_custom_palette_color_nil (hb_paint_funcs_t *funcs, void *paint_data,
                                    void *user_data) { return false; }
 
 static hb_bool_t
-hb_paint_set_budget_nil (hb_paint_funcs_t *funcs HB_UNUSED, void *paint_data HB_UNUSED,
-			 int64_t budget HB_UNUSED,
-			 void *user_data HB_UNUSED) { return false; }
+hb_paint_set_budget_nil (hb_paint_funcs_t * /*funcs*/, void * /*paint_data*/,
+			 int64_t /*budget*/,
+			 void * /*user_data*/) { return false; }
 
 static int64_t
-hb_paint_get_budget_nil (hb_paint_funcs_t *funcs HB_UNUSED, void *paint_data HB_UNUSED,
-			 void *user_data HB_UNUSED) { return HB_BUDGET_DEFAULT; }
+hb_paint_get_budget_nil (hb_paint_funcs_t * /*funcs*/, void * /*paint_data*/,
+			 void * /*user_data*/) { return HB_BUDGET_DEFAULT; }
 
 static int64_t *
-hb_paint_get_budget_remaining_nil (hb_paint_funcs_t *funcs HB_UNUSED, void *paint_data HB_UNUSED,
-				   void *user_data HB_UNUSED) { return nullptr; }
+hb_paint_get_budget_remaining_nil (hb_paint_funcs_t * /*funcs*/, void * /*paint_data*/,
+				   void * /*user_data*/) { return nullptr; }
 
 static bool
 _hb_paint_funcs_set_preamble (hb_paint_funcs_t  *funcs,
@@ -822,7 +822,7 @@ hb_paint_image (hb_paint_funcs_t *funcs, void *paint_data,
                 unsigned int width,
                 unsigned int height,
                 hb_tag_t format,
-                HB_UNUSED float slant,
+                float /*slant*/,
                 hb_glyph_extents_t *extents)
 {
   funcs->image (paint_data, image, width, height, format, 0.f, extents);

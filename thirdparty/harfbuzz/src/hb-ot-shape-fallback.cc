@@ -166,8 +166,8 @@ recategorize_combining_class (hb_codepoint_t u,
 }
 
 void
-_hb_ot_shape_fallback_mark_position_recategorize_marks (const hb_ot_shape_plan_t *plan HB_UNUSED,
-							hb_font_t *font HB_UNUSED,
+_hb_ot_shape_fallback_mark_position_recategorize_marks (const hb_ot_shape_plan_t * /*plan*/,
+							hb_font_t * /*font*/,
 							hb_buffer_t  *buffer)
 {
 #ifdef HB_NO_OT_SHAPE_FALLBACK
@@ -208,7 +208,7 @@ zero_mark_advances (hb_buffer_t *buffer,
 }
 
 static inline void
-position_mark (const hb_ot_shape_plan_t *plan HB_UNUSED,
+position_mark (const hb_ot_shape_plan_t * /*plan*/,
 	       hb_font_t *font,
 	       hb_buffer_t  *buffer,
 	       hb_glyph_extents_t &base_extents,
@@ -556,7 +556,7 @@ _hb_ot_shape_fallback_kern (const hb_ot_shape_plan_t *plan,
 
 /* Adjusts width of various spaces. */
 void
-_hb_ot_shape_fallback_spaces (const hb_ot_shape_plan_t *plan HB_UNUSED,
+_hb_ot_shape_fallback_spaces (const hb_ot_shape_plan_t * /*plan*/,
 			      hb_font_t *font,
 			      hb_buffer_t  *buffer)
 {

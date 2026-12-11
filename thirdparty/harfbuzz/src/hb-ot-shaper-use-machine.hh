@@ -926,7 +926,7 @@ find_syllables_use (hb_buffer_t *buffer)
   auto eof = +pe;
   auto ts = +p;
   auto te = +p;
-  unsigned int act HB_UNUSED;
+  unsigned int act;
   int cs;
   
 #line 922 "hb-ot-shaper-use-machine.hh"

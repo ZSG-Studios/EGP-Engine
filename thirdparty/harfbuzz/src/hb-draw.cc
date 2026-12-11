@@ -47,23 +47,23 @@
  **/
 
 static void
-hb_draw_move_to_nil (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data HB_UNUSED,
-		     hb_draw_state_t *st HB_UNUSED,
-		     float to_x HB_UNUSED, float to_y HB_UNUSED,
-		     void *user_data HB_UNUSED) {}
+hb_draw_move_to_nil (hb_draw_funcs_t * /*dfuncs*/, void * /*draw_data*/,
+		     hb_draw_state_t * /*st*/,
+		     float /*to_x*/, float /*to_y*/,
+		     void * /*user_data*/) {}
 
 static void
-hb_draw_line_to_nil (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data HB_UNUSED,
-		     hb_draw_state_t *st HB_UNUSED,
-		     float to_x HB_UNUSED, float to_y HB_UNUSED,
-		     void *user_data HB_UNUSED) {}
+hb_draw_line_to_nil (hb_draw_funcs_t * /*dfuncs*/, void * /*draw_data*/,
+		     hb_draw_state_t * /*st*/,
+		     float /*to_x*/, float /*to_y*/,
+		     void * /*user_data*/) {}
 
 static void
 hb_draw_quadratic_to_nil (hb_draw_funcs_t *dfuncs, void *draw_data,
 			  hb_draw_state_t *st,
 			  float control_x, float control_y,
 			  float to_x, float to_y,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   /* Compute in double precision, so that the result does not depend
    * on how the compiler evaluates float expressions. */
@@ -84,30 +84,30 @@ hb_draw_quadratic_to_nil (hb_draw_funcs_t *dfuncs, void *draw_data,
 }
 
 static void
-hb_draw_cubic_to_nil (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data HB_UNUSED,
-		      hb_draw_state_t *st HB_UNUSED,
-		      float control1_x HB_UNUSED, float control1_y HB_UNUSED,
-		      float control2_x HB_UNUSED, float control2_y HB_UNUSED,
-		      float to_x HB_UNUSED, float to_y HB_UNUSED,
-		      void *user_data HB_UNUSED) {}
+hb_draw_cubic_to_nil (hb_draw_funcs_t * /*dfuncs*/, void * /*draw_data*/,
+		      hb_draw_state_t * /*st*/,
+		      float /*control1_x*/, float /*control1_y*/,
+		      float /*control2_x*/, float /*control2_y*/,
+		      float /*to_x*/, float /*to_y*/,
+		      void * /*user_data*/) {}
 
 static void
-hb_draw_close_path_nil (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data HB_UNUSED,
-			hb_draw_state_t *st HB_UNUSED,
-			void *user_data HB_UNUSED) {}
+hb_draw_close_path_nil (hb_draw_funcs_t * /*dfuncs*/, void * /*draw_data*/,
+			hb_draw_state_t * /*st*/,
+			void * /*user_data*/) {}
 
 static hb_bool_t
-hb_draw_set_budget_nil (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data HB_UNUSED,
-			int64_t budget HB_UNUSED,
-			void *user_data HB_UNUSED) { return false; }
+hb_draw_set_budget_nil (hb_draw_funcs_t * /*dfuncs*/, void * /*draw_data*/,
+			int64_t /*budget*/,
+			void * /*user_data*/) { return false; }
 
 static int64_t
-hb_draw_get_budget_nil (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data HB_UNUSED,
-			void *user_data HB_UNUSED) { return HB_BUDGET_DEFAULT; }
+hb_draw_get_budget_nil (hb_draw_funcs_t * /*dfuncs*/, void * /*draw_data*/,
+			void * /*user_data*/) { return HB_BUDGET_DEFAULT; }
 
 static int64_t *
-hb_draw_get_budget_remaining_nil (hb_draw_funcs_t *dfuncs HB_UNUSED, void *draw_data HB_UNUSED,
-				  void *user_data HB_UNUSED) { return nullptr; }
+hb_draw_get_budget_remaining_nil (hb_draw_funcs_t * /*dfuncs*/, void * /*draw_data*/,
+				  void * /*user_data*/) { return nullptr; }
 
 
 static bool
@@ -807,11 +807,11 @@ hb_draw_circle (hb_draw_funcs_t *dfuncs, void *draw_data,
 
 
 static void
-hb_draw_extents_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_draw_extents_move_to (hb_draw_funcs_t * /*dfuncs*/,
 			 void *data,
 			 hb_draw_state_t *st,
 			 float to_x, float to_y,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   hb_extents_t<> *extents = (hb_extents_t<> *) data;
 
@@ -819,11 +819,11 @@ hb_draw_extents_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_draw_extents_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_draw_extents_line_to (hb_draw_funcs_t * /*dfuncs*/,
 			 void *data,
 			 hb_draw_state_t *st,
 			 float to_x, float to_y,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   hb_extents_t<> *extents = (hb_extents_t<> *) data;
 
@@ -831,12 +831,12 @@ hb_draw_extents_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_draw_extents_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_draw_extents_quadratic_to (hb_draw_funcs_t * /*dfuncs*/,
 			      void *data,
 			      hb_draw_state_t *st,
 			      float control_x, float control_y,
 			      float to_x, float to_y,
-			      void *user_data HB_UNUSED)
+			      void * /*user_data*/)
 {
   hb_extents_t<> *extents = (hb_extents_t<> *) data;
 
@@ -845,13 +845,13 @@ hb_draw_extents_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_draw_extents_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_draw_extents_cubic_to (hb_draw_funcs_t * /*dfuncs*/,
 			  void *data,
 			  hb_draw_state_t *st,
 			  float control1_x, float control1_y,
 			  float control2_x, float control2_y,
 			  float to_x, float to_y,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   hb_extents_t<> *extents = (hb_extents_t<> *) data;
 

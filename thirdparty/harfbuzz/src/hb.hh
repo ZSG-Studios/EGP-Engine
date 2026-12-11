@@ -255,9 +255,12 @@
 #endif
 /* EGP: the standard C++17 attribute for every compiler. Upstream used GCC's
  * __attribute__((unused)) and, for MSVC, __pragma(warning(suppress: 4100 4101 4189)), which
- * silenced those warnings for the whole next statement instead of marking one entity. Every use
- * is before a declaration or right after a declarator-id, where [[maybe_unused]] applies to the
- * parameter, variable or object it marks. */
+ * silenced those warnings for the whole next statement instead of marking one entity.
+ * HB_UNUSED marks only names that some configuration does not use (code under #if, assert,
+ * hb_uselocale without locale support, header functions not every file calls). A parameter no
+ * configuration uses is unnamed instead, with its name in a comment. Every HB_UNUSED is at the
+ * front of a declaration or right after its declarator-id, where [[maybe_unused]] marks just that
+ * parameter, variable, object or function. */
 #define HB_UNUSED [[maybe_unused]]
 
 #ifndef HB_INTERNAL
@@ -412,7 +415,7 @@
 #ifndef HB_NO_ERRNO
 #  include <cerrno>
 #else
-static int HB_UNUSED _hb_errno = 0;
+HB_UNUSED static int _hb_errno = 0;
 #  undef errno
 #  define errno _hb_errno
 #endif

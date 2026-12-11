@@ -163,7 +163,7 @@ compose_hebrew (const hb_ot_shape_normalize_context_t *c,
 }
 
 static void
-reorder_marks_hebrew (const hb_ot_shape_plan_t *plan HB_UNUSED,
+reorder_marks_hebrew (const hb_ot_shape_plan_t * /*plan*/,
 		      hb_buffer_t              *buffer,
 		      unsigned int              start,
 		      unsigned int              end)

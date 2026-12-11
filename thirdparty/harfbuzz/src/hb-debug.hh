@@ -134,14 +134,14 @@ _hb_debug_msg_va (const char *what,
   fprintf (stderr, "\n");
 }
 template <> inline void HB_PRINTF_FUNC(7, 0)
-_hb_debug_msg_va<0> (const char *what HB_UNUSED,
-		     const void *obj HB_UNUSED,
-		     const char *func HB_UNUSED,
-		     bool indented HB_UNUSED,
-		     unsigned int level HB_UNUSED,
-		     int level_dir HB_UNUSED,
-		     const char *message HB_UNUSED,
-		     va_list ap HB_UNUSED) {}
+_hb_debug_msg_va<0> (const char * /*what*/,
+		     const void * /*obj*/,
+		     const char * /*func*/,
+		     bool /*indented*/,
+		     unsigned int /*level*/,
+		     int /*level_dir*/,
+		     const char * /*message*/,
+		     va_list /*ap*/) {}
 
 template <int max_level> static inline void
 _hb_debug_msg (const char *what,
@@ -168,22 +168,22 @@ _hb_debug_msg (const char *what,
   va_end (ap);
 }
 template <> inline void
-_hb_debug_msg<0> (const char *what HB_UNUSED,
-		  const void *obj HB_UNUSED,
-		  const char *func HB_UNUSED,
-		  bool indented HB_UNUSED,
-		  unsigned int level HB_UNUSED,
-		  int level_dir HB_UNUSED,
-		  const char *message HB_UNUSED,
+_hb_debug_msg<0> (const char * /*what*/,
+		  const void * /*obj*/,
+		  const char * /*func*/,
+		  bool /*indented*/,
+		  unsigned int /*level*/,
+		  int /*level_dir*/,
+		  const char * /*message*/,
 		  ...) HB_PRINTF_FUNC(7, 8);
 template <> inline void HB_PRINTF_FUNC(7, 8)
-_hb_debug_msg<0> (const char *what HB_UNUSED,
-		  const void *obj HB_UNUSED,
-		  const char *func HB_UNUSED,
-		  bool indented HB_UNUSED,
-		  unsigned int level HB_UNUSED,
-		  int level_dir HB_UNUSED,
-		  const char *message HB_UNUSED,
+_hb_debug_msg<0> (const char * /*what*/,
+		  const void * /*obj*/,
+		  const char * /*func*/,
+		  bool /*indented*/,
+		  unsigned int /*level*/,
+		  int /*level_dir*/,
+		  const char * /*message*/,
 		  ...) {}
 
 #define DEBUG_MSG_LEVEL(WHAT, OBJ, LEVEL, LEVEL_DIR, ...)	_hb_debug_msg<HB_DEBUG_##WHAT> (#WHAT, (OBJ), nullptr,    true, (LEVEL), (LEVEL_DIR), __VA_ARGS__)
@@ -223,9 +223,9 @@ static inline void _hb_warn_no_return (bool returned)
   }
 }
 template <>
-/*static*/ inline void _hb_warn_no_return<hb_empty_t> (bool returned HB_UNUSED) {}
+/*static*/ inline void _hb_warn_no_return<hb_empty_t> (bool /*returned*/) {}
 template <>
-/*static*/ inline void _hb_warn_no_return<void> (bool returned HB_UNUSED) {}
+/*static*/ inline void _hb_warn_no_return<void> (bool /*returned*/) {}
 
 template <int max_level, typename ret_t>
 struct hb_auto_trace_t
@@ -291,8 +291,8 @@ struct hb_auto_trace_t<0, ret_t>
 
   template <typename T>
   T ret (T&& v,
-	 const char *func HB_UNUSED = nullptr,
-	 unsigned int line HB_UNUSED = 0) { return std::forward<T> (v); }
+	 const char * /*func*/ = nullptr,
+	 unsigned int /*line*/ = 0) { return std::forward<T> (v); }
 };
 
 /* For disabled tracing; optimize out everything.
@@ -301,8 +301,8 @@ template <typename ret_t>
 struct hb_no_trace_t {
   template <typename T>
   T ret (T&& v,
-	 const char *func HB_UNUSED = nullptr,
-	 unsigned int line HB_UNUSED = 0) { return std::forward<T> (v); }
+	 const char * /*func*/ = nullptr,
+	 unsigned int /*line*/ = 0) { return std::forward<T> (v); }
 };
 
 #define return_trace(RET) return trace.ret (RET, HB_FUNC, __LINE__)

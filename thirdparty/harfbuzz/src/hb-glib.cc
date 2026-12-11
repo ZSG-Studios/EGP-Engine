@@ -85,18 +85,18 @@ hb_glib_script_from_script (hb_script_t script)
 
 
 static hb_unicode_combining_class_t
-hb_glib_unicode_combining_class (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_glib_unicode_combining_class (hb_unicode_funcs_t * /*ufuncs*/,
 				 hb_codepoint_t      unicode,
-				 void               *user_data HB_UNUSED)
+				 void               * /*user_data*/)
 
 {
   return (hb_unicode_combining_class_t) g_unichar_combining_class (unicode);
 }
 
 static hb_unicode_general_category_t
-hb_glib_unicode_general_category (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_glib_unicode_general_category (hb_unicode_funcs_t * /*ufuncs*/,
 				  hb_codepoint_t      unicode,
-				  void               *user_data HB_UNUSED)
+				  void               * /*user_data*/)
 
 {
   /* hb_unicode_general_category_t and GUnicodeType are identical */
@@ -104,38 +104,38 @@ hb_glib_unicode_general_category (hb_unicode_funcs_t *ufuncs HB_UNUSED,
 }
 
 static hb_codepoint_t
-hb_glib_unicode_mirroring (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_glib_unicode_mirroring (hb_unicode_funcs_t * /*ufuncs*/,
 			   hb_codepoint_t      unicode,
-			   void               *user_data HB_UNUSED)
+			   void               * /*user_data*/)
 {
   g_unichar_get_mirror_char (unicode, &unicode);
   return unicode;
 }
 
 static hb_script_t
-hb_glib_unicode_script (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_glib_unicode_script (hb_unicode_funcs_t * /*ufuncs*/,
 			hb_codepoint_t      unicode,
-			void               *user_data HB_UNUSED)
+			void               * /*user_data*/)
 {
   return hb_glib_script_to_script (g_unichar_get_script (unicode));
 }
 
 static hb_bool_t
-hb_glib_unicode_compose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_glib_unicode_compose (hb_unicode_funcs_t * /*ufuncs*/,
 			 hb_codepoint_t      a,
 			 hb_codepoint_t      b,
 			 hb_codepoint_t     *ab,
-			 void               *user_data HB_UNUSED)
+			 void               * /*user_data*/)
 {
   return g_unichar_compose (a, b, ab);
 }
 
 static hb_bool_t
-hb_glib_unicode_decompose (hb_unicode_funcs_t *ufuncs HB_UNUSED,
+hb_glib_unicode_decompose (hb_unicode_funcs_t * /*ufuncs*/,
 			   hb_codepoint_t      ab,
 			   hb_codepoint_t     *a,
 			   hb_codepoint_t     *b,
-			   void               *user_data HB_UNUSED)
+			   void               * /*user_data*/)
 {
   return g_unichar_decompose (ab, a, b);
 }

@@ -126,7 +126,7 @@ _hb_cairo_paint_glyph_image (hb_cairo_context_t *c,
 			     unsigned width,
 			     unsigned height,
 			     hb_tag_t format,
-			     HB_UNUSED float slant_deprecated,
+			     float /*slant_deprecated*/,
 			     hb_glyph_extents_t *extents)
 {
   cairo_t *cr = c->cr;

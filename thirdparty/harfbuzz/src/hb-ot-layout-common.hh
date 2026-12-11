@@ -4400,7 +4400,7 @@ struct ConditionAxisRange
 
   template <typename Instancer>
   bool evaluate (const int *coords, unsigned int coord_len,
-		 Instancer *instancer HB_UNUSED) const
+		 Instancer * /*instancer*/) const
   {
     int coord = axisIndex < coord_len ? coords[axisIndex] : 0;
     return filterRangeMinValue.to_int () <= coord && coord <= filterRangeMaxValue.to_int ();

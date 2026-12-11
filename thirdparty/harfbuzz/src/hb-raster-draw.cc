@@ -1032,21 +1032,21 @@ flatten_cubic (hb_raster_draw_t *draw,
 /* Draw callback implementations */
 
 static void
-hb_raster_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_raster_move_to (hb_draw_funcs_t * /*dfuncs*/,
 		   void *draw_data,
-		   hb_draw_state_t *st HB_UNUSED,
-		   float to_x HB_UNUSED, float to_y HB_UNUSED,
-		   void *user_data HB_UNUSED)
+		   hb_draw_state_t * /*st*/,
+		   float /*to_x*/, float /*to_y*/,
+		   void * /*user_data*/)
 {
   /* no-op: state tracked by hb_draw_state_t */
 }
 
 static void
-hb_raster_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_raster_line_to (hb_draw_funcs_t * /*dfuncs*/,
 		   void *draw_data,
 		   hb_draw_state_t *st,
 		   float to_x, float to_y,
-		   void *user_data HB_UNUSED)
+		   void * /*user_data*/)
 {
   hb_raster_draw_t *draw = (hb_raster_draw_t *) draw_data;
   if (unlikely (draw->edges_left <= 0)) return;
@@ -1058,12 +1058,12 @@ hb_raster_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_raster_quadratic_to (hb_draw_funcs_t * /*dfuncs*/,
 			void *draw_data,
 			hb_draw_state_t *st,
 			float control_x, float control_y,
 			float to_x, float to_y,
-			void *user_data HB_UNUSED)
+			void * /*user_data*/)
 {
   hb_raster_draw_t *draw = (hb_raster_draw_t *) draw_data;
   if (unlikely (draw->edges_left <= 0)) return;
@@ -1076,13 +1076,13 @@ hb_raster_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
+hb_raster_cubic_to (hb_draw_funcs_t * /*dfuncs*/,
 		    void *draw_data,
 		    hb_draw_state_t *st,
 		    float control1_x, float control1_y,
 		    float control2_x, float control2_y,
 		    float to_x, float to_y,
-		    void *user_data HB_UNUSED)
+		    void * /*user_data*/)
 {
   hb_raster_draw_t *draw = (hb_raster_draw_t *) draw_data;
   if (unlikely (draw->edges_left <= 0)) return;
@@ -1096,10 +1096,10 @@ hb_raster_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED,
 }
 
 static void
-hb_raster_close_path (hb_draw_funcs_t *dfuncs HB_UNUSED,
-		      void *draw_data HB_UNUSED,
-		      hb_draw_state_t *st HB_UNUSED,
-		      void *user_data HB_UNUSED)
+hb_raster_close_path (hb_draw_funcs_t * /*dfuncs*/,
+		      void * /*draw_data*/,
+		      hb_draw_state_t * /*st*/,
+		      void * /*user_data*/)
 {
   /* no-op: hb_draw_funcs_t already emits closing line_to before us */
 }
@@ -1174,7 +1174,7 @@ free_static_raster_draw_funcs ()
  * Since: 14.2.0
  **/
 hb_draw_funcs_t *
-hb_raster_draw_get_funcs (const hb_raster_draw_t *draw HB_UNUSED)
+hb_raster_draw_get_funcs (const hb_raster_draw_t * /*draw*/)
 {
   return static_raster_draw_funcs.get_unconst ();
 }

@@ -1083,7 +1083,7 @@ struct ClassTable
     return i >= classArray.len ? outOfRange : classArray.arrayZ[i];
   }
   unsigned int get_class (hb_codepoint_t glyph_id,
-			  unsigned int num_glyphs HB_UNUSED,
+			  unsigned int /*num_glyphs*/,
 			  unsigned int outOfRange) const
   {
     return get_class (glyph_id, outOfRange);
@@ -1205,22 +1205,22 @@ struct ExtendedTypes
 
   template <typename T>
   static unsigned int offsetToIndex (unsigned int offset,
-				     const void *base HB_UNUSED,
-				     const T *array HB_UNUSED)
+				     const void * /*base*/,
+				     const T * /*array*/)
   {
     return offset;
   }
   template <typename T>
   static unsigned int byteOffsetToIndex (unsigned int offset,
-					 const void *base HB_UNUSED,
-					 const T *array HB_UNUSED)
+					 const void * /*base*/,
+					 const T * /*array*/)
   {
     return offset / 2;
   }
   template <typename T>
   static unsigned int wordOffsetToIndex (unsigned int offset,
-					 const void *base HB_UNUSED,
-					 const T *array HB_UNUSED)
+					 const void * /*base*/,
+					 const T * /*array*/)
   {
     return offset;
   }

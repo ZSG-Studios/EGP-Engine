@@ -382,7 +382,7 @@ _hb_glyph_info_is_continuation (const hb_glyph_info_t *info)
 }
 
 static inline bool
-_hb_grapheme_group_func (const hb_glyph_info_t& a HB_UNUSED,
+_hb_grapheme_group_func (const hb_glyph_info_t& /*a*/,
 			 const hb_glyph_info_t& b)
 { return _hb_glyph_info_is_continuation (&b); }
 
@@ -606,8 +606,8 @@ _hb_glyph_info_clear_substituted (hb_glyph_info_t *info)
 }
 
 static inline bool
-_hb_clear_substitution_flags (const hb_ot_shape_plan_t *plan HB_UNUSED,
-			      hb_font_t *font HB_UNUSED,
+_hb_clear_substitution_flags (const hb_ot_shape_plan_t * /*plan*/,
+			      hb_font_t * /*font*/,
 			      hb_buffer_t *buffer)
 {
   hb_glyph_info_t *info = buffer->info;

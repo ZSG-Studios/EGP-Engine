@@ -35,9 +35,9 @@ _output_with_dotted_circle (hb_buffer_t *buffer)
 }
 
 void
-_hb_preprocess_text_vowel_constraints (const hb_ot_shape_plan_t *plan HB_UNUSED,
+_hb_preprocess_text_vowel_constraints (const hb_ot_shape_plan_t * /*plan*/,
 				       hb_buffer_t              *buffer,
-				       hb_font_t                *font HB_UNUSED)
+				       hb_font_t                * /*font*/)
 {
 #ifdef HB_NO_OT_SHAPER_VOWEL_CONSTRAINTS
   return;

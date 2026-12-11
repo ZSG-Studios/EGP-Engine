@@ -188,7 +188,7 @@ data_destroy_use (void *data)
 static void
 setup_masks_use (const hb_ot_shape_plan_t *plan,
 		 hb_buffer_t              *buffer,
-		 hb_font_t                *font HB_UNUSED)
+		 hb_font_t                * /*font*/)
 {
   const use_shape_plan_t *use_plan = (const use_shape_plan_t *) plan->data;
 
@@ -295,7 +295,7 @@ setup_topographical_masks (const hb_ot_shape_plan_t *plan,
 
 static bool
 setup_syllables_use (const hb_ot_shape_plan_t *plan,
-		     hb_font_t *font HB_UNUSED,
+		     hb_font_t * /*font*/,
 		     hb_buffer_t *buffer)
 {
   HB_BUFFER_ALLOCATE_VAR (buffer, syllable);
@@ -309,7 +309,7 @@ setup_syllables_use (const hb_ot_shape_plan_t *plan,
 
 static bool
 record_rphf_use (const hb_ot_shape_plan_t *plan,
-		 hb_font_t *font HB_UNUSED,
+		 hb_font_t * /*font*/,
 		 hb_buffer_t *buffer)
 {
   const use_shape_plan_t *use_plan = (const use_shape_plan_t *) plan->data;
@@ -332,8 +332,8 @@ record_rphf_use (const hb_ot_shape_plan_t *plan,
 }
 
 static bool
-record_pref_use (const hb_ot_shape_plan_t *plan HB_UNUSED,
-		 hb_font_t *font HB_UNUSED,
+record_pref_use (const hb_ot_shape_plan_t * /*plan*/,
+		 hb_font_t * /*font*/,
 		 hb_buffer_t *buffer)
 {
   hb_glyph_info_t *info = buffer->info;

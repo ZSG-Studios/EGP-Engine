@@ -40,12 +40,12 @@
  */
 
 static void
-hb_paint_extents_push_transform (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_push_transform (hb_paint_funcs_t * /*funcs*/,
 				 void *paint_data,
 				 float xx, float yx,
 				 float xy, float yy,
 				 float dx, float dy,
-				 void *user_data HB_UNUSED)
+				 void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -53,9 +53,9 @@ hb_paint_extents_push_transform (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_pop_transform (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_pop_transform (hb_paint_funcs_t * /*funcs*/,
 			        void *paint_data,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -76,10 +76,10 @@ struct hb_paint_extents_sink_t
 };
 
 static void
-hb_paint_extents_count_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED, void *data,
-				hb_draw_state_t *st HB_UNUSED,
+hb_paint_extents_count_move_to (hb_draw_funcs_t * /*dfuncs*/, void *data,
+				hb_draw_state_t * /*st*/,
 				float to_x, float to_y,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   hb_paint_extents_sink_t *sink = (hb_paint_extents_sink_t *) data;
   if (unlikely (!sink->consume_segment ())) return;
@@ -87,10 +87,10 @@ hb_paint_extents_count_move_to (hb_draw_funcs_t *dfuncs HB_UNUSED, void *data,
 }
 
 static void
-hb_paint_extents_count_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED, void *data,
-				hb_draw_state_t *st HB_UNUSED,
+hb_paint_extents_count_line_to (hb_draw_funcs_t * /*dfuncs*/, void *data,
+				hb_draw_state_t * /*st*/,
 				float to_x, float to_y,
-				void *user_data HB_UNUSED)
+				void * /*user_data*/)
 {
   hb_paint_extents_sink_t *sink = (hb_paint_extents_sink_t *) data;
   if (unlikely (!sink->consume_segment ())) return;
@@ -98,11 +98,11 @@ hb_paint_extents_count_line_to (hb_draw_funcs_t *dfuncs HB_UNUSED, void *data,
 }
 
 static void
-hb_paint_extents_count_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED, void *data,
-				     hb_draw_state_t *st HB_UNUSED,
+hb_paint_extents_count_quadratic_to (hb_draw_funcs_t * /*dfuncs*/, void *data,
+				     hb_draw_state_t * /*st*/,
 				     float control_x, float control_y,
 				     float to_x, float to_y,
-				     void *user_data HB_UNUSED)
+				     void * /*user_data*/)
 {
   hb_paint_extents_sink_t *sink = (hb_paint_extents_sink_t *) data;
   if (unlikely (!sink->consume_segment ())) return;
@@ -111,12 +111,12 @@ hb_paint_extents_count_quadratic_to (hb_draw_funcs_t *dfuncs HB_UNUSED, void *da
 }
 
 static void
-hb_paint_extents_count_cubic_to (hb_draw_funcs_t *dfuncs HB_UNUSED, void *data,
-				 hb_draw_state_t *st HB_UNUSED,
+hb_paint_extents_count_cubic_to (hb_draw_funcs_t * /*dfuncs*/, void *data,
+				 hb_draw_state_t * /*st*/,
 				 float control1_x, float control1_y,
 				 float control2_x, float control2_y,
 				 float to_x, float to_y,
-				 void *user_data HB_UNUSED)
+				 void * /*user_data*/)
 {
   hb_paint_extents_sink_t *sink = (hb_paint_extents_sink_t *) data;
   if (unlikely (!sink->consume_segment ())) return;
@@ -160,11 +160,11 @@ void free_static_paint_extents_draw_funcs ()
 }
 
 static void
-hb_paint_extents_push_clip_glyph (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_push_clip_glyph (hb_paint_funcs_t * /*funcs*/,
 				  void *paint_data,
 				  hb_codepoint_t glyph,
 				  hb_font_t *font,
-				  void *user_data HB_UNUSED)
+				  void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -177,7 +177,7 @@ hb_paint_extents_push_clip_glyph (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_push_clip_rectangle (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_push_clip_rectangle (hb_paint_funcs_t * /*funcs*/,
 				      void *paint_data,
 				      float xmin, float ymin, float xmax, float ymax,
 				      void *user_data)
@@ -189,9 +189,9 @@ hb_paint_extents_push_clip_rectangle (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_pop_clip (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_pop_clip (hb_paint_funcs_t * /*funcs*/,
 			   void *paint_data,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -199,9 +199,9 @@ hb_paint_extents_pop_clip (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_push_group (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_push_group (hb_paint_funcs_t * /*funcs*/,
 			     void *paint_data,
-			     void *user_data HB_UNUSED)
+			     void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -209,10 +209,10 @@ hb_paint_extents_push_group (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_pop_group (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_pop_group (hb_paint_funcs_t * /*funcs*/,
 			    void *paint_data,
 			    hb_paint_composite_mode_t mode,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -220,15 +220,15 @@ hb_paint_extents_pop_group (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static hb_bool_t
-hb_paint_extents_paint_image (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_paint_image (hb_paint_funcs_t * /*funcs*/,
 			      void *paint_data,
-			      hb_blob_t *blob HB_UNUSED,
-			      unsigned int width HB_UNUSED,
-			      unsigned int height HB_UNUSED,
-			      hb_tag_t format HB_UNUSED,
-			      float slant HB_UNUSED,
+			      hb_blob_t * /*blob*/,
+			      unsigned int /*width*/,
+			      unsigned int /*height*/,
+			      hb_tag_t /*format*/,
+			      float /*slant*/,
 			      hb_glyph_extents_t *glyph_extents,
-			      void *user_data HB_UNUSED)
+			      void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -247,11 +247,11 @@ hb_paint_extents_paint_image (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_paint_color (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_paint_color (hb_paint_funcs_t * /*funcs*/,
 			      void *paint_data,
-			      hb_bool_t use_foreground HB_UNUSED,
-			      hb_color_t color HB_UNUSED,
-			      void *user_data HB_UNUSED)
+			      hb_bool_t /*use_foreground*/,
+			      hb_color_t /*color*/,
+			      void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -259,13 +259,13 @@ hb_paint_extents_paint_color (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_paint_linear_gradient (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_paint_linear_gradient (hb_paint_funcs_t * /*funcs*/,
 				        void *paint_data,
-				        hb_color_line_t *color_line HB_UNUSED,
-				        float x0 HB_UNUSED, float y0 HB_UNUSED,
-				        float x1 HB_UNUSED, float y1 HB_UNUSED,
-				        float x2 HB_UNUSED, float y2 HB_UNUSED,
-				        void *user_data HB_UNUSED)
+				        hb_color_line_t * /*color_line*/,
+				        float /*x0*/, float /*y0*/,
+				        float /*x1*/, float /*y1*/,
+				        float /*x2*/, float /*y2*/,
+				        void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -273,12 +273,12 @@ hb_paint_extents_paint_linear_gradient (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_paint_radial_gradient (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_paint_radial_gradient (hb_paint_funcs_t * /*funcs*/,
 				        void *paint_data,
-				        hb_color_line_t *color_line HB_UNUSED,
-				        float x0 HB_UNUSED, float y0 HB_UNUSED, float r0 HB_UNUSED,
-				        float x1 HB_UNUSED, float y1 HB_UNUSED, float r1 HB_UNUSED,
-				        void *user_data HB_UNUSED)
+				        hb_color_line_t * /*color_line*/,
+				        float /*x0*/, float /*y0*/, float /*r0*/,
+				        float /*x1*/, float /*y1*/, float /*r1*/,
+				        void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 
@@ -286,13 +286,13 @@ hb_paint_extents_paint_radial_gradient (hb_paint_funcs_t *funcs HB_UNUSED,
 }
 
 static void
-hb_paint_extents_paint_sweep_gradient (hb_paint_funcs_t *funcs HB_UNUSED,
+hb_paint_extents_paint_sweep_gradient (hb_paint_funcs_t * /*funcs*/,
 				       void *paint_data,
-				       hb_color_line_t *color_line HB_UNUSED,
-				       float cx HB_UNUSED, float cy HB_UNUSED,
-				       float start_angle HB_UNUSED,
-				       float end_angle HB_UNUSED,
-				       void *user_data HB_UNUSED)
+				       hb_color_line_t * /*color_line*/,
+				       float /*cx*/, float /*cy*/,
+				       float /*start_angle*/,
+				       float /*end_angle*/,
+				       void * /*user_data*/)
 {
   hb_paint_extents_context_t *c = (hb_paint_extents_context_t *) paint_data;
 

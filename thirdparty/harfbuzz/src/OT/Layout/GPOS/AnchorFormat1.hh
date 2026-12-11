@@ -20,7 +20,7 @@ struct AnchorFormat1
     return_trace (c->check_struct (this));
   }
 
-  void get_anchor (hb_ot_apply_context_t *c, hb_codepoint_t glyph_id HB_UNUSED,
+  void get_anchor (hb_ot_apply_context_t *c, hb_codepoint_t /*glyph_id*/,
                    float *x, float *y) const
   {
     hb_font_t *font = c->font;

@@ -336,11 +336,11 @@ _hb_ot_font_destroy (void *font_data)
 }
 
 static hb_bool_t
-hb_ot_get_nominal_glyph (hb_font_t *font HB_UNUSED,
+hb_ot_get_nominal_glyph (hb_font_t * /*font*/,
 			 void *font_data,
 			 hb_codepoint_t unicode,
 			 hb_codepoint_t *glyph,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   const hb_ot_font_t *ot_font = (const hb_ot_font_t *) font_data;
   const hb_ot_face_t *ot_face = ot_font->ot_face;
@@ -348,14 +348,14 @@ hb_ot_get_nominal_glyph (hb_font_t *font HB_UNUSED,
 }
 
 static unsigned int
-hb_ot_get_nominal_glyphs (hb_font_t *font HB_UNUSED,
+hb_ot_get_nominal_glyphs (hb_font_t * /*font*/,
 			  void *font_data,
 			  unsigned int count,
 			  const hb_codepoint_t *first_unicode,
 			  unsigned int unicode_stride,
 			  hb_codepoint_t *first_glyph,
 			  unsigned int glyph_stride,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   const hb_ot_font_t *ot_font = (const hb_ot_font_t *) font_data;
   const hb_ot_face_t *ot_face = ot_font->ot_face;
@@ -365,12 +365,12 @@ hb_ot_get_nominal_glyphs (hb_font_t *font HB_UNUSED,
 }
 
 static hb_bool_t
-hb_ot_get_variation_glyph (hb_font_t *font HB_UNUSED,
+hb_ot_get_variation_glyph (hb_font_t * /*font*/,
 			   void *font_data,
 			   hb_codepoint_t unicode,
 			   hb_codepoint_t variation_selector,
 			   hb_codepoint_t *glyph,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   const hb_ot_font_t *ot_font = (const hb_ot_font_t *) font_data;
   const hb_ot_face_t *ot_face = ot_font->ot_face;
@@ -385,7 +385,7 @@ hb_ot_get_glyph_h_advances (hb_font_t* font, void* font_data,
 			    unsigned glyph_stride,
 			    hb_position_t *first_advance,
 			    unsigned advance_stride,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   // Duplicated in v_advances. Ugly. Keep in sync'ish.
 
@@ -509,7 +509,7 @@ hb_ot_get_glyph_v_advances (hb_font_t* font, void* font_data,
 			    unsigned glyph_stride,
 			    hb_position_t *first_advance,
 			    unsigned advance_stride,
-			    void *user_data HB_UNUSED)
+			    void * /*user_data*/)
 {
   // Duplicated from h_advances. Ugly. Keep in sync'ish.
 
@@ -639,7 +639,7 @@ hb_ot_get_glyph_v_origins (hb_font_t *font,
 			   unsigned x_stride,
 			   hb_position_t *first_y,
 			   unsigned y_stride,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   const hb_ot_font_t *ot_font = (const hb_ot_font_t *) font_data;
   const hb_ot_face_t *ot_face = ot_font->ot_face;
@@ -812,7 +812,7 @@ hb_ot_get_glyph_extents (hb_font_t *font,
 			 void *font_data,
 			 hb_codepoint_t glyph,
 			 hb_glyph_extents_t *extents,
-			 void *user_data HB_UNUSED)
+			 void * /*user_data*/)
 {
   const hb_ot_font_t *ot_font = (const hb_ot_font_t *) font_data;
   const hb_ot_face_t *ot_face = ot_font->ot_face;
@@ -838,11 +838,11 @@ hb_ot_get_glyph_extents (hb_font_t *font,
 
 #ifndef HB_NO_OT_FONT_GLYPH_NAMES
 static hb_bool_t
-hb_ot_get_glyph_name (hb_font_t *font HB_UNUSED,
+hb_ot_get_glyph_name (hb_font_t * /*font*/,
 		      void *font_data,
 		      hb_codepoint_t glyph,
 		      char *name, unsigned int size,
-		      void *user_data HB_UNUSED)
+		      void * /*user_data*/)
 {
   const hb_ot_font_t *ot_font = (const hb_ot_font_t *) font_data;
   const hb_ot_face_t *ot_face = ot_font->ot_face;
@@ -854,11 +854,11 @@ hb_ot_get_glyph_name (hb_font_t *font HB_UNUSED,
   return false;
 }
 static hb_bool_t
-hb_ot_get_glyph_from_name (hb_font_t *font HB_UNUSED,
+hb_ot_get_glyph_from_name (hb_font_t * /*font*/,
 			   void *font_data,
 			   const char *name, int len,
 			   hb_codepoint_t *glyph,
-			   void *user_data HB_UNUSED)
+			   void * /*user_data*/)
 {
   const hb_ot_font_t *ot_font = (const hb_ot_font_t *) font_data;
   const hb_ot_face_t *ot_face = ot_font->ot_face;
@@ -873,9 +873,9 @@ hb_ot_get_glyph_from_name (hb_font_t *font HB_UNUSED,
 
 static hb_bool_t
 hb_ot_get_font_h_extents (hb_font_t *font,
-			  void *font_data HB_UNUSED,
+			  void * /*font_data*/,
 			  hb_font_extents_t *metrics,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   return _hb_ot_metrics_get_position_common (font, HB_OT_METRICS_TAG_HORIZONTAL_ASCENDER, &metrics->ascender) &&
 	 _hb_ot_metrics_get_position_common (font, HB_OT_METRICS_TAG_HORIZONTAL_DESCENDER, &metrics->descender) &&
@@ -885,9 +885,9 @@ hb_ot_get_font_h_extents (hb_font_t *font,
 #ifndef HB_NO_VERTICAL
 static hb_bool_t
 hb_ot_get_font_v_extents (hb_font_t *font,
-			  void *font_data HB_UNUSED,
+			  void * /*font_data*/,
 			  hb_font_extents_t *metrics,
-			  void *user_data HB_UNUSED)
+			  void * /*user_data*/)
 {
   return _hb_ot_metrics_get_position_common (font, HB_OT_METRICS_TAG_VERTICAL_ASCENDER, &metrics->ascender) &&
 	 _hb_ot_metrics_get_position_common (font, HB_OT_METRICS_TAG_VERTICAL_DESCENDER, &metrics->descender) &&
@@ -898,7 +898,7 @@ hb_ot_get_font_v_extents (hb_font_t *font,
 #ifndef HB_NO_DRAW
 static hb_bool_t
 hb_ot_draw_glyph_or_fail (hb_font_t *font,
-			  void *font_data HB_UNUSED,
+			  void *font_data,
 			  hb_codepoint_t glyph,
 			  hb_draw_funcs_t *draw_funcs, void *draw_data,
 			  void *user_data)
