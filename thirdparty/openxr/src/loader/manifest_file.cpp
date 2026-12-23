@@ -25,6 +25,7 @@
 #include <openxr/openxr.h>
 
 #include <algorithm>
+#include <cinttypes>
 #include <cstdlib>
 #include <cstdio>
 #include <cstring>
@@ -424,20 +425,43 @@ static void ReadLayerDataFilesInRegistry(const std::string &registry_location, s
             return false;
         }
 
-        wchar_t name_w[1024]{};
         LONG rtn_value;
-        DWORD name_size = 1023;
-        DWORD value;
-        DWORD value_size = sizeof(value);
         DWORD key_index = 0;
-        while (ERROR_SUCCESS ==
-               (rtn_value = RegEnumValueW(hkey, key_index++, name_w, &name_size, NULL, NULL, (LPBYTE)&value, &value_size))) {
-            if (value_size == sizeof(value) && value == 0) {
-                const std::string filename = wide_to_utf8(name_w);
-                AddFilesInPath(filename, false, manifest_files);
+
+        for (;;) {
+            wchar_t name_w[1024]{};
+            DWORD name_size = 1023;
+            DWORD type;
+            DWORD value;
+            DWORD value_size = sizeof(value);
+
+            rtn_value = RegEnumValueW(hkey, key_index++, name_w, &name_size, NULL, &type, (LPBYTE)&value, &value_size);
+
+            // Break if there are no more keys
+            if (rtn_value == ERROR_NO_MORE_ITEMS) {
+                break;
             }
-            // Reset some items for the next loop
-            name_size = 1023;
+
+            // Break for any other unexpected error
+            if (rtn_value != ERROR_SUCCESS && rtn_value != ERROR_MORE_DATA) {
+                LoaderLogger::LogInfoMessage(
+                    "", "ReadLayerDataFilesInRegistry - Unexpected error from RegEnumValueW (" + DescribeError(rtn_value) + ")");
+                break;
+            }
+
+            const std::string filename = wide_to_utf8(name_w);
+
+            // Handle valid DWORD keys
+            if (rtn_value == ERROR_SUCCESS && type == REG_DWORD && value_size == sizeof(value)) {
+                if (value == 0) {
+                    AddFilesInPath(filename, false, manifest_files);
+                } else {
+                    LoaderLogger::LogInfoMessage("", "ReadLayerDataFilesInRegistry - skipping disabled API layer " + filename);
+                }
+            } else {
+                // Log invalid keys
+                LoaderLogger::LogInfoMessage("", "ReadLayerDataFilesInRegistry - skipping invalid registry key " + filename);
+            }
         }
 
         RegCloseKey(hkey);
@@ -472,11 +496,13 @@ bool ManifestFile::IsValidJson(const Json::Value &root_node, JsonVersion &versio
         return false;
     }
     std::string file_format = root_node["file_format_version"].asString();
-    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads %u identically.
+    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads integers identically.
 #ifdef _MSC_VER
-    const int num_fields = sscanf_s(file_format.c_str(), "%u.%u.%u", &version.major, &version.minor, &version.patch);
+    const int num_fields =
+        sscanf_s(file_format.c_str(), "%" SCNu32 ".%" SCNu32 ".%" SCNu32, &version.major, &version.minor, &version.patch);
 #else
-    const int num_fields = sscanf(file_format.c_str(), "%u.%u.%u", &version.major, &version.minor, &version.patch);
+    const int num_fields =
+        sscanf(file_format.c_str(), "%" SCNu32 ".%" SCNu32 ".%" SCNu32, &version.major, &version.minor, &version.patch);
 #endif
 
     // Only version 1.0.0 is defined currently.  Eventually we may have more version, but
@@ -863,11 +889,11 @@ void ApiLayerManifestFile::CreateIfValid(ManifestFileType type, const std::strin
     std::string layer_name = layer_root_node["name"].asString();
     std::string api_version_string = layer_root_node["api_version"].asString();
     JsonVersion api_version = {};
-    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads %u identically.
+    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads integers identically.
 #ifdef _MSC_VER
-    const int num_fields = sscanf_s(api_version_string.c_str(), "%u.%u", &api_version.major, &api_version.minor);
+    const int num_fields = sscanf_s(api_version_string.c_str(), "%" SCNu32 ".%" SCNu32, &api_version.major, &api_version.minor);
 #else
-    const int num_fields = sscanf(api_version_string.c_str(), "%u.%u", &api_version.major, &api_version.minor);
+    const int num_fields = sscanf(api_version_string.c_str(), "%" SCNu32 ".%" SCNu32, &api_version.major, &api_version.minor);
 #endif
     api_version.patch = 0;
 

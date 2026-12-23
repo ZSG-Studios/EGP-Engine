@@ -92,8 +92,8 @@ Error ImageLoaderSVG::create_image_from_utf8_buffer(Ref<Image> p_image, const ui
 	picture->size(&fw, &fh);
 
 	// Clamp to a range uint32_t can hold before converting; the size is limited further below.
-	uint32_t width = static_cast<uint32_t>(CLAMP(std::round(fw * p_scale), 1.0f, static_cast<float>(INT32_MAX)));
-	uint32_t height = static_cast<uint32_t>(CLAMP(std::round(fh * p_scale), 1.0f, static_cast<float>(INT32_MAX)));
+	uint32_t width = static_cast<uint32_t>(CLAMP(Math::round(fw * p_scale), 1.0f, static_cast<float>(INT32_MAX)));
+	uint32_t height = static_cast<uint32_t>(CLAMP(Math::round(fh * p_scale), 1.0f, static_cast<float>(INT32_MAX)));
 
 	const uint32_t max_dimension = 16384;
 	if (width > max_dimension || height > max_dimension) {

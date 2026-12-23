@@ -39,12 +39,7 @@
 
 static int _get_pad(int p_alignment, uint64_t p_n) {
 	int rest = static_cast<int>(p_n % static_cast<uint64_t>(p_alignment)); // Less than p_alignment.
-	int pad = 0;
-	if (rest > 0) {
-		pad = p_alignment - rest;
-	}
-
-	return pad;
+	return rest > 0 ? p_alignment - rest : 0;
 }
 
 void PCKPacker::_bind_methods() {

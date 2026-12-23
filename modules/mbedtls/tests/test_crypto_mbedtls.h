@@ -114,6 +114,19 @@ TEST_CASE("[Crypto] CryptoKey RSA generate/save/load") {
 }
 
 // Crypto
+bool crypto_random_test(int64_t p_size, int64_t p_expected);
+
+TEST_CASE("[Crypto] Generate random bytes size") {
+	// Puts error printing back if a check below returns between ERR_PRINT_OFF and ERR_PRINT_ON.
+	TestErrorPrintGuard error_print_guard;
+	REQUIRE_OR_RETURN(crypto_random_test(32, 32), "The helper ran to its end.");
+
+	ERR_PRINT_OFF;
+	REQUIRE_OR_RETURN(crypto_random_test(0, 0), "The helper ran to its end.");
+	REQUIRE_OR_RETURN(crypto_random_test(-1, 0), "The helper ran to its end.");
+	ERR_PRINT_ON;
+}
+
 bool crypto_sign_verify_test(const String &p_in_priv_path, const String &p_in_pub_path, HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash);
 
 bool crypto_generate_sign_verify_test(HashingContext::HashType p_hash_type, const Vector<uint8_t> &p_hash);

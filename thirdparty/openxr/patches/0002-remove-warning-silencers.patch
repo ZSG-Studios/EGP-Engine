@@ -261,17 +261,19 @@ index 0a246edb3..f5cb567d9 100644
  #include "manifest_file.hpp"
  
  #ifdef OPENXR_HAVE_COMMON_CONFIG
-@@ -476,7 +472,12 @@ bool ManifestFile::IsValidJson(const Json::Value &root_node, JsonVersion &versio
+@@ -500,8 +496,14 @@ bool ManifestFile::IsValidJson(const Json::Value &root_node, JsonVersion &versio
          return false;
      }
      std::string file_format = root_node["file_format_version"].asString();
-+    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads %u identically.
++    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads integers identically.
 +#ifdef _MSC_VER
-+    const int num_fields = sscanf_s(file_format.c_str(), "%u.%u.%u", &version.major, &version.minor, &version.patch);
++    const int num_fields =
++        sscanf_s(file_format.c_str(), "%" SCNu32 ".%" SCNu32 ".%" SCNu32, &version.major, &version.minor, &version.patch);
 +#else
-     const int num_fields = sscanf(file_format.c_str(), "%u.%u.%u", &version.major, &version.minor, &version.patch);
+     const int num_fields =
+         sscanf(file_format.c_str(), "%" SCNu32 ".%" SCNu32 ".%" SCNu32, &version.major, &version.minor, &version.patch);
 +#endif
- 
+
      // Only version 1.0.0 is defined currently.  Eventually we may have more version, but
      // some of the versions may only be valid for layers or runtimes specifically.
 @@ -491,6 +492,14 @@ bool ManifestFile::IsValidJson(const Json::Value &root_node, JsonVersion &versio
@@ -302,11 +304,11 @@ index 0a246edb3..f5cb567d9 100644
      std::string layer_name = layer_root_node["name"].asString();
      std::string api_version_string = layer_root_node["api_version"].asString();
      JsonVersion api_version = {};
-+    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads %u identically.
++    // sscanf is deprecated by the MSVC CRT (C4996); sscanf_s reads integers identically.
 +#ifdef _MSC_VER
-+    const int num_fields = sscanf_s(api_version_string.c_str(), "%u.%u", &api_version.major, &api_version.minor);
++    const int num_fields = sscanf_s(api_version_string.c_str(), "%" SCNu32 ".%" SCNu32, &api_version.major, &api_version.minor);
 +#else
-     const int num_fields = sscanf(api_version_string.c_str(), "%u.%u", &api_version.major, &api_version.minor);
+     const int num_fields = sscanf(api_version_string.c_str(), "%" SCNu32 ".%" SCNu32, &api_version.major, &api_version.minor);
 +#endif
      api_version.patch = 0;
  

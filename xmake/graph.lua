@@ -173,7 +173,10 @@ function file_options(relative, source, plat)
     local function define(...)
         for _, value in ipairs({...}) do table.insert(config.defines, value) end
     end
-    if relative:find("^core/crypto/") or relative:find("^modules/mbedtls/") then
+    if relative == "core/string/regex.cpp" then
+        -- Includes <pcre2.h> and links the static library the pcre2 vendor group builds.
+        inc("pcre2/src"); define("PCRE2_STATIC")
+    elseif relative:find("^core/crypto/") or relative:find("^modules/mbedtls/") then
         inc("mbedtls/godot", "mbedtls/include", "mbedtls/tf-psa-crypto/include", "mbedtls/tf-psa-crypto/drivers/builtin/include")
         define('TF_PSA_CRYPTO_CONFIG_FILE="godot_psa_config.h"', 'MBEDTLS_CONFIG_FILE="godot_mbedtls_config.h"')
     elseif relative:find("^modules/glslang/") then inc("glslang"); define("ENABLE_OPT=0")

@@ -271,7 +271,7 @@ TEST_CASE("[RandomNumberGenerator] randi_range bias check") {
 		int val = rng->randi_range(0, 1);
 		val == 0 ? zeros++ : ones++;
 	}
-	CHECK_MESSAGE(std::abs(zeros * 1.0 / ones - 1.0) < 0.1, "The ratio of zeros to ones should be nearly 1");
+	CHECK_MESSAGE(Math::abs(zeros * 1.0 / ones - 1.0) < 0.1, "The ratio of zeros to ones should be nearly 1");
 	// randi_range uses only integer arithmetic, so seed 0 gives these counts on every platform and precision.
 	CHECK(zeros == 4965);
 	CHECK(ones == 5035);
@@ -282,7 +282,7 @@ TEST_CASE("[RandomNumberGenerator] randi_range bias check") {
 	}
 
 	for (int i = 0; i < 10; i++) {
-		CHECK_MESSAGE(std::abs(vals[i] / 1000000.0 - 0.1) < 0.01, "Each element should appear roughly 10% of the time");
+		CHECK_MESSAGE(Math::abs(vals[i] / 1000000.0 - 0.1) < 0.01, "Each element should appear roughly 10% of the time");
 	}
 
 	// The same seed continues into this loop.

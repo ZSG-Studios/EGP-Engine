@@ -167,7 +167,7 @@ TEST_CASE("[UDSServer] Handle multiple clients at the same time") {
 
 	wait_for_condition([&]() {
 		bool should_exit = true;
-		for (Ref<StreamPeerUDS> &c : clients) {
+		for (const Ref<StreamPeerUDS> &c : clients) {
 			if (c->poll() != Error::OK) {
 				return true;
 			}
@@ -182,7 +182,7 @@ TEST_CASE("[UDSServer] Handle multiple clients at the same time") {
 		return should_exit;
 	});
 
-	for (Ref<StreamPeerUDS> &c : clients) {
+	for (const Ref<StreamPeerUDS> &c : clients) {
 		REQUIRE_OR_RETURN(c->get_status() == StreamPeerUDS::STATUS_CONNECTED, "Every client is connected.");
 	}
 
@@ -193,7 +193,7 @@ TEST_CASE("[UDSServer] Handle multiple clients at the same time") {
 		CHECK_EQ(clients_from_server[i]->get_string(), hello_client);
 	}
 
-	for (Ref<StreamPeerUDS> &c : clients) {
+	for (const Ref<StreamPeerUDS> &c : clients) {
 		c->disconnect_from_host();
 	}
 	server->stop();

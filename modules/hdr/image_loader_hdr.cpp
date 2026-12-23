@@ -138,7 +138,7 @@ Error ImageLoaderHDR::load_image(Ref<Image> p_image, Ref<FileAccess> f, BitField
 			int e = ptr[3] - 128;
 
 			if (force_linear || (e < -15 || e > 15)) {
-				float exp = static_cast<float>(std::pow(2.0f, e));
+				float exp = static_cast<float>(Math::pow(2.0f, e));
 				Color c(static_cast<float>(ptr[0] * exp / 255.0), static_cast<float>(ptr[1] * exp / 255.0), static_cast<float>(ptr[2] * exp / 255.0));
 
 				if (force_linear) {

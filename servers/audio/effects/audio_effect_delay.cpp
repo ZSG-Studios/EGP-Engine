@@ -74,7 +74,7 @@ void AudioEffectDelayInstance::_process_chunk(const AudioFrame *p_src_frames, Au
 	tap2_vol.right = static_cast<float>(tap2_vol.right * CLAMP(1.0 + base->tap_2_pan, 0, 1));
 
 	// feedback lowpass here
-	float lpf_c = static_cast<float>(std::exp(-Math::TAU * base->feedback_lowpass / mix_rate)); // 0 .. 10khz
+	float lpf_c = static_cast<float>(Math::exp(-Math::TAU * base->feedback_lowpass / mix_rate)); // 0 .. 10khz
 	float lpf_ic = static_cast<float>(1.0 - lpf_c);
 
 	const AudioFrame *src = p_src_frames;

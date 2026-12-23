@@ -10,7 +10,7 @@ namespace Godot
     /// </summary>
     public sealed class GodotSynchronizationContext : SynchronizationContext, IDisposable
     {
-        private readonly BlockingCollection<(SendOrPostCallback Callback, object State)> _queue = new();
+        private readonly ConcurrentQueue<(SendOrPostCallback Callback, object State)> _queue = new();
 
         /// <summary>
         /// Runs <paramref name="d"/> with <paramref name="state"/> on this context and waits for it to finish. On this context it runs at once; from another thread it is queued and the caller blocks.
@@ -27,7 +27,7 @@ namespace Godot
 
             var source = new TaskCompletionSource();
 
-            _queue.Add((st =>
+            _queue.Enqueue((st =>
             {
                 try
                 {
@@ -47,7 +47,7 @@ namespace Godot
         /// </summary>
         public override void Post(SendOrPostCallback d, object state)
         {
-            _queue.Add((d, state));
+            _queue.Enqueue((d, state));
         }
 
         /// <summary>
@@ -55,7 +55,7 @@ namespace Godot
         /// </summary>
         public void ExecutePendingContinuations()
         {
-            while (_queue.TryTake(out var workItem))
+            while (_queue.TryDequeue(out var workItem))
             {
                 workItem.Callback(workItem.State);
             }
@@ -66,7 +66,6 @@ namespace Godot
         /// </summary>
         public void Dispose()
         {
-            _queue.Dispose();
         }
     }
 }

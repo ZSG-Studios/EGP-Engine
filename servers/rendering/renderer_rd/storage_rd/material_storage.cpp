@@ -39,7 +39,7 @@
 #include "servers/rendering/renderer_rd/storage_rd/texture_storage.h"
 #include "servers/rendering/storage/variant_converters.h"
 
-#include "modules/modules_enabled.gen.h"
+#include "modules/modules_enabled.gen.h" // For texture_streaming.
 
 #ifdef MODULE_TEXTURE_STREAMING_ENABLED
 #include "modules/texture_streaming/texture_streaming.h"
@@ -1012,7 +1012,7 @@ void MaterialStorage::MaterialData::update_textures(const HashMap<StringName, Va
 						}
 						tex->detect_normal_callback(tex->detect_normal_callback_ud);
 					}
-					if (tex->detect_roughness_callback && (p_texture_uniforms[i].hint >= ShaderLanguage::ShaderNode::Uniform::HINT_ROUGHNESS_R && p_texture_uniforms[i].hint <= ShaderLanguage::ShaderNode::Uniform::HINT_ROUGHNESS_GRAY)) {
+					if (tex->detect_roughness_callback && p_texture_uniforms[i].hint >= ShaderLanguage::ShaderNode::Uniform::HINT_ROUGHNESS_R && p_texture_uniforms[i].hint <= ShaderLanguage::ShaderNode::Uniform::HINT_ROUGHNESS_GRAY) {
 						//find the normal texture
 						roughness_detect_texture = tex;
 						roughness_channel = RSE::TextureDetectRoughnessChannel(p_texture_uniforms[i].hint - ShaderLanguage::ShaderNode::Uniform::HINT_ROUGHNESS_R);
@@ -2509,6 +2509,11 @@ void MaterialStorage::material_free(RID p_rid) {
 
 	material_set_shader(p_rid, RID()); //clean up shader
 	material->dependency.deleted_notify(p_rid);
+
+	{
+		MutexLock lock(material_update_list_mutex);
+		material->update_element.remove_from_list();
+	}
 
 	material_owner.free(p_rid);
 }

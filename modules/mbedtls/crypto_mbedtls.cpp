@@ -523,7 +523,7 @@ Ref<X509Certificate> CryptoMbedTLS::generate_self_signed_certificate(Ref<CryptoK
 }
 
 PackedByteArray CryptoMbedTLS::generate_random_bytes(int p_bytes) {
-	ERR_FAIL_COND_V(p_bytes < 0, PackedByteArray());
+	ERR_FAIL_COND_V(p_bytes < 1, PackedByteArray());
 	PackedByteArray out;
 	out.resize(p_bytes);
 	int ret = psa_generate_random(out.ptrw(), out.size());
@@ -656,6 +656,7 @@ Vector<uint8_t> CryptoMbedTLS::encrypt(Ref<CryptoKey> p_key, const Vector<uint8_
 }
 
 Vector<uint8_t> CryptoMbedTLS::decrypt(Ref<CryptoKey> p_key, const Vector<uint8_t> &p_ciphertext) {
+	ERR_FAIL_COND_V(p_ciphertext.size() < 1, Vector<uint8_t>());
 	Ref<CryptoKeyMbedTLS> key = static_cast<Ref<CryptoKeyMbedTLS>>(p_key);
 	ERR_FAIL_COND_V_MSG(key.is_null(), Vector<uint8_t>(), "Invalid key provided.");
 	ERR_FAIL_COND_V_MSG(key->is_public_only(), Vector<uint8_t>(), "Invalid key provided. Cannot decrypt using a public_only key.");

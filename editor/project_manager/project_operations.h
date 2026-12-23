@@ -1,5 +1,5 @@
 /**************************************************************************/
-/*  lightmap_raycaster_embree.h                                           */
+/*  project_operations.h                                                  */
 /**************************************************************************/
 /*                         This file is part of:                          */
 /*                             GODOT ENGINE                               */
@@ -30,50 +30,33 @@
 
 #pragma once
 
-#ifdef TOOLS_ENABLED
+#include "core/config/project_settings.h"
+#include "core/error/error_list.h"
+#include "editor/version_control/editor_vcs_interface.h"
 
-#include "core/io/image.h"
-#include "core/object/object.h"
-#include "scene/3d/lightmapper.h"
+class ConfigFile;
 
-#include <embree4/rtcore.h>
+template <typename T>
+class Ref;
 
-class LightmapRaycasterEmbree : public LightmapRaycaster {
-	GDCLASS(LightmapRaycasterEmbree, LightmapRaycaster);
+class String;
 
-private:
-	struct AlphaTextureData {
-		Vector<uint8_t> data;
-		Vector2i size;
-
-		uint8_t sample(float u, float v) const;
-	};
-
-	RTCDevice embree_device;
-	RTCScene embree_scene;
-
-	static void filter_function(const struct RTCFilterFunctionNArguments *p_args);
-
-	HashMap<unsigned int, AlphaTextureData> alpha_textures;
-	HashSet<int> filter_meshes;
-
+class ProjectOperations {
 public:
-	virtual bool intersect(Ray &p_ray) override;
+	static String resolve_origin_path(const String &p_path, bool &r_is_zip);
+	static Error validate_origin(const String &p_path, String &r_err_str, String &r_zip_root);
+	static Error validate_origin_zip(const String &p_path, String &r_zip_root, String &r_err_str);
+	static Error validate_origin_folder(const String &p_path, String &r_err_str);
+	static Error validate_destination(const String &p_path, bool p_using_origin, String &r_err_str, bool &r_is_folder_empty, bool p_create_folder = false, bool *r_subdir_exists = nullptr);
+	static bool validation_common_check(const String &p_path, String &r_err_str);
+	static bool is_destination_inside_origin(const String &p_destination_path, const String &p_origin_path);
 
-	virtual void intersect(Vector<Ray> &r_rays) override;
+	static Error create_project(const String &p_path, const HashMap<String, Variant> &p_settings, EditorVCSInterface::VCSMetadata p_vcs_metadata = EditorVCSInterface::VCSMetadata::NONE);
+	static Error duplicate_project(const String &p_origin_path, const String &p_destination_path);
+	static Error install_zip_project(const String &p_origin_path, const String &p_destination_path, const String &p_root_path, Vector<String> &r_failed_files);
 
-	virtual void add_mesh(const Vector<Vector3> &p_vertices, const Vector<Vector3> &p_normals, const Vector<Vector2> &p_uv2s, unsigned int p_id) override;
-	virtual void set_mesh_alpha_texture(Ref<Image> p_alpha_texture, unsigned int p_id) override;
-	virtual void commit() override;
-
-	virtual void set_mesh_filter(const HashSet<int> &p_mesh_ids) override;
-	virtual void clear_mesh_filter() override;
-
-	static Ref<LightmapRaycaster> create_embree_raycaster();
-	static void make_default_raycaster();
-
-	LightmapRaycasterEmbree();
-	~LightmapRaycasterEmbree();
+	static Error create_project_dir(const String &p_path);
+	static void merge_project_settings(const HashMap<String, Variant> &p_added_settings, ProjectSettings::CustomMap &r_base_settings);
+	static Error edit_existing_project_settings(const HashMap<String, Variant> &p_settings, const String &p_path, Ref<ConfigFile> p_project_godot);
+	static String get_default_project_path();
 };
-
-#endif // TOOLS_ENABLED

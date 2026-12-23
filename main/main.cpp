@@ -868,7 +868,9 @@ void Main::test_cleanup() {
 	uninitialize_modules(MODULE_INITIALIZATION_LEVEL_SERVERS);
 	unregister_server_types();
 
+#ifdef DEBUG_ENABLED
 	EngineDebugger::deinitialize();
+#endif
 	OS::get_singleton()->finalize();
 
 	memdelete(packed_data);
@@ -2631,6 +2633,8 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #ifndef _3D_DISABLED
 	// XR project settings.
 	GLOBAL_DEF_RST_BASIC("xr/openxr/enabled", false);
+	GLOBAL_DEF(PropertyInfo(Variant::STRING, "xr/openxr/application_name"), "");
+	GLOBAL_DEF(PropertyInfo(Variant::INT, "xr/openxr/application_version", PROPERTY_HINT_RANGE, "1,2147483647,1"), 1);
 	GLOBAL_DEF(PropertyInfo(Variant::STRING, "xr/openxr/target_api_version"), "");
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::STRING, "xr/openxr/default_action_map", PROPERTY_HINT_FILE, "*.tres"), "res://openxr_action_map.tres");
 	GLOBAL_DEF_BASIC(PropertyInfo(Variant::INT, "xr/openxr/form_factor", PROPERTY_HINT_ENUM, "Head Mounted,Handheld"), "0");
@@ -2796,7 +2800,9 @@ error:
 		OS::get_singleton()->remove_lock_file();
 	}
 
+#ifdef DEBUG_ENABLED
 	EngineDebugger::deinitialize();
+#endif
 
 	memdelete(performance);
 	performance = nullptr;
@@ -3195,8 +3201,13 @@ Error Main::setup2(bool p_show_boot_logo) {
 				ERR_PRINT("Unable to create DisplayServer, all display drivers failed.\nUse \"--headless\" command line argument to run the engine in headless mode if this is desired (e.g. for continuous integration).");
 			}
 
-			memdelete(display_server);
-			display_server = nullptr;
+			finalize_display();
+#ifndef NAVIGATION_2D_DISABLED
+			NavigationServer2DManager::finalize_server_manager();
+#endif // NAVIGATION_2D_DISABLED
+#ifndef NAVIGATION_3D_DISABLED
+			NavigationServer3DManager::finalize_server_manager();
+#endif // NAVIGATION_3D_DISABLED
 
 			GDExtensionManager::get_singleton()->deinitialize_extensions(GDExtension::INITIALIZATION_LEVEL_SERVERS);
 			uninitialize_modules(MODULE_INITIALIZATION_LEVEL_SERVERS);
@@ -3316,9 +3327,8 @@ Error Main::setup2(bool p_show_boot_logo) {
 	}
 
 	if (OS::get_singleton()->_separate_thread_render) {
-		WARN_PRINT("The separate rendering thread feature is experimental. Feel free to try it since it will eventually become a stable feature.\n"
-				   "However, bear in mind that at the moment it can lead to project crashes or instability.\n"
-				   "So, unless you want to test the engine, set the \"rendering/driver/threads/thread_model\" project setting to 'Safe'.");
+		WARN_PRINT("In rare cases the separate rendering thread feature can result in project crashes or instability.\n"
+				   "Should you encounter such problems try setting the \"rendering/driver/threads/thread_model\" project setting to 'Safe'.");
 	}
 
 	/* Initialize Pen Tablet Driver */
@@ -4837,7 +4847,9 @@ bool Main::iteration() {
 
 	process_ticks = OS::get_singleton()->get_ticks_usec() - process_begin;
 	process_max = MAX(process_ticks, process_max);
+#ifdef DEBUG_ENABLED
 	uint64_t frame_time = OS::get_singleton()->get_ticks_usec() - ticks;
+#endif
 
 	GodotProfileZoneGrouped(_profile_zone, "GDExtensionManager::frame");
 	GDExtensionManager::get_singleton()->frame();
@@ -4850,9 +4862,11 @@ bool Main::iteration() {
 	GodotProfileZoneGrouped(_profile_zone, "AudioServer::update");
 	AudioServer::get_singleton()->update();
 
+#ifdef DEBUG_ENABLED
 	if (EngineDebugger::is_active()) {
 		EngineDebugger::get_singleton()->iteration(frame_time, process_ticks, physics_process_ticks, physics_step);
 	}
+#endif
 
 	frames++;
 	Engine::get_singleton()->_process_frames++;
@@ -5065,7 +5079,9 @@ void Main::cleanup(bool p_force) {
 	uninitialize_modules(MODULE_INITIALIZATION_LEVEL_SERVERS);
 	unregister_server_types();
 
+#ifdef DEBUG_ENABLED
 	EngineDebugger::deinitialize();
+#endif
 
 #ifndef XR_DISABLED
 	memdelete(xr_server);

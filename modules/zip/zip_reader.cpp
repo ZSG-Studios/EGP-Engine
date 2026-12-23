@@ -59,8 +59,8 @@ Error ZIPReader::close() {
 PackedStringArray ZIPReader::get_files() {
 	ERR_FAIL_COND_V_MSG(fa.is_null(), PackedStringArray(), "ZIPReader must be opened before use.");
 
-	unz_global_info gi;
-	int err = unzGetGlobalInfo(uzf, &gi);
+	unz_global_info64 gi;
+	int err = unzGetGlobalInfo64(uzf, &gi);
 	ERR_FAIL_COND_V(err != UNZ_OK, PackedStringArray());
 	if (gi.number_entry == 0) {
 		return PackedStringArray();
@@ -82,7 +82,7 @@ PackedStringArray ZIPReader::get_files() {
 
 	PackedStringArray arr;
 	arr.resize(s.size());
-	int idx = 0;
+	int64_t idx = 0;
 	for (const List<String>::Element *E = s.front(); E; E = E->next()) {
 		arr.set(idx++, E->get());
 	}

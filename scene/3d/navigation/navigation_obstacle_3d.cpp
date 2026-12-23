@@ -586,15 +586,15 @@ void NavigationObstacle3D::_update_fake_agent_radius_debug() {
 		float w;
 
 		v /= (rings + 1);
-		w = static_cast<float>(std::sin(Math::PI * v));
-		y = static_cast<float>((radius)*std::cos(Math::PI * v));
+		w = static_cast<float>(Math::sin(Math::PI * v));
+		y = static_cast<float>((radius)*Math::cos(Math::PI * v));
 
 		for (i = 0; i <= radial_segments; i++) {
 			float u = static_cast<float>(i);
 			u /= radial_segments;
 
-			x = static_cast<float>(std::sin(u * Math::TAU));
-			z = static_cast<float>(std::cos(u * Math::TAU));
+			x = static_cast<float>(Math::sin(u * Math::TAU));
+			z = static_cast<float>(Math::cos(u * Math::TAU));
 
 			Vector3 p = Vector3(x * radius * w, y, z * radius * w);
 			face_vertex_array.push_back(p);

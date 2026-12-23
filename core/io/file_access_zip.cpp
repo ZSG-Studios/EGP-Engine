@@ -47,8 +47,8 @@ static void *godot_open(voidpf, const void *p_fname, int p_mode) {
 		return nullptr;
 	}
 
-	// unzOpen2_64 passes the path given to it, a UTF-8 C string.
-	Ref<FileAccess> f = FileAccess::open(String::utf8(static_cast<const char *>(p_fname)), FileAccess::READ);
+	const char *fname_chars = static_cast<const char *>(p_fname); // Godot always passes UTF-8 filename
+	Ref<FileAccess> f = FileAccess::open(String::utf8(fname_chars), FileAccess::READ);
 	ERR_FAIL_COND_V(f.is_null(), nullptr);
 
 	ZipData *zd = memnew(ZipData);

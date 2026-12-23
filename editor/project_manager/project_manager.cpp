@@ -52,6 +52,7 @@
 #include "editor/project_manager/engine_update_label.h"
 #include "editor/project_manager/project_dialog.h"
 #include "editor/project_manager/project_list.h"
+#include "editor/project_manager/project_operations.h"
 #include "editor/project_manager/project_tag.h"
 #include "editor/project_manager/quick_settings_dialog.h"
 #include "editor/settings/editor_settings.h"
@@ -790,9 +791,11 @@ void ProjectManager::_open_selected_projects_with_migration() {
 
 void ProjectManager::_install_project(const String &p_zip_path, const String &p_title) {
 	project_dialog->set_mode(ProjectDialog::MODE_INSTALL);
-	project_dialog->set_zip_path(p_zip_path);
+	project_dialog->set_origin_path(p_zip_path);
+	project_dialog->set_zip_project_root(p_zip_path);
 	project_dialog->set_zip_title(p_title);
-	project_dialog->show_dialog();
+	project_dialog->set_project_name(p_title);
+	project_dialog->show_dialog(false);
 }
 
 void ProjectManager::_import_project() {
@@ -814,7 +817,7 @@ void ProjectManager::_rename_project() {
 
 	for (const ProjectList::Item &E : selected_list) {
 		project_dialog->set_project_name(E.project_name);
-		project_dialog->set_project_path(E.path);
+		project_dialog->set_origin_path(E.path, true);
 		project_dialog->set_mode(ProjectDialog::MODE_RENAME);
 		project_dialog->show_dialog();
 	}
@@ -836,7 +839,7 @@ void ProjectManager::_duplicate_project_with_action(PostDuplicateAction p_post_a
 
 	project_dialog->set_mode(ProjectDialog::MODE_DUPLICATE);
 	project_dialog->set_project_name(vformat("%s (%s)", project.project_name, p_post_action == POST_DUPLICATE_ACTION_NONE ? "Copy" : project.project_version));
-	project_dialog->set_original_project_path(project.path);
+	project_dialog->set_origin_path(project.path);
 	project_dialog->set_duplicate_can_edit(p_post_action == POST_DUPLICATE_ACTION_NONE);
 	project_dialog->show_dialog(false);
 }
@@ -865,9 +868,9 @@ void ProjectManager::_erase_project() {
 	} else {
 		confirm_message = TTRC("Remove this project from the list?");
 	}
+	//delete_project_contents->set_pressed(false);
 
 	erase_ask_label->set_text(confirm_message);
-	//delete_project_contents->set_pressed(false);
 	erase_ask->popup_centered();
 }
 
@@ -1206,7 +1209,7 @@ void ProjectManager::_minor_project_migrate() {
 		}
 	}
 }
-#endif
+#endif // DISABLE_DEPRECATED
 
 void ProjectManager::_full_convert_button_pressed() {
 	ask_update_settings->hide();
@@ -1280,13 +1283,11 @@ void ProjectManager::shortcut_input(const Ref<InputEvent> &p_ev) {
 				if (project_list->get_project_count() > 0) {
 					project_list->ensure_project_visible(0);
 				}
-
 			} break;
 			case Key::END: {
 				if (project_list->get_project_count() > 0) {
 					project_list->ensure_project_visible(project_list->get_project_count() - 1);
 				}
-
 			} break;
 			case Key::F: {
 				if (k->is_command_or_control_pressed()) {
@@ -1433,6 +1434,10 @@ ProjectManager::ProjectManager() {
 #endif
 
 	SceneTree::get_singleton()->get_root()->connect("files_dropped", callable_mp(this, &ProjectManager::_files_dropped));
+
+	// Used by tag display and QuickSettingsDialog.
+	EditorPropertyNameProcessor *epnp = memnew(EditorPropertyNameProcessor);
+	add_child(epnp);
 
 	// Initialize UI.
 	{
@@ -1824,7 +1829,7 @@ ProjectManager::ProjectManager() {
 		scan_dir->set_access(EditorFileDialog::ACCESS_FILESYSTEM);
 		scan_dir->set_file_mode(EditorFileDialog::FILE_MODE_OPEN_DIR);
 		scan_dir->set_title(TTRC("Select a Folder to Scan")); // Must be after mode or it's overridden.
-		scan_dir->set_current_dir(EDITOR_GET("filesystem/directories/default_project_path"));
+		scan_dir->set_current_dir(ProjectOperations::get_default_project_path());
 		add_child(scan_dir);
 		scan_dir->connect("dir_selected", callable_mp(project_list, &ProjectList::find_projects));
 
@@ -1916,6 +1921,9 @@ ProjectManager::ProjectManager() {
 		error_dialog = memnew(AcceptDialog);
 		error_dialog->set_title(TTRC("Error"));
 		add_child(error_dialog);
+
+		about_dialog = memnew(EditorAbout);
+		add_child(about_dialog);
 	}
 
 	// Tag management.
@@ -1999,7 +2007,7 @@ ProjectManager::ProjectManager() {
 
 		Ref<DirAccess> dir_access = DirAccess::create(DirAccess::AccessType::ACCESS_FILESYSTEM);
 
-		String default_project_path = EDITOR_GET("filesystem/directories/default_project_path");
+		String default_project_path = EDITOR_GET("_default_project_path");
 		if (!default_project_path.is_empty() && !dir_access->dir_exists(default_project_path)) {
 			Error error = dir_access->make_dir_recursive(default_project_path);
 			if (error != OK) {

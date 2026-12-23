@@ -396,6 +396,8 @@ public:
 	virtual void pin_joint_set_local_b([[maybe_unused]] RID p_joint, [[maybe_unused]] const Vector3 &p_B) override {}
 	virtual Vector3 pin_joint_get_local_b([[maybe_unused]] RID p_joint) const override { return Vector3(); }
 
+	virtual float pin_joint_get_applied_force([[maybe_unused]] RID p_joint) const override { return 0.0f; }
+
 	virtual void joint_make_hinge([[maybe_unused]] RID p_joint, [[maybe_unused]] RID p_body_A, [[maybe_unused]] const Transform3D &p_hinge_A, [[maybe_unused]] RID p_body_B, [[maybe_unused]] const Transform3D &p_hinge_B) override {}
 	virtual void joint_make_hinge_simple([[maybe_unused]] RID p_joint, [[maybe_unused]] RID p_body_A, [[maybe_unused]] const Vector3 &p_pivot_A, [[maybe_unused]] const Vector3 &p_axis_A, [[maybe_unused]] RID p_body_B, [[maybe_unused]] const Vector3 &p_pivot_B, [[maybe_unused]] const Vector3 &p_axis_B) override {}
 
@@ -405,15 +407,24 @@ public:
 	virtual void hinge_joint_set_flag([[maybe_unused]] RID p_joint, [[maybe_unused]] PS3DE::HingeJointFlag p_flag, [[maybe_unused]] bool p_enabled) override {}
 	virtual bool hinge_joint_get_flag([[maybe_unused]] RID p_joint, [[maybe_unused]] PS3DE::HingeJointFlag p_flag) const override { return false; }
 
+	virtual float hinge_joint_get_applied_force([[maybe_unused]] RID p_joint) const override { return 0.0f; }
+	virtual float hinge_joint_get_applied_torque([[maybe_unused]] RID p_joint) const override { return 0.0f; }
+
 	virtual void joint_make_slider([[maybe_unused]] RID p_joint, [[maybe_unused]] RID p_body_A, [[maybe_unused]] const Transform3D &p_local_frame_A, [[maybe_unused]] RID p_body_B, [[maybe_unused]] const Transform3D &p_local_frame_B) override {}
 
 	virtual void slider_joint_set_param([[maybe_unused]] RID p_joint, [[maybe_unused]] PS3DE::SliderJointParam p_param, [[maybe_unused]] real_t p_value) override {}
 	virtual real_t slider_joint_get_param([[maybe_unused]] RID p_joint, [[maybe_unused]] PS3DE::SliderJointParam p_param) const override { return 0; }
 
+	virtual float slider_joint_get_applied_force([[maybe_unused]] RID p_joint) const override { return 0.0f; }
+	virtual float slider_joint_get_applied_torque([[maybe_unused]] RID p_joint) const override { return 0.0f; }
+
 	virtual void joint_make_cone_twist([[maybe_unused]] RID p_joint, [[maybe_unused]] RID p_body_A, [[maybe_unused]] const Transform3D &p_local_frame_A, [[maybe_unused]] RID p_body_B, [[maybe_unused]] const Transform3D &p_local_frame_B) override {}
 
 	virtual void cone_twist_joint_set_param([[maybe_unused]] RID p_joint, [[maybe_unused]] PS3DE::ConeTwistJointParam p_param, [[maybe_unused]] real_t p_value) override {}
 	virtual real_t cone_twist_joint_get_param([[maybe_unused]] RID p_joint, [[maybe_unused]] PS3DE::ConeTwistJointParam p_param) const override { return 0; }
+
+	virtual float cone_twist_joint_get_applied_force([[maybe_unused]] RID p_joint) const override { return 0.0f; }
+	virtual float cone_twist_joint_get_applied_torque([[maybe_unused]] RID p_joint) const override { return 0.0f; }
 
 	virtual void joint_make_generic_6dof([[maybe_unused]] RID p_joint, [[maybe_unused]] RID p_body_A, [[maybe_unused]] const Transform3D &p_local_frame_A, [[maybe_unused]] RID p_body_B, [[maybe_unused]] const Transform3D &p_local_frame_B) override {}
 
@@ -425,6 +436,9 @@ public:
 
 	virtual void generic_6dof_joint_set_angular_target_rotation([[maybe_unused]] RID p_joint, [[maybe_unused]] const Quaternion &p_target_rotation) override {}
 	virtual Quaternion generic_6dof_joint_get_angular_target_rotation([[maybe_unused]] RID p_joint) const override { return Quaternion(); }
+
+	virtual float generic_6dof_joint_get_applied_force([[maybe_unused]] RID p_joint) const override { return 0.0f; }
+	virtual float generic_6dof_joint_get_applied_torque([[maybe_unused]] RID p_joint) const override { return 0.0f; }
 
 	/* MISC */
 

@@ -1075,6 +1075,12 @@ namespace Godot.NativeInterop
         public static partial int NodePathGetSubnameCount(in GodotNodePath self);
 
         /// <summary>
+        /// Runs Godot's <c>NodePath.slice()</c> on a native NodePath. The caller owns the result and must dispose it.
+        /// </summary>
+        public static partial void NodePathSlice(scoped in GodotNodePath self, int begin, int end,
+            out GodotNodePath result);
+
+        /// <summary>
         /// Runs Godot's <c>NodePath.is_absolute()</c> on a native NodePath.
         /// </summary>
         public static partial GodotBool NodePathIsAbsolute(in GodotNodePath self);

@@ -720,6 +720,18 @@
 				Implements [method PhysicsServer3D.concave_polygon_shape_create]. Must create a concave polygon (trimesh) shape and return its [RID]. Its triangles are set afterwards with [method _shape_set_data].
 			</description>
 		</method>
+		<method name="_cone_twist_joint_get_applied_force" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
+		<method name="_cone_twist_joint_get_applied_torque" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
 		<method name="_cone_twist_joint_get_param" qualifiers="virtual required const">
 			<return type="float" />
 			<param index="0" name="joint" type="RID" />
@@ -787,6 +799,18 @@
 				Implements [method PhysicsServer3D.generic_6dof_joint_get_angular_target_rotation]. Must return the target orientation of body B relative to body A for [param joint], as a body-space [Quaternion].
 			</description>
 		</method>
+		<method name="_generic_6dof_joint_get_applied_force" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
+		<method name="_generic_6dof_joint_get_applied_torque" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
 		<method name="_generic_6dof_joint_get_flag" qualifiers="virtual required const">
 			<return type="bool" />
 			<param index="0" name="joint" type="RID" />
@@ -844,6 +868,18 @@
 			<return type="RID" />
 			<description>
 				Implements [method PhysicsServer3D.heightmap_shape_create]. Must create a heightmap shape and return its [RID]. Its data is set afterwards with [method _shape_set_data].
+			</description>
+		</method>
+		<method name="_hinge_joint_get_applied_force" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
+		<method name="_hinge_joint_get_applied_torque" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
 			</description>
 		</method>
 		<method name="_hinge_joint_get_flag" qualifiers="virtual required const">
@@ -1010,6 +1046,12 @@
 				Implements [method PhysicsServer3D.joint_set_solver_priority]. Must set the solver priority of [param joint] to [param priority]. Implementations that do not support joint solver priority may ignore it.
 			</description>
 		</method>
+		<method name="_pin_joint_get_applied_force" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
 		<method name="_pin_joint_get_local_a" qualifiers="virtual required const">
 			<return type="Vector3" />
 			<param index="0" name="joint" type="RID" />
@@ -1120,6 +1162,18 @@
 			<param index="1" name="margin" type="float" />
 			<description>
 				Implements [method PhysicsServer3D.shape_set_margin]. Must set the collision margin of [param shape] to [param margin]. Implementations that do not use margins may only store the value.
+			</description>
+		</method>
+		<method name="_slider_joint_get_applied_force" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
+			</description>
+		</method>
+		<method name="_slider_joint_get_applied_torque" qualifiers="virtual required const">
+			<return type="float" />
+			<param index="0" name="joint" type="RID" />
+			<description>
 			</description>
 		</method>
 		<method name="_slider_joint_get_param" qualifiers="virtual required const">

@@ -545,7 +545,31 @@
 		<method name="get_export_as_menu">
 			<return type="PopupMenu" />
 			<description>
-				Returns the [PopupMenu] under [b]Scene &gt; Export As...[/b].
+				Returns the [PopupMenu] under [b]Scene &gt; Export As...[/b]. Add callbacks to your custom items by assigning a [Callable] with [method PopupMenu.set_item_metadata].
+				[codeblock lang=csharp]
+				[Tool]
+				public partial class CustomExportPlugin : EditorPlugin
+				{
+					private int _popupItemId = -1;
+
+					public override void _EnterTree()
+					{
+						// As per UX conventions, the name should end in an ellipsis ("...") if a file/folder selection
+						// dialog is shown after choosing the option.
+						PopupMenu menu = GetExportAsMenu();
+						menu.AddItem("Custom Format Example...");
+						_popupItemId = menu.GetItemId(menu.ItemCount - 1);
+						menu.SetItemMetadata(-1, Callable.From(() =&gt;
+							EditorInterface.Singleton.GetEditorToaster().PushToast("Scene &gt; Export As: Custom Format Example...")));
+					}
+
+					public override void _ExitTree()
+					{
+						PopupMenu menu = GetExportAsMenu();
+						menu.RemoveItem(menu.GetItemIndex(_popupItemId));
+					}
+				}
+				[/codeblock]
 			</description>
 		</method>
 		<method name="get_plugin_version" qualifiers="const">

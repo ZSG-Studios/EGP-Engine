@@ -474,7 +474,7 @@ void RenderSceneBuffersRD::clear_context(const StringName &p_context) {
 	}
 
 	// Now free these and remove them from our textures
-	for (NTKey &key : to_free) {
+	for (const NTKey &key : to_free) {
 		free_named_texture(named_textures[key]);
 		named_textures.erase(key);
 	}
@@ -626,6 +626,7 @@ RID RenderSceneBuffersRD::get_color_subsampled() {
 	tf.height = internal_size.y;
 	tf.array_layers = view_count;
 	tf.usage_bits = get_color_usage_bits(use_msaa, false, can_be_storage);
+	tf.is_discardable = true;
 	tf.is_subsampled = true;
 
 	return create_texture_from_format(RB_SCOPE_BUFFERS, RB_TEX_COLOR_SUBSAMPLED, tf);
@@ -662,6 +663,7 @@ RID RenderSceneBuffersRD::get_depth_subsampled() {
 	tf.height = internal_size.y;
 	tf.array_layers = view_count;
 	tf.usage_bits = get_depth_usage_bits(use_msaa, false, can_be_storage);
+	tf.is_discardable = true;
 	tf.is_subsampled = true;
 
 	return create_texture_from_format(RB_SCOPE_BUFFERS, RB_TEX_DEPTH_SUBSAMPLED, tf);

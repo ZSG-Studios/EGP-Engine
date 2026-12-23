@@ -85,13 +85,8 @@ public:
 };
 
 static int _get_pad(int p_alignment, uint64_t p_n) {
-	int rest = static_cast<int>(p_n % p_alignment);
-	int pad = 0;
-	if (rest > 0) {
-		pad = p_alignment - rest;
-	};
-
-	return pad;
+	int rest = static_cast<int>(p_n % static_cast<uint64_t>(p_alignment));
+	return rest > 0 ? p_alignment - rest : 0;
 }
 
 static constexpr int PCK_PADDING = 16;
@@ -1855,7 +1850,7 @@ Error EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p
 			zipfi.external_fa = (_mode << 16L) | ((_mode & 0200) ? 0 : 1); // UUUUUUUUUUUUUUUU0000000000ADVSHR: Unix permissions (U) + DOS read-only flag (R).
 			zipfi.internal_fa = 0;
 
-			int zip_err = zipOpenNewFileInZip4(p_zip,
+			int zip_err = zipOpenNewFileInZip4_64(p_zip,
 					p_folder.path_join(f).utf8().get_data(),
 					&zipfi,
 					nullptr,
@@ -1871,8 +1866,9 @@ Error EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p
 					Z_DEFAULT_STRATEGY,
 					nullptr,
 					0,
-					0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
-					1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+					0x032D, // "version made by", 0x03 - Unix, 0x2D - ZIP specification version 4.5, required to store Unix file permissions and use 64-bit
+					1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+					0); // zip64: don't pass because symlink target path (target_utf8) size will never be close to UINT_MAX
 
 			if (zip_err == ZIP_OK) {
 				const CharString target_utf8 = da->read_link(f).utf8();
@@ -1936,7 +1932,7 @@ Error EditorExportPlatform::zip_folder_recursive(zipFile &p_zip, const String &p
 					Z_DEFAULT_STRATEGY,
 					nullptr,
 					0,
-					0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
+					0x032D, // "version made by", 0x03 - Unix, 0x2D - ZIP specification version 4.5, required to store Unix file permissions and use 64-bit
 					1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
 					zip64);
 

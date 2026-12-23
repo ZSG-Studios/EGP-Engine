@@ -33,6 +33,9 @@ drivers/egl/
 drivers/gl_context/
 drivers/gles3/
 drivers/metal/
+editor/export/editor_export_platform_apple_embedded.cpp
+editor/export/editor_export_platform_apple_embedded.h
+editor/export/keychain/
 editor/gui/touch_actions_panel.cpp
 editor/gui/touch_actions_panel.h
 misc/dist/apple_embedded_xcode/

@@ -44,7 +44,7 @@ String ProjectZIPPacker::get_project_zip_safe_name() {
 	// In the project name, all invalid characters become an empty string so that a name
 	// like "Platformer 2: Godette's Revenge" becomes "platformer_2-_godette-s_revenge".
 	const String project_name = GLOBAL_GET("application/config/name");
-	const String project_name_safe = project_name.to_lower().replace_char(' ', '_');
+	const String project_name_safe = project_name.to_lower().validate_filename().replace_chars(" .", '_');
 	const String datetime_safe =
 			Time::get_singleton()->get_datetime_string_from_system(false, true).replace_char(' ', '_');
 	const String output_name = OS::get_singleton()->get_safe_dir_name(vformat("%s_%s.zip", project_name_safe, datetime_safe));
@@ -155,7 +155,7 @@ Error ProjectZIPPacker::_zip_file(const String &p_path, const String &p_base_pat
 			Z_DEFAULT_STRATEGY,
 			nullptr,
 			0,
-			0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
+			0x032D, // "version made by", 0x03 - Unix, 0x2D - ZIP specification version 4.5, required to store Unix file permissions and use 64-bit
 			1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
 			zip64);
 	ERR_FAIL_COND_V_MSG(open_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not add \"%s\" to the ZIP archive (minizip error %d).", path, open_err));
@@ -181,7 +181,7 @@ Error ProjectZIPPacker::_zip_recursive(const String &p_path, const String &p_bas
 			// Skip
 		} else if (dir->current_is_dir()) {
 			String path = cs.trim_prefix(p_base_path) + "/";
-			const int open_err = zipOpenNewFileInZip4(p_zip,
+			const int open_err = zipOpenNewFileInZip4_64(p_zip,
 					path.utf8().get_data(),
 					nullptr,
 					nullptr,
@@ -197,8 +197,9 @@ Error ProjectZIPPacker::_zip_recursive(const String &p_path, const String &p_bas
 					Z_DEFAULT_STRATEGY,
 					nullptr,
 					0,
-					0x0314, // "version made by", 0x03 - Unix, 0x14 - ZIP specification version 2.0, required to store Unix file permissions
-					1 << 11); // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+					0x032D, // "version made by", 0x03 - Unix, 0x2D - ZIP specification version 4.5, required to store Unix file permissions and use 64-bit
+					1 << 11, // Bit 11 is the language encoding flag. When set, filename and comment fields must be encoded using UTF-8.
+					0); // zip64: don't pass because directories never need 64-bit extensions
 			ERR_FAIL_COND_V_MSG(open_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not add \"%s\" to the ZIP archive (minizip error %d).", path, open_err));
 			const int close_err = zipCloseFileInZip(p_zip);
 			ERR_FAIL_COND_V_MSG(close_err != ZIP_OK, ERR_FILE_CANT_WRITE, vformat("Could not finish \"%s\" in the ZIP archive (minizip error %d).", path, close_err));
