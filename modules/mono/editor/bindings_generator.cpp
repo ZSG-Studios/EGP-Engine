@@ -32,7 +32,7 @@
 
 #ifdef DEBUG_ENABLED
 
-#include "../Defs.h"
+#include "../godotsharp_defs.h"
 #include "../utils/naming_utils.h"
 #include "../utils/path_utils.h"
 #include "../utils/string_utils.h"
