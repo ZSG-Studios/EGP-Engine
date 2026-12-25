@@ -246,7 +246,8 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 		const double line_width = p_ts->shaped_text_get_width(ctx);
 		const double edge_a = p_ts->shaped_text_get_carets(ctx, cluster_start).t_caret.position.x;
 		const double edge_b = p_ts->shaped_text_get_carets(ctx, cluster_end).l_caret.position.x;
-		const double char_advance = cluster_advance / (cluster_end - cluster_start);
+		// From the carets as they are now, not cluster_advance: justification stretches a cluster that is a space.
+		const double char_advance = Math::abs(edge_b - edge_a) / (cluster_end - cluster_start);
 		int64_t previous = p_rtl ? INT64_MAX : -1;
 		for (int step = 0; step <= 200; step++) {
 			const double x = line_width * step / 200.0;
