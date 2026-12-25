@@ -165,9 +165,8 @@ Dictionary cast_nearest(JoltPhysicsDirectSpaceState2D &p_state, const PS2DT::Sha
 	result["shape"] = candidate.shape;
 	result["rid"] = candidate.rid;
 	result["collider_id"] = candidate.collider_id;
-	if (candidate.collider_id.is_valid()) {
-		result["collider"] = ObjectDB::get_instance(candidate.collider_id);
-	}
+	// Always there, null without an object, as in the dictionaries of Godot's own queries.
+	result["collider"] = ObjectDB::get_instance(candidate.collider_id);
 
 	// The contact with that object alone, where the cast reaches it.
 	PS2DT::ShapeParameters touching = alone;

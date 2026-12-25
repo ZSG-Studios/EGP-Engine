@@ -20,7 +20,7 @@
 				[code]rid[/code]: the [RID] of the object hit.
 				[code]shape[/code]: the index of the object's shape that was hit.
 				[code]collider_id[/code]: the object's instance ID.
-				[code]collider[/code]: the object, if it has one.
+				[code]collider[/code]: the object, or [code]null[/code] if it has none.
 			</description>
 		</method>
 		<method name="cast_shape_all">
