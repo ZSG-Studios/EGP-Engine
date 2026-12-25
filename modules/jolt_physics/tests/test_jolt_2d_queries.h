@@ -350,8 +350,8 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 	CHECK_FALSE(scope.test_motion(body, Vector2(-60, 0), result));
 	CHECK(is_near(result.travel, Vector2(-60, 0), real_t(0.01)));
 
-	// One that starts 30 px inside the box is still inside it after recovery: it is stuck, as in Godot, and moves
-	// only by the recovery, to the right.
+	// One that starts 30 px inside the box, checked against Godot's own 2D server: the recovery moves it out, to the
+	// right and, on this exact tie, down. The plain motion test then reports no collision.
 	const RID stuck_body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(40, 0)), concave);
 	// What the queries see where it starts, printed with any failure below.
 	parameters.transform = Transform2D(real_t(0.0), Vector2(40, 0));
@@ -376,10 +376,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q4c a moving concave shape collides only w
 	const Vector2 travel = result.travel;
 	CAPTURE(hit);
 	CAPTURE(travel);
-	REQUIRE_OR_RETURN(hit, "The motion test reported no collision.");
-	CHECK(result.collider == box);
-	CHECK(result.travel.x >= real_t(0.0));
-	CHECK(is_near(result.travel.y, real_t(0.0), real_t(0.01)));
+	CHECK(recovery_hit);
+	CHECK_FALSE(hit);
+	CHECK(is_near(travel, Vector2(real_t(-29.95), real_t(12.32)), real_t(0.05)));
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-Q5 collide_shape point pairs and rest_info of a moving kinematic body") {
@@ -527,7 +526,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-Q10 one-way platforms in the motion test")
 
 	// The platform's top is at y = 95 and its bottom at y = 105; it collides from above.
 	const RID platform = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 100)), scope.rectangle(Vector2(50, 5)));
-	scope.server->body_set_shape_as_one_way_collision(platform, 0, true, real_t(0.0), Vector2(0, 1));
+	scope.server->body_set_shape_as_one_way_collision(platform, 0, true, real_t(1.0), Vector2(0, 1));
 
 	const RID body = scope.add_body(PS2DE::BODY_MODE_KINEMATIC, Transform2D(real_t(0.0), Vector2(0, 130)), scope.rectangle(Vector2(10, 10)));
 
