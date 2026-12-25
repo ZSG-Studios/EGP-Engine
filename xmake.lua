@@ -168,7 +168,10 @@ target("egp-engine")
                 for _,rel in ipairs(list) do paths.add_source(target,path.join(p.source,rel),graph.file_options(rel,p.source,target:plat())) end
             end
         end
-        for _, file in ipairs(spec.sources) do paths.add_source(target,file) end
+        -- The platform folder's own files; upstream builds them with /d2archSSE42 like the rest (graph.file_options).
+        for _, file in ipairs(spec.sources) do
+            paths.add_source(target,file,target:is_plat("windows") and {cxflags = {"/d2archSSE42"}} or nil)
+        end
         for _, file in ipairs(spec.generated_sources) do paths.add_source(target,file) end
     end)
     before_link(function (target)

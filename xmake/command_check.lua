@@ -1,6 +1,7 @@
 -- Reads the compile and link commands xmake is about to run for the engine and its bundled libraries, and stops
 -- the link if a build setting of upstream Godot is missing. The settings were lost once when SCons was replaced,
 -- without any error: keep this list and the flags in separate places.
+-- rawargs: without it xmake returns only "@<file>" for a Windows command of more than 4096 characters.
 -- Sources: upstream 1d0a6fe97 SConstruct, platform/{windows,linuxbsd}/detect.py and the named SCsub files.
 
 local function commands_of(plat, ...)
@@ -44,7 +45,7 @@ function run(target)
         for _, batch in pairs(current:sourcebatches()) do
             if batch.sourcekind == "cc" or batch.sourcekind == "cxx" then
                 for _, source in ipairs(batch.sourcefiles) do
-                    local argv = commands_of(plat, compiler.compargv(source, "command-check.o", {target = current, sourcefile = source}))
+                    local argv = commands_of(plat, compiler.compargv(source, "command-check.o", {target = current, sourcefile = source, rawargs = true}))
                     local has = {}
                     for _, value in ipairs(argv) do has[value] = true end
                     local where = name .. " " .. path.filename(source)
@@ -60,7 +61,7 @@ function run(target)
                         level = (profile.debug_features and not forced) and "-O2" or "-O3"
                     end
                     if last(argv, "^%-O[%w]*$") ~= level then
-                        fail(where, "optimisation is " .. tostring(last(argv, "^%-O[%w]*$")) .. ", not " .. level)
+                        fail(where, "optimisation is " .. (last(argv, "^%-O[%w]*$") or "not set") .. ", not " .. level)
                     end
                     if plat == "windows" then
                         if last(argv, "^%-fp:") ~= "-fp:strict" then fail(where, "no /fp:strict") end
@@ -92,7 +93,7 @@ function run(target)
         end
     end
 
-    local link = commands_of(plat, linker.linkargv("binary", target:sourcekinds(), {"command-check.o"}, target:targetfile(), {target = target}))
+    local link = commands_of(plat, linker.linkargv("binary", target:sourcekinds(), {"command-check.o"}, target:targetfile(), {target = target, rawargs = true}))
     local has = {}
     for _, value in ipairs(link) do has[value] = true end
     local function need(flag)
