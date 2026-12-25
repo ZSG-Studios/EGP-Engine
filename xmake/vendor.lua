@@ -11,7 +11,7 @@ function groups(p, plat, arch, mode)
     local recipe_path = path.join(p.workspace,"egp-tools/xmake/dependencies")
     if not os.isfile(path.join(recipe_path,"engine.lua")) then return {} end
     local shared = import("engine",{rootdir=recipe_path})
-    local all = shared.source_groups(p.original,plat,arch,mode,{graphite=true,workspace=p.workspace,editor=profile.tools,vulkan=graphics=="vulkan"})
+    local all = shared.source_groups(p.original,plat,arch,mode,{graphite=true,workspace=p.workspace,editor=profile.tools,debug_features=profile.debug_features,vulkan=graphics=="vulkan"})
     local windows_link_sources = {}
     if plat == "windows" then
         -- Object targets reach the Windows link as individual .obj files, so

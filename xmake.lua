@@ -96,7 +96,6 @@ target("egp-engine")
     set_basename("godot")
     set_languages("c17", "cxx17")
     set_symbols("none")
-    set_optimize("fast")
     add_deps("egp-engine-generated")
     on_load(function (target)
         local graph = import("graph", {rootdir = helper_root})
@@ -115,6 +114,7 @@ target("egp-engine")
                 if group.exports.defines then target:add("defines", group.exports.defines) end
             end
         end
+        target:set("optimize", graph.optimization(target:plat()))
         target:data_set("egp.engine.target",graph.profile().name)
         target:data_set("egp.engine.tools",graph.profile().tools)
         if target:is_plat("windows") and not config.get("egp_engine_tests") then target:add("deps","egp-engine-console") end
@@ -138,9 +138,9 @@ target("egp-engine")
         if target:plat() == "linux" then
             target:set("languages", "gnuxx17")
             target:add("cflags", "-std=gnu17", {force = true})
-            target:add("cxflags", "-pipe", "-ffp-contract=off", "-fvisibility=hidden", "-msse4.2", {force = true})
+            target:add("cxflags", "-pipe", "-ffp-contract=off", "-fvisibility=hidden", "-msse4.2", "-fPIE", {force = true})
             target:add("cxxflags", "-fno-exceptions", {force = true})
-            target:add("ldflags", "-Wl,--gc-sections", {force = true})
+            target:add("ldflags", "-Wl,--gc-sections", "-pie", "-Wl,-z,relro", "-Wl,-z,now", {force = true})
         elseif target:plat() == "windows" then
             target:set("runtimes", "MT")
             target:add("defines", "_HAS_EXCEPTIONS=0")
@@ -170,6 +170,9 @@ target("egp-engine")
         end
         for _, file in ipairs(spec.sources) do paths.add_source(target,file) end
         for _, file in ipairs(spec.generated_sources) do paths.add_source(target,file) end
+    end)
+    before_link(function (target)
+        import("command_check", {rootdir = helper_root}).run(target)
     end)
     before_build(function (target)
         local graph = import("graph", {rootdir = helper_root})

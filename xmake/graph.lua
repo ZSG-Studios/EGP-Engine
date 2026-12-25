@@ -116,11 +116,22 @@ function firstparty(original, plat)
     return result
 end
 
+-- Upstream SConstruct: editor and template_debug build at speed_trace (GCC -O2, MSVC /O2), template_release at
+-- speed (GCC -O3, MSVC /O2). xmake's names: "faster" is -O2 for GCC but /Ox for MSVC, "fastest" is -O3 and /O2.
+-- ("fast" is -O1 for GCC and no flag at all for MSVC.)
+function optimization(plat)
+    if plat == "linux" and profile().debug_features then return "faster" end
+    return "fastest"
+end
+
 function definitions(plat)
     platform(plat)
     local result = {"TOOLS_ENABLED", "DEBUG_ENABLED", "NDEBUG", "NO_EDITOR_SPLASH", "RD_ENABLED", "FORWARD_RD_ENABLED", "THREADS_ENABLED", "MINIZIP_ENABLED", "BROTLI_ENABLED", "OVERRIDE_ENABLED", "OVERRIDE_PATH_ENABLED", "GODOT_MODULE", "GD_MONO_HOT_RELOAD", "CLIPPER2_ENABLED", "ZSTD_STATIC_LINKING_ONLY"}
     if plat == "linux" then
         for _, define in ipairs({"TOUCH_ENABLED", "FONTCONFIG_ENABLED", "ALSA_ENABLED", "ALSAMIDI_ENABLED", "PULSEAUDIO_ENABLED", "_REENTRANT", "DBUS_ENABLED", "SPEECHD_ENABLED", "UDEV_ENABLED", "SDL_ENABLED", "LIBDECOR_ENABLED", "USE_VOLK", "VK_USE_PLATFORM_XLIB_KHR", "VK_USE_PLATFORM_WAYLAND_KHR", "VMA_EXTERNAL_MEMORY_WIN32=0"}) do table.insert(result, define) end
+    elseif plat == "windows" then
+        -- Upstream platform/windows/detect.py: sdl=yes and prefer_high_performance_gpu=yes are the defaults.
+        for _, define in ipairs({"SDL_ENABLED", "ENABLE_PREFER_HIGH_PERFORMANCE_GPU"}) do table.insert(result, define) end
     end
     if not profile().tools then
         local runtime={}
@@ -190,6 +201,7 @@ function file_options(relative, source, plat)
     elseif relative:find("^modules/jpg/") then inc("libjpeg-turbo/src")
     elseif relative:find("^modules/ktx/") then inc("libktx/include")
     elseif relative:find("^modules/meshoptimizer/") then inc("meshoptimizer")
+    elseif relative:find("^modules/mp3/") then define("DR_MP3_ONLY_MP3")
     elseif relative:find("^modules/msdfgen/") then inc("msdfgen", "nanosvg"); define("MSDFGEN_PUBLIC=")
     elseif relative:find("^modules/noise/") then inc("noise")
     elseif relative:find("^modules/openxr/") then
@@ -210,14 +222,18 @@ function file_options(relative, source, plat)
     elseif relative:find("^drivers/sdl/") then inc("sdl/include")
     elseif relative:find("^servers/rendering/renderer_rd/effects/") then inc("amd-fsr2"); define("FFX_GCC")
     end
+    -- Upstream builds every source but the processor check itself with /d2archSSE42.
+    if plat == "windows" and relative ~= "platform/windows/cpu_feature_validation.c" then
+        config.cxflags = table.join(config.cxflags or {}, {"/d2archSSE42"})
+    end
     config.always_added = true
     return config
 end
 
 -- Original MSVC contract: common conformance; C++-only language reporting.
 -- Never force .c units through /TP or send C++ reporting switches to C.
--- /fp:precise is MSVC's default, named so it cannot drift: Jolt's JPH_CROSS_PLATFORM_DETERMINISTIC and the Jolt 2D
--- server's JoltMath2D need no fused or reordered floating point (GCC gets -ffp-contract=off; PLAN-C D1).
+-- /fp:strict as upstream platform/windows/detect.py: no fused or reordered floating point, which Jolt's
+-- JPH_CROSS_PLATFORM_DETERMINISTIC and the Jolt 2D server's JoltMath2D need (GCC gets -ffp-contract=off; PLAN-C D1).
 function msvc_flags()
-    return {cxflags={"/permissive-", "/fp:precise"},cxxflags={"/Zc:__cplusplus"},cflags={}}
+    return {cxflags={"/permissive-", "/fp:strict"},cxxflags={"/Zc:__cplusplus"},cflags={}}
 end

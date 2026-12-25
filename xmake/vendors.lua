@@ -11,7 +11,6 @@ for _, name in ipairs(names) do
         set_default(false)
         set_languages("c17", "cxx17")
         set_symbols("none")
-        set_optimize("fast")
         -- No set_warnings: the bundled libraries get the engine's own warnings (warnings.lua).
         add_deps("egp-engine-generated")
         on_load(function (target)
@@ -29,12 +28,13 @@ for _, name in ipairs(names) do
             local spec=platform.describe(target:plat(),graph.architecture(target),p.source,p.generated,{workspace=p.workspace,input_root=p.original,graphics=config.get("egp_graphics"),x11=config.get("egp_x11"),wayland=config.get("egp_wayland")})
             target:add("includedirs", graph.includes(p.source), spec.includedirs, group.includedirs)
             target:add("defines", graph.definitions(target:plat()), spec.defines, group.defines)
+            target:set("optimize", graph.optimization(target:plat()))
             if group.optimize then target:set("optimize", group.optimize) end
             if target:plat() == "linux" then
                 target:set("languages", "gnuxx17")
                 target:add("cflags", c23[name] and "-std=gnu23" or "-std=gnu17", {force = true})
                 target:add("defines", "LINUXBSD_ENABLED", "UNIX_ENABLED", "_FILE_OFFSET_BITS=64")
-                target:add("cxflags", "-pipe", "-ffp-contract=off", "-msse4.2", {force = true})
+                target:add("cxflags", "-pipe", "-ffp-contract=off", "-msse4.2", "-fPIE", {force = true})
                 target:add("cxxflags", "-fno-exceptions", {force = true})
             elseif target:plat() == "windows" then
                 target:set("runtimes", "MT")
