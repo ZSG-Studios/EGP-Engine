@@ -190,7 +190,7 @@ TEST_CASE("[Modules][JoltPhysics2D] Bodies share an island when Godot's broad-ph
 
 	// Godot grows an awake body's rect by 5% of its last size per step (GodotCollisionObject2D::_update_shapes): a
 	// 20 px shape settles at 22.2 px, 1.1 px past each side. So shapes 1 px apart pair, and 4 px apart do not, though
-	// neither pair touches.
+	// neither pair touches (a still circle; see the 10 px subcase for a turning one).
 	real_t gap = real_t(0.0);
 	bool shared_island = false;
 	bool separate_layers = false;
@@ -200,8 +200,10 @@ TEST_CASE("[Modules][JoltPhysics2D] Bodies share an island when Godot's broad-ph
 		shared_island = true;
 	}
 
-	SUBCASE("4 px apart") {
-		gap = real_t(4.0);
+	// The turning circle's rect is the bounds of its rotated square, up to 14.1 px (15.7 grown) either way, so it takes
+	// more than 4 px to keep the pair apart.
+	SUBCASE("10 px apart") {
+		gap = real_t(10.0);
 		shared_island = false;
 	}
 
@@ -270,7 +272,9 @@ TEST_CASE("[Modules][JoltPhysics2D] Collision pairs keep Godot's widened broad-p
 
 		for (int step = 0; step < 4; step++) {
 			if (test_case.set_each_step) {
-				scope.server->body_set_state(moving, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(test_case.x, 0)));
+				// A transform equal to the body's own changes nothing, in Godot too, so the y alternates by 0.001 px.
+				const real_t y = step % 2 == 0 ? real_t(0.001) : real_t(0.0);
+				scope.server->body_set_state(moving, PS2DE::BODY_STATE_TRANSFORM, Transform2D(real_t(0.0), Vector2(test_case.x, y)));
 			}
 			scope.step();
 			CHECK_MESSAGE(scope.server->get_process_info(PS2DE::INFO_COLLISION_PAIRS) == test_case.pairs[step], "step ", step + 1);
