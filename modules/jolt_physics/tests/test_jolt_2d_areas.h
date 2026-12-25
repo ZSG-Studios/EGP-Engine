@@ -927,7 +927,9 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT7 Bounce applies at any speed and a rest
 		CHECK(is_near(velocity.x, real_t(0.0), real_t(0.01)));
 	}
 
-	SUBCASE("A resting stack with bounce 0.5 stays at rest") {
+	// Two bouncing boxes add their bounce, as in GodotBodyPair2D: 0.25 each makes 0.5 between boxes. At 0.5 each it is
+	// 1.0, and Godot's own 2D server lets this stack fall apart.
+	SUBCASE("A resting stack with bounce 0.5 between its boxes stays at rest") {
 		scope.set_default_area(Vector2(0, 1), real_t(980.0), real_t(0.0), real_t(0.0));
 
 		LocalVector<RID> boxes;
@@ -935,7 +937,7 @@ TEST_CASE("[Modules][JoltPhysics2D] T-CT7 Bounce applies at any speed and a rest
 			// Boxes of half height 10 placed exactly on the floor and on each other.
 			const RID box = scope.add_body(PS2DE::BODY_MODE_RIGID, Transform2D(real_t(0.0), Vector2(0, static_cast<real_t>(-30 - 20 * i))), scope.rectangle(Vector2(10, 10)));
 			scope.server->body_set_state(box, PS2DE::BODY_STATE_CAN_SLEEP, false);
-			scope.server->body_set_param(box, PS2DE::BODY_PARAM_BOUNCE, real_t(0.5));
+			scope.server->body_set_param(box, PS2DE::BODY_PARAM_BOUNCE, real_t(0.25));
 			boxes.push_back(box);
 		}
 
