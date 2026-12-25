@@ -208,7 +208,12 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	CAPTURE(start_x);
 	CAPTURE(end_x);
 	CAPTURE(inner_x);
-	if (p_rtl) {
+	// A soft hyphen and its marks are invisible inside a line, so that cluster has no width and both carets are at one x.
+	// Every other cluster has width.
+	CHECK((cluster_advance > 0.0) == (p_base != 0x00ad));
+	if (p_base == 0x00ad) {
+		CHECK(start_x == end_x);
+	} else if (p_rtl) {
 		CHECK(start_x > end_x);
 	} else {
 		CHECK(start_x < end_x);
@@ -229,23 +234,35 @@ static void check_long_cluster(const Ref<TextServer> &p_ts, const uint8_t *p_fon
 	CAPTURE(selected);
 	CHECK(Math::abs(selected - cluster_advance) < 0.01);
 
-	// Grapheme steps go over the whole cluster, and hit-testing moves one way across the line and never lands inside the
-	// cluster. Checked again after breaks and justification insert virtual glyphs.
+	// Grapheme steps go over the whole cluster, and hit-testing moves one way across the line. As inside any grapheme of
+	// more than one character, hit-testing may answer a position inside the cluster: only within the cluster's width, where
+	// that position's caret is drawn, and snapping it to a character boundary, as LineEdit and TextEdit do by default,
+	// leaves the cluster. Checked again after breaks and justification insert virtual glyphs.
 	const auto check_steps_and_hits = [&]() {
 		CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, cluster_start) == cluster_end);
 		CHECK(p_ts->shaped_text_next_grapheme_pos(ctx, inner_start) == cluster_end);
 		CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, cluster_end) == cluster_start);
 		CHECK(p_ts->shaped_text_prev_grapheme_pos(ctx, inner_start) == cluster_start);
 		const double line_width = p_ts->shaped_text_get_width(ctx);
+		const double edge_a = p_ts->shaped_text_get_carets(ctx, cluster_start).t_caret.position.x;
+		const double edge_b = p_ts->shaped_text_get_carets(ctx, cluster_end).l_caret.position.x;
+		const double char_advance = cluster_advance / (cluster_end - cluster_start);
 		int64_t previous = p_rtl ? INT64_MAX : -1;
 		for (int step = 0; step <= 200; step++) {
-			const int64_t pos = p_ts->shaped_text_hit_test_position(ctx, line_width * step / 200.0);
+			const double x = line_width * step / 200.0;
+			const int64_t pos = p_ts->shaped_text_hit_test_position(ctx, x);
 			if (p_rtl) {
 				CHECK_MESSAGE(pos <= previous, "Hit-testing moved back across a right-to-left line.");
 			} else {
 				CHECK_MESSAGE(pos >= previous, "Hit-testing moved back across a left-to-right line.");
 			}
-			CHECK_MESSAGE(!(pos > cluster_start && pos < cluster_end), "Hit-testing landed inside the cluster.");
+			if (pos > cluster_start && pos < cluster_end) {
+				CHECK_MESSAGE((x >= MIN(edge_a, edge_b) - 0.01 && x <= MAX(edge_a, edge_b) + 0.01), "Hit-testing gave a position inside the cluster from outside it.");
+				const double caret_x = p_ts->shaped_text_get_carets(ctx, pos).t_caret.position.x;
+				CHECK_MESSAGE(Math::abs(caret_x - x) <= char_advance / 2.0 + 0.01, "The caret of the hit position is not where the hit was.");
+			}
+			const int64_t snapped = p_ts->shaped_text_closest_character_pos(ctx, pos);
+			CHECK_MESSAGE(!(snapped > cluster_start && snapped < cluster_end), "A hit snapped to a character boundary landed inside the cluster.");
 			previous = pos;
 		}
 	};
@@ -1412,9 +1429,10 @@ TEST_SUITE("[TextServer]") {
 				// A hyphen with 300 accents and a word right after it: a line break follows the cluster with no space, so
 				// update_breaks inserts a virtual break space at its end, once.
 				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U"x", U'-', U'\u0301', 300, U"yz yz yz", false);
+				// The soft hyphen uses Vazirmatn: Inter has no glyph for it, so the drawn hyphen's glyph could not be looked up.
 				// A soft hyphen and an en space with 300 accents, where a line may break after them: every part takes the soft
 				// hyphen's or the space's flags, and the last part takes a soft break instead of a virtual space.
-				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U"x", U'\u00AD', U'\u0301', 300, U"yz yz yz", false);
+				check_long_cluster(ts, _font_Vazirmatn_Regular, _font_Vazirmatn_Regular_size, U"x", U'\u00AD', U'\u0301', 300, U"yz yz yz", false);
 				check_long_cluster(ts, _font_Inter_Regular, _font_Inter_Regular_size, U"x", U'\u2002', U'\u0301', 300, U"yz yz yz", false);
 				// Ka with 300 visargas, spacing marks: every part has width, so carets, bounds, selection and trimming see them.
 				check_long_cluster(ts, _font_NotoSansDevanagari_Regular, _font_NotoSansDevanagari_Regular_size, U"\u0915\u0915 ", U'\u0915', U'\u0903', 300, U" \u0915\u0915 \u0915\u0915", false);
