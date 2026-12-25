@@ -3725,7 +3725,34 @@ Error RenderingDeviceDriverVulkan::swap_chain_resize(CommandQueueID p_cmd_queue,
 	CommandQueue *command_queue = (CommandQueue *)(p_cmd_queue.id);
 	SwapChain *swap_chain = (SwapChain *)(p_swap_chain.id);
 
-	// Release all current contents of the swap chain.
+	// Release all current contents of the swap chain, but keep the Vulkan swap chain itself until its successor has been
+	// created, so it can be handed over as oldSwapchain. Every way out of this function destroys it, and then the
+	// semaphores its presents waited on, in the same order as _swap_chain_release().
+	struct RetiredSwapChain {
+		RenderingDeviceDriverVulkan *driver = nullptr;
+		VkSwapchainKHR vk_swapchain = VK_NULL_HANDLE;
+		LocalVector<VkSemaphore> present_semaphores;
+
+		void destroy() {
+			if (vk_swapchain != VK_NULL_HANDLE) {
+				driver->device_functions.DestroySwapchainKHR(driver->vk_device, vk_swapchain, VKC::get_allocation_callbacks(VK_OBJECT_TYPE_SWAPCHAIN_KHR));
+				vk_swapchain = VK_NULL_HANDLE;
+			}
+			for (VkSemaphore semaphore : present_semaphores) {
+				vkDestroySemaphore(driver->vk_device, semaphore, VKC::get_allocation_callbacks(VK_OBJECT_TYPE_SEMAPHORE));
+			}
+			present_semaphores.clear();
+		}
+
+		~RetiredSwapChain() { destroy(); }
+	} retired;
+	retired.driver = this;
+	retired.vk_swapchain = swap_chain->vk_swapchain;
+	swap_chain->vk_swapchain = VK_NULL_HANDLE;
+	for (VkSemaphore semaphore : swap_chain->present_semaphores) {
+		retired.present_semaphores.push_back(semaphore);
+	}
+	swap_chain->present_semaphores.clear();
 	_swap_chain_release(swap_chain);
 
 	// Validate if the command queue being used supports creating the swap chain for this surface.
@@ -3892,7 +3919,10 @@ Error RenderingDeviceDriverVulkan::swap_chain_resize(CommandQueueID p_cmd_queue,
 	swap_create_info.compositeAlpha = composite_alpha;
 	swap_create_info.presentMode = present_mode;
 	swap_create_info.clipped = true;
+	swap_create_info.oldSwapchain = retired.vk_swapchain;
 	err = device_functions.CreateSwapchainKHR(vk_device, &swap_create_info, VKC::get_allocation_callbacks(VK_OBJECT_TYPE_SWAPCHAIN_KHR), &swap_chain->vk_swapchain);
+	// The old swap chain is retired by that call, even when it fails.
+	retired.destroy();
 	ERR_FAIL_COND_V_MSG(err != VK_SUCCESS, ERR_CANT_CREATE, vformat("Couldn't create Vulkan swapchain (VkResult error %d).", err));
 
 	uint32_t image_count = 0;
