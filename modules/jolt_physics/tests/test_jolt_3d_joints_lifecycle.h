@@ -856,8 +856,8 @@ TEST_CASE("[SceneTree][Modules][JoltPhysics] T-L3e 3D: a soft body in a space wa
 		rendering->mesh_add_surface_from_arrays(mesh, RSE::PRIMITIVE_TRIANGLES, arrays);
 	}
 
-	ServerScope scope;
-	REQUIRE_OR_RETURN(scope.server != nullptr, "The Jolt Physics 3D server is not registered.");
+	ServerScope scope(PhysicsServer3D::get_singleton());
+	REQUIRE_OR_RETURN(scope.server != nullptr, "The [SceneTree] case has no Physics 3D server.");
 
 	const RID soft = scope.server->soft_body_create();
 	REQUIRE_OR_RETURN(soft.is_valid(), "The soft body was not made.");

@@ -70,11 +70,28 @@ public:
 	LocalVector<RID> bodies;
 	LocalVector<RID> shapes;
 
+	// False when the scope works in a server that is already running and must outlive it.
+	bool owns_server = true;
+
 	ServerScope() {
 		server = PhysicsServer3DManager::get_singleton()->new_server(PhysicsServer3DManager::JOLT_PHYSICS_NAME);
 		REQUIRE_OR_RETURN(server != nullptr, "The Jolt Physics 3D server is not registered.");
 
 		server->init();
+		_make_space();
+	}
+
+	// For [SceneTree] cases, which already have a server: destroying a second one would clear
+	// PhysicsServer3D::get_singleton(), which the SceneTree's World3D needs when it is freed.
+	explicit ServerScope(PhysicsServer3D *p_running_server) {
+		server = p_running_server;
+		owns_server = false;
+		REQUIRE_OR_RETURN(server != nullptr, "The [SceneTree] case has no Physics 3D server.");
+
+		_make_space();
+	}
+
+	void _make_space() {
 		space = server->space_create();
 		server->space_set_active(space, true);
 
@@ -92,8 +109,10 @@ public:
 			server->free_rid(shapes[i - 1]);
 		}
 		server->free_rid(space);
-		server->finish();
-		memdelete(server);
+		if (owns_server) {
+			server->finish();
+			memdelete(server);
+		}
 	}
 
 	void set_default_area(const Vector3 &p_gravity_vector, real_t p_gravity, real_t p_linear_damp, real_t p_angular_damp) {
