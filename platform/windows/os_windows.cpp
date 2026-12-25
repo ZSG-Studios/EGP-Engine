@@ -68,6 +68,10 @@
 
 #if defined(RD_ENABLED)
 #include "servers/rendering/rendering_device.h"
+
+#if defined(VULKAN_ENABLED)
+#include "drivers/vulkan/rendering_context_driver_vulkan.h"
+#endif
 #endif
 
 
@@ -2756,6 +2760,10 @@ bool OS_Windows::_test_create_rendering_device(const String &) const {
 #if defined(RD_ENABLED)
 	Error err;
 	RenderingContextDriver *rcd = nullptr;
+
+#if defined(VULKAN_ENABLED)
+	rcd = memnew(RenderingContextDriverVulkan);
+#endif
 
 	if (rcd != nullptr) {
 		err = rcd->initialize();

@@ -2197,24 +2197,8 @@ bool DisplayServer::can_create_rendering_device() {
 		return false;
 	}
 
+	// EGP has no OpenGL, so there is no OpenGL context a RenderingDevice could clash with: no subprocess is needed.
 	Error err;
-
-#ifdef WINDOWS_ENABLED
-	// On some NVIDIA drivers combining OpenGL and RenderingDevice can result in crash, offload the check to the subprocess.
-	List<String> arguments;
-	arguments.push_back("--test-rd-creation");
-
-	String pipe;
-	int exitcode = 0;
-	err = OS::get_singleton()->execute(OS::get_singleton()->get_executable_path(), arguments, &pipe, &exitcode);
-	if (err == OK && exitcode == 0) {
-		created_rendering_device = DisplayServerEnums::RenderingDeviceCreationStatus::SUCCESS;
-		return true;
-	} else {
-		created_rendering_device = DisplayServerEnums::RenderingDeviceCreationStatus::FAILURE;
-	}
-#else
-
 	RenderingContextDriver *rcd = nullptr;
 
 #if defined(VULKAN_ENABLED)
@@ -2244,7 +2228,6 @@ bool DisplayServer::can_create_rendering_device() {
 		rcd = nullptr;
 	}
 
-#endif
 #endif
 	return false;
 }
