@@ -205,6 +205,10 @@ public:
 	// The Godot broad phase in the rollback record (JoltGodotBroadPhase2D::save_state): restore it after the objects.
 	void save_godot_broad_phase_state(JPH::StateRecorder &p_stream) const;
 	bool restore_godot_broad_phase_state(JPH::StateRecorder &p_stream);
+	// The shapes' broad-phase rects alone, restored before the objects: a shape they rebuild weighs its parts by these
+	// rects (JoltShapedObject2D::calculate_center_of_mass_local).
+	void save_godot_shape_rects(JPH::StateRecorder &p_stream) const;
+	bool restore_godot_shape_rects(JPH::StateRecorder &p_stream);
 
 	// Number of drift corrections made by `_enforce_plane` since the space was created (tests read it).
 	uint64_t get_plane_correction_count() const { return plane_correction_count; }

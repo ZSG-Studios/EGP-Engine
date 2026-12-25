@@ -50,6 +50,7 @@
 #include <Jolt/Physics/Collision/CollideShapeVsShapePerLeaf.h>
 #include <Jolt/Physics/Collision/CollisionCollectorImpl.h>
 #include <Jolt/Physics/Collision/TransformedShape.h>
+#include <Jolt/Physics/StateRecorder.h>
 
 namespace {
 
@@ -898,6 +899,34 @@ void JoltSpace2D::save_godot_broad_phase_state(JPH::StateRecorder &p_stream) con
 
 bool JoltSpace2D::restore_godot_broad_phase_state(JPH::StateRecorder &p_stream) {
 	return godot_broad_phase.restore_state(p_stream, get_godot_broad_phase_objects(*this));
+}
+
+void JoltSpace2D::save_godot_shape_rects(JPH::StateRecorder &p_stream) const {
+	for (const JoltShapedObject2D *object : get_godot_broad_phase_objects(*this)) {
+		for (int i = 0; i < object->get_shape_count(); i++) {
+			const Rect2 rect = object->get_shape_godot_aabb(i);
+			p_stream.Write(rect.position.x);
+			p_stream.Write(rect.position.y);
+			p_stream.Write(rect.size.x);
+			p_stream.Write(rect.size.y);
+		}
+	}
+}
+
+bool JoltSpace2D::restore_godot_shape_rects(JPH::StateRecorder &p_stream) {
+	// The topology stamp has already matched the objects and their shape counts.
+	for (JoltShapedObject2D *object : get_godot_broad_phase_objects(*this)) {
+		for (int i = 0; i < object->get_shape_count(); i++) {
+			Rect2 rect;
+			p_stream.Read(rect.position.x);
+			p_stream.Read(rect.position.y);
+			p_stream.Read(rect.size.x);
+			p_stream.Read(rect.size.y);
+			object->set_shape_godot_aabb(i, rect);
+		}
+	}
+	// StateRecorder inherits IsFailed from both StreamIn and StreamOut; a read checks the StreamIn side.
+	return !static_cast<JPH::StreamIn &>(p_stream).IsFailed();
 }
 
 int JoltSpace2D::get_collision_pair_count() const {

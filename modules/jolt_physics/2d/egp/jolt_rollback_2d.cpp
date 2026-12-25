@@ -67,7 +67,8 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 //    topology stamp no longer tells a mutable compound from a static one (EGP-Review r78).
 // 9: the body and area records each end with whether the shapes changed since the last step (EGP-Review r79).
 // 10: each broad phase tree node stores its child node ids in 32 bits, not 16 (BVH TNode::children, adc878858).
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 10;
+// 11: the shapes' broad-phase rects also lead the adapter section, so they are back before any shape is rebuilt.
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 11;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;
@@ -260,6 +261,8 @@ void save_state(JoltSpace2D &p_space, SavedState &r_state) {
 	// come before areas, a fixed order the restore reads back in the same way.
 	JPH::StateRecorderImpl adapter_recorder;
 
+	p_space.save_godot_shape_rects(adapter_recorder);
+
 	for (const bool areas : { false, true }) {
 		for (const JPH::BodyID &id : r_state.bodies) {
 			const JoltObject2D *object = p_space.try_get_object(id);
@@ -299,6 +302,8 @@ bool apply_state(JoltSpace2D &p_space, const LocalVector<JPH::BodyID> &p_bodies,
 	JPH::StateRecorderImpl adapter_recorder;
 	adapter_recorder.WriteBytes(p_adapter, p_adapter_size);
 	adapter_recorder.Rewind();
+
+	ERR_FAIL_COND_V_MSG(!p_space.restore_godot_shape_rects(adapter_recorder), false, "Failed to restore the Jolt Physics 2D shape rects.");
 
 	for (const bool areas : { false, true }) {
 		for (const JPH::BodyID &id : p_bodies) {
