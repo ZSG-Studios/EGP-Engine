@@ -475,6 +475,13 @@ TEST_CASE("[TextServer] A one-character cluster split into parts is one grapheme
 			}
 		}
 		CHECK(heads_continuing == 1);
+
+		// Right to left with nothing after the cluster in the buffer: the hit at the line's right edge is the cluster's first
+		// character, although the last glyph is not a grapheme head and so does not say it is right to left.
+		if (rtl) {
+			ts->glyphs.resize(size - 1); // Drop "a".
+			CHECK(ts->shaped_text_hit_test_position(shaped, 320.0) == 1);
+		}
 	}
 }
 

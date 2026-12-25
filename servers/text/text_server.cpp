@@ -1637,10 +1637,28 @@ int64_t TextServer::shaped_text_hit_test_position(const RID &p_shaped, double p_
 	// Place caret to the right of the rightmost grapheme, or to position 0 if string is empty.
 	if (Math::ceil(p_coords) >= shaped_text_get_width(p_shaped)) {
 		if (v_size > 0) {
-			if ((glyphs[v_size - 1].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
-				return glyphs[v_size - 1].start;
+			// EGP: the last glyph need not be a grapheme head, which alone holds the direction, and in a split cluster it
+			// need not hold the cluster's edge: go back to the head of the last grapheme unit.
+			int head = v_size - 1;
+			while (head > 0 && glyphs[head].count == 0) {
+				head--;
+			}
+			while (head > 0 && glyph_continues_cluster(glyphs, head)) {
+				head--;
+				while (head > 0 && glyphs[head].count == 0) {
+					head--;
+				}
+			}
+			int u_start = glyphs[head].start;
+			int u_end = glyphs[head].end;
+			int u_size = 0;
+			if (glyphs[head].count > 0) {
+				_grapheme_unit(glyphs, v_size, head, u_start, u_end, u_size);
+			}
+			if ((glyphs[head].flags & GRAPHEME_IS_RTL) == GRAPHEME_IS_RTL) {
+				return u_start;
 			} else {
-				return glyphs[v_size - 1].end;
+				return u_end;
 			}
 		} else {
 			return 0;
