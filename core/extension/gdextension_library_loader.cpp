@@ -350,9 +350,7 @@ Error GDExtensionLibraryLoader::parse_gdextension_file(const String &p_path) {
 		compatible = GODOT_VERSION_PATCH >= compatibility_minimum[2];
 	}
 	if (!compatible) {
-		ERR_PRINT(vformat("GDExtension only compatible with Godot version %d.%d.%d or later: %s, but your Godot version is %d.%d.%d",
-				compatibility_minimum[0], compatibility_minimum[1], compatibility_minimum[2], p_path,
-				GODOT_VERSION_MAJOR, GODOT_VERSION_MINOR, GODOT_VERSION_PATCH));
+		ERR_PRINT(vformat("GDExtension needs a newer version of the engine (see compatibility_minimum in its file): %s", p_path));
 		return ERR_INVALID_DATA;
 	}
 
@@ -384,8 +382,7 @@ Error GDExtensionLibraryLoader::parse_gdextension_file(const String &p_path) {
 #endif
 
 		if (!compatible) {
-			ERR_PRINT(vformat("GDExtension only compatible with Godot version %s or earlier: %s, but your Godot version is %d.%d.%d",
-					compat_string, p_path, GODOT_VERSION_MAJOR, GODOT_VERSION_MINOR, GODOT_VERSION_PATCH));
+			ERR_PRINT(vformat("GDExtension only works with older versions of the engine (see compatibility_maximum in its file): %s", p_path));
 			return ERR_INVALID_DATA;
 		}
 	}

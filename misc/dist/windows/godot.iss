@@ -1,5 +1,5 @@
 #define MyAppName "Enhanced Godot Project"
-#define MyAppVersion "4.8"
+#define MyAppVersion "4.9"
 #define MyAppPublisher "Enhanced Godot Project"
 #define MyAppURL "https://github.com/ZSG-Studios/EnhancedGodotProject"
 #define MyAppExeName "godot.windows.editor.x86_64.mono.exe"

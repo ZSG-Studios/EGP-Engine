@@ -313,6 +313,12 @@ const Vector<String> &Main::get_forwardable_cli_arguments(Main::CLIScope p_scope
 }
 #endif
 
+// The only renderers EGP starts with. Any other name would run a mix: Vulkan draws, while shaders and
+// scene nodes act on the name they were given.
+static bool _is_supported_rendering_method(const String &p_name) {
+	return p_name == "forward_plus" || p_name == "dummy";
+}
+
 // Command-line integers parse as int64_t; clamp them to the int range of the settings they feed.
 static int _cmdline_to_int(const String &p_str) {
 	return static_cast<int>(CLAMP(p_str.to_int(), static_cast<int64_t>(INT32_MIN), static_cast<int64_t>(INT32_MAX)));
@@ -323,11 +329,7 @@ static String unescape_cmdline(const String &p_str) {
 }
 
 static String get_full_version_string() {
-	String hash = String(GODOT_VERSION_HASH);
-	if (!hash.is_empty()) {
-		hash = "." + hash.left(9);
-	}
-	return String(GODOT_VERSION_FULL_BUILD) + hash;
+	return GODOT_VERSION_DISPLAY;
 }
 
 void finalize_display() {
@@ -365,15 +367,15 @@ void Main::print_header(bool p_rich) {
 	if (GODOT_VERSION_TIMESTAMP > 0) {
 		// Version timestamp available.
 		if (p_rich) {
-			Engine::get_singleton()->print_header_rich("\u001b[38;5;39m" + String(GODOT_VERSION_NAME) + "\u001b[0m v" + get_full_version_string() + " (" + Time::get_singleton()->get_datetime_string_from_unix_time(GODOT_VERSION_TIMESTAMP, true) + " UTC) - \u001b[4m" + String(GODOT_VERSION_WEBSITE));
+			Engine::get_singleton()->print_header_rich("\u001b[38;5;39m" + get_full_version_string() + "\u001b[0m" + " (" + Time::get_singleton()->get_datetime_string_from_unix_time(GODOT_VERSION_TIMESTAMP, true) + " UTC) - \u001b[4m" + String(GODOT_VERSION_WEBSITE));
 		} else {
-			Engine::get_singleton()->print_header(String(GODOT_VERSION_NAME) + " v" + get_full_version_string() + " (" + Time::get_singleton()->get_datetime_string_from_unix_time(GODOT_VERSION_TIMESTAMP, true) + " UTC) - " + String(GODOT_VERSION_WEBSITE));
+			Engine::get_singleton()->print_header(get_full_version_string() + " (" + Time::get_singleton()->get_datetime_string_from_unix_time(GODOT_VERSION_TIMESTAMP, true) + " UTC) - " + String(GODOT_VERSION_WEBSITE));
 		}
 	} else {
 		if (p_rich) {
-			Engine::get_singleton()->print_header_rich("\u001b[38;5;39m" + String(GODOT_VERSION_NAME) + "\u001b[0m v" + get_full_version_string() + " - \u001b[4m" + String(GODOT_VERSION_WEBSITE));
+			Engine::get_singleton()->print_header_rich("\u001b[38;5;39m" + get_full_version_string() + "\u001b[0m" + " - \u001b[4m" + String(GODOT_VERSION_WEBSITE));
 		} else {
-			Engine::get_singleton()->print_header(String(GODOT_VERSION_NAME) + " v" + get_full_version_string() + " - " + String(GODOT_VERSION_WEBSITE));
+			Engine::get_singleton()->print_header(get_full_version_string() + " - " + String(GODOT_VERSION_WEBSITE));
 		}
 	}
 }
@@ -2296,8 +2298,11 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 #endif
 
 	if (!rendering_method.is_empty()) {
-		if (rendering_method != "forward_plus" &&
-				rendering_method != "dummy") {
+		if (rendering_method == "mobile" || rendering_method == "gl_compatibility") {
+			OS::get_singleton()->print("The command line requests the removed '%s' renderer. Select 'forward_plus' on a Vulkan device that meets its requirements, or use '--headless --rendering-method dummy' for headless execution.\n", rendering_method.utf8().get_data());
+			goto error;
+		}
+		if (!_is_supported_rendering_method(rendering_method)) {
 			OS::get_singleton()->print("Unknown rendering method '%s', aborting.\nValid options are ",
 					rendering_method.utf8().get_data());
 
@@ -2430,8 +2435,9 @@ Error Main::setup(const char *execpath, int argc, char *argv[], bool p_second_ph
 		rendering_method = GLOBAL_GET("rendering/renderer/rendering_method");
 		rendering_method_source = OS::RenderingSource::RENDERING_SOURCE_PROJECT_SETTING;
 	}
-	if (rendering_method.to_lower() == "mobile") {
-		OS::get_singleton()->print("The project requests the removed 'mobile' renderer. Select 'forward_plus' on a Vulkan device that meets its requirements, or use '--headless --rendering-method dummy' for headless execution.\n");
+	if (!_is_supported_rendering_method(rendering_method)) {
+		const bool removed = rendering_method == "mobile" || rendering_method == "gl_compatibility";
+		OS::get_singleton()->print("The project requests the %s '%s' renderer. Select 'forward_plus' on a Vulkan device that meets its requirements, or use '--headless --rendering-method dummy' for headless execution.\n", removed ? "removed" : "unknown", rendering_method.utf8().get_data());
 		goto error;
 	}
 

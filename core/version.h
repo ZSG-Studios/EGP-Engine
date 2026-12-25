@@ -81,6 +81,10 @@
 // Git commit hash, generated at build time in `core/version_hash.gen.cpp`.
 extern const char *const GODOT_VERSION_HASH;
 
+// The version people see: the engine name and the 9 character commit of the source it was built from.
+// The numbers above are for addons, project files and packages to compare, and are not shown.
+extern const char *const GODOT_VERSION_DISPLAY;
+
 // Git commit date UNIX timestamp (in seconds), generated at build time in `core/version_hash.gen.cpp`.
 // Set to 0 if unknown.
 extern const unsigned long long GODOT_VERSION_TIMESTAMP;

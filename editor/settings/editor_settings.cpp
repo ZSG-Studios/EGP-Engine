@@ -770,11 +770,6 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 
 	EDITOR_SETTING(Variant::FLOAT, PROPERTY_HINT_RANGE, "text_editor/theme/highlighting/unnecessary_code_opacity", 0.5, "0.0,1.0,0.01")
 
-	// The list is based on <https://github.com/KDE/syntax-highlighting/blob/master/data/syntax/alert.xml>.
-	_initial_set("text_editor/theme/highlighting/comment_markers/critical_list", "ALERT,ATTENTION,CAUTION,CRITICAL,DANGER,SECURITY");
-	_initial_set("text_editor/theme/highlighting/comment_markers/warning_list", "BUG,DEPRECATED,FIXME,HACK,TASK,TBD,TODO,WARNING");
-	_initial_set("text_editor/theme/highlighting/comment_markers/notice_list", "INFO,NOTE,NOTICE,TEST,TESTING");
-
 	// Appearance
 	EDITOR_SETTING_BASIC(Variant::BOOL, PROPERTY_HINT_NONE, "text_editor/appearance/enable_inline_color_picker", true, "");
 
@@ -884,7 +879,6 @@ void EditorSettings::_load_defaults(Ref<ConfigFile> p_extra_config) {
 	_initial_set("text_editor/completion/put_callhint_tooltip_below_current_line", true);
 	_initial_set("text_editor/completion/complete_file_paths", true);
 	_initial_set("text_editor/completion/add_type_hints", true, true);
-	_initial_set("text_editor/completion/add_string_name_literals", false, true);
 	_initial_set("text_editor/completion/add_node_path_literals", false, true);
 	_initial_set("text_editor/completion/use_single_quotes", false, true);
 	_initial_set("text_editor/completion/colorize_suggestions", true);
@@ -1921,9 +1915,6 @@ HashMap<StringName, Color> EditorSettings::get_godot2_text_editor_theme() {
 	colors["text_editor/theme/highlighting/folded_code_region_color"] = Color(0.68f, 0.46f, 0.77f, 0.2f);
 	colors["text_editor/theme/highlighting/search_result_color"] = Color(0.05f, 0.25f, 0.05f, 1);
 	colors["text_editor/theme/highlighting/search_result_border_color"] = Color(0.41f, 0.61f, 0.91f, 0.38f);
-	colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.77f, 0.35f, 0.35f);
-	colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.72f, 0.61f, 0.48f);
-	colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.56f, 0.67f, 0.51f);
 
 	colors["text_editor/theme/highlighting/warning_underline_color"] = Color(0.89f, 0.7f, 0.2f);
 	colors["text_editor/theme/highlighting/error_underline_color"] = Color(1.0, 0.0, 0.0);

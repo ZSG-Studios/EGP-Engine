@@ -1350,6 +1350,7 @@ void ShaderPreprocessor::_prepare_state(ShaderPreprocessor::State &rp_state, con
 
 		insert_builtin_define("CURRENT_RENDERER", rendering_method == "forward_plus" ? _MKSTR(2) : _MKSTR(0), rp_state);
 		insert_builtin_define("RENDERER_COMPATIBILITY", _MKSTR(0), rp_state);
+		insert_builtin_define("RENDERER_MOBILE", _MKSTR(1), rp_state);
 		insert_builtin_define("RENDERER_FORWARD_PLUS", _MKSTR(2), rp_state);
 	}
 }

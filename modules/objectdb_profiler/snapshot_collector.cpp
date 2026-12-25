@@ -174,9 +174,5 @@ Error SnapshotCollector::parse_message(void *, const String &p_msg, const Array 
 }
 
 String SnapshotCollector::get_godot_version_string() {
-	String hash = String(GODOT_VERSION_HASH);
-	if (hash.length() != 0) {
-		hash = " " + vformat("[%s]", hash.left(9));
-	}
-	return "v" GODOT_VERSION_FULL_BUILD + hash;
+	return GODOT_VERSION_DISPLAY;
 }

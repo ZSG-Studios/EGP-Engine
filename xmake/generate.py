@@ -11,6 +11,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 import sys
 from pathlib import Path
 from types import SimpleNamespace
@@ -88,7 +89,30 @@ def shader_identity(shader, source):
     return relative, 'build_raw_header' if raw else 'build_rd_header'
 
 
-def graph(source, output, platform, modules, tests=False, target="editor"):
+def git_commit(source):
+    """The commit of the engine source. A build that cannot name its commit fails: the commit is the version."""
+    def git(*args):
+        # The path is marked safe for this one call: in a build container the files belong to another user.
+        command = [os.getenv("EGP_GIT") or "git", "-c", "safe.directory=" + Path(source).resolve().as_posix(),
+                   "-C", str(source), *args]
+        try:
+            result = subprocess.run(command, capture_output=True, encoding="utf-8", errors="replace", stdin=subprocess.DEVNULL)
+        except OSError as error:
+            raise ValueError(f"Cannot run Git to read the engine commit: {error}") from error
+        if result.returncode != 0:
+            raise ValueError(f"Cannot read the engine commit in {source}: {result.stderr.strip()}")
+        return result.stdout.strip()
+
+    commit, _, timestamp = git("log", "-1", "--format=%H %ct", "HEAD").partition(" ")
+    if not re.fullmatch(r"[0-9a-f]{40,64}", commit) or not timestamp.isdigit():
+        raise ValueError(f"Git returned no usable engine commit in {source}: {commit!r} {timestamp!r}")
+    changed = git("status", "--porcelain", "--untracked-files=normal")
+    if changed:
+        print(f"Engine source has uncommitted changes: {len(changed.splitlines())} paths differ from commit {commit[:9]}")
+    return {"git_hash": commit, "git_timestamp": int(timestamp)}
+
+
+def graph(source, output, platform, modules, tests=False, target="editor", commit_source=None):
     if platform not in ("linuxbsd", "windows"):
         raise ValueError("Unsupported engine generator platform: " + platform)
     profiles=json.loads((HERE/"target_profiles.json").read_text())
@@ -136,8 +160,10 @@ def graph(source, output, platform, modules, tests=False, target="editor"):
     sys.path.insert(0, str(source))
     version = support.get_version_info(".mono", silent=True)
     add("version", "core/core_builders.py", "version_info_builder", "core/version_generated.gen.h", values=[version], extra=[source / "version.py"])
-    # A missing Git checkout is represented honestly, never reconstructed.
-    add("version_hash", "core/core_builders.py", "version_hash_builder", "core/version_hash.gen.cpp", values=[{"git_hash": "", "git_timestamp": 0}])
+    # The build mirror has no Git data, so the commit is read from the authored source it was copied from.
+    commit = git_commit(commit_source or source)
+    add("version_hash", "core/core_builders.py", "version_hash_builder", "core/version_hash.gen.cpp", values=[commit])
+    add("version_commit", "core/core_builders.py", "version_commit_builder", "core/version_commit.gen.h", values=[commit])
     add("disabled_classes", "core/core_builders.py", "disabled_class_builder", "core/disabled_classes.gen.h", values=[[]])
     add("encryption", "core/core_builders.py", "encryption_key_builder", "core/script_encryption_key.gen.cpp", values=[os.getenv("SCRIPT_AES256_ENCRYPTION_KEY") or os.getenv("GODOT_SCRIPT_ENCRYPTION_KEY")])
     add("certificates", "core/core_builders.py", "make_certs_header", "core/io/certs_compressed.gen.h", [source / "thirdparty/certs/ca-bundle.crt"], values=[True, ""])
@@ -322,12 +348,14 @@ if __name__=='__main__':
     p.add_argument('--platform',choices=['linuxbsd','windows'],default='linuxbsd')
     p.add_argument('--modules',default='')
     p.add_argument('--describe',action='store_true')
+    p.add_argument('--commit-source',type=Path,help='authored engine checkout that names the commit (default: --source)')
     p.add_argument('--tests',action='store_true')
     p.add_argument('--target',choices=['editor','template_debug','template_release'],default='editor')
     a=p.parse_args();source=a.source.resolve();output=validate_output_root(a.output).resolve()
     modules=a.modules.split(',') if a.modules else sorted(p.name for p in (source/'modules').iterdir() if (p/'register_types.h').is_file() and (p/'config.py').is_file())
     os.chdir(source)
-    jobs,opts=graph(source,output,a.platform,modules,a.tests,a.target)
+    commit={'commit_source':a.commit_source.resolve()} if a.commit_source else {}
+    jobs,opts=graph(source,output,a.platform,modules,a.tests,a.target,**commit)
     if a.describe:
         descriptions=[{k:v for k,v in j.items() if k != 'values'} for j in jobs]
         print(json.dumps({'jobs':descriptions,'modules':modules,'generated_sources':[s for j in jobs for s in j['outputs'] if s.endswith('.cpp')]},indent=2))

@@ -76,7 +76,7 @@ target("egp-engine-generated")
         graph.graphics()
         local python = config.get("egp_python") or (is_host("windows") and "python" or "python3")
         os.vrunv(python, {path.join(helper_root, "snapshot.py"), "--source", p.original, "--output", p.source})
-        local args={path.join(helper_root,"generate.py"),"--source",p.source,"--output",p.generated,"--platform",target:plat()=="linux" and "linuxbsd" or target:plat(),"--modules",table.concat(graph.modules(p.original),","),"--target",graph.profile().name}
+        local args={path.join(helper_root,"generate.py"),"--source",p.source,"--output",p.generated,"--platform",target:plat()=="linux" and "linuxbsd" or target:plat(),"--modules",table.concat(graph.modules(p.original),","),"--target",graph.profile().name,"--commit-source",p.original}
         if config.get("egp_engine_tests") then table.insert(args,"--tests") end
         os.vrunv(python,args,{envs={PYTHONDONTWRITEBYTECODE="1",PYTHONHASHSEED="0"}})
         local platform = import("spec", {rootdir = path.join(p.workspace, "egp-tools/xmake/platforms")})

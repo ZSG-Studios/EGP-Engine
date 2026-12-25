@@ -109,7 +109,6 @@ public:
 	void set_tags(const PackedStringArray &p_tags, ProjectList *p_parent_list);
 	void set_project_icon(const Ref<Texture2D> &p_icon);
 	void set_last_edited_info(const String &p_info);
-	void set_project_version(const String &p_version);
 	void set_unsupported_features(PackedStringArray p_features);
 
 	bool should_load_project_icon() const;

@@ -376,4 +376,17 @@ TEST_CASE("[ShaderPreprocessor] Invalid concatenations") {
 	CHECK_NE(preprocessor.preprocess("#define X(y) ## y", filename, result), Error::OK);
 }
 
+TEST_CASE("[ShaderPreprocessor] Renderer names shaders compare with") {
+	const String filename("somefile.gdshader");
+	String result;
+	ShaderPreprocessor preprocessor;
+
+	// Shared shaders test CURRENT_RENDERER against all three names, also the removed renderers'.
+	const String code = "#if RENDERER_COMPATIBILITY == 0 && RENDERER_MOBILE == 1 && RENDERER_FORWARD_PLUS == 2\n"
+						"all_defined\n"
+						"#endif\n";
+	CHECK_EQ(preprocessor.preprocess(code, filename, result), Error::OK);
+	CHECK(result.contains("all_defined"));
+}
+
 } // namespace TestShaderPreprocessor

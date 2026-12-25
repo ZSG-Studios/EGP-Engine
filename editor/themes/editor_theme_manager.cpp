@@ -542,16 +542,6 @@ void EditorThemeManager::_populate_text_editor_styles(const Ref<EditorTheme> &p_
 			colors["text_editor/theme/highlighting/search_result_border_color"] = p_config.dark_icon_and_font ? Color(0.41f, 0.61f, 0.91f, 0.38f) : Color(0, 0.4f, 1, 0.38f);
 			colors["text_editor/theme/highlighting/warning_underline_color"] = Color(0.89f, 0.7f, 0.2f);
 			colors["text_editor/theme/highlighting/error_underline_color"] = Color(1.0f, 0.0f, 0.0f);
-
-			if (p_config.dark_icon_and_font) {
-				colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.77f, 0.35f, 0.35f);
-				colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.72f, 0.61f, 0.48f);
-				colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.56f, 0.67f, 0.51f);
-			} else {
-				colors["text_editor/theme/highlighting/comment_markers/critical_color"] = Color(0.8f, 0.14f, 0.14f);
-				colors["text_editor/theme/highlighting/comment_markers/warning_color"] = Color(0.75f, 0.39f, 0.03f);
-				colors["text_editor/theme/highlighting/comment_markers/notice_color"] = Color(0.24f, 0.54f, 0.09f);
-			}
 		} else if (is_godot2_theme) {
 			colors = EditorSettings::get_godot2_text_editor_theme();
 		}

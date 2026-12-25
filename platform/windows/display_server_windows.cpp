@@ -7834,6 +7834,7 @@ DisplayServerWindows::DisplayServerWindows(const String &p_rendering_driver, Dis
 #ifdef VULKAN_ENABLED
 	if (rendering_driver == "vulkan") {
 		rendering_context = memnew(RenderingContextDriverVulkanWindows);
+		tested_drivers.set_flag(DRIVER_ID_RD_VULKAN);
 	}
 #endif
 
@@ -8197,9 +8198,9 @@ DisplayServer *DisplayServerWindows::create_func(const String &p_rendering_drive
 	if (r_error != OK) {
 		if (tested_drivers == 0) {
 			OS::get_singleton()->alert("Failed to register the window class.", "Unable to initialize DisplayServer");
-		} else if (tested_drivers.has_flag(DRIVER_ID_RD_D3D12)) {
+		} else if (tested_drivers.has_flag(DRIVER_ID_RD_VULKAN)) {
 			OS::get_singleton()->alert(
-					"Your video card drivers seem not to support the required Direct3D 12 version.\n\n"
+					"Your video card drivers seem not to support the required Vulkan version.\n\n"
 					"If possible, consider updating your video card drivers.\n\n"
 					"If you have recently updated your video card drivers, try rebooting.",
 					"Unable to initialize video driver");

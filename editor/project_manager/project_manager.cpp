@@ -727,7 +727,7 @@ void ProjectManager::_open_selected_projects_check_warnings() {
 					migration_guide_button->show();
 				}
 				version_convert_feature = feature;
-				warning_message += vformat(TTR("Warning: This project was last edited in Godot %s. Opening will change it to Godot %s.\n\n"), Variant(feature), Variant(GODOT_VERSION_BRANCH));
+				warning_message += project.control->is_older_version() ? TTR("Warning: This project was made with an older version of the engine. Opening it will upgrade it.\n\n") : TTR("Warning: This project was made with a newer version of the engine. Opening it will downgrade it.\n\n");
 				unsupported_features.remove_at(i);
 				i--;
 			}
@@ -838,7 +838,7 @@ void ProjectManager::_duplicate_project_with_action(PostDuplicateAction p_post_a
 	const ProjectList::Item &project = selected_projects[0];
 
 	project_dialog->set_mode(ProjectDialog::MODE_DUPLICATE);
-	project_dialog->set_project_name(vformat("%s (%s)", project.project_name, p_post_action == POST_DUPLICATE_ACTION_NONE ? "Copy" : project.project_version));
+	project_dialog->set_project_name(vformat("%s (Copy)", project.project_name));
 	project_dialog->set_origin_path(project.path);
 	project_dialog->set_duplicate_can_edit(p_post_action == POST_DUPLICATE_ACTION_NONE);
 	project_dialog->show_dialog(false);
@@ -1813,7 +1813,7 @@ ProjectManager::ProjectManager() {
 		update_label->connect("offline_clicked", callable_mp(this, &ProjectManager::_show_quick_settings));
 #endif
 
-		EditorVersionButton *version_btn = memnew(EditorVersionButton(EditorVersionButton::FORMAT_WITH_BUILD));
+		EditorVersionButton *version_btn = memnew(EditorVersionButton);
 		// Fade the version label to be less prominent, but still readable.
 		version_btn->set_self_modulate(Color(1, 1, 1, 0.6f));
 		footer_bar->add_child(version_btn);

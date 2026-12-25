@@ -234,7 +234,7 @@ EditorAbout::EditorAbout() {
 	Control *v_spacer = memnew(Control);
 	version_info_vbc->add_child(v_spacer);
 
-	version_info_vbc->add_child(memnew(EditorVersionButton(EditorVersionButton::FORMAT_WITH_NAME_AND_BUILD)));
+	version_info_vbc->add_child(memnew(EditorVersionButton));
 
 	_about_text_label = memnew(Label);
 	_about_text_label->set_focus_mode(Control::FOCUS_ACCESSIBILITY);

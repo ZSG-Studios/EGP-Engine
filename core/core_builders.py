@@ -42,8 +42,15 @@ def version_hash_builder(target, source, env):
 
 const char *const GODOT_VERSION_HASH = "{git_hash}";
 const unsigned long long GODOT_VERSION_TIMESTAMP = {git_timestamp};
+const char *const GODOT_VERSION_DISPLAY = GODOT_VERSION_NAME " {git_hash:.9}";
 """.format(**source[0].read())
         )
+
+
+# The commit as a macro, for Windows resource files, which cannot read the variables above.
+def version_commit_builder(target, source, env):
+    with methods.generated_wrapper(str(target[0])) as file:
+        file.write('#define GODOT_VERSION_COMMIT "{git_hash:.9}"\n'.format(**source[0].read()))
 
 
 def encryption_key_builder(target, source, env):

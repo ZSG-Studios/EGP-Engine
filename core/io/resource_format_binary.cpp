@@ -954,8 +954,7 @@ void ResourceLoaderBinary::open(Ref<FileAccess> p_file, bool p_no_resources, boo
 
 	if (ver_format > FORMAT_VERSION || ver_major > GODOT_VERSION_MAJOR) {
 		f.unref();
-		ERR_FAIL_MSG(vformat("File '%s' can't be loaded, as it uses a format version (%d) or engine version (%d.%d) which are not supported by your engine version (%s).",
-				local_path, ver_format, ver_major, ver_minor, GODOT_VERSION_BRANCH));
+		ERR_FAIL_MSG(vformat("File '%s' can't be loaded: it was saved by a newer version of the engine, or in a format this one does not support (%d).", local_path, ver_format));
 	}
 
 	type = get_unicode_string();
@@ -1308,8 +1307,7 @@ Error ResourceFormatLoaderBinary::rename_dependencies(const String &p_path, cons
 
 	if (ver_format > FORMAT_VERSION || ver_major > GODOT_VERSION_MAJOR) {
 		ERR_FAIL_V_MSG(ERR_FILE_UNRECOGNIZED,
-				vformat("File '%s' can't be loaded, as it uses a format version (%d) or engine version (%d.%d) which are not supported by your engine version (%s).",
-						local_path, ver_format, ver_major, ver_minor, GODOT_VERSION_BRANCH));
+				vformat("File '%s' can't be loaded: it was saved by a newer version of the engine, or in a format this one does not support (%d).", local_path, ver_format));
 	}
 
 	// Since we're not actually converting the file contents, leave the version
@@ -2406,8 +2404,7 @@ Error ResourceFormatSaverBinaryInstance::set_uid(const String &p_path, ResourceU
 
 	if (ver_format > FORMAT_VERSION || ver_major > GODOT_VERSION_MAJOR) {
 		ERR_FAIL_V_MSG(ERR_FILE_UNRECOGNIZED,
-				vformat("File '%s' can't be loaded, as it uses a format version (%d) or engine version (%d.%d) which are not supported by your engine version (%s).",
-						local_path, ver_format, ver_major, ver_minor, GODOT_VERSION_BRANCH));
+				vformat("File '%s' can't be loaded: it was saved by a newer version of the engine, or in a format this one does not support (%d).", local_path, ver_format));
 	}
 
 	// Since we're not actually converting the file contents, leave the version
