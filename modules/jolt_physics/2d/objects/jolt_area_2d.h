@@ -137,7 +137,9 @@ private:
 
 	virtual JPH::EMotionType _get_motion_type() const override { return JPH::EMotionType::Kinematic; }
 
-	bool _should_sleep() const { return !is_monitoring(); }
+	// An area that overrides gravity or damping must stay awake too, monitoring or not: when nothing is awake, Jolt's step
+	// reports every contact of the step before as removed, so a sleeping area would drop its sleeping bodies and wake them.
+	bool _should_sleep() const { return !is_monitoring() && gravity_mode == PS2DE::AREA_SPACE_OVERRIDE_DISABLED && linear_damp_mode == PS2DE::AREA_SPACE_OVERRIDE_DISABLED && angular_damp_mode == PS2DE::AREA_SPACE_OVERRIDE_DISABLED; }
 
 	virtual void _add_to_space() override;
 

@@ -874,6 +874,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore that re-adds an ove
 	scope.step(120);
 	REQUIRE_OR_RETURN(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)), "The body should be asleep.");
 
+	// And stays asleep: every step is checked, since a body that keeps waking is asleep on some of them.
+	for (int i = 0; i < 6; i++) {
+		scope.step();
+		CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+	}
+
 	const PackedByteArray snapshot = jolt->space_snapshot(scope.space);
 	REQUIRE_OR_RETURN(!snapshot.is_empty(), "The snapshot was not taken.");
 	const Vector2 asleep_position = scope.get_transform(body).get_origin();
@@ -888,10 +894,12 @@ TEST_CASE("[Modules][JoltPhysics2D] T-AR8 A rollback restore that re-adds an ove
 	REQUIRE_OR_RETURN(jolt->space_restore(scope.space, snapshot), "The snapshot was refused.");
 	CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
 
-	// Still asleep in place after a step: nothing woke it during the restore.
-	scope.step();
-	CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
-	CHECK(scope.get_transform(body).get_origin() == asleep_position);
+	// Still asleep in place after each step: nothing woke it during the restore.
+	for (int i = 0; i < 6; i++) {
+		scope.step();
+		CHECK(static_cast<bool>(scope.server->body_get_state(body, PS2DE::BODY_STATE_SLEEPING)));
+		CHECK(scope.get_transform(body).get_origin() == asleep_position);
+	}
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] T-CT7 Bounce applies at any speed and a resting stack stays at rest, as in GodotBodyPair2D") {

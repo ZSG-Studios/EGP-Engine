@@ -473,14 +473,17 @@ void JoltArea2D::set_angular_damp(real_t p_damp) {
 
 void JoltArea2D::set_gravity_mode(OverrideMode p_mode) {
 	gravity_mode = p_mode;
+	_update_sleeping();
 }
 
 void JoltArea2D::set_linear_damp_mode(OverrideMode p_mode) {
 	linear_damp_mode = p_mode;
+	_update_sleeping();
 }
 
 void JoltArea2D::set_angular_damp_mode(OverrideMode p_mode) {
 	angular_damp_mode = p_mode;
+	_update_sleeping();
 }
 
 void JoltArea2D::set_gravity_vector(const Vector2 &p_vector) {
