@@ -408,8 +408,7 @@ public:
 TEST_CASE("[TextServer] A one-character cluster split into parts is one grapheme to carets, hit testing, bounds and breaks") {
 	for (const bool rtl : { false, true }) {
 		CAPTURE(rtl);
-		SplitClusterTextServer *ts = memnew(SplitClusterTextServer(rtl));
-		TestScopeExit free_server([&] { memdelete(ts); });
+		Ref<SplitClusterTextServer> ts = memnew(SplitClusterTextServer(rtl));
 		const RID shaped;
 		const int size = static_cast<int>(ts->glyphs.size());
 
