@@ -501,7 +501,9 @@ real_t get_one_way_depth(const Leaf2D &p_leaf, const Vector2 &p_direction, real_
 
 	const JoltBody2D *body = p_leaf.object->as_body();
 	if (body != nullptr && (body->is_kinematic() || body->is_rigid_free())) {
-		Vector2 motion = body->get_linear_velocity() * static_cast<real_t>(p_last_step);
+		// Godot's linear_velocity of a kinematic body holds the velocity set on it too, from the moment it is set
+		// (GodotBody2D::set_state); here that part is the surface velocity, zero for a rigid body.
+		Vector2 motion = (body->get_linear_velocity() + body->get_linear_surface_velocity()) * static_cast<real_t>(p_last_step);
 		const real_t motion_length = motion.length();
 		motion.normalize();
 		depth += motion_length * MAX(motion.dot(-p_direction), real_t(0.0));
