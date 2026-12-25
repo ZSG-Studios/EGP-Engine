@@ -476,6 +476,8 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 	const float position_magnitude = JPH::Vec3(p_manifold.mBaseOffset).Length();
 	const float touching_tolerance = 2.0f * JPH::cDefaultCollisionTolerance + 8.0f * FLT_EPSILON * position_magnitude;
 
+	const real_t merge_distance = JoltUnits2D::length_to_godot(touching_tolerance);
+
 	Manifold manifold;
 	manifold.shape_pair = JPH::SubShapeIDPair(p_jolt_body1.GetID(), p_manifold.mSubShapeID1, p_jolt_body2.GetID(), p_manifold.mSubShapeID2);
 	manifold.normal1 = JoltConv2D::dir_to_godot(-p_manifold.mWorldSpaceNormal);
@@ -503,7 +505,20 @@ bool JoltContactListener2D::_try_add_contacts(const JPH::Body &p_jolt_body1, con
 		contact.velocity1 = JoltConv2D::vec_to_godot(p_jolt_body1.GetPointVelocity(world_point1));
 		contact.velocity2 = JoltConv2D::vec_to_godot(p_jolt_body2.GetPointVelocity(world_point2));
 		contact.impulse1 = JoltConv2D::vec_to_godot(-combined_impulse);
-		manifold.contacts.push_back(contact);
+
+		// Shapes are prisms along Z, so a face contact has its points at both ends of the depth, which are one point in
+		// the plane. It is reported once, as in Godot, with the impulses of both.
+		bool merged = false;
+		for (Contact &other : manifold.contacts) {
+			if (other.point1.distance_to(contact.point1) <= merge_distance && other.point2.distance_to(contact.point2) <= merge_distance) {
+				other.impulse1 += contact.impulse1;
+				merged = true;
+				break;
+			}
+		}
+		if (!merged) {
+			manifold.contacts.push_back(contact);
+		}
 	}
 
 	if (manifold.contacts.is_empty()) {
