@@ -204,7 +204,9 @@ bool JoltDampedSpringConstraint2D::SolveVelocityConstraint(float) {
 		B.apply_impulse(j_new, r2);
 	}
 
-	return j_new != Vector2();
+	// Jolt ends a step's velocity iterations as soon as no constraint reports an impulse. An iteration after a damping
+	// one applies none (see above), yet Godot goes on and damps again in the next, so an active spring keeps them going.
+	return true;
 }
 
 #ifdef JPH_DEBUG_RENDERER
