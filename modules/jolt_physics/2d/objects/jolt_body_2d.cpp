@@ -1474,6 +1474,20 @@ void JoltBody2D::save_rollback_state(JPH::StateRecorder &p_recorder) const {
 	p_recorder.Write(static_cast<JPH::uint8>(is_optimization_pending() ? 1 : 0));
 	// Whether the shapes changed since the last step, which decides the next step's area overlaps.
 	p_recorder.Write(static_cast<JPH::uint8>(get_previous_jolt_shape() != nullptr ? 1 : 0));
+
+	// The centre of mass the shape was built around and the inertia: both are worked out from the broad-phase rects at
+	// the time, which move on without them.
+	p_recorder.Write(get_built_center_of_mass_local().x);
+	p_recorder.Write(get_built_center_of_mass_local().y);
+
+	JPH::Vec3 inverse_inertia = JPH::Vec3::sZero();
+	JPH::Quat inertia_rotation = JPH::Quat::sIdentity();
+	if (in_space() && jolt_body->IsDynamic()) {
+		inverse_inertia = jolt_body->GetMotionPropertiesUnchecked()->GetInverseInertiaDiagonal();
+		inertia_rotation = jolt_body->GetMotionPropertiesUnchecked()->GetInertiaRotation();
+	}
+	p_recorder.Write(inverse_inertia);
+	p_recorder.Write(inertia_rotation);
 }
 
 bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
@@ -1525,13 +1539,20 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	p_recorder.Read(new_optimization_pending);
 	JPH::uint8 new_shapes_changed = 0;
 	p_recorder.Read(new_shapes_changed);
+	Vector2 new_center_of_mass;
+	p_recorder.Read(new_center_of_mass.x);
+	p_recorder.Read(new_center_of_mass.y);
+	JPH::Vec3 new_inverse_inertia = JPH::Vec3::sZero();
+	JPH::Quat new_inertia_rotation = JPH::Quat::sIdentity();
+	p_recorder.Read(new_inverse_inertia);
+	p_recorder.Read(new_inertia_rotation);
 	// Every flag byte is 0 or 1; anything else is a damaged record.
 	const JPH::uint8 flags[] = { new_sleeping, new_sleep_allowed, new_custom_integrator, new_kinematic_teleport_pending, new_has_sleep_velocities, new_contact_cache_invalid, new_optimization_pending, new_shapes_changed };
 	bool flags_valid = true;
 	for (const JPH::uint8 flag : flags) {
 		flags_valid = flags_valid && flag <= 1;
 	}
-	if (jolt_recorder_failed(p_recorder) || !flags_valid) {
+	if (jolt_recorder_failed(p_recorder) || !flags_valid || !new_center_of_mass.is_finite() || new_inverse_inertia.IsNaN() || new_inertia_rotation.IsNaN()) {
 		return false;
 	}
 
@@ -1541,7 +1562,11 @@ bool JoltBody2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 	surface_linear_velocity = new_surface_linear_velocity;
 	surface_angular_velocity = new_surface_angular_velocity;
 
-	_restore_shape(new_transform_linear, new_optimization_pending != 0);
+	_restore_shape(new_transform_linear, new_optimization_pending != 0, new_center_of_mass);
+	// After the rebuild, which works the inertia out again from the rects as they are now.
+	if (in_space() && jolt_body->IsDynamic()) {
+		jolt_body->GetMotionPropertiesUnchecked()->SetInverseInertia(new_inverse_inertia, new_inertia_rotation);
+	}
 	_restore_shapes_changed(new_shapes_changed != 0);
 	set_contact_cache_invalid(new_contact_cache_invalid != 0);
 

@@ -912,7 +912,8 @@ bool JoltArea2D::restore_rollback_state(JPH::StateRecorder &p_recorder) {
 		return false;
 	}
 
-	_restore_shape(new_transform_linear, new_optimization_pending != 0);
+	// Areas have no centre of mass of their own to restore.
+	_restore_shape(new_transform_linear, new_optimization_pending != 0, get_built_center_of_mass_local());
 	_restore_shapes_changed(new_shapes_changed != 0);
 	set_contact_cache_invalid(new_contact_cache_invalid != 0);
 

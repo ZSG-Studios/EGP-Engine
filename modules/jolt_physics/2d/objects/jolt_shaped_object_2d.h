@@ -116,10 +116,10 @@ protected:
 	// the shapes when it changes.
 	void _set_transform_linear(const Transform2D &p_linear);
 
-	// For a rollback restore, after Jolt's state: rebuilds the shape for the saved scale and skew and the saved compound
-	// kind (is_optimization_pending), without waking or dropping caches. The restore then reads Jolt's saved state again for
+	// For a rollback restore, after Jolt's state: rebuilds the shape for the saved scale and skew, the saved compound
+	// kind (is_optimization_pending) and the saved centre of mass, without waking or dropping caches. The restore then reads Jolt's saved state again for
 	// the rebuilt shape (JoltSpace2D::mark_restore_rebuilt_shape), which puts back the exact position and motion.
-	void _restore_shape(const Transform2D &p_linear, bool p_optimization_pending);
+	void _restore_shape(const Transform2D &p_linear, bool p_optimization_pending, const Vector2 &p_center_of_mass);
 	// For a rollback restore: whether the shapes changed since the last step, so the next step treats the area overlaps
 	// of this object as the original run did (JoltContactListener2D::_have_shapes_changed).
 	void _restore_shapes_changed(bool p_changed);

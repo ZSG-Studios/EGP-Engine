@@ -922,6 +922,10 @@ bool JoltSpace2D::restore_godot_shape_rects(JPH::StateRecorder &p_stream) {
 			p_stream.Read(rect.position.y);
 			p_stream.Read(rect.size.x);
 			p_stream.Read(rect.size.y);
+			// A cut-off or damaged section: the caller puts back the state it had.
+			if (static_cast<JPH::StreamIn &>(p_stream).IsFailed() || !rect.is_finite() || rect.size.x < real_t(0.0) || rect.size.y < real_t(0.0)) {
+				return false;
+			}
 			object->set_shape_godot_aabb(i, rect);
 		}
 	}

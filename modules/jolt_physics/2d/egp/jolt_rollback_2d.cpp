@@ -68,7 +68,8 @@ constexpr uint8_t SNAPSHOT_MAGIC[8] = { 'E', 'G', 'P', 'J', '2', 'D', '1', '\0' 
 // 9: the body and area records each end with whether the shapes changed since the last step (EGP-Review r79).
 // 10: each broad phase tree node stores its child node ids in 32 bits, not 16 (BVH TNode::children, adc878858).
 // 11: the shapes' broad-phase rects also lead the adapter section, so they are back before any shape is rebuilt.
-constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 11;
+// 12: the body record ends with the centre of mass its shape was built around and its inverse inertia.
+constexpr uint32_t SNAPSHOT_FORMAT_VERSION = 12;
 
 // Magic, version, reserved, stamp, Jolt size, adapter size.
 constexpr int64_t SNAPSHOT_HEADER_SIZE = 8 + 4 + 4 + 8 + 8 + 8;

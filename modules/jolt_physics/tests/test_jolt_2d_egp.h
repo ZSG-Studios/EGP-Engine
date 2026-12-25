@@ -31,6 +31,7 @@
 #pragma once
 
 #include "../2d/jolt_physics_server_2d.h"
+#include "../2d/objects/jolt_body_2d.h"
 #include "../2d/spaces/jolt_physics_direct_space_state_2d.h"
 #include "test_jolt_2d_helpers.h"
 
@@ -371,8 +372,58 @@ TEST_CASE("[Modules][JoltPhysics2D] T-EGP2 Restore refuses a snapshot of another
 		// and checksum, so the room is not negative.
 		const uint64_t object_room = static_cast<uint64_t>(tampered.size() - HEADER_SIZE - CHECKSUM_SIZE);
 		REQUIRE_OR_RETURN(object_room >= 4 && jolt_size <= object_room - 4, "The snapshot is too short to hold an object's part.");
-		data[HEADER_SIZE + static_cast<int64_t>(jolt_size)] ^= 0x01;
+		// The adapter section starts with one broad-phase rect (x, y, width, height) for every shape in the space; the
+		// first object's body ID follows them.
+		int64_t shape_count = scope.server->area_get_shape_count(area);
+		for (const RID &body : scope.bodies) {
+			shape_count += scope.server->body_get_shape_count(body);
+		}
+		const int64_t id_at = HEADER_SIZE + static_cast<int64_t>(jolt_size) + shape_count * static_cast<int64_t>(4 * sizeof(real_t));
+		REQUIRE_OR_RETURN(id_at + 4 <= tampered.size() - CHECKSUM_SIZE, "The snapshot is too short to hold the object's body ID.");
 
+		// The offset really is that body ID: the floor's, added first.
+		const JoltBody2D *first_body = jolt->get_body(scope.bodies[0]);
+		REQUIRE_OR_RETURN(first_body != nullptr, "The first body has no Jolt object.");
+		uint32_t saved_id = 0;
+		memcpy(&saved_id, data + id_at, sizeof(saved_id));
+		REQUIRE_OR_RETURN(saved_id == first_body->get_jolt_id().GetIndexAndSequenceNumber(), "The offset does not hold the first body's ID.");
+		data[id_at] ^= 0x01;
+
+		const int64_t checksum_at = tampered.size() - CHECKSUM_SIZE;
+		unsigned char digest[32];
+		REQUIRE_OR_RETURN(CryptoCore::sha256(data, static_cast<size_t>(checksum_at), digest) == OK, "The checksum could not be made again.");
+		memcpy(data + checksum_at, digest, CHECKSUM_SIZE);
+
+		ERR_PRINT_OFF;
+		CHECK_FALSE(jolt->space_restore(scope.space, tampered));
+		ERR_PRINT_ON;
+
+		CHECK(jolt->space_get_state_hash(scope.space) == hash_before);
+	}
+
+	SUBCASE("A damaged or cut-off rect section is refused") {
+		// Both pass the checksum and the stamp, so Jolt's state is written before the rects are refused.
+		PackedByteArray tampered = snapshot;
+		uint64_t jolt_size = 0;
+		memcpy(&jolt_size, tampered.ptr() + 24, sizeof(jolt_size));
+		const int64_t rects_at = HEADER_SIZE + static_cast<int64_t>(jolt_size);
+		REQUIRE_OR_RETURN(rects_at + static_cast<int64_t>(4 * sizeof(real_t)) <= tampered.size() - CHECKSUM_SIZE, "The snapshot holds no rect.");
+
+		bool cut_off = false;
+		SUBCASE("A rect that is not finite") {
+			const real_t bad = static_cast<real_t>(NAN);
+			memcpy(tampered.ptrw() + rects_at, &bad, sizeof(bad));
+		}
+		SUBCASE("The section ends inside the first rect") {
+			cut_off = true;
+		}
+		if (cut_off) {
+			const uint64_t adapter_size = 6;
+			tampered.resize(rects_at + static_cast<int64_t>(adapter_size) + CHECKSUM_SIZE);
+			memcpy(tampered.ptrw() + 32, &adapter_size, sizeof(adapter_size));
+		}
+
+		uint8_t *data = tampered.ptrw();
 		const int64_t checksum_at = tampered.size() - CHECKSUM_SIZE;
 		unsigned char digest[32];
 		REQUIRE_OR_RETURN(CryptoCore::sha256(data, static_cast<size_t>(checksum_at), digest) == OK, "The checksum could not be made again.");

@@ -72,10 +72,14 @@ JPH::ShapeRefC JoltShapedObject2D::_try_build_shape(bool p_optimize_compound) {
 		return result;
 	}
 
-	built_center_of_mass_local = calculate_center_of_mass_local();
+	// A restore builds around the snapshot's centre of mass, which _restore_shape put here: the rects it is worked out
+	// from can have moved since the shape of the snapshot was built.
+	if (!restoring_shape) {
+		built_center_of_mass_local = calculate_center_of_mass_local();
+	}
 
 	// Godot's centre of mass is in the object's frame before its scale; Jolt's frame has the scale applied.
-	return JoltShape2D::with_center_of_mass(result, transform_linear.basis_xform(calculate_center_of_mass_local()));
+	return JoltShape2D::with_center_of_mass(result, transform_linear.basis_xform(built_center_of_mass_local));
 }
 
 JPH::ShapeRefC JoltShapedObject2D::_try_build_single_shape() {
@@ -545,17 +549,18 @@ JPH::ShapeRefC JoltShapedObject2D::build_shapes(bool p_optimize_compound) {
 	return new_shape;
 }
 
-void JoltShapedObject2D::_restore_shape(const Transform2D &p_linear, bool p_optimization_pending) {
+void JoltShapedObject2D::_restore_shape(const Transform2D &p_linear, bool p_optimization_pending, const Vector2 &p_center_of_mass) {
 	// The restored Jolt state already holds the snapshot's contacts and sleep: rebuilding the shape must not wake its
 	// neighbours or drop their contact caches (restoring_shape), or the state would no longer equal the snapshot.
 	restoring_shape = true;
 
-	if (in_space() && (p_linear != transform_linear || p_optimization_pending != is_optimization_pending())) {
+	if (in_space() && (p_linear != transform_linear || p_optimization_pending != is_optimization_pending() || p_center_of_mass != built_center_of_mass_local)) {
 		// Rebuild at the saved scale and skew, and of the saved kind: an optimized compound at once, or a mutable one with
 		// its optimization queued for the next step, as at the snapshot. Jolt's restored contact cache names sub-shapes of
 		// that kind. Jolt's state was restored for the shape it had, so the restore applies Jolt's saved state once more
 		// after every object is rebuilt (JoltRollback2D), which puts back the exact position, rotation and motion.
 		transform_linear = p_linear;
+		built_center_of_mass_local = p_center_of_mass;
 		commit_shapes(!p_optimization_pending);
 		space->mark_restore_rebuilt_shape();
 	} else {
