@@ -390,7 +390,8 @@ Error ProjectOperations::edit_existing_project_settings(const HashMap<String, Va
 }
 
 String ProjectOperations::get_default_project_path() {
-	const String path = EDITOR_GET("_default_project_path");
+	// EGP: the setting only exists once a project has been created.
+	const String path = EditorSettings::get_singleton()->has_setting("_default_project_path") ? String(EDITOR_GET("_default_project_path")) : String();
 	if (path.is_empty()) {
 		return OS::get_singleton()->has_environment("HOME") ? OS::get_singleton()->get_environment("HOME") : OS::get_singleton()->get_system_dir(OS::SYSTEM_DIR_DOCUMENTS);
 	}
