@@ -38,27 +38,56 @@
 
 #include <Jolt/Physics/PhysicsSettings.h>
 
-void JoltJobSystem::Job::_execute(void *p_user_data) {
-	Job *job = static_cast<Job *>(p_user_data);
-	// Read before the release, which may destroy the job.
-	JoltJobSystem *system = static_cast<JoltJobSystem *>(job->GetJobSystem());
+void JoltJobSystem::Job::run() {
+	JoltJobSystem *system = static_cast<JoltJobSystem *>(GetJobSystem());
 
 #ifdef DEBUG_ENABLED
 	const uint64_t time_start = Time::get_singleton()->get_ticks_usec();
 #endif
 
-	job->Execute();
+	// Does nothing if a thread waiting on the barrier already ran the job.
+	Execute();
 
 #ifdef DEBUG_ENABLED
 	const uint64_t time_end = Time::get_singleton()->get_ticks_usec();
 	const uint64_t time_elapsed = time_end - time_start;
 
 	system->timings_lock.lock();
-	system->timings_by_job[job->name] += time_elapsed;
+	system->timings_by_job[name] += time_elapsed;
 	system->timings_lock.unlock();
 #endif
+}
 
-	job->Release();
+void JoltJobSystem::_drain(void *p_user_data) {
+	JoltJobSystem *system = static_cast<JoltJobSystem *>(p_user_data);
+
+	bool ran_one = false;
+
+	while (true) {
+		Job *job = nullptr;
+
+		{
+			MutexLock lock(system->queue_lock);
+
+			if (ran_one) {
+				system->busy_drainers--;
+			}
+
+			if (system->queued_head == system->queued.size()) {
+				system->queued.clear();
+				system->queued_head = 0;
+				system->drainers--;
+				break;
+			}
+
+			job = system->queued[system->queued_head++];
+			system->busy_drainers++;
+			ran_one = true;
+		}
+
+		job->run();
+		job->Release();
+	}
 
 	// The last touch of the job system by this worker: once every task has done this, the job system may be destroyed.
 	system->running_tasks.fetch_sub(1, std::memory_order_release);
@@ -73,21 +102,86 @@ JoltJobSystem::Job::Job(const char *p_name, JPH::ColorArg p_color, JPH::JobSyste
 {
 }
 
-JoltJobSystem::Job::~Job() {
-	if (task_id != -1) {
-		WorkerThreadPool::get_singleton()->wait_for_task_completion(task_id);
-	}
-}
-
 void JoltJobSystem::Job::queue() {
+	// The queue's reference.
 	AddRef();
 
+	static_cast<JoltJobSystem *>(GetJobSystem())->_enqueue(this);
+}
+
+void JoltJobSystem::_enqueue(Job *p_job) {
 	// Ideally we would use Jolt's actual job name here, but I'd rather not incur the overhead of a memory allocation or
-	// thread-safe lookup every time we create/queue a task. So instead we use the same cached description for all of them.
+	// thread-safe lookup every time we create a task. So instead we use the same cached description for all of them.
 	static const String task_name(PhysicsServer3DManager::JOLT_PHYSICS_NAME);
 
-	static_cast<JoltJobSystem *>(GetJobSystem())->running_tasks.fetch_add(1, std::memory_order_relaxed);
-	task_id = WorkerThreadPool::get_singleton()->add_native_task(&_execute, this, true, task_name);
+	{
+		MutexLock lock(queue_lock);
+
+		queued.push_back(p_job);
+
+		// A task runs queued jobs until there are none left. A new one is needed only if the tasks that are not running a
+		// job (among them those the pool has not started yet) are fewer than the queued jobs, and never more tasks than the
+		// pool has threads. A job never has a pool task of its own that could keep its slot after the step.
+		if (drainers >= thread_count || int(queued.size() - queued_head) <= drainers - busy_drainers) {
+			return;
+		}
+		drainers++;
+		running_tasks.fetch_add(1, std::memory_order_relaxed);
+	}
+
+	// Not under queue_lock: a pool without threads runs the task here and now, and the task takes the lock.
+	const WorkerThreadPool::TaskID task = WorkerThreadPool::get_singleton()->add_native_task(&_drain, this, true, task_name);
+
+	MutexLock lock(queue_lock);
+	drain_tasks.push_back(task);
+}
+
+// Drops the queue's reference to every job that has run. A thread waiting on a barrier runs jobs itself, so when the
+// workers are busy, jobs finish while still queued, and would hold their slots until a worker got to them.
+void JoltJobSystem::_release_done_jobs() {
+	MutexLock lock(queue_lock);
+
+	uint32_t kept = 0;
+	for (uint32_t i = queued_head; i < queued.size(); i++) {
+		if (queued[i]->IsDone()) {
+			// Safe under the lock: a last release only pushes the job to the completed list, which takes no lock.
+			queued[i]->Release();
+		} else {
+			queued[kept++] = queued[i];
+		}
+	}
+	queued.resize(kept);
+	queued_head = 0;
+}
+
+// Gives the pool back the records of the tasks that have finished; with p_wait, of every task. Asking the pool about a
+// task takes its global lock, so that is only done when tasks are still running and many records have piled up.
+void JoltJobSystem::_collect_tasks(bool p_wait) {
+	{
+		MutexLock lock(queue_lock);
+
+		// With no task running, every record in the list belongs to a task that has finished.
+		const bool all = p_wait || running_tasks.load(std::memory_order_acquire) == 0;
+		if (!all && drain_tasks.size() <= uint32_t(thread_count) * 4) {
+			return;
+		}
+
+		uint32_t kept = 0;
+		for (uint32_t i = 0; i < drain_tasks.size(); i++) {
+			if (all || WorkerThreadPool::get_singleton()->is_task_completed(drain_tasks[i])) {
+				collected_tasks.push_back(drain_tasks[i]);
+			} else {
+				drain_tasks[kept++] = drain_tasks[i];
+			}
+		}
+		drain_tasks.resize(kept);
+	}
+
+	// Not under queue_lock: a pool thread that waits runs other tasks meanwhile.
+	for (int64_t task : collected_tasks) {
+		WorkerThreadPool::get_singleton()->wait_for_task_completion(task);
+	}
+	collected_tasks.clear();
 }
 
 int JoltJobSystem::GetMaxConcurrency() const {
@@ -110,6 +204,7 @@ JoltJobSystem::Job *JoltJobSystem::_create_job(const char *p_name, JPH::ColorArg
 
 		OS::get_singleton()->delay_usec(100);
 
+		_release_done_jobs();
 		_reclaim_jobs();
 	}
 
@@ -192,13 +287,14 @@ JoltJobSystem::JoltJobSystem() :
 }
 
 JoltJobSystem::~JoltJobSystem() {
-	// A worker can still be in _execute after the step's barrier was passed (timing the job, then dropping its last
-	// reference, which pushes it here). Every queued task finishes, so wait for all of them: after that no worker holds a
-	// job or touches this job system.
+	// A worker can still be in _drain after the step's barrier was passed (timing a job, or dropping its last
+	// reference, which pushes it here). Every task finishes, so wait for all of them: after that the queue is empty and no
+	// worker holds a job or touches this job system.
 	while (running_tasks.load(std::memory_order_acquire) > 0) {
 		OS::get_singleton()->delay_usec(100);
 	}
 
+	_collect_tasks(true);
 	_reclaim_jobs();
 
 	// A job still alive now is held by a JobHandle or barrier that was never released: a bug, reported here. The jobs'
@@ -216,7 +312,9 @@ void JoltJobSystem::pre_step() {
 }
 
 void JoltJobSystem::post_step() {
+	_release_done_jobs();
 	_reclaim_jobs();
+	_collect_tasks(false);
 }
 
 #ifdef DEBUG_ENABLED

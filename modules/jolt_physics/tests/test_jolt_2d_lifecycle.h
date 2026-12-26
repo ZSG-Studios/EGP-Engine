@@ -35,7 +35,11 @@
 #include "test_jolt_2d_helpers.h"
 
 #include "core/config/engine.h"
+#include "core/object/worker_thread_pool.h"
 #include "core/os/os.h"
+#include "core/os/semaphore.h"
+
+#include <Jolt/Physics/PhysicsSettings.h>
 
 #include <atomic>
 
@@ -190,6 +194,64 @@ inline bool reclaim_all(JoltJobSystem &p_system) {
 		OS::get_singleton()->delay_usec(10);
 	}
 	return false;
+}
+
+// Holds one pool thread until the gate is posted.
+inline void hold_pool_thread(void *p_gate) {
+	static_cast<Semaphore *>(p_gate)->wait();
+}
+
+TEST_CASE("[Modules][JoltPhysics2D] Jobs the stepping thread ran are handed back while every worker is busy") {
+	// The barrier runs jobs on the waiting thread. Their slots used to stay taken until a worker ran each job's pool
+	// task, so steps without a free worker used up all JPH::cMaxPhysicsJobs.
+	WorkerThreadPool *pool = WorkerThreadPool::get_singleton();
+	const int threads = pool->get_thread_count();
+
+	// One blocker per pool thread, and a probe queued behind them: while the probe has not run, no thread has come free
+	// for anything queued after the blockers, so none has for the job system's tasks either.
+	Semaphore gate;
+	LocalVector<WorkerThreadPool::TaskID> blockers;
+	for (int i = 0; i < threads; i++) {
+		blockers.push_back(pool->add_native_task(&hold_pool_thread, &gate, true));
+	}
+	std::atomic<bool> probe_ran = false;
+	const WorkerThreadPool::TaskID probe = pool->add_native_task([](void *p_ran) { static_cast<std::atomic<bool> *>(p_ran)->store(true); }, &probe_ran, true);
+
+	JoltJobSystem *system = new JoltJobSystem();
+	std::atomic<int> ran = 0;
+	uint32_t live = 0;
+	// Far below cMaxPhysicsJobs: a failure is reported, it does not wait for a free job.
+	for (int step = 0; step < 8; step++) {
+		run_jobs(*system, 64, ran);
+		system->post_step();
+		live = MAX(live, system->get_live_job_count());
+	}
+
+	// More jobs than the system has, with no post_step between: the wait for a free job must hand slots back itself.
+	// Without that this never returns. Left out if the slots above were not handed back, so that failure is reported
+	// below and does not hang here. The warning about the job limit is expected.
+	constexpr int ROUNDS_PAST_LIMIT = JPH::cMaxPhysicsJobs / 64 + 1;
+	const int rounds_past_limit = live == 0 ? ROUNDS_PAST_LIMIT : 0;
+	ERR_PRINT_OFF;
+	for (int round = 0; round < rounds_past_limit; round++) {
+		run_jobs(*system, 64, ran);
+	}
+	ERR_PRINT_ON;
+	system->post_step();
+	live = MAX(live, system->get_live_job_count());
+
+	const bool workers_stayed_busy = !probe_ran.load();
+
+	gate.post(threads);
+	for (WorkerThreadPool::TaskID task : blockers) {
+		pool->wait_for_task_completion(task);
+	}
+	pool->wait_for_task_completion(probe);
+	delete system;
+
+	CHECK(workers_stayed_busy);
+	CHECK(ran.load() == (8 + rounds_past_limit) * 64);
+	CHECK(live == 0);
 }
 
 TEST_CASE("[Modules][JoltPhysics2D] Each job system reclaims only its own jobs, also after the last step") {

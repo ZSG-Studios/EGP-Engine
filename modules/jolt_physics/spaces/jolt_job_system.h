@@ -30,6 +30,7 @@
 
 #pragma once
 
+#include "core/os/mutex.h"
 #include "core/os/spin_lock.h"
 #include "core/templates/hash_map.h"
 #include "core/templates/local_vector.h"
@@ -49,19 +50,15 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 		const char *name = nullptr;
 #endif
 
-		int64_t task_id = -1;
-
 		std::atomic<Job *> completed_next = nullptr;
-
-		static void _execute(void *p_user_data);
 
 	public:
 		Job(const char *p_name, JPH::ColorArg p_color, JPH::JobSystem *p_job_system, const JPH::JobSystem::JobFunction &p_job_function, JPH::uint32 p_dependency_count);
 		Job(const Job &p_other) = delete;
 		Job(Job &&p_other) = delete;
-		~Job();
 
 		void queue();
+		void run();
 
 		Job &operator=(const Job &p_other) = delete;
 		Job &operator=(Job &&p_other) = delete;
@@ -92,9 +89,21 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 	// thread), so the destructor reclaims until this reaches zero before the free list goes away.
 	std::atomic<uint32_t> live_jobs = 0;
 
-	// Jobs queued on the worker pool whose _execute has not yet finished with this job system. Only when it is zero can no
-	// worker still release a job or touch the job system.
+	// Pool tasks that have not yet finished with this job system. Only when it is zero can no worker still release a job
+	// or touch the job system.
 	std::atomic<uint32_t> running_tasks = 0;
+
+	// Under queue_lock: the queued jobs from queued_head on, each with one reference held by the queue; the number of tasks
+	// still taking jobs from it, and of those the number running one; and the pool's ids of the tasks not yet collected.
+	BinaryMutex queue_lock;
+	LocalVector<Job *> queued;
+	uint32_t queued_head = 0;
+	int drainers = 0;
+	int busy_drainers = 0;
+	LocalVector<int64_t> drain_tasks;
+
+	// The ids _collect_tasks is waiting for. Only the stepping thread and the destructor use it.
+	LocalVector<int64_t> collected_tasks;
 
 	int thread_count = 0;
 
@@ -110,6 +119,11 @@ class JoltJobSystem final : public JPH::JobSystemWithBarrier {
 	void _push_completed(Job *p_job);
 	Job *_pop_completed();
 	void _reclaim_jobs();
+
+	static void _drain(void *p_user_data);
+	void _enqueue(Job *p_job);
+	void _release_done_jobs();
+	void _collect_tasks(bool p_wait);
 
 public:
 	JoltJobSystem();
